@@ -2,6 +2,8 @@
 
 SNU ABS 14기 데이터 시각화 팀프로젝트 레포지토리입니다.
 
+**▶ 배포 주소: https://hyun2l.github.io/snu_visual/** (휴대폰 가능, 한마디는 입장 코드 필요 — 단톡방 참고)
+
 밤 11시부터 새벽 1시 30분까지만 여는 서울 지하철 막차 지도.
 
 시간이 지나면서 막차가 끝난 노선이 하나씩 꺼지고, 역마다 "평소 이 시각에 여기서 타는 사람"이 점으로 보인다.
@@ -44,10 +46,10 @@ SNU ABS 14기 데이터 시각화 팀프로젝트 레포지토리입니다.
 | 역할 분담, 브랜치 6개, 이슈 6개, 역할별 가이드 | ✅ 완료 | `docs/guide/` |
 | 수집·검증 스크립트 (역·노선 순서, 승하차, 막차, 심야버스, 계약 검사) | ✅ 코드 완료, sample 키로 시험 | `pipeline/collect_*.py`, `build_nbus.py`, `validate_out.py` |
 | 실제 화면: 모듈 분리, JSON 읽기, 구간별 막차, 열린 역 곡선, 휴대폰 | ✅ 완료 (가짜 데이터로 확인) | `web/` |
-| 채팅을 실제 화면에 연결 (설정 없으면 예시 모드) | ✅ 코드 완료, ⚠️ Supabase 미설정 | `web/main.js`, `web/chat.js` |
 | **실데이터 수집** | ⏳ 개인 API 키로 실행만 하면 됨 (2·3번) | `data/out/` |
 | 심야버스 정류장 | ✅ 실제 데이터 반영, 역 대조만 남음 | `data/manual/nbus_stops.csv`, `pipeline/build_nbus.py` |
-| Supabase 설정, 배포 주소 | ⏳ 6번 | `supabase/`, GitHub Pages |
+| 실시간 채팅 (Supabase) | ✅ 실제 프로젝트로 권한 10개·실시간·30명 동시 전송 확인 | `supabase/`, `web/chat.js` |
+| 배포 주소 | ✅ GitHub Pages | https://hyun2l.github.io/snu_visual/ |
 
 ## 왜 만드나
 
@@ -116,7 +118,7 @@ python3 pipeline/validate_out.py
 - [x] 구간별 막차 규칙 (`web/data.js`)
 - [ ] 막차 20곳 카카오맵 대조 (#1)
 - [x] 화면 모듈화, JSON 읽기, 휴대폰 폭 (#5)
-- [ ] GitHub Pages 배포 (#6)
+- [x] GitHub Pages 배포 (#6)
 
 **2단계**: 승객 점(실데이터), 채팅 연결, 심야버스 정적 안내 (#3, #4, #6)
 
