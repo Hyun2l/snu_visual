@@ -61,7 +61,7 @@ async function startChat() {
   if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) { status("채팅 설정 전이라 예시 한마디만 보여요."); return; }
   const { connectChat } = await import("./chat.js");
   const TEXT = { connecting: "연결 중…", need_code: "입장 코드를 넣어 주세요.", live: "ABS 14기끼리만 보는 대합실이에요.", offline: "연결이 끊겼어요. 새로고침해 주세요." };
-  const REASON = { rate_limited: "천천히요. 3초에 한 번 띄울 수 있어요.", invalid: "60자 안으로 써 주세요.", not_member: "입장 코드를 먼저 넣어 주세요.", empty: "", error: "띄우지 못했어요. 잠시 뒤 다시 시도해 주세요." };
+  const REASON = { need_name: "이름을 먼저 적어 주세요.", rate_limited: "천천히요. 3초에 한 번 띄울 수 있어요.", invalid: "60자 안으로 써 주세요.", not_member: "입장 코드를 먼저 넣어 주세요.", empty: "", error: "띄우지 못했어요. 잠시 뒤 다시 시도해 주세요." };
   let chat;
   try {
     chat = await connectChat({
@@ -71,13 +71,31 @@ async function startChat() {
     });
   } catch { status("채팅에 연결하지 못했어요. 예시 한마디만 보여요."); return; }
   S.myId = chat.uid;
-  const ready = () => { $("joinForm").hidden = true; setWritable(true); };
+  // 이름: 내부용이라 실명. 입장할 때 받고, 위 "이름 바꾸기"로 고칠 수 있다.
+  const showName = () => {
+    const b = $("meName"); b.hidden = !chat.myName;
+    b.textContent = chat.myName ? `${chat.myName} · 바꾸기` : "";
+    $("nameForm").hidden = !!chat.myName;
+  };
+  const ready = () => { $("joinForm").hidden = true; setWritable(true); showName(); };
   if (chat.isMember) ready(); else $("joinForm").hidden = false;
-  $("joinForm").onsubmit = async e => { e.preventDefault(); if (await chat.join($("joinCode").value)) { ready(); status(TEXT.live); } else status("코드가 맞지 않아요."); };
+  $("joinForm").onsubmit = async e => {
+    e.preventDefault();
+    const name = $("joinName").value.trim();
+    if (!name) { status("이름을 적어 주세요. (ABS 14기 내부용)"); $("joinName").focus(); return; }
+    if (await chat.join($("joinCode").value, name)) { ready(); status(TEXT.live); } else status("코드가 맞지 않아요.");
+  };
+  $("nameForm").onsubmit = async e => {
+    e.preventDefault();
+    if (await chat.setName($("nameInput").value)) { showName(); status(`${chat.myName} 님으로 보여요.`); }
+    else status("이름을 저장하지 못했어요. 잠시 뒤 다시 해 주세요.");
+  };
+  $("meName").onclick = () => { $("nameInput").value = chat.myName || ""; $("nameForm").hidden = false; $("nameInput").focus(); };
   const send = async (text, kind) => {
     const v = await verifyHere();
     const r = await chat.send({ text, kind, station: S.selected, line: lineOf(S.D, S.selected), verified: v.verified });
-    if (r.ok) { if (kind === "text") $("msgInput").value = ""; status(v.note || TEXT.live); } else status(REASON[r.reason] || REASON.error);
+    if (r.ok) { if (kind === "text") $("msgInput").value = ""; status(v.note || TEXT.live); }
+    else { status(REASON[r.reason] || REASON.error); if (r.reason === "need_name") { $("nameForm").hidden = false; $("nameInput").focus(); } }
   };
   $("sendForm").onsubmit = e => { e.preventDefault(); send($("msgInput").value, "text"); };
   document.querySelectorAll("[data-preset]").forEach(b => (b.onclick = () => send(b.dataset.preset, "preset")));

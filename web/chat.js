@@ -14,13 +14,14 @@ export { MAX_LEN, REPLAY_MS, REPLAY_MAX, STALE_MS, clean, pacing, nick } from ".
 // DB 행 → 화면에서 쓰는 모양
 const toMsg = r => ({
   id: r.id, uid: r.uid, station: r.station, line: r.line,
-  kind: r.kind, text: r.text, at: Date.parse(r.created_at), verified: !!r.verified,
+  kind: r.kind, text: r.text, at: Date.parse(r.created_at), verified: !!r.verified, name: r.name || null,
 });
 
 // 에러 → 짧은 코드 (화면 문구는 쓰는 쪽에서)
 function code(err) {
   const m = (err && (err.message || "")) + "";
   if (m.includes("rate_limited")) return "rate_limited";
+  if (m.includes("name_required")) return "need_name";
   if (err && err.code === "23514") return "invalid";       // 길이·형식
   if (err && err.code === "42501") return "not_member";    // RLS 거절
   return "error";
@@ -54,9 +55,11 @@ export async function connectChat({ url, anonKey, onMessage, onStatus = () => {}
   }
   const uid = session.user.id;
 
+  // 멤버인지, 이름은 있는지 (name 칸이 아직 없는 DB면 uid 만 다시 본다)
   async function checkMember() {
-    const { data } = await sb.from("members").select("uid").eq("uid", uid).maybeSingle();
-    return !!data;
+    let { data, error } = await sb.from("members").select("uid, name").eq("uid", uid).maybeSingle();
+    if (error) ({ data } = await sb.from("members").select("uid").eq("uid", uid).maybeSingle());
+    return { member: !!data, name: (data && data.name) || null };
   }
 
   async function start() {
@@ -79,16 +82,32 @@ export async function connectChat({ url, anonKey, onMessage, onStatus = () => {}
       });
   }
 
+  const me = await checkMember();
   const api = {
     uid,
-    isMember: await checkMember(),
+    isMember: me.member,
+    myName: me.name,
 
-    /** 입장 코드로 멤버 등록. 맞으면 true */
-    async join(joinCode) {
-      const { data, error } = await sb.rpc("join_room", { code: String(joinCode || "").trim() });
+    /** 입장 코드 + 이름으로 멤버 등록. 맞으면 true */
+    async join(joinCode, name = "") {
+      const code = String(joinCode || "").trim();
+      name = String(name || "").trim().slice(0, 20);
+      let { data, error } = await sb.rpc("join_room", { code, name });
+      if (error && /join_room|function/i.test(error.message || "")) ({ data, error } = await sb.rpc("join_room", { code }));  // 예전 DB
       if (error || !data) return false;
       api.isMember = true;
+      if (name) api.myName = name;
       await start();
+      return true;
+    },
+
+    /** 이미 멤버인 사람이 이름 넣기·바꾸기 */
+    async setName(name) {
+      name = String(name || "").trim().slice(0, 20);
+      if (!name) return false;
+      const { data, error } = await sb.rpc("set_name", { name });
+      if (error || !data) return false;
+      api.myName = name;
       return true;
     },
 
@@ -105,7 +124,7 @@ export async function connectChat({ url, anonKey, onMessage, onStatus = () => {}
     async close() { if (channel) await sb.removeChannel(channel); },
   };
 
-  if (api.isMember) await start();
+  if (api.isMember) await start();  // 이름이 없어도 읽기는 된다 (쓰기는 서버가 name_required 로 막음)
   else onStatus("need_code");
   return api;
 }

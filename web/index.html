@@ -98,6 +98,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 input[type=range] { width: 100%; accent-color: var(--lamp); }
 .ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .bubble, .bubble.out { transition: opacity .2s; } }
+.linkbtn { border: 0; background: none; padding: 0 0 0 6px; color: var(--lamp); font-size: 12px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
 .geo { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); cursor: pointer; }
 .geo input { accent-color: var(--lamp); }
 .bubble.verified .who { color: #2b6b4a; font-weight: 600; }
@@ -146,10 +148,15 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
       </div>
 
       <div class="card">
-        <h2>내 역에서 한마디</h2>
+        <h2>내 역에서 한마디 <button type="button" class="linkbtn" id="meName" hidden></button></h2>
         <form class="join" id="joinForm" hidden>
+          <input id="joinName" maxlength="20" autocomplete="name" placeholder="이름 (실명)" aria-label="이름">
           <input id="joinCode" autocomplete="off" placeholder="입장 코드" aria-label="입장 코드">
           <button type="submit">입장</button>
+        </form>
+        <form class="join" id="nameForm" hidden>
+          <input id="nameInput" maxlength="20" autocomplete="name" placeholder="이름 (실명)" aria-label="이름">
+          <button type="submit">저장</button>
         </form>
         <div class="chips">
           <button type="button" data-preset="달리는 중">달리는 중</button>

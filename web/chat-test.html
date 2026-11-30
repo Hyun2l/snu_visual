@@ -33,7 +33,7 @@
 
   <div class="card" id="joinCard" hidden>
     <div>입장 코드를 넣어 주세요. (리드에게 받기)</div>
-    <form class="row" id="joinForm"><input id="code" autocomplete="off" aria-label="입장 코드"><button>입장</button></form>
+    <form class="row" id="joinForm"><input id="name" maxlength="20" placeholder="이름 (실명)" aria-label="이름"><input id="code" autocomplete="off" placeholder="입장 코드" aria-label="입장 코드"><button>입장</button></form>
   </div>
 
   <div class="card" id="sendCard" hidden>
@@ -60,14 +60,14 @@ catch { say("web/config.js 가 없어요. config.example.js 를 복사해서 값
 if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) { say("config.js 에 URL과 anon 키를 채워 주세요.", "bad"); throw new Error("empty config"); }
 
 const STATUS = { connecting: ["연결 중…", ""], need_code: ["입장 코드가 필요해요.", ""], live: ["실시간 연결됨", "live"], offline: ["연결이 끊겼어요. 새로고침해 주세요.", "bad"] };
-const REASON = { rate_limited: "3초에 한 번만 띄울 수 있어요.", invalid: "60자 안으로 써 주세요.", not_member: "입장 코드를 먼저 넣어 주세요.", empty: "내용이 비었어요.", error: "보내지 못했어요." };
+const REASON = { need_name: "이름이 없어요. 새로고침 후 이름과 코드를 다시 넣어 주세요.", rate_limited: "3초에 한 번만 띄울 수 있어요.", invalid: "60자 안으로 써 주세요.", not_member: "입장 코드를 먼저 넣어 주세요.", empty: "내용이 비었어요.", error: "보내지 못했어요." };
 
 let chat;
 const show = (m, { replay }) => {
   const li = document.createElement("li");
   if (chat && m.uid === chat.uid) li.className = "me";
   const who = document.createElement("div"); who.className = "who";
-  who.textContent = `${m.station} · ${chat && m.uid === chat.uid ? "나" : nick(m.uid)} · ${new Date(m.at).toLocaleTimeString("ko-KR")}${replay ? " · 지난 한마디" : ""}`;
+  who.textContent = `${m.station} · ${chat && m.uid === chat.uid ? "나" : (m.name || nick(m.uid))} · ${new Date(m.at).toLocaleTimeString("ko-KR")}${replay ? " · 지난 한마디" : ""}`;
   const tx = document.createElement("div"); tx.textContent = m.text;
   li.append(who, tx); $("log").prepend(li);
 };
@@ -83,7 +83,8 @@ if (chat.isMember) ready(); else $("joinCard").hidden = false;
 
 $("joinForm").onsubmit = async e => {
   e.preventDefault();
-  if (await chat.join($("code").value)) ready(); else say("코드가 맞지 않아요.", "bad");
+  if (!$("name").value.trim()) return say("이름을 적어 주세요.", "bad");
+  if (await chat.join($("code").value, $("name").value)) ready(); else say("코드가 맞지 않아요.", "bad");
 };
 $("sendForm").onsubmit = async e => {
   e.preventDefault();
