@@ -2,6 +2,9 @@
 
 이슈 #3 · 먼저 읽기: [00-start](00-start.md), [데이터 계약](../data-contract.md)의 `stations.json`, `lines.json`, `ridership.json`
 
+
+> **2026-11-30 업데이트**: `collect_stations.py`(역·노선 순서), `collect_ridership.py`(승하차)는 리드가 먼저 만들어 sample 키로 시험해 뒀다. 이제 할 일은 **개인 키로 전체를 돌리고, 못 맞춘 이름과 지선 경고를 `name_fix.json` 으로 0개 만들고, 노선 순서가 지도에서 맞는지 확인**하는 것이다.
+
 ## 한 줄로
 **역 이름표(좌표)**, **노선별 역 순서**, **시간대별 타는 사람 수**를 만든다. 다른 데이터가 전부 여기에 맞춰 붙는다.
 

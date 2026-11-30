@@ -69,3 +69,41 @@ def to_min(hms):
     if h < 4:  # 일부 응답이 '00:46:30' 식으로 오면 다음날로 본다
         h += 24
     return h * 60 + m + s / 60
+
+
+# ── 범위·이름 규칙 (모든 수집 스크립트가 같이 씀) ──────────────
+import re as _re
+
+LINE_COLORS = {"1": "#0052A4", "2": "#00A84D", "3": "#EF7C1C", "4": "#00A5DE",
+               "5": "#996CAC", "6": "#CD7C2F", "7": "#747F00", "8": "#E6186C"}
+SCOPE_LINES = set(LINE_COLORS)
+
+
+def norm_name(s):
+    """역 이름 정규화: 괄호 부분과 앞뒤 공백 제거. '군자(능동)' → '군자'."""
+    return _re.sub(r"\(.*?\)", "", str(s)).strip()
+
+
+def line_id(s):
+    """'02호선' / '2호선' → '2'. 호선이 아니면 None."""
+    m = _re.match(r"^0*(\d)호선$", str(s).strip())
+    return m.group(1) if m else None
+
+
+def in_scope(code, line):
+    """서울교통공사 운영 1~8호선만. 역코드가 0xxx(1~4호선) 또는 2xxx(5~8호선).
+    코레일 구간(1xxx), 9호선(4xxx)은 뺀다. 실데이터로 한 번 더 확인할 것."""
+    return line in SCOPE_LINES and str(code)[:1] in ("0", "2")
+
+
+def out_dir(default="data/out"):
+    """sample 키면 data/sample_out (커밋 안 됨)에 쓴다. 진짜 결과와 섞이지 않게."""
+    d = ROOT / ("data/sample_out" if KEY == "sample" else default)
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def save_json(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("저장:", path.relative_to(ROOT))

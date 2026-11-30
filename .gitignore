@@ -15,3 +15,9 @@ __pycache__/
 # 기타
 .DS_Store
 node_modules/
+
+# sample 키로 돌린 결과 (5건짜리)
+data/sample_out/
+
+# 개인 도구 설정
+.claude/

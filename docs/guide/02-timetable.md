@@ -2,6 +2,9 @@
 
 이슈 #2 · 먼저 읽기: [00-start](00-start.md), [데이터 계약](../data-contract.md)의 `last_trains.json`
 
+
+> **2026-11-30 업데이트**: `pipeline/collect_timetable.py` 는 리드가 먼저 만들어 sample 키로 시험해 뒀다. 이제 할 일은 **개인 키로 전체를 돌리고, 결과를 검증하고, 코드를 이해해서 설명할 수 있게 되는 것**이다. 아래 '할 일'의 2번은 "만들기" 대신 "읽고 돌리고 고치기"로 보면 된다. AI에게는 `#file:pipeline/collect_timetable.py` 를 붙이고 "이 코드를 줄마다 설명해 줘"부터 시작.
+
 ## 한 줄로
 서울시 API에서 **모든 역의 막차 시각**을 받아 `data/out/last_trains.json` 하나로 만든다.
 

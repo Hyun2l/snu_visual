@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>막차 대합실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* 배치: 전광판 시계 → 지도(한마디가 역 위에 떴다가 열차가 되어 떠남) + 내 역·한마디 → 시간 레일(열린 역 곡선). 심야 단일 테마. */
+:root {
+  --night: #0c1220;
+  --platform: #141c2e;
+  --rail: #26314a;
+  --ink: #e8ecf4;
+  --dim: #8792aa;
+  --lamp: #f3b84b;
+  --alarm: #ff6b5e;
+  --ok: #5fd39a;
+  --bubble: #eef1f7;
+  --bubble-ink: #141c2e;
+  --display: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--night); color: var(--ink); font-family: var(--display); font-size: 15px; line-height: 1.5; margin: 0; }
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 28px;
+  display: grid; gap: 14px;
+}
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+.clock { display: flex; align-items: center; gap: 12px; }
+.time { font-family: var(--mono); font-size: 34px; font-weight: 600; color: var(--lamp); font-variant-numeric: tabular-nums; line-height: 1; }
+.pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--lamp); color: var(--lamp); white-space: nowrap; }
+.pill.live { border-color: var(--ok); color: var(--ok); }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } }
+
+.mapbox { position: relative; background: var(--platform); border-radius: 14px; overflow: hidden; min-width: 0; }
+canvas#map { display: block; width: 100%; height: 620px; cursor: pointer; }
+@media (max-width: 860px) { canvas#map { height: 460px; } }
+.maptop { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--dim); pointer-events: none; }
+.maptop button { pointer-events: auto; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+.mapnote { position: absolute; left: 12px; bottom: 10px; right: 12px; font-size: 12px; color: var(--dim); pointer-events: none; }
+.bubbles { position: absolute; inset: 0; pointer-events: none; }
+
+/* 말풍선 */
+.bubble { position: absolute; max-width: 220px; background: var(--bubble); color: var(--bubble-ink); border-radius: 12px; padding: 7px 11px 8px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.45); transform-origin: 50% 100%;
+  transform: translate(-50%, calc(-100% - 16px)) scale(.6); opacity: 0;
+  transition: transform .28s cubic-bezier(.2,1.4,.4,1), opacity .2s; }
+.bubble::after { content: ""; position: absolute; left: var(--tail, 50%); bottom: -6px; width: 12px; height: 12px; background: var(--bubble); transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+.bubble.below { transform-origin: 50% 0%; transform: translate(-50%, 16px) scale(.6); }
+.bubble.below::after { bottom: auto; top: -6px; }
+.bubble.in { transform: translate(-50%, calc(-100% - 16px)) scale(1); opacity: 1; }
+.bubble.below.in { transform: translate(-50%, 16px) scale(1); }
+.bubble.out { transform: translate(-50%, calc(-100% - 4px)) scale(.15); opacity: 0; transition: transform .5s cubic-bezier(.6,0,.9,.4), opacity .5s; }
+.bubble.below.out { transform: translate(-50%, 4px) scale(.15); }
+.bubble .who { font-size: 11px; color: #5b6680; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bubble .who i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.bubble .txt { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.bubble.me { box-shadow: 0 0 0 2px var(--lamp), 0 6px 24px rgba(0,0,0,.45); }
+.bubble.sample .who::after { content: "· 예시"; }
+
+aside { display: grid; gap: 14px; min-width: 0; }
+.card { background: var(--platform); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { font-size: 13px; margin: 0; color: var(--dim); font-weight: 500; }
+.row { display: flex; align-items: center; gap: 10px; }
+select { font: inherit; background: var(--night); color: var(--ink); border: 1px solid var(--rail); border-radius: 8px; padding: 6px 8px; flex: 1; min-width: 0; }
+.lastt { font-family: var(--mono); color: var(--dim); font-size: 13px; white-space: nowrap; }
+.count { font-family: var(--mono); font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.count.warn { color: var(--alarm); }
+.ticket { height: 10px; border-radius: 5px; background: var(--night); position: relative; overflow: hidden; }
+.ticket i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--lamp), #ffd88a); border-radius: 5px; }
+.ambient { color: var(--dim); font-size: 13px; }
+.ambient b { color: var(--ink); font-weight: 500; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { font-size: 13px; padding: 4px 10px; border-radius: 999px; }
+form.send { display: flex; gap: 6px; }
+form.send input { font: inherit; flex: 1; min-width: 0; background: var(--night); color: var(--ink); border: 1px solid var(--rail); border-radius: 8px; padding: 7px 10px; }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--rail); background: var(--night); color: var(--ink); padding: 7px 12px; }
+button:hover:not(:disabled) { border-color: var(--lamp); }
+button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+.team { font-size: 12px; font-weight: 500; color: var(--bubble-ink); background: var(--lamp); border-radius: 6px; padding: 2px 7px; margin-left: 8px; vertical-align: 3px; }
+.nbus { position: absolute; transform: translate(-50%, 0); background: #ffcf5c; color: var(--bubble-ink); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.45); display: none; }
+.nbus small { font-weight: 500; color: #5b4a1e; }
+.status { font-size: 12px; color: var(--dim); min-height: 1em; }
+
+.railbar { background: var(--platform); border-radius: 14px; padding: 10px 14px; display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; align-items: center; }
+input[type=range] { width: 100%; accent-color: var(--lamp); }
+.ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .bubble, .bubble.out { transition: opacity .2s; } }
+.dirs { font-size: 12px; color: var(--dim); font-family: var(--mono); overflow-wrap: anywhere; }
+.est { font-size: 11px; color: var(--dim); }
+.curvebox { position: relative; }
+canvas#curve { display: block; width: 100%; height: 34px; }
+.opennow { position: absolute; right: 0; top: -2px; font-size: 11px; color: var(--dim); font-family: var(--mono); }
+.loaderr { background: var(--alarm); color: var(--bubble-ink); padding: 10px 14px; border-radius: 10px; }
+form.join { display: flex; gap: 6px; }
+form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night); color: var(--ink); border: 1px solid var(--rail); border-radius: 8px; padding: 7px 10px; }
+@media (max-width: 520px) { canvas#map { height: 380px; } .bubble { max-width: 150px; padding: 5px 9px 6px; } .bubble .txt { font-size: 13px; } .bubble .who { font-size: 10px; } .maptop span { display: none; } .maptop { justify-content: flex-end; } .time { font-size: 26px; } h1 { font-size: 18px; } .railbar { grid-template-columns: auto minmax(0,1fr); } #nowBtn { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>막차 대합실<span class="team">ABS 14기</span></h1>
+    <div class="clock">
+      <span id="dataPill" class="pill" hidden title="data/out 이 비어 있어서 가짜 데이터로 보여 주는 중">예시 데이터</span>
+      <span id="modePill" class="pill">데모 시계</span>
+      <span class="time" id="clock">23:40</span>
+    </div>
+  </header>
+  <div class="loaderr" id="loadError" hidden></div>
+
+  <div class="main">
+    <div class="mapbox" id="mapbox">
+      <canvas id="map" role="img" aria-label="서울 지하철 막차 지도. 시간이 지나면 막차가 끝난 구간이 꺼지고, 한마디가 역 위에 떴다가 열차가 되어 떠납니다."></canvas>
+      <div class="bubbles" id="bubbles" aria-live="polite"></div>
+      <div class="bubbles"><div class="nbus" id="nbusTag"></div></div>
+      <div class="maptop"><span id="passed">한마디는 역 위에 떴다가 열차가 되어 떠나요</span><button type="button" id="sampleBtn">예시 한마디 띄우기</button></div>
+      <div class="mapnote">점 = 평소 이 시각 그 역에서 타는 사람(월평균 추정) · 꺼진 선 = 그 구간 막차 지남 · 버스 = 막차 뒤 심야버스</div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <div class="row">
+          <select id="pick" aria-label="내 역"></select>
+          <span class="lastt" id="lastT">막차 --:--</span>
+        </div>
+        <div class="dirs" id="dirs"></div>
+        <div class="count" id="countdown">--:--</div>
+        <div class="ticket" aria-hidden="true"><i id="burn"></i></div>
+        <div class="ambient" id="ambient"></div>
+      </div>
+
+      <div class="card">
+        <h2>내 역에서 한마디</h2>
+        <form class="join" id="joinForm" hidden>
+          <input id="joinCode" autocomplete="off" placeholder="입장 코드" aria-label="입장 코드">
+          <button type="submit">입장</button>
+        </form>
+        <div class="chips">
+          <button type="button" data-preset="달리는 중">달리는 중</button>
+          <button type="button" data-preset="탔어요">탔어요</button>
+          <button type="button" data-preset="놓쳤어요">놓쳤어요</button>
+        </div>
+        <form class="send" id="sendForm">
+          <input id="msgInput" maxlength="60" autocomplete="off" placeholder="지도에 띄울 한마디" aria-label="한마디">
+          <button type="submit" id="sendBtn">띄우기</button>
+        </form>
+        <div class="status" id="chatStatus">연결 준비 중…</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="railbar">
+    <button id="play" type="button">▶ 재생</button>
+    <div>
+      <div class="curvebox"><span class="opennow" id="openNow"></span><canvas id="curve" aria-label="시각별 막차가 남은 역 수"></canvas></div>
+      <input id="slider" type="range" min="1350" max="1530" step="1" value="1420" aria-label="지도 시각">
+      <div class="ticks"><span>22:30</span><span>23:30</span><span>00:30</span><span>01:30</span></div>
+    </div>
+    <button type="button" id="nowBtn">지금</button>
+  </div>
+</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+// 시작점: 데이터 읽기 → 지도·패널 준비 → 채팅 연결(설정돼 있으면) → 매 프레임 그리기
+import { S, $ } from "./util.js";
+import { loadData, lineOf } from "./data.js";
+import { initMap, layout, drawMap, stationAt } from "./map.js";
+import { enqueue, tickBubbles } from "./bubbles.js";
+import { initPanel, panel, tickPlay } from "./panel.js";
+
+const status = msg => { $("chatStatus").textContent = msg; };
+
+try {
+  S.D = await loadData();
+} catch (e) {
+  $("loadError").hidden = false; $("loadError").textContent = e.message; throw e;
+}
+$("dataPill").hidden = !S.D.isSample;
+initMap($("map"));
+initPanel();
+layout(); panel(); drawMap(0);
+
+$("map").addEventListener("click", e => {
+  const r = e.currentTarget.getBoundingClientRect(), n = stationAt(e.clientX - r.left, e.clientY - r.top);
+  if (n) { S.selected = n; $("pick").value = n; panel(); }
+});
+window.addEventListener("resize", () => { layout(); panel(); drawMap(0); });
+
+// ── 예시 한마디 (이 화면에만, 저장 안 됨) ──
+const SAMPLES = [["홍대입구", "탔어요"], ["강남", "2호선 사람 미어터짐"], ["건대입구", "놓쳤어요"], ["신림", "달리는 중"], ["잠실", "막차 3분 남았다 뛰어"], ["종각", "택시 잡는 중…"], ["사당", "4호선으로 갈아탐"], ["신촌", "탔어요"]];
+let sampleN = 0;
+$("sampleBtn").onclick = () => {
+  for (let i = 0; i < 4; i++) {
+    const [s, tx] = SAMPLES[(sampleN++) % SAMPLES.length];
+    if (S.D.ST[s]) enqueue({ id: "sample-" + sampleN, station: s, text: tx, uid: "sample" + sampleN, sample: true });
+  }
+};
+
+// ── 채팅: web/config.js 에 Supabase 주소가 있으면 연결, 없으면 예시만 ──
+const setWritable = on => { $("msgInput").disabled = !on; $("sendBtn").disabled = !on; document.querySelectorAll("[data-preset]").forEach(b => (b.disabled = !on)); };
+setWritable(false);
+
+async function startChat() {
+  let cfg;
+  try { cfg = await import("./config.js"); } catch { cfg = {}; }
+  if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) { status("채팅 설정 전이라 예시 한마디만 보여요."); return; }
+  const { connectChat } = await import("./chat.js");
+  const TEXT = { connecting: "연결 중…", need_code: "입장 코드를 넣어 주세요.", live: "ABS 14기끼리만 보는 대합실이에요.", offline: "연결이 끊겼어요. 새로고침해 주세요." };
+  const REASON = { rate_limited: "천천히요. 3초에 한 번 띄울 수 있어요.", invalid: "60자 안으로 써 주세요.", not_member: "입장 코드를 먼저 넣어 주세요.", empty: "", error: "띄우지 못했어요. 잠시 뒤 다시 시도해 주세요." };
+  let chat;
+  try {
+    chat = await connectChat({
+      url: cfg.SUPABASE_URL, anonKey: cfg.SUPABASE_ANON_KEY,
+      onMessage: (m, { replay }) => enqueue(Object.assign(m, { replay })),
+      onStatus: s => status(TEXT[s] || ""),
+    });
+  } catch { status("채팅에 연결하지 못했어요. 예시 한마디만 보여요."); return; }
+  S.myId = chat.uid;
+  const ready = () => { $("joinForm").hidden = true; setWritable(true); };
+  if (chat.isMember) ready(); else $("joinForm").hidden = false;
+  $("joinForm").onsubmit = async e => { e.preventDefault(); if (await chat.join($("joinCode").value)) { ready(); status(TEXT.live); } else status("코드가 맞지 않아요."); };
+  const send = async (text, kind) => {
+    const r = await chat.send({ text, kind, station: S.selected, line: lineOf(S.D, S.selected) });
+    if (r.ok) { if (kind === "text") $("msgInput").value = ""; } else status(REASON[r.reason] || REASON.error);
+  };
+  $("sendForm").onsubmit = e => { e.preventDefault(); send($("msgInput").value, "text"); };
+  document.querySelectorAll("[data-preset]").forEach(b => (b.onclick = () => send(b.dataset.preset, "preset")));
+}
+startChat();
+
+// ── 매 프레임 ──
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let prev = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
+  if (tickPlay(dt)) { acc += dt; if (acc > 0.2) { acc = 0; panel(); } }
+  tickBubbles(now);
+  drawMap(reduce ? 0 : now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setTimeout(() => $("sampleBtn").click(), 700); // 처음 열면 모양이 바로 보이게

@@ -2,6 +2,9 @@
 
 이슈 #5 · 먼저 읽기: [00-start](00-start.md), [데이터 계약](../data-contract.md), 프로토타입 [`makcha-demo/index.html`](../../makcha-demo/index.html)
 
+
+> **2026-11-30 업데이트**: 모듈 나누기와 JSON 읽기(아래 할 일 1~3)는 리드가 먼저 해 뒀다: `web/index.html`, `main.js`, `data.js`, `map.js`, `bubbles.js`, `panel.js`. 이제 할 일은 **코드를 읽고 이해하기 → 실데이터가 들어오면 화면 점검(겹치는 이름, 색, 휴대폰) → 발표용 다듬기**다. AI에게 `#file:web/data.js` 를 붙이고 "segments 함수가 무엇을 하는지 설명해 줘"부터.
+
 ## 한 줄로
 프로토타입 한 장짜리 화면을 **파일 몇 개로 나누고**, 가짜 숫자 대신 **JSON 데이터를 읽게** 바꾼다.
 

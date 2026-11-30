@@ -8,8 +8,8 @@ SNU ABS 14기 데이터 시각화 팀프로젝트 레포지토리입니다.
 내 역을 고르면 막차까지 남은 시간이 줄어들고, 익명으로 한마디를 남기면 지도 위에 잠깐 떴다가 열차가 되어 노선을 따라 떠난다.
 막차가 끊기면 그 역 옆에 심야버스가 나타난다.
 
-> **지금 단계: 프로토타입 + 데이터 확인 끝, 역할별 개발 시작 전.**
-> 아래 화면은 프로토타입이고 역 일부, 근사 좌표, 막차·승객·버스 숫자 **전부 가짜**다.
+> **지금 단계: 실제 화면(`web/`)과 수집 코드(`pipeline/`)까지 완성, 실데이터 수집만 남음 (개인 API 키 필요).**
+> 지금 화면은 `data/out/` 이 비어 있어서 가짜 데이터(`data/fixtures/`)로 보인다. 실데이터가 들어오면 자동으로 바뀐다.
 
 ## 팀원이라면 여기부터
 
@@ -42,9 +42,12 @@ SNU ABS 14기 데이터 시각화 팀프로젝트 레포지토리입니다.
 | 데이터 계약 + 가짜 데이터 (화면 먼저 만들 수 있게) | ✅ 완료 | [데이터 계약](docs/data-contract.md), `data/fixtures/` |
 | 채팅 시작 코드 (Supabase, 익명 + 입장 코드) | ✅ 코드 완료, ⚠️ 실제 Supabase에서 미검증 | `supabase/`, `web/chat.js` |
 | 역할 분담, 브랜치 6개, 이슈 6개, 역할별 가이드 | ✅ 완료 | `docs/guide/` |
-| 실데이터 수집 (막차, 역, 노선 순서, 승하차, 심야버스) | ⏳ 2·3·4번 | `pipeline/`, `data/out/` |
-| 화면 모듈화 + JSON 읽기 | ⏳ 5번 | `web/` |
-| 채팅 연결 + 배포 주소 | ⏳ 6번 | `web/`, GitHub Pages |
+| 수집·검증 스크립트 (역·노선 순서, 승하차, 막차, 심야버스, 계약 검사) | ✅ 코드 완료, sample 키로 시험 | `pipeline/collect_*.py`, `build_nbus.py`, `validate_out.py` |
+| 실제 화면: 모듈 분리, JSON 읽기, 구간별 막차, 열린 역 곡선, 휴대폰 | ✅ 완료 (가짜 데이터로 확인) | `web/` |
+| 채팅을 실제 화면에 연결 (설정 없으면 예시 모드) | ✅ 코드 완료, ⚠️ Supabase 미설정 | `web/main.js`, `web/chat.js` |
+| **실데이터 수집** | ⏳ 개인 API 키로 실행만 하면 됨 (2·3번) | `data/out/` |
+| 심야버스 정류장 조사 | ⏳ 4번 | `data/manual/nbus.csv` |
+| Supabase 설정, 배포 주소 | ⏳ 6번 | `supabase/`, GitHub Pages |
 
 ## 왜 만드나
 
@@ -73,9 +76,17 @@ open makcha-demo/index.html
 cp .env.example .env
 python3 pipeline/check_sources.py
 
-# web/ 화면과 채팅 테스트 (모듈이라 로컬 서버 필요)
+# 실제 화면 (모듈이라 로컬 서버 필요)
 python3 -m http.server 8000
-# 브라우저: http://localhost:8000/web/chat-test.html
+# 브라우저: http://localhost:8000/web/            ← 지도
+#          http://localhost:8000/web/?data=fixtures  ← 가짜 데이터 강제
+#          http://localhost:8000/web/chat-test.html  ← 채팅만 시험
+
+# 실데이터 만들기 (.env 에 SEOUL_API_KEY 필요)
+python3 pipeline/collect_stations.py
+python3 pipeline/collect_ridership.py
+python3 pipeline/collect_timetable.py
+python3 pipeline/validate_out.py
 ```
 
 ## 데이터
@@ -90,7 +101,8 @@ python3 -m http.server 8000
 | 버스 정류장 좌표 | `busStopLocationXyInfo` | 심야버스 위치 | ✅ |
 | N버스 노선별 정류장 | 서울 버스 노선정보 API (OA-1095) 또는 직접 조사 | 심야버스 안내 | ⚠️ 출처 미확정 |
 
-확인하면서 알게 된 것 (2026-11-17):
+확인하면서 알게 된 것:
+- **역의 막차 하나로는 틀린다.** 영등포구청 5호선은 00:39 열차가 있지만 애오개행(회차)이다. 상일동 방면은 00:01이 마지막. 그래서 지도는 **구간마다** 그 구간을 지나는 가장 늦은 열차로 꺼진다 (`web/data.js` 의 `segments`)
 - 막차는 **행선지마다 다르다** (강남 내선: 신도림행 24:00, 서울대입구행 24:46). 화면에 보일 "대표 막차" 규칙이 필요하다
 - 승하차 값은 **월 합계**다. 하루 평균은 일수로 나눈다
 - 역 좌표와 시간표의 역 코드는 같은 체계다 (서울역 1호선 = `0150`). 이름 대신 코드로 붙일 수 있다
@@ -99,10 +111,11 @@ python3 -m http.server 8000
 ## 할 일
 
 **1단계 (MVP)**: 실제 역 좌표 + 실제 막차 + 시간 슬라이더 + 배포 주소
-- [ ] 막차 수집 (#2)
-- [ ] 역·노선 순서·승하차 (#3)
-- [ ] 대표 막차 규칙과 20곳 대조 (#1)
-- [ ] 화면 모듈화, JSON 읽기 (#5)
+- [ ] 개인 키로 수집 실행: 역·노선 순서·승하차 (#3), 막차 (#2)
+- [ ] `validate_out.py` 통과, 못 맞춘 이름·지선 경고 0개 (#3)
+- [x] 구간별 막차 규칙 (`web/data.js`)
+- [ ] 막차 20곳 카카오맵 대조 (#1)
+- [x] 화면 모듈화, JSON 읽기, 휴대폰 폭 (#5)
 - [ ] GitHub Pages 배포 (#6)
 
 **2단계**: 승객 점(실데이터), 채팅 연결, 심야버스 정적 안내 (#3, #4, #6)
@@ -122,14 +135,26 @@ python3 -m http.server 8000
 ```
 makcha-demo/        프로토타입 한 장 (화면 시안, 데이터는 가짜)
 pipeline/           Python 수집·정제 (표준 라이브러리만)
-  seoul_api.py        서울 열린데이터광장 호출 공통 코드 (call, fetch_all, to_min)
+  seoul_api.py        서울 열린데이터광장 호출 공통 코드, 범위·이름 규칙
   check_sources.py    데이터 소스가 기대한 모양인지 확인
+  collect_stations.py 역 좌표·코드 → stations.json, lines.json
+  collect_ridership.py 승하차 → ridership.json
+  collect_timetable.py 막차 → last_trains.json
+  build_nbus.py       data/manual/nbus.csv → nbus.json
+  validate_out.py     결과가 계약을 지키는지 검사
 data/
   fixtures/         가짜 데이터 (계약과 같은 모양, 화면 개발용)
   out/              실제 결과 JSON (커밋함)
   manual/           손으로 모은 데이터 (예: 심야버스)
   raw/              API 원본 (커밋 안 함)
-web/                실제 화면 (5번이 프로토타입을 나눠서 옮길 곳)
+web/                실제 화면 (로컬 서버로 열기)
+  index.html          화면 뼈대·스타일
+  main.js             시작점: 데이터 → 지도 → 채팅 → 매 프레임
+  data.js             JSON 읽기, 구간별 막차 계산, 버스·열린 역 계산
+  map.js              노선·역·승객 점·심야버스 그리기
+  bubbles.js          한마디 말풍선 → 열차
+  panel.js            내 역 카드, 시간 레일, 열린 역 곡선
+  chat-utils.js       채팅 순수 함수 (금칙어, 속도 조절, 닉네임)
   chat.js             채팅 연결 (Supabase)
   chat-test.html      채팅만 시험하는 페이지
   config.example.js   Supabase 주소·anon 키 자리

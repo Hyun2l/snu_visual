@@ -2,6 +2,9 @@
 
 이슈 #4 · 먼저 읽기: [00-start](00-start.md), [데이터 계약](../data-contract.md)의 `nbus.json`
 
+
+> **2026-11-30 업데이트**: `pipeline/build_nbus.py` 와 입력 양식 `data/manual/nbus.csv`(설명: `data/manual/README.md`)는 만들어 뒀다. 할 일은 **출처 확정과 csv 채우기**다. 추측해서 적지 말고 지도 앱에서 확인한 것만.
+
 ## 한 줄로
 막차가 끊긴 역 근처에 **어떤 N버스가 서는지** 데이터를 만든다. 지도에서 귀여운 버스 아이콘으로 나온다.
 
