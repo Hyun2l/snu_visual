@@ -69,6 +69,7 @@ const chat = await connectChat({
 - **실제로 돌려 본 결과 (2026-11-30)**: 권한 규칙 10개 전부 통과 (틀린 코드 거부, 비멤버 읽기·쓰기 차단, 3초·60자 제한, 일반 멤버 삭제 불가), 실시간 수신 확인, 30명 동시 전송은 40초 안에 지도에서 다 지나감.
 - **키는 `Publishable key`(`sb_publishable_…`) 또는 legacy `anon` 키만.** `sb_secret_…`/`service_role` 은 모든 규칙을 무시하는 키라 `chat.js` 가 연결을 거부한다.
 - **익명 로그인 횟수 제한**: Supabase 기본값은 IP 하나당 시간당 약 30번이다. 강의실처럼 **30명이 같은 와이파이(같은 IP)** 로 처음 접속하면 일부가 막힌다 (테스트에서 30명 중 5명 401). 발표 전에 **Authentication → Rate Limits → anonymous sign-ins** 값을 넉넉히(예: 200) 올려 둔다. 한 번 들어온 사람은 브라우저에 로그인이 남아서 다시 세지 않는다.
+- 서버 규칙 자동 테스트 (14개): `JOIN_CODE=입장코드 node supabase/tests/chat_rules_test.mjs web/config.js` — 2026-11-30 실제 프로젝트에서 모두 통과 (이름 위조 불가, 이름 없으면 쓰기 차단, 📍 저장 포함)
 - 테스트 한마디 지우기 (SQL Editor): `delete from public.messages where text like '%테스트%';`
 
 - **무료 프로젝트는 일주일 동안 안 쓰면 멈춘다.** 발표 전날 대시보드에서 살아 있는지 확인하고, 멈췄으면 Restore.
