@@ -14,7 +14,7 @@ export { MAX_LEN, REPLAY_MS, REPLAY_MAX, STALE_MS, clean, pacing, nick } from ".
 // DB 행 → 화면에서 쓰는 모양
 const toMsg = r => ({
   id: r.id, uid: r.uid, station: r.station, line: r.line,
-  kind: r.kind, text: r.text, at: Date.parse(r.created_at),
+  kind: r.kind, text: r.text, at: Date.parse(r.created_at), verified: !!r.verified,
 });
 
 // 에러 → 짧은 코드 (화면 문구는 쓰는 쪽에서)
@@ -93,10 +93,12 @@ export async function connectChat({ url, anonKey, onMessage, onStatus = () => {}
     },
 
     /** 한마디 보내기. 실패하면 { ok:false, reason } */
-    async send({ text, kind = "text", station, line = null }) {
+    async send({ text, kind = "text", station, line = null, verified = false }) {
       text = clean(text);
       if (!text) return { ok: false, reason: "empty" };
-      const { error } = await sb.from("messages").insert({ text, kind, station, line });
+      let { error } = await sb.from("messages").insert({ text, kind, station, line, verified });
+      // DB에 verified 칸이 아직 없으면(schema.sql 새 줄을 안 돌렸으면) 배지 없이 다시 보낸다
+      if (error && /verified/.test(error.message || "")) ({ error } = await sb.from("messages").insert({ text, kind, station, line }));
       return error ? { ok: false, reason: code(error) } : { ok: true };
     },
 

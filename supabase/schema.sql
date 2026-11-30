@@ -65,6 +65,8 @@ create table if not exists public.messages (
   created_at timestamptz not null default now()
 );
 create index if not exists messages_created_at on public.messages (created_at desc);
+-- 📍 현장 인증: 보낼 때 고른 역에서 300m 안이었는지 (브라우저가 계산, 좌표는 저장 안 함)
+alter table public.messages add column if not exists verified boolean not null default false;
 alter table public.messages enable row level security;
 
 drop policy if exists "members read" on public.messages;

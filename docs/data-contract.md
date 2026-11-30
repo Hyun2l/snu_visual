@@ -62,11 +62,11 @@
 
 ## 채팅 (Supabase) — 담당: 채팅·배포
 
-- 표: `messages(id, uid, station, line, kind, text, created_at)`, `members(uid, is_admin)`, `settings(key, value)`
+- 표: `messages(id, uid, station, line, kind, text, verified, created_at)` — `verified` = 📍 현장 인증 (역 300m 안에서 보냄, 좌표는 저장 안 함), `members(uid, is_admin)`, `settings(key, value)`
 - 전체 정의와 권한 규칙은 [`supabase/schema.sql`](../supabase/schema.sql), 설정 순서는 [`supabase/README.md`](../supabase/README.md)
 - 웹 쪽 연결은 [`web/chat.js`](../web/chat.js) 의 `connectChat()`. 화면이 받는 메시지 모양:
   ```js
-  { id, uid, station: "강남", line: "2", kind: "text" | "preset", text: "탔어요", at: 1763380000000 }
+  { id, uid, station: "강남", line: "2", kind: "text" | "preset", text: "탔어요", at: 1763380000000, verified: false }
   ```
 - 입장은 익명 로그인 + 입장 코드. 이메일은 받지 않는다.
 - 프론트에는 anon 키만 넣는다. service_role 키는 절대 커밋하지 않는다.

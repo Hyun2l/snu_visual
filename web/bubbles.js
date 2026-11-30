@@ -47,10 +47,10 @@ function start(m, now, show) {
   const line = D.LINE[m.line] && !D.LINE[m.line].excluded ? m.line : lineOf(D, m.station);
   const color = (D.LINE[line] || D.LINES[0]).color;
   const mine = m.uid && m.uid === S.myId;
-  el.className = "bubble" + (mine ? " me" : "") + (m.sample ? " sample" : "");
+  el.className = "bubble" + (mine ? " me" : "") + (m.sample ? " sample" : "") + (m.verified ? " verified" : "");
   const who = document.createElement("div"); who.className = "who";
   const dot = document.createElement("i"); dot.style.background = color;
-  who.append(dot, document.createTextNode(`${m.station} · ${mine ? "나" : nick(m.uid)}`));
+  who.append(dot, document.createTextNode(`${m.verified ? "📍 " : ""}${m.station} · ${mine ? "나" : nick(m.uid)}`));
   const tx = document.createElement("div"); tx.className = "txt"; tx.textContent = m.text;
   el.append(who, tx); $("bubbles").appendChild(el);
   const a = { m, el, station: m.station, line: D.LINE[line] ? line : null, t0: now, show, phase: "show", path: null, len: 0 };

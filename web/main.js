@@ -4,6 +4,7 @@ import { loadData, lineOf } from "./data.js";
 import { initMap, layout, drawMap, stationAt } from "./map.js";
 import { enqueue, tickBubbles } from "./bubbles.js";
 import { initPanel, panel, tickPlay } from "./panel.js";
+import { checkNear, geoAvailable, RADIUS_M } from "./geo.js";
 
 const status = msg => { $("chatStatus").textContent = msg; };
 
@@ -34,6 +35,23 @@ $("sampleBtn").onclick = () => {
 };
 
 // ── 채팅: web/config.js 에 Supabase 주소가 있으면 연결, 없으면 예시만 ──
+// 📍 현장 인증 스위치 (이 브라우저에만 기억)
+const geoToggle = $("geoToggle");
+if (!geoAvailable()) $("geoRow").hidden = true;
+try { geoToggle.checked = localStorage.getItem("geo") === "1"; } catch {}
+geoToggle.onchange = () => { try { localStorage.setItem("geo", geoToggle.checked ? "1" : "0"); } catch {} };
+
+async function verifyHere() {
+  if (!geoToggle.checked) return { verified: false, note: "" };
+  status("위치 확인 중…");
+  const r = await checkNear(S.D.ST[S.selected]);
+  if (r.error === "denied") { geoToggle.checked = false; return { verified: false, note: "위치 권한이 꺼져 있어서 배지 없이 보냈어요." }; }
+  if (r.error) return { verified: false, note: "위치를 못 잡아서 배지 없이 보냈어요. (지하는 잘 안 잡혀요)" };
+  if (r.near) return { verified: true, note: `📍 ${S.selected}에서 ${r.dist}m, 현장 인증!` };
+  const km = r.dist >= 1000 ? (r.dist / 1000).toFixed(1) + "km" : r.dist + "m";
+  return { verified: false, note: `${S.selected}에서 ${km} 떨어져 있어서 배지 없이 보냈어요. (${RADIUS_M}m 안이면 📍)` };
+}
+
 const setWritable = on => { $("msgInput").disabled = !on; $("sendBtn").disabled = !on; document.querySelectorAll("[data-preset]").forEach(b => (b.disabled = !on)); };
 setWritable(false);
 
@@ -57,8 +75,9 @@ async function startChat() {
   if (chat.isMember) ready(); else $("joinForm").hidden = false;
   $("joinForm").onsubmit = async e => { e.preventDefault(); if (await chat.join($("joinCode").value)) { ready(); status(TEXT.live); } else status("코드가 맞지 않아요."); };
   const send = async (text, kind) => {
-    const r = await chat.send({ text, kind, station: S.selected, line: lineOf(S.D, S.selected) });
-    if (r.ok) { if (kind === "text") $("msgInput").value = ""; } else status(REASON[r.reason] || REASON.error);
+    const v = await verifyHere();
+    const r = await chat.send({ text, kind, station: S.selected, line: lineOf(S.D, S.selected), verified: v.verified });
+    if (r.ok) { if (kind === "text") $("msgInput").value = ""; status(v.note || TEXT.live); } else status(REASON[r.reason] || REASON.error);
   };
   $("sendForm").onsubmit = e => { e.preventDefault(); send($("msgInput").value, "text"); };
   document.querySelectorAll("[data-preset]").forEach(b => (b.onclick = () => send(b.dataset.preset, "preset")));

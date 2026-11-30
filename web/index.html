@@ -98,6 +98,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 input[type=range] { width: 100%; accent-color: var(--lamp); }
 .ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .bubble, .bubble.out { transition: opacity .2s; } }
+.geo { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); cursor: pointer; }
+.geo input { accent-color: var(--lamp); }
+.bubble.verified .who { color: #2b6b4a; font-weight: 600; }
 .dirs { font-size: 12px; color: var(--dim); font-family: var(--mono); overflow-wrap: anywhere; }
 .est { font-size: 11px; color: var(--dim); }
 .curvebox { position: relative; }
@@ -127,7 +130,7 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
       <div class="bubbles" id="bubbles" aria-live="polite"></div>
       <div class="bubbles"><div class="nbus" id="nbusTag"></div></div>
       <div class="maptop"><span id="passed">한마디는 역 위에 떴다가 열차가 되어 떠나요</span><button type="button" id="sampleBtn">예시 한마디 띄우기</button></div>
-      <div class="mapnote">점 = 평소 이 시각 그 역에서 타는 사람(월평균 추정) · 꺼진 선 = 그 구간 막차 지남 · 버스 = 막차 뒤 심야버스</div>
+      <div class="mapnote">점 = 평소 이 시각 그 역에서 타는 사람(월평균 추정) · 꺼진 선 = 그 구간 막차 지남 · 버스 = 막차 뒤 심야버스 · 📍 = 역 근처에서 보낸 한마디</div>
     </div>
 
     <aside>
@@ -153,6 +156,7 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
           <button type="button" data-preset="탔어요">탔어요</button>
           <button type="button" data-preset="놓쳤어요">놓쳤어요</button>
         </div>
+        <label class="geo" id="geoRow"><input type="checkbox" id="geoToggle"> 📍 역 근처면 현장 인증 <span class="est">(위치는 저장 안 해요)</span></label>
         <form class="send" id="sendForm">
           <input id="msgInput" maxlength="60" autocomplete="off" placeholder="지도에 띄울 한마디" aria-label="한마디">
           <button type="submit" id="sendBtn">띄우기</button>

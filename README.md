@@ -51,6 +51,7 @@ SNU ABS 14기 데이터 시각화 팀프로젝트 레포지토리입니다.
 | 심야버스 정류장 | ✅ 실제 데이터 반영, 역 대조만 남음 | `data/manual/nbus_stops.csv`, `pipeline/build_nbus.py` |
 | 실시간 채팅 (Supabase) | ✅ 실제 프로젝트로 권한 10개·실시간·30명 동시 전송 확인 | `supabase/`, `web/chat.js` |
 | 배포 주소 | ✅ GitHub Pages | https://hyun2l.github.io/snu_visual/ |
+| 📍 현장 인증 배지 (역 300m 안에서 보낸 한마디, 좌표 저장 안 함) | ✅ | `web/geo.js` |
 
 ## 왜 만드나
 
@@ -160,6 +161,7 @@ web/                실제 화면 (로컬 서버로 열기)
   bubbles.js          한마디 말풍선 → 열차
   panel.js            내 역 카드, 시간 레일, 열린 역 곡선
   chat-utils.js       채팅 순수 함수 (금칙어, 속도 조절, 닉네임)
+  geo.js              📍 현장 인증: 역까지 거리 계산 (브라우저 안에서만)
   chat.js             채팅 연결 (Supabase)
   chat-test.html      채팅만 시험하는 페이지
   config.example.js   Supabase 주소·anon 키 자리
