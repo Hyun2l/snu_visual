@@ -97,6 +97,15 @@ drop trigger if exists messages_guard on public.messages;
 create trigger messages_guard before insert on public.messages
   for each row execute function public.messages_guard();
 
+-- ── 표 권한 ────────────────────────────────────
+-- 새 Supabase 프로젝트는 표 권한을 자동으로 주지 않는다. RLS(위 정책)는 "어떤 줄"을 막고,
+-- grant 는 "그 표를 만질 수 있는지"를 정한다. 둘 다 있어야 한다.
+-- settings 는 일부러 아무에게도 주지 않는다 (입장 코드는 join_room 함수만 본다).
+grant usage on schema public to anon, authenticated;
+grant select on public.members to authenticated;
+grant select, insert, delete on public.messages to authenticated;
+revoke all on public.settings from anon, authenticated;
+
 -- ── 실시간 ─────────────────────────────────────
 do $$
 begin

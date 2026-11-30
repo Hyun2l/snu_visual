@@ -34,6 +34,13 @@ function code(err) {
  * @param {(s: string) => void} [o.onStatus]  "connecting" | "need_code" | "live" | "offline"
  */
 export async function connectChat({ url, anonKey, onMessage, onStatus = () => {} }) {
+  // 비밀 키(service_role, sb_secret_)는 모든 권한 규칙을 건너뛴다. 브라우저에 절대 두면 안 되니 연결을 거부한다.
+  let role = "";
+  try { role = JSON.parse(atob(anonKey.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).role; } catch {}
+  if (anonKey.startsWith("sb_secret_") || role === "service_role") {
+    throw new Error("config.js 에 비밀 키가 들어 있어요. anon(public) 또는 publishable 키로 바꿔 주세요.");
+  }
+  url = new URL(url).origin;   // https://xxxx.supabase.co 뒤에 붙은 경로는 떼기
   const sb = createClient(url, anonKey);
   const seen = new Set();
   let channel = null;
