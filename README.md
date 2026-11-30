@@ -46,7 +46,7 @@ SNU ABS 14기 데이터 시각화 팀프로젝트 레포지토리입니다.
 | 실제 화면: 모듈 분리, JSON 읽기, 구간별 막차, 열린 역 곡선, 휴대폰 | ✅ 완료 (가짜 데이터로 확인) | `web/` |
 | 채팅을 실제 화면에 연결 (설정 없으면 예시 모드) | ✅ 코드 완료, ⚠️ Supabase 미설정 | `web/main.js`, `web/chat.js` |
 | **실데이터 수집** | ⏳ 개인 API 키로 실행만 하면 됨 (2·3번) | `data/out/` |
-| 심야버스 정류장 조사 | ⏳ 4번 | `data/manual/nbus.csv` |
+| 심야버스 정류장 | ✅ 실제 데이터 반영, 역 대조만 남음 | `data/manual/nbus_stops.csv`, `pipeline/build_nbus.py` |
 | Supabase 설정, 배포 주소 | ⏳ 6번 | `supabase/`, GitHub Pages |
 
 ## 왜 만드나
@@ -99,7 +99,7 @@ python3 pipeline/validate_out.py
 | 역 코드·외부코드 | `SearchInfoBySubwayNameService` | 데이터 잇기, 노선 순서 | ✅ |
 | 시간대별 승하차 | [OA-12252](https://data.seoul.go.kr/dataList/OA-12252/S/1/datasetView.do) `CardSubwayTime` | 승객 점 | ✅ |
 | 버스 정류장 좌표 | `busStopLocationXyInfo` | 심야버스 위치 | ✅ |
-| N버스 노선별 정류장 | 서울 버스 노선정보 API (OA-1095) 또는 직접 조사 | 심야버스 안내 | ⚠️ 출처 미확정 |
+| N버스 노선별 정류장 (좌표 포함) | [OA-1095](https://data.seoul.go.kr/dataList/OA-1095/F/1/datasetView.do) 월별 파일 (키 불필요) | 심야버스 안내 | ✅ 받아서 반영 (18개 노선, 2,228 정류장) |
 
 확인하면서 알게 된 것:
 - **역의 막차 하나로는 틀린다.** 영등포구청 5호선은 00:39 열차가 있지만 애오개행(회차)이다. 상일동 방면은 00:01이 마지막. 그래서 지도는 **구간마다** 그 구간을 지나는 가장 늦은 열차로 꺼진다 (`web/data.js` 의 `segments`)
@@ -140,7 +140,9 @@ pipeline/           Python 수집·정제 (표준 라이브러리만)
   collect_stations.py 역 좌표·코드 → stations.json, lines.json
   collect_ridership.py 승하차 → ridership.json
   collect_timetable.py 막차 → last_trains.json
-  build_nbus.py       data/manual/nbus.csv → nbus.json
+  extract_nbus_stops.py 버스 노선별 정류소 xlsx → N버스 정류장 csv
+  xlsx_lite.py        외부 라이브러리 없이 xlsx 읽기
+  build_nbus.py       N버스 정류장 + 역 좌표 → nbus.json (300m 안)
   validate_out.py     결과가 계약을 지키는지 검사
 data/
   fixtures/         가짜 데이터 (계약과 같은 모양, 화면 개발용)

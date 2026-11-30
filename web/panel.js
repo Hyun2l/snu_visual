@@ -50,7 +50,8 @@ export function panel() {
   } else {
     cd.textContent = "막차가 떠났어요"; cd.classList.add("warn");
     const alt = nearestOpen(D, n, t), b = busFor(D, n);
-    const bus = b ? `심야버스 <b>${b.route.no}</b>${b.station === n ? ` · 정류장 ${b.route.walk_m}m` : ` (${b.station})`}` : "";
+    const nos = b ? b.routes.slice(0, 3).map(r => r.no).join(", ") : "";
+    const bus = b ? `심야버스 <b>${nos}</b>${b.station === n ? ` · 가장 가까운 정류장 ${b.route.walk_m}m` : ` (${b.station} 근처)`}` : "";
     const open = alt ? `가장 가까운 열린 역: <b>${alt}</b> (막차 ${fmt(stationLast(D, alt))})` : "";
     $("ambient").innerHTML = [bus, open].filter(Boolean).join("<br>") || "남은 열차가 없어요.";
   }

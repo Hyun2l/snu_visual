@@ -109,9 +109,9 @@ const dist = (a, b) => Math.hypot((a.lat - b.lat), (a.lon - b.lon) * KX);
 
 // 내 역의 심야버스. 없으면 가장 가까운 버스 역
 export function busFor(D, n) {
-  if (D.NB[n]) return { station: n, route: D.NB[n][0] };
+  if (D.NB[n]) return { station: n, route: D.NB[n][0], routes: D.NB[n] };
   const near = Object.keys(D.NB).sort((a, b) => dist(D.ST[a], D.ST[n]) - dist(D.ST[b], D.ST[n]))[0];
-  return near ? { station: near, route: D.NB[near][0] } : null;
+  return near ? { station: near, route: D.NB[near][0], routes: D.NB[near] } : null;
 }
 
 // 지금 막차가 남은 가장 가까운 역

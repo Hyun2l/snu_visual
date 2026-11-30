@@ -1,38 +1,27 @@
-"""심야버스: 역 ↔ 근처 N버스 정류장 → data/out/nbus.json
+"""심야버스: 역 ↔ 근처 N버스 정류장 → nbus.json
 
-    python3 pipeline/build_nbus.py
+    python3 pipeline/build_nbus.py                 # 역은 data/out (없으면 data/fixtures)
+    python3 pipeline/build_nbus.py --radius 300
 
-- 입력: data/manual/nbus.csv (station, route, stop_name) — 직접 조사한 값
-- 정류장 좌표: busStopLocationXyInfo (XCRD 경도, YCRD 위도). data/raw/bus_stops.json 에 저장해서 재사용
-- 같은 이름 정류장이 여럿이면(길 건너 양방향) 역에서 가장 가까운 것을 쓴다
-- 300m 넘으면 경고 (이름을 잘못 적었을 가능성)
+- 입력: data/manual/nbus_stops.csv (extract_nbus_stops.py 로 만든 N버스 정류장, 좌표 포함)
+- 역에서 radius(m) 안에 있는 N버스 정류장을 찾고, 노선마다 가장 가까운 정류장 하나만 남긴다
+- 결과는 역 파일과 같은 폴더에 쓴다 (data/out/stations.json 이면 data/out/nbus.json)
 """
+import argparse
 import csv
 import json
 import math
 
-from seoul_api import KEY, ROOT, fetch_all, norm_name, out_dir, save_json
+from seoul_api import ROOT, save_json
 
-csv_path = ROOT / "data/manual/nbus.csv"
-rows = list(csv.DictReader(csv_path.open(encoding="utf-8")))
-if not rows:
-    raise SystemExit("data/manual/nbus.csv 가 비어 있음. data/manual/README.md 를 보고 채운 뒤 다시 실행")
+ap = argparse.ArgumentParser()
+ap.add_argument("--radius", type=int, default=300, help="역에서 정류장까지 최대 거리(m)")
+args = ap.parse_args()
 
 st_file = next(p for p in (ROOT / "data/out/stations.json", ROOT / "data/fixtures/stations.json") if p.exists())
-stations = {s["name"]: s for s in json.loads(st_file.read_text(encoding="utf-8"))}
-
-cache = ROOT / "data/raw/bus_stops.json"
-if cache.exists():
-    stops = json.loads(cache.read_text(encoding="utf-8"))
-else:
-    stops, total = fetch_all("busStopLocationXyInfo")
-    print(f"정류장 {len(stops)}/{total}개" + (" (sample 키: 일부만)" if KEY == "sample" else ""))
-    if KEY != "sample":
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps(stops, ensure_ascii=False), encoding="utf-8")
-by_name = {}
-for s in stops:
-    by_name.setdefault(s["STOPS_NM"].strip(), []).append(s)
+stations = json.loads(st_file.read_text(encoding="utf-8"))
+stops = list(csv.DictReader((ROOT / "data/manual/nbus_stops.csv").open(encoding="utf-8")))
+print(f"역 {len(stations)}개 ({st_file.relative_to(ROOT)}), N버스 정류장 {len(stops)}줄")
 
 
 def meters(lat1, lon1, lat2, lon2):
@@ -44,23 +33,19 @@ def meters(lat1, lon1, lat2, lon2):
     return 2 * r * math.asin(math.sqrt(a))
 
 
-out, warn = {}, []
-for r in rows:
-    name, route, stop_name = norm_name(r["station"]), r["route"].strip(), r["stop_name"].strip()
-    st = stations.get(name)
-    if not st:
-        warn.append(f"{name}: stations.json 에 없는 역")
-        continue
-    cands = by_name.get(stop_name, [])
-    if not cands:
-        warn.append(f"{name} {route}: 정류장 '{stop_name}' 을 서울시 정류장 데이터에서 못 찾음")
-        continue
-    best = min(cands, key=lambda s: meters(st["lat"], st["lon"], float(s["YCRD"]), float(s["XCRD"])))
-    walk = round(meters(st["lat"], st["lon"], float(best["YCRD"]), float(best["XCRD"])))
-    if walk > 300:
-        warn.append(f"{name} {route}: 정류장까지 {walk}m (이름 확인)")
-    out.setdefault(name, []).append({"no": route, "stop_id": best["STOPS_NO"], "stop_name": stop_name, "walk_m": walk})
+out = []
+for s in stations:
+    best = {}   # 노선 → 가장 가까운 정류장
+    for b in stops:
+        d = meters(s["lat"], s["lon"], float(b["lat"]), float(b["lon"]))
+        if d <= args.radius and (b["route"] not in best or d < best[b["route"]][0]):
+            best[b["route"]] = (d, b)
+    if best:
+        routes = sorted(({"no": k, "stop_id": v[1]["ars_id"], "stop_name": v[1]["stop_name"], "walk_m": round(v[0])} for k, v in best.items()),
+                        key=lambda r: (r["walk_m"], r["no"]))
+        out.append({"station": s["id"], "routes": routes})
 
-save_json(out_dir() / "nbus.json", [{"station": k, "routes": v} for k, v in sorted(out.items())])
-for w in warn:
-    print("확인:", w)
+save_json(st_file.parent / "nbus.json", out)
+print(f"N버스가 {args.radius}m 안에 있는 역 {len(out)}/{len(stations)}개")
+miss = [s["id"] for s in stations if s["id"] not in {o["station"] for o in out}]
+print("없는 역(예):", miss[:15])

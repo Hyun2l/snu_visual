@@ -1,79 +1,65 @@
 [
  {
-  "station": "강남",
-  "routes": [
-   {
-    "no": "N13",
-    "stop_id": "F-N13-1428",
-    "stop_name": "강남역",
-    "walk_m": 277
-   },
-   {
-    "no": "N61",
-    "stop_id": "F-N61-1428",
-    "stop_name": "강남역",
-    "walk_m": 180
-   }
-  ]
- },
- {
-  "station": "홍대입구",
-  "routes": [
-   {
-    "no": "N26",
-    "stop_id": "F-N26-9180",
-    "stop_name": "홍대입구역",
-    "walk_m": 105
-   },
-   {
-    "no": "N62",
-    "stop_id": "F-N62-9180",
-    "stop_name": "홍대입구역",
-    "walk_m": 225
-   }
-  ]
- },
- {
-  "station": "신림",
+  "station": "서울역",
   "routes": [
    {
     "no": "N16",
-    "stop_id": "F-N16-5123",
-    "stop_name": "신림역",
-    "walk_m": 274
-   }
-  ]
- },
- {
-  "station": "사당",
-  "routes": [
+    "stop_id": "02105",
+    "stop_name": "서울역서부",
+    "walk_m": 179
+   },
    {
     "no": "N15",
-    "stop_id": "F-N15-5854",
-    "stop_name": "사당역",
-    "walk_m": 212
+    "stop_id": "02004",
+    "stop_name": "서울역버스환승센터",
+    "walk_m": 184
+   },
+   {
+    "no": "N75",
+    "stop_id": "02004",
+    "stop_name": "서울역버스환승센터",
+    "walk_m": 184
+   },
+   {
+    "no": "N30",
+    "stop_id": "02005",
+    "stop_name": "서울역버스환승센터",
+    "walk_m": 194
    }
   ]
  },
  {
-  "station": "건대입구",
+  "station": "시청",
   "routes": [
+   {
+    "no": "N16",
+    "stop_id": "02286",
+    "stop_name": "시청앞.덕수궁",
+    "walk_m": 57
+   },
+   {
+    "no": "N51",
+    "stop_id": "02286",
+    "stop_name": "시청앞.덕수궁",
+    "walk_m": 57
+   },
+   {
+    "no": "N75",
+    "stop_id": "02286",
+    "stop_name": "시청앞.덕수궁",
+    "walk_m": 57
+   },
    {
     "no": "N62",
-    "stop_id": "F-N62-4170",
-    "stop_name": "건대입구역",
-    "walk_m": 260
-   }
-  ]
- },
- {
-  "station": "잠실",
-  "routes": [
+    "stop_id": "02641",
+    "stop_name": "서울광장",
+    "walk_m": 179
+   },
    {
-    "no": "N13",
-    "stop_id": "F-N13-5271",
-    "stop_name": "잠실역",
-    "walk_m": 300
+    "no": "N73",
+    "stop_id": "02641",
+    "stop_name": "서울광장",
+    "walk_m": 179
    }
   ]
  },
@@ -82,43 +68,109 @@
   "routes": [
    {
     "no": "N26",
-    "stop_id": "F-N26-6511",
-    "stop_name": "종각역",
-    "walk_m": 182
+    "stop_id": "01012",
+    "stop_name": "종로1가.종각역",
+    "walk_m": 130
    },
    {
     "no": "N37",
-    "stop_id": "F-N37-6511",
-    "stop_name": "종각역",
-    "walk_m": 214
+    "stop_id": "01012",
+    "stop_name": "종로1가.종각역",
+    "walk_m": 130
+   },
+   {
+    "no": "N15",
+    "stop_id": "01013",
+    "stop_name": "종로2가",
+    "walk_m": 167
+   },
+   {
+    "no": "N31",
+    "stop_id": "01013",
+    "stop_name": "종로2가",
+    "walk_m": 167
+   },
+   {
+    "no": "N62",
+    "stop_id": "01013",
+    "stop_name": "종로2가",
+    "walk_m": 167
    }
   ]
  },
  {
-  "station": "서울역",
+  "station": "종로3가",
   "routes": [
    {
     "no": "N15",
-    "stop_id": "F-N15-7803",
-    "stop_name": "서울역역",
-    "walk_m": 315
+    "stop_id": "01016",
+    "stop_name": "종로3가역.탑골공원",
+    "walk_m": 184
    },
    {
-    "no": "N16",
-    "stop_id": "F-N16-7803",
-    "stop_name": "서울역역",
-    "walk_m": 316
+    "no": "N26",
+    "stop_id": "01016",
+    "stop_name": "종로3가역.탑골공원",
+    "walk_m": 184
+   },
+   {
+    "no": "N31",
+    "stop_id": "01016",
+    "stop_name": "종로3가역.탑골공원",
+    "walk_m": 184
+   },
+   {
+    "no": "N62",
+    "stop_id": "01016",
+    "stop_name": "종로3가역.탑골공원",
+    "walk_m": 184
    }
   ]
  },
  {
-  "station": "신촌",
+  "station": "동대문",
   "routes": [
    {
+    "no": "N16",
+    "stop_id": "01214",
+    "stop_name": "동대문",
+    "walk_m": 128
+   },
+   {
+    "no": "N13",
+    "stop_id": "01037",
+    "stop_name": "동대문역.흥인지문",
+    "walk_m": 245
+   },
+   {
+    "no": "N15",
+    "stop_id": "01037",
+    "stop_name": "동대문역.흥인지문",
+    "walk_m": 245
+   },
+   {
     "no": "N26",
-    "stop_id": "F-N26-94",
-    "stop_name": "신촌역",
-    "walk_m": 272
+    "stop_id": "01037",
+    "stop_name": "동대문역.흥인지문",
+    "walk_m": 245
+   },
+   {
+    "no": "N30",
+    "stop_id": "01037",
+    "stop_name": "동대문역.흥인지문",
+    "walk_m": 245
+   },
+   {
+    "no": "N51",
+    "stop_id": "01037",
+    "stop_name": "동대문역.흥인지문",
+    "walk_m": 245
+   },
+   {
+    "no": "N6002",
+    "stop_id": "01037",
+    "stop_name": "동대문역.흥인지문",
+    "walk_m": 245
    }
   ]
  },
@@ -126,10 +178,104 @@
   "station": "청량리",
   "routes": [
    {
-    "no": "N26",
-    "stop_id": "F-N26-9045",
+    "no": "N6002",
+    "stop_id": "06755",
     "stop_name": "청량리역",
-    "walk_m": 189
+    "walk_m": 88
+   },
+   {
+    "no": "N26",
+    "stop_id": "06016",
+    "stop_name": "청량리역환승센터",
+    "walk_m": 99
+   },
+   {
+    "no": "N13",
+    "stop_id": "06019",
+    "stop_name": "청량리역환승센터",
+    "walk_m": 131
+   },
+   {
+    "no": "N72",
+    "stop_id": "06019",
+    "stop_name": "청량리역환승센터",
+    "walk_m": 131
+   }
+  ]
+ },
+ {
+  "station": "을지로입구",
+  "routes": [
+   {
+    "no": "N62",
+    "stop_id": "02157",
+    "stop_name": "을지로입구.시청입구",
+    "walk_m": 127
+   },
+   {
+    "no": "N73",
+    "stop_id": "02157",
+    "stop_name": "을지로입구.시청입구",
+    "walk_m": 127
+   },
+   {
+    "no": "N15",
+    "stop_id": "02140",
+    "stop_name": "롯데백화점",
+    "walk_m": 169
+   },
+   {
+    "no": "N30",
+    "stop_id": "02140",
+    "stop_name": "롯데백화점",
+    "walk_m": 169
+   },
+   {
+    "no": "N31",
+    "stop_id": "02140",
+    "stop_name": "롯데백화점",
+    "walk_m": 169
+   },
+   {
+    "no": "N6701",
+    "stop_id": "02639",
+    "stop_name": "을지로입구역.더그랜드롯데서울호텔",
+    "walk_m": 203
+   }
+  ]
+ },
+ {
+  "station": "동대문역사문화공원",
+  "routes": [
+   {
+    "no": "N13",
+    "stop_id": "02171",
+    "stop_name": "동대문역사문화공원역9번출구",
+    "walk_m": 16
+   },
+   {
+    "no": "N16",
+    "stop_id": "02171",
+    "stop_name": "동대문역사문화공원역9번출구",
+    "walk_m": 16
+   },
+   {
+    "no": "N62",
+    "stop_id": "02235",
+    "stop_name": "광희동.동대문역사문화공원역",
+    "walk_m": 109
+   },
+   {
+    "no": "N73",
+    "stop_id": "02235",
+    "stop_name": "광희동.동대문역사문화공원역",
+    "walk_m": 109
+   },
+   {
+    "no": "N30",
+    "stop_id": "02169",
+    "stop_name": "을지로6가.국립중앙의료원",
+    "walk_m": 182
    }
   ]
  },
@@ -138,75 +284,15 @@
   "routes": [
    {
     "no": "N62",
-    "stop_id": "F-N62-2824",
-    "stop_name": "왕십리역",
-    "walk_m": 257
-   }
-  ]
- },
- {
-  "station": "신도림",
-  "routes": [
+    "stop_id": "04134",
+    "stop_name": "왕십리역8번출구",
+    "walk_m": 121
+   },
    {
-    "no": "N16",
-    "stop_id": "F-N16-9398",
-    "stop_name": "신도림역",
-    "walk_m": 116
-   }
-  ]
- },
- {
-  "station": "합정",
-  "routes": [
-   {
-    "no": "N26",
-    "stop_id": "F-N26-6296",
-    "stop_name": "합정역",
-    "walk_m": 256
-   }
-  ]
- },
- {
-  "station": "고속터미널",
-  "routes": [
-   {
-    "no": "N61",
-    "stop_id": "F-N61-7925",
-    "stop_name": "고속터미널역",
-    "walk_m": 296
-   }
-  ]
- },
- {
-  "station": "여의도",
-  "routes": [
-   {
-    "no": "N61",
-    "stop_id": "F-N61-5279",
-    "stop_name": "여의도역",
-    "walk_m": 152
-   }
-  ]
- },
- {
-  "station": "구로디지털단지",
-  "routes": [
-   {
-    "no": "N16",
-    "stop_id": "F-N16-3951",
-    "stop_name": "구로디지털단지역",
-    "walk_m": 195
-   }
-  ]
- },
- {
-  "station": "혜화",
-  "routes": [
-   {
-    "no": "N15",
-    "stop_id": "F-N15-5519",
-    "stop_name": "혜화역",
-    "walk_m": 200
+    "no": "N73",
+    "stop_id": "04134",
+    "stop_name": "왕십리역8번출구",
+    "walk_m": 121
    }
   ]
  },
@@ -215,20 +301,67 @@
   "routes": [
    {
     "no": "N62",
-    "stop_id": "F-N62-3875",
-    "stop_name": "성수역",
-    "walk_m": 101
+    "stop_id": "04253",
+    "stop_name": "성수역4번출구",
+    "walk_m": 118
+   },
+   {
+    "no": "N73",
+    "stop_id": "04253",
+    "stop_name": "성수역4번출구",
+    "walk_m": 118
    }
   ]
  },
  {
-  "station": "교대",
+  "station": "건대입구",
   "routes": [
    {
-    "no": "N37",
-    "stop_id": "F-N37-1820",
-    "stop_name": "교대역",
-    "walk_m": 282
+    "no": "N61",
+    "stop_id": "05499",
+    "stop_name": "건대입구(가상)",
+    "walk_m": 73
+   },
+   {
+    "no": "N62",
+    "stop_id": "05499",
+    "stop_name": "건대입구(가상)",
+    "walk_m": 73
+   },
+   {
+    "no": "N73",
+    "stop_id": "05230",
+    "stop_name": "건대입구역1번출구",
+    "walk_m": 188
+   }
+  ]
+ },
+ {
+  "station": "잠실",
+  "routes": [
+   {
+    "no": "N31",
+    "stop_id": "24132",
+    "stop_name": "잠실역8번출구",
+    "walk_m": 149
+   },
+   {
+    "no": "N73",
+    "stop_id": "24132",
+    "stop_name": "잠실역8번출구",
+    "walk_m": 149
+   },
+   {
+    "no": "N13",
+    "stop_id": "24146",
+    "stop_name": "잠실역.롯데월드",
+    "walk_m": 195
+   },
+   {
+    "no": "N6703",
+    "stop_id": "24620",
+    "stop_name": "잠실롯데월드호텔.롯데타워",
+    "walk_m": 288
    }
   ]
  },
@@ -236,10 +369,779 @@
   "station": "삼성",
   "routes": [
    {
+    "no": "N6703",
+    "stop_id": "23804",
+    "stop_name": "삼성역.그랜드인터컨티넨탈",
+    "walk_m": 188
+   },
+   {
     "no": "N13",
-    "stop_id": "F-N13-17",
-    "stop_name": "삼성역",
-    "walk_m": 121
+    "stop_id": "23201",
+    "stop_name": "한국무역센터.삼성역",
+    "walk_m": 198
+   },
+   {
+    "no": "N31",
+    "stop_id": "23201",
+    "stop_name": "한국무역센터.삼성역",
+    "walk_m": 198
+   },
+   {
+    "no": "N61",
+    "stop_id": "23201",
+    "stop_name": "한국무역센터.삼성역",
+    "walk_m": 198
+   }
+  ]
+ },
+ {
+  "station": "강남",
+  "routes": [
+   {
+    "no": "N61",
+    "stop_id": "22339",
+    "stop_name": "강남역8번출구",
+    "walk_m": 80
+   },
+   {
+    "no": "N64",
+    "stop_id": "22339",
+    "stop_name": "강남역8번출구",
+    "walk_m": 80
+   },
+   {
+    "no": "N75",
+    "stop_id": "22167",
+    "stop_name": "강남역9번출구",
+    "walk_m": 89
+   },
+   {
+    "no": "N13",
+    "stop_id": "23287",
+    "stop_name": "강남역1번출구.역삼세무서",
+    "walk_m": 139
+   },
+   {
+    "no": "N31",
+    "stop_id": "23287",
+    "stop_name": "강남역1번출구.역삼세무서",
+    "walk_m": 139
+   },
+   {
+    "no": "N37",
+    "stop_id": "22009",
+    "stop_name": "신분당선강남역",
+    "walk_m": 243
+   }
+  ]
+ },
+ {
+  "station": "교대",
+  "routes": [
+   {
+    "no": "N64",
+    "stop_id": "22134",
+    "stop_name": "교대역10번출구",
+    "walk_m": 109
+   },
+   {
+    "no": "N61",
+    "stop_id": "22103",
+    "stop_name": "교대역2번출구",
+    "walk_m": 140
+   },
+   {
+    "no": "N75",
+    "stop_id": "22103",
+    "stop_name": "교대역2번출구",
+    "walk_m": 140
+   }
+  ]
+ },
+ {
+  "station": "사당",
+  "routes": [
+   {
+    "no": "N15",
+    "stop_id": "21161",
+    "stop_name": "사당역4번출구",
+    "walk_m": 120
+   }
+  ]
+ },
+ {
+  "station": "서울대입구",
+  "routes": [
+   {
+    "no": "N15",
+    "stop_id": "21104",
+    "stop_name": "서울대입구역5번출구",
+    "walk_m": 156
+   },
+   {
+    "no": "N61",
+    "stop_id": "21104",
+    "stop_name": "서울대입구역5번출구",
+    "walk_m": 156
+   },
+   {
+    "no": "N75",
+    "stop_id": "21104",
+    "stop_name": "서울대입구역5번출구",
+    "walk_m": 156
+   }
+  ]
+ },
+ {
+  "station": "신림",
+  "routes": [
+   {
+    "no": "N75",
+    "stop_id": "21377",
+    "stop_name": "신림역2번출구",
+    "walk_m": 99
+   },
+   {
+    "no": "N61",
+    "stop_id": "21350",
+    "stop_name": "신림사거리.신림역",
+    "walk_m": 126
+   },
+   {
+    "no": "N15",
+    "stop_id": "21149",
+    "stop_name": "신림동별빛거리입구",
+    "walk_m": 183
+   }
+  ]
+ },
+ {
+  "station": "구로디지털단지",
+  "routes": [
+   {
+    "no": "N51",
+    "stop_id": "21001",
+    "stop_name": "구로디지털단지역",
+    "walk_m": 164
+   }
+  ]
+ },
+ {
+  "station": "신도림",
+  "routes": [
+   {
+    "no": "N16",
+    "stop_id": "17001",
+    "stop_name": "신도림역",
+    "walk_m": 213
+   },
+   {
+    "no": "N51",
+    "stop_id": "17001",
+    "stop_name": "신도림역",
+    "walk_m": 213
+   }
+  ]
+ },
+ {
+  "station": "합정",
+  "routes": [
+   {
+    "no": "N26",
+    "stop_id": "14012",
+    "stop_name": "합정역",
+    "walk_m": 10
+   },
+   {
+    "no": "N51",
+    "stop_id": "14012",
+    "stop_name": "합정역",
+    "walk_m": 10
+   },
+   {
+    "no": "N62",
+    "stop_id": "14012",
+    "stop_name": "합정역",
+    "walk_m": 10
+   },
+   {
+    "no": "N72",
+    "stop_id": "14220",
+    "stop_name": "합정역4번출구",
+    "walk_m": 148
+   }
+  ]
+ },
+ {
+  "station": "홍대입구",
+  "routes": [
+   {
+    "no": "N26",
+    "stop_id": "14016",
+    "stop_name": "홍대입구역",
+    "walk_m": 30
+   },
+   {
+    "no": "N51",
+    "stop_id": "14016",
+    "stop_name": "홍대입구역",
+    "walk_m": 30
+   },
+   {
+    "no": "N6002",
+    "stop_id": "14016",
+    "stop_name": "홍대입구역",
+    "walk_m": 30
+   },
+   {
+    "no": "N62",
+    "stop_id": "14016",
+    "stop_name": "홍대입구역",
+    "walk_m": 30
+   },
+   {
+    "no": "N72",
+    "stop_id": "14016",
+    "stop_name": "홍대입구역",
+    "walk_m": 30
+   },
+   {
+    "no": "N73",
+    "stop_id": "14016",
+    "stop_name": "홍대입구역",
+    "walk_m": 30
+   }
+  ]
+ },
+ {
+  "station": "신촌",
+  "routes": [
+   {
+    "no": "N26",
+    "stop_id": "14062",
+    "stop_name": "신촌오거리.현대백화점",
+    "walk_m": 91
+   },
+   {
+    "no": "N51",
+    "stop_id": "14062",
+    "stop_name": "신촌오거리.현대백화점",
+    "walk_m": 91
+   },
+   {
+    "no": "N62",
+    "stop_id": "14062",
+    "stop_name": "신촌오거리.현대백화점",
+    "walk_m": 91
+   },
+   {
+    "no": "N73",
+    "stop_id": "14062",
+    "stop_name": "신촌오거리.현대백화점",
+    "walk_m": 91
+   },
+   {
+    "no": "N75",
+    "stop_id": "14062",
+    "stop_name": "신촌오거리.현대백화점",
+    "walk_m": 91
+   },
+   {
+    "no": "N72",
+    "stop_id": "14168",
+    "stop_name": "신촌로터리",
+    "walk_m": 155
+   }
+  ]
+ },
+ {
+  "station": "이대",
+  "routes": [
+   {
+    "no": "N26",
+    "stop_id": "13025",
+    "stop_name": "이대역",
+    "walk_m": 114
+   },
+   {
+    "no": "N51",
+    "stop_id": "13025",
+    "stop_name": "이대역",
+    "walk_m": 114
+   },
+   {
+    "no": "N62",
+    "stop_id": "13025",
+    "stop_name": "이대역",
+    "walk_m": 114
+   },
+   {
+    "no": "N73",
+    "stop_id": "13025",
+    "stop_name": "이대역",
+    "walk_m": 114
+   },
+   {
+    "no": "N75",
+    "stop_id": "13025",
+    "stop_name": "이대역",
+    "walk_m": 114
+   }
+  ]
+ },
+ {
+  "station": "충정로",
+  "routes": [
+   {
+    "no": "N26",
+    "stop_id": "13046",
+    "stop_name": "충정로역",
+    "walk_m": 101
+   },
+   {
+    "no": "N51",
+    "stop_id": "13046",
+    "stop_name": "충정로역",
+    "walk_m": 101
+   },
+   {
+    "no": "N62",
+    "stop_id": "13046",
+    "stop_name": "충정로역",
+    "walk_m": 101
+   },
+   {
+    "no": "N73",
+    "stop_id": "13046",
+    "stop_name": "충정로역",
+    "walk_m": 101
+   },
+   {
+    "no": "N75",
+    "stop_id": "13046",
+    "stop_name": "충정로역",
+    "walk_m": 101
+   }
+  ]
+ },
+ {
+  "station": "충무로",
+  "routes": [
+   {
+    "no": "N16",
+    "stop_id": "02153",
+    "stop_name": "충무로역2번출구",
+    "walk_m": 47
+   }
+  ]
+ },
+ {
+  "station": "약수",
+  "routes": [
+   {
+    "no": "N13",
+    "stop_id": "02195",
+    "stop_name": "약수역8번출구.신당사회복지관",
+    "walk_m": 81
+   },
+   {
+    "no": "N72",
+    "stop_id": "02195",
+    "stop_name": "약수역8번출구.신당사회복지관",
+    "walk_m": 81
+   }
+  ]
+ },
+ {
+  "station": "신사",
+  "routes": [
+   {
+    "no": "N13",
+    "stop_id": "22015",
+    "stop_name": "신사역.푸른저축은행",
+    "walk_m": 252
+   },
+   {
+    "no": "N31",
+    "stop_id": "22015",
+    "stop_name": "신사역.푸른저축은행",
+    "walk_m": 252
+   },
+   {
+    "no": "N37",
+    "stop_id": "22015",
+    "stop_name": "신사역.푸른저축은행",
+    "walk_m": 252
+   }
+  ]
+ },
+ {
+  "station": "고속터미널",
+  "routes": [
+   {
+    "no": "N75",
+    "stop_id": "22020",
+    "stop_name": "고속터미널",
+    "walk_m": 136
+   },
+   {
+    "no": "N6000",
+    "stop_id": "22793",
+    "stop_name": "강남고속버스터미널",
+    "walk_m": 156
+   }
+  ]
+ },
+ {
+  "station": "혜화",
+  "routes": [
+   {
+    "no": "N16",
+    "stop_id": "01220",
+    "stop_name": "혜화역2번출구.마로니에공원",
+    "walk_m": 127
+   },
+   {
+    "no": "N31",
+    "stop_id": "01220",
+    "stop_name": "혜화역2번출구.마로니에공원",
+    "walk_m": 127
+   }
+  ]
+ },
+ {
+  "station": "명동",
+  "routes": [
+   {
+    "no": "N16",
+    "stop_id": "02234",
+    "stop_name": "명동역7번출구",
+    "walk_m": 86
+   }
+  ]
+ },
+ {
+  "station": "회현",
+  "routes": [
+   {
+    "no": "N16",
+    "stop_id": "02146",
+    "stop_name": "남대문시장.회현역",
+    "walk_m": 32
+   },
+   {
+    "no": "N15",
+    "stop_id": "02219",
+    "stop_name": "남대문시장앞.이회영활동터",
+    "walk_m": 274
+   },
+   {
+    "no": "N30",
+    "stop_id": "02219",
+    "stop_name": "남대문시장앞.이회영활동터",
+    "walk_m": 274
+   }
+  ]
+ },
+ {
+  "station": "숙대입구",
+  "routes": [
+   {
+    "no": "N15",
+    "stop_id": "03010",
+    "stop_name": "숙대입구.서울시교육청역",
+    "walk_m": 95
+   },
+   {
+    "no": "N75",
+    "stop_id": "03010",
+    "stop_name": "숙대입구.서울시교육청역",
+    "walk_m": 95
+   }
+  ]
+ },
+ {
+  "station": "삼각지",
+  "routes": [
+   {
+    "no": "N15",
+    "stop_id": "03007",
+    "stop_name": "삼각지역.전쟁기념관",
+    "walk_m": 81
+   },
+   {
+    "no": "N72",
+    "stop_id": "03185",
+    "stop_name": "전쟁기념관",
+    "walk_m": 210
+   },
+   {
+    "no": "N75",
+    "stop_id": "03185",
+    "stop_name": "전쟁기념관",
+    "walk_m": 210
+   }
+  ]
+ },
+ {
+  "station": "총신대입구",
+  "routes": [
+   {
+    "no": "N64",
+    "stop_id": "22385",
+    "stop_name": "이수역5번출구",
+    "walk_m": 233
+   }
+  ]
+ },
+ {
+  "station": "공덕",
+  "routes": [
+   {
+    "no": "N16",
+    "stop_id": "14141",
+    "stop_name": "공덕역.공덕시장",
+    "walk_m": 127
+   },
+   {
+    "no": "N72",
+    "stop_id": "14149",
+    "stop_name": "공덕역6번출구",
+    "walk_m": 194
+   }
+  ]
+ },
+ {
+  "station": "광화문",
+  "routes": [
+   {
+    "no": "N26",
+    "stop_id": "01009",
+    "stop_name": "광화문역",
+    "walk_m": 93
+   },
+   {
+    "no": "N37",
+    "stop_id": "01009",
+    "stop_name": "광화문역",
+    "walk_m": 93
+   },
+   {
+    "no": "N75",
+    "stop_id": "01120",
+    "stop_name": "광화문역6번출구",
+    "walk_m": 101
+   },
+   {
+    "no": "N6002",
+    "stop_id": "01762",
+    "stop_name": "광화문",
+    "walk_m": 125
+   },
+   {
+    "no": "N16",
+    "stop_id": "01129",
+    "stop_name": "광화문역6번출구.광화문빌딩",
+    "walk_m": 155
+   },
+   {
+    "no": "N51",
+    "stop_id": "01129",
+    "stop_name": "광화문역6번출구.광화문빌딩",
+    "walk_m": 155
+   }
+  ]
+ },
+ {
+  "station": "군자",
+  "routes": [
+   {
+    "no": "N61",
+    "stop_id": "05253",
+    "stop_name": "군자역7번출구",
+    "walk_m": 100
+   },
+   {
+    "no": "N62",
+    "stop_id": "05253",
+    "stop_name": "군자역7번출구",
+    "walk_m": 100
+   },
+   {
+    "no": "N30",
+    "stop_id": "05004",
+    "stop_name": "군자역.용마초등학교",
+    "walk_m": 212
+   }
+  ]
+ },
+ {
+  "station": "논현",
+  "routes": [
+   {
+    "no": "N75",
+    "stop_id": "22183",
+    "stop_name": "논현역7번출구",
+    "walk_m": 193
+   },
+   {
+    "no": "N13",
+    "stop_id": "22016",
+    "stop_name": "신사역",
+    "walk_m": 233
+   },
+   {
+    "no": "N31",
+    "stop_id": "22016",
+    "stop_name": "신사역",
+    "walk_m": 233
+   },
+   {
+    "no": "N37",
+    "stop_id": "22016",
+    "stop_name": "신사역",
+    "walk_m": 233
+   }
+  ]
+ },
+ {
+  "station": "내방",
+  "routes": [
+   {
+    "no": "N64",
+    "stop_id": "22391",
+    "stop_name": "내방역5번출구",
+    "walk_m": 67
+   }
+  ]
+ },
+ {
+  "station": "대림",
+  "routes": [
+   {
+    "no": "N51",
+    "stop_id": "17296",
+    "stop_name": "대림역3번출구",
+    "walk_m": 110
+   }
+  ]
+ },
+ {
+  "station": "노량진",
+  "routes": [
+   {
+    "no": "N15",
+    "stop_id": "20114",
+    "stop_name": "노량진역3번출구",
+    "walk_m": 67
+   },
+   {
+    "no": "N64",
+    "stop_id": "20240",
+    "stop_name": "노량진역5번출구",
+    "walk_m": 246
+   }
+  ]
+ },
+ {
+  "station": "신논현",
+  "routes": [
+   {
+    "no": "N13",
+    "stop_id": "22014",
+    "stop_name": "논현역",
+    "walk_m": 236
+   },
+   {
+    "no": "N31",
+    "stop_id": "22014",
+    "stop_name": "논현역",
+    "walk_m": 236
+   },
+   {
+    "no": "N37",
+    "stop_id": "22014",
+    "stop_name": "논현역",
+    "walk_m": 236
+   },
+   {
+    "no": "N75",
+    "stop_id": "22014",
+    "stop_name": "논현역",
+    "walk_m": 236
+   }
+  ]
+ },
+ {
+  "station": "종합운동장",
+  "routes": [
+   {
+    "no": "N13",
+    "stop_id": "24154",
+    "stop_name": "잠실종합운동장",
+    "walk_m": 67
+   },
+   {
+    "no": "N31",
+    "stop_id": "24154",
+    "stop_name": "잠실종합운동장",
+    "walk_m": 67
+   }
+  ]
+ },
+ {
+  "station": "남영",
+  "routes": [
+   {
+    "no": "N15",
+    "stop_id": "03009",
+    "stop_name": "숙대입구.서울시교육청역",
+    "walk_m": 278
+   },
+   {
+    "no": "N75",
+    "stop_id": "03009",
+    "stop_name": "숙대입구.서울시교육청역",
+    "walk_m": 278
+   }
+  ]
+ },
+ {
+  "station": "용산",
+  "routes": [
+   {
+    "no": "N15",
+    "stop_id": "03004",
+    "stop_name": "신용산역",
+    "walk_m": 263
+   }
+  ]
+ },
+ {
+  "station": "대방",
+  "routes": [
+   {
+    "no": "N64",
+    "stop_id": "19015",
+    "stop_name": "대방역",
+    "walk_m": 156
+   },
+   {
+    "no": "N6703",
+    "stop_id": "20905",
+    "stop_name": "여의교(가상)",
+    "walk_m": 201
+   }
+  ]
+ },
+ {
+  "station": "신길",
+  "routes": [
+   {
+    "no": "N64",
+    "stop_id": "19225",
+    "stop_name": "신길역1번출구",
+    "walk_m": 69
    }
   ]
  },
@@ -248,9 +1150,21 @@
   "routes": [
    {
     "no": "N16",
-    "stop_id": "F-N16-7327",
+    "stop_id": "19006",
     "stop_name": "영등포역",
-    "walk_m": 156
+    "walk_m": 112
+   },
+   {
+    "no": "N64",
+    "stop_id": "19114",
+    "stop_name": "영등포역5번출구",
+    "walk_m": 224
+   },
+   {
+    "no": "N51",
+    "stop_id": "19821",
+    "stop_name": "영등포역.신세계백화점타임스퀘어",
+    "walk_m": 225
    }
   ]
  }

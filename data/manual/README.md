@@ -1,15 +1,10 @@
-# 손으로 모은 데이터
+# 손으로 모은 / 원본에서 뽑은 데이터
 
-## nbus.csv — 심야버스(N버스) 정류장
+## nbus_stops.csv — N버스(심야버스) 정류장 전체
 
-API로 노선별 정류장을 못 받을 때 직접 조사해서 적는다. 한 줄 = 역 하나 × N버스 노선 하나.
+- 원본: 서울 열린데이터광장 [OA-1095](https://data.seoul.go.kr/dataList/OA-1095/F/1/datasetView.do) "서울시버스노선별정류소정보(20261102).xlsx" (키 불필요, 약 3MB)
+- `python3 pipeline/extract_nbus_stops.py <xlsx 경로>` 로 노선명이 `N` 으로 시작하는 줄만 뽑았다 (2,228줄, N버스 18개 노선)
+- 열: route(노선), seq(순번), node_id, ars_id(정류소 번호), stop_name, lon(경도), lat(위도)
+- 원본 xlsx 는 `data/raw/bus/` 에 두고 커밋하지 않는다. 새 달 파일이 나오면 받아서 다시 뽑으면 된다
 
-| 열 | 뜻 | 예 |
-|---|---|---|
-| station | `stations.json` 의 역 이름과 똑같이 | 강남 |
-| route | N버스 번호 | N13 |
-| stop_name | 정류장 이름 (서울시 정류장 데이터의 이름과 똑같이, 카카오맵 정류장 이름 참고) | 강남역 |
-
-- 카카오맵·네이버지도에서 역 주변 정류장을 눌러 "N"으로 시작하는 노선만 적는다.
-- **추측해서 적지 않는다.** 확인한 것만.
-- 적은 뒤 `python3 pipeline/build_nbus.py` → `data/out/nbus.json`
+다음 단계: `python3 pipeline/build_nbus.py` → 역 300m 안 N버스 정류장 → `nbus.json`
