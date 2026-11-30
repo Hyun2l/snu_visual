@@ -1,13 +1,19 @@
 // 한마디: 역 위 말풍선 → 작은 열차가 되어 노선을 따라 떠남.
-import { S, $, roundRect } from "./util.js?v=202611301725";
-import { lineOf } from "./data.js?v=202611301725";
-import { STALE_MS, nick, pacing } from "./chat-utils.js?v=202611301725";
+import { S, $, roundRect } from "./util.js?v=202611301727";
+import { lineOf } from "./data.js?v=202611301727";
+import { STALE_MS, nick, pacing } from "./chat-utils.js?v=202611301727";
 
 const SHRINK = 500, RUN = 2800;
 
 export function enqueue(m) {
   if (!m || S.seen.has(m.id) || !S.D.ST[m.station]) return;
-  S.seen.add(m.id); m.queuedAt = Date.now(); S.queue.push(m);
+  S.seen.add(m.id); m.queuedAt = Date.now();
+  if (m.uid && m.uid === S.myId && !m.replay) {
+    // 내가 방금 쓴 한마디는 줄 맨 앞으로. 같은 역에 떠 있는 말풍선은 바로 열차로 보내 자리를 비운다.
+    S.queue.unshift(m);
+    const now = performance.now();
+    for (const a of S.active) if (a.station === m.station && a.phase === "show") a.t0 = now - a.show;
+  } else S.queue.push(m);
 }
 
 // 노선을 따라 이 역에서 약 160px 앞까지의 경로
