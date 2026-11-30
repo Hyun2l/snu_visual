@@ -1,15 +1,15 @@
 // 막차 대합실 채팅 — Supabase 실시간 연결.
 // 화면(말풍선)은 map.js 쪽이 그린다. 이 파일은 "메시지가 들어오고 나가는 것"만 맡는다.
 //
-//   import { connectChat, pacing, clean } from "./chat.js";
+//   import { connectChat, pacing, clean } from "./chat.js?v=202611301725";
 //   const chat = await connectChat({ url, anonKey, onMessage, onStatus });
 //   if (!chat.isMember) await chat.join("입장코드");
 //   await chat.send({ text: "탔어요", kind: "preset", station: "강남", line: "2" });
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
-import { MAX_LEN, REPLAY_MS, REPLAY_MAX, clean } from "./chat-utils.js";
-export { MAX_LEN, REPLAY_MS, REPLAY_MAX, STALE_MS, clean, pacing, nick } from "./chat-utils.js";
+import { MAX_LEN, REPLAY_MS, REPLAY_MAX, clean } from "./chat-utils.js?v=202611301725";
+export { MAX_LEN, REPLAY_MS, REPLAY_MAX, STALE_MS, clean, pacing, nick } from "./chat-utils.js?v=202611301725";
 
 // DB 행 → 화면에서 쓰는 모양
 const toMsg = r => ({
@@ -118,7 +118,7 @@ export async function connectChat({ url, anonKey, onMessage, onStatus = () => {}
       let { error } = await sb.from("messages").insert({ text, kind, station, line, verified });
       // DB에 verified 칸이 아직 없으면(schema.sql 새 줄을 안 돌렸으면) 배지 없이 다시 보낸다
       if (error && /verified/.test(error.message || "")) ({ error } = await sb.from("messages").insert({ text, kind, station, line }));
-      return error ? { ok: false, reason: code(error) } : { ok: true };
+      return error ? { ok: false, reason: code(error), detail: error.message || "" } : { ok: true };
     },
 
     async close() { if (channel) await sb.removeChannel(channel); },

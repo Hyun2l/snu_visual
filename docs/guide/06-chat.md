@@ -59,6 +59,9 @@ SQL Editor 에서 schema.sql 을 실행했더니 아래 에러가 났어. 원인
 - 입장 코드 틀리게 넣으면 "코드가 맞지 않아요"가 뜨는지
 - 3초 안에 두 번 보내면 "3초에 한 번만"이 뜨는지
 
+## JS 를 고쳐서 올릴 때
+`python3 tools/bump_version.py` 를 한 번 돌리고 같이 커밋한다. GitHub Pages 가 파일을 10분 캐시해서, 안 하면 사람들 브라우저가 옛 코드를 계속 쓴다 (실제로 이름 입력이 안 뜨는 문제가 이것 때문이었다).
+
 ## 자주 막히는 곳
 - **"로그인 실패"**: Authentication 에서 Anonymous sign-ins 를 안 켬
 - **메시지가 안 들어옴**: schema.sql 마지막의 실시간(publication) 부분이 실행됐는지, 입장 코드를 넣었는지
