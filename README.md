@@ -16,6 +16,7 @@ SNU ABS 14기 데이터 시각화 팀프로젝트 레포지토리입니다.
 ## 팀원이라면 여기부터
 
 0. **[팀 공지: 지금까지 된 것 · 해야 할 것 · 사용법(휴대폰 포함)](docs/announce.md)**
+0. **AI 에이전트(Copilot 등)에게 줄 파일**: 공통 규칙 [AGENTS.md](AGENTS.md) + 내 지시서 `docs/agents/<내 이름 브랜치>.md` — [hyun](docs/agents/hyun.md) · [LEE](docs/agents/LEE.md) · [Min](docs/agents/Min.md) · [Walnut](docs/agents/Walnut.md) · [jun](docs/agents/jun.md) · [kdkook](docs/agents/kdkook.md)
 1. **[처음 시작하기](docs/guide/00-start.md)**: 설치, 내 브랜치, 커밋·PR, AI(Copilot) 쓰는 법. 개발 처음이어도 이것만 따라 하면 된다
 2. 내 역할 가이드 (할 일, AI에게 복사해서 줄 말, 확인 방법, 발표 때 설명할 것)
 

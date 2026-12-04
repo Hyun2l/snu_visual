@@ -41,6 +41,19 @@
 
 ## 4. 해야 할 것
 
+> **각자 AI 에이전트에게 줄 파일이 있다.** 에이전트(Copilot Chat 등)에게 "`AGENTS.md` 와 `docs/agents/<내 이름 브랜치>.md` 읽고 시작해"라고 말하면 된다. 파일 안 "첫 프롬프트"를 그대로 복사해도 된다.
+>
+> | 브랜치 | 역할 | 지시서 |
+> |---|---|---|
+> | hyun | 리드·통합 (실데이터 수집, 머지) | [hyun.md](agents/hyun.md) |
+> | LEE | 막차 검증 (20곳 대조, 회차 열차 사례) | [LEE.md](agents/LEE.md) |
+> | Min | 역·노선 순서·승하차 (이름 맞추기, 지선) | [Min.md](agents/Min.md) |
+> | Walnut | 심야버스·막차 사각지대 분석 | [Walnut.md](agents/Walnut.md) |
+> | jun | 화면 (이름 겹침, 범례, 휴대폰) | [jun.md](agents/jun.md) |
+> | kdkook | 발표·시연·채팅 운영 | [kdkook.md](agents/kdkook.md) |
+>
+> 역할이 안 맞으면 리드에게 말해서 바꾸면 된다. 아래 표는 예전 역할 기준이라 참고만.
+
 | 누가 | 할 일 | 어디 |
 |---|---|---|
 | 리드 | 서울 열린데이터광장 키로 실데이터 수집 → 검증 → 사이트 반영 | `pipeline/` |
