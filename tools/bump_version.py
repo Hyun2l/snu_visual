@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 web = Path(__file__).resolve().parent.parent / "web"
-v = dt.datetime.now().strftime("%Y%m%d%H%M")
+v = dt.datetime.now().strftime("%Y%m%d%H%M%S")
 pat = re.compile(r'((?:from|import\(|src=)\s*["\'](?:\./)?[\w-]+\.js)(\?v=\w+)?(["\'])')
 n = 0
 for f in list(web.glob("*.js")) + list(web.glob("*.html")):
