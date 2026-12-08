@@ -1,7 +1,8 @@
 """모든 역·방향의 막차 → data/out/last_trains.json
 
     python3 pipeline/collect_timetable.py --limit 3     # 먼저 3개 역만
-    python3 pipeline/collect_timetable.py               # 전체 (몇 분)
+    python3 pipeline/collect_timetable.py               # 전체 (캐시 재사용)
+    python3 pipeline/collect_timetable.py --refresh     # API에서 최신 원자료 다시 받기
 
 - 출처: SearchLastTrainTimeByIDService/{STATION_CD}/{WEEK_TAG}/{INOUT_TAG}
   평일(1)만, 방향 1·2 둘 다.
@@ -18,6 +19,7 @@ from seoul_api import KEY, ROOT, ApiError, fetch_all, in_scope, line_id, norm_na
 ap = argparse.ArgumentParser()
 ap.add_argument("--limit", type=int, help="앞에서부터 이 개수의 역만")
 ap.add_argument("--week", default="1", help="1 평일, 2 토요일, 3 휴일")
+ap.add_argument("--refresh", action="store_true", help="기존 원자료 캐시를 쓰지 않고 API에서 다시 받기")
 args = ap.parse_args()
 
 info, _ = fetch_all("SearchInfoBySubwayNameService")
@@ -37,7 +39,7 @@ out, failed = [], []
 for i, (code, line, name) in enumerate(codes, 1):
     for d in ("1", "2"):
         cache = raw_dir / f"{code}_{args.week}_{d}.json"
-        if cache.exists() and KEY != "sample":
+        if cache.exists() and KEY != "sample" and not args.refresh:
             rows = json.loads(cache.read_text(encoding="utf-8"))
         else:
             try:
