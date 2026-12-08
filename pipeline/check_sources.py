@@ -3,7 +3,7 @@
     python3 pipeline/check_sources.py            # sample 키로 5건씩 확인
     SEOUL_API_KEY=... python3 pipeline/check_sources.py
 
-결과는 docs/data-check-latest.md 에도 남긴다.
+결과는 docs/data/check-latest.md 에도 남긴다.
 """
 import datetime as dt
 import sys
@@ -70,7 +70,7 @@ check("막차 시각, 자정 넘김 표기", last_train)
 check("승하차 23·0·1시 칸", ridership_night)
 check("버스 정류장 좌표", bus_stops)
 
-out = ROOT / "docs" / "data-check-latest.md"
+out = ROOT / "docs" / "data" / "check-latest.md"
 out.parent.mkdir(exist_ok=True)
 lines = [f"# 데이터 확인 결과 ({dt.datetime.now():%Y-%m-%d %H:%M}, 키: {'sample' if KEY == 'sample' else '개인 키'})", ""]
 lines += [f"- {'✅' if ok else '❌'} **{n}** — {note}" for n, ok, note in checks]

@@ -41,7 +41,7 @@
 | 심야버스 정류장 | [OA-1095](https://data.seoul.go.kr/dataList/OA-1095/F/1/datasetView.do) 노선별 정류소 파일 | 2026-11-02판, N버스 18개 노선 |
 | 실시간 열차 위치 | 서울시 실시간 지하철 위치 API | 60초마다 갱신 |
 
-파일 설명과 남은 확인 사항은 [데이터 요약](docs/data-release-notes.md), 출처 표기는 [이용 조건 메모](docs/data-usage-notes.md), 파일 형식은 [데이터 계약](docs/data-contract.md)에 있습니다.
+데이터 기준·출처·갱신 방법·확인 목록은 [데이터 안내](docs/data/README.md), 파일 형식은 [데이터 계약](docs/data-contract.md)에 있습니다.
 
 </details>
 

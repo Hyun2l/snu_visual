@@ -21,7 +21,7 @@
    - `python3 pipeline/extract_nbus_stops.py data/raw/bus/<다운로드한 파일명>.xlsx`
    - `python3 pipeline/build_nbus.py`
 4. **역·노선 변경 확인**: 신설역·노선 변경 공지가 있거나 역 마스터 API 자료가 바뀌면 `python3 pipeline/collect_stations.py`를 실행한 뒤 `python3 pipeline/build_nbus.py`도 다시 실행합니다.
-5. 수집 후 `python3 pipeline/validate_out.py`를 실행하고, `docs/data-release-notes.md`에 자료 기준 월 또는 파일 기준일을 기록합니다.
+5. 수집 후 `python3 pipeline/validate_out.py`를 실행하고, `docs/data/release-notes.md`에 자료 기준 월 또는 파일 기준일을 기록합니다.
 
 ## 꼭 알아둘 점
 
