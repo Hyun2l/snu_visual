@@ -1,9 +1,14 @@
-// 오른쪽 내 역 카드, 아래 시간 레일, "열린 역" 곡선.
-import { S, $, fmt } from "./util.js?v=20261208163714";
-import { busFor, lastByDir, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=20261208163714";
+// 아래 시트(내 역·방면별 시간·시간 조절)와 위 시계 버튼.
+import { S, $, fmt } from "./util.js?v=20261208164511";
+import { busFor, lastByDir, nearestOpen, ratePerMin, stationLast } from "./data.js?v=20261208164511";
 
 const T0 = 1350, T1 = 1530;     // 22:30 ~ 01:30
-let curve = [];                 // 1분마다 열린 역 수
+const INTRO = { from: 1470, to: 1490, speed: 150 };   // 첫 방문: 00:30 → 00:50 을 8초 동안 한 번 보여 줌 (절반쯤 끝난 장면에서 멈춤)
+
+export function toast(msg) {
+  const el = $("toast"); el.textContent = msg; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2200);
+}
 
 export function initPanel() {
   const D = S.D, pick = $("pick");
@@ -14,55 +19,71 @@ export function initPanel() {
   pick.value = S.selected;
   pick.onchange = () => { S.selected = pick.value; panel(); };
 
-  curve = Array.from({ length: T1 - T0 + 1 }, (_, i) => openCount(D, T0 + i));
-  $("slider").oninput = e => { S.t = +e.target.value; S.speed = 60; setLive(false); panel(); };
-  $("play").onclick = () => { if (!S.playing && S.t >= T1) S.t = T0; setPlay(!S.playing); };
-  $("nowBtn").onclick = () => {
+  const stopIntro = () => { S.stopAt = null; };
+  $("slider").oninput = e => { stopIntro(); S.t = +e.target.value; S.speed = 60; setLive(false); panel(); };
+  $("play").onclick = () => { stopIntro(); S.speed = 60; if (!S.playing && S.t >= T1) S.t = T0; setPlay(!S.playing); };
+  $("clockBtn").onclick = () => {
+    stopIntro();
     const d = new Date(); let m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; if (m < 360) m += 1440;
-    if (m >= 1380 && m <= T1) { S.t = m; S.speed = 1; setLive(true); setPlay(true); }
-    else { setLive(false); $("modePill").textContent = "지금은 문 닫음"; }
+    if (m >= 1380 && m <= T1) { S.t = m; S.speed = 1; setLive(true); setPlay(true); toast("지금 시각으로 맞췄어요"); }
+    else { setLive(false); toast("지금은 운행 시간이 아니에요 (23:00~01:30)"); }
     panel();
   };
-  window.addEventListener("resize", drawCurve);
+  // 휴대폰: 손잡이를 누르면 시트를 접고 펼침 → 지도 크기도 다시 맞춤
+  $("grab").onclick = () => { $("sheet").classList.toggle("collapsed"); window.dispatchEvent(new Event("resize")); };
+
+  // 첫 방문이면 막차가 끝나는 30분을 한 번 보여 준다 (설명 문장 대신)
+  let seen = false;
+  try { seen = localStorage.getItem("introSeen") === "1"; localStorage.setItem("introSeen", "1"); } catch {}
+  if (!seen) { S.t = INTRO.from; S.speed = INTRO.speed; S.stopAt = INTRO.to; setPlay(true); }
 }
 
-const setLive = live => { const p = $("modePill"); p.className = "pill" + (live ? " live" : ""); p.textContent = live ? "운영 중" : "데모 시계"; };
-export const setPlay = on => { S.playing = on; $("play").textContent = on ? "❚❚ 멈춤" : "▶ 재생"; };
+const setLive = live => { $("clockBtn").classList.toggle("live", live); };
+export const setPlay = on => {
+  S.playing = on;
+  $("playIcon").innerHTML = on ? '<path d="M1 0h3v12H1zM6 0h3v12H6z"/>' : '<path d="M1 0l9 6-9 6z"/>';
+  $("play").setAttribute("aria-label", on ? "멈춤" : "재생");
+};
 
 export function tickPlay(dt) {
   if (!S.playing) return false;
   S.t += dt * S.speed / 60;
+  if (S.stopAt && S.t >= S.stopAt) { S.t = S.stopAt; S.stopAt = null; S.speed = 60; setPlay(false); }
   if (S.t > T1) { S.t = T1; setPlay(false); }
   return true;
 }
 
 export function panel() {
   const D = S.D, n = S.selected, t = S.t, sl = stationLast(D, n), left = sl - t, cd = $("countdown");
-  $("lastT").textContent = "막차 " + fmt(sl);
-  // 방향별 마지막 열차 (행선지까지 보여 줘야 "어디까지 가는 막차인지" 안다)
-  $("dirs").textContent = lastByDir(D, n).slice(0, 4).map(r => `${r.dest}행 ${fmt(r.t)}`).join(" · ");
+  $("side").innerHTML = `막차 <b>${fmt(sl)}</b>`;
   if (left > 0) {
-    const sec = Math.floor(left * 60);
-    cd.textContent = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0") + " 남음";
-    cd.classList.toggle("warn", left < 10);
+    $("cap").textContent = `${n} 막차까지`;
+    cd.className = "big" + (left < 10 ? " hot" : "");
+    cd.innerHTML = left >= 1 ? `${Math.floor(left)}<small>분</small>` : "곧 출발";
     const per10 = Math.round(ratePerMin(D, n, t) * 10);
     $("ambient").innerHTML = per10 ? `평소 10분에 <b>${per10.toLocaleString()}명</b> 타요` : "";
   } else {
-    cd.textContent = "막차가 떠났어요"; cd.classList.add("warn");
+    $("cap").textContent = n;
+    cd.className = "big gone"; cd.textContent = "막차가 떠났어요";
     const alt = nearestOpen(D, n, t), b = busFor(D, n);
     const nos = b ? b.routes.slice(0, 3).map(r => r.no).join(", ") : "";
-    const bus = b ? `심야버스 <b>${nos}</b>${b.station === n ? ` · 가장 가까운 정류장 ${b.route.walk_m}m` : ` (${b.station} 근처)`}` : "";
-    const open = alt ? `가장 가까운 열린 역: <b>${alt}</b> (막차 ${fmt(stationLast(D, alt))})` : "";
-    $("ambient").innerHTML = [bus, open].filter(Boolean).join("<br>") || "남은 열차가 없어요.";
+    const bus = b ? `심야버스 <b>${nos}</b>${b.station === n ? ` · 정류장 ${b.route.walk_m}m` : ` · ${b.station} 근처`}` : "";
+    const open = alt ? `열려 있는 가까운 역 <b>${alt}</b> · 막차 ${fmt(stationLast(D, alt))}` : "";
+    $("ambient").innerHTML = [bus, open].filter(Boolean).join("<br>") || "남은 열차가 없어요";
   }
-  $("burn").style.width = Math.max(0, Math.min(100, left / (sl - 1380) * 100)) + "%";
-  $("clock").textContent = fmt(t);
+  // 방면별 마지막 열차 2개: 행선지마다 막차가 달라서 꼭 보여 줘야 함
+  $("dirs").innerHTML = lastByDir(D, n).slice(0, 2).map(r => {
+    const m = r.t - t, cls = m <= 0 ? "done" : m < 5 ? "hot" : "";
+    const val = m <= 0 ? "운행 끝" : m < 1 ? "곧 출발" : `${Math.floor(m)}분`;
+    return `<div class="dir ${cls}"><span>${r.dest}행 · ${fmt(r.t)}</span><b>${val}</b></div>`;
+  }).join("");
+  const hm = fmt(t);
+  $("clockBtn").textContent = hm; $("clockT").textContent = hm;
   $("slider").value = Math.min(T1, Math.max(T0, t));
   busTag();
-  drawCurve();
 }
 
-// 지도 위 심야버스 이름표
+// 지도 위 심야버스 이름표 (내 역 막차가 끝난 뒤)
 function busTag() {
   const D = S.D, el = $("nbusTag");
   const b = S.selected && stationLast(D, S.selected) <= S.t ? busFor(D, S.selected) : null;
@@ -75,24 +96,3 @@ function busTag() {
   el.style.top = Math.min(S.H - 54, by + 38) + "px";
 }
 export { busTag };
-
-// 22:30~01:30 동안 막차가 남은 역 수. 지금 시각에 세로선.
-function drawCurve() {
-  const cv = $("curve"); if (!cv || !curve.length) return;
-  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
-  if (!r.width) return;
-  cv.width = r.width * dpr; cv.height = r.height * dpr;
-  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const W = r.width, H = r.height, N = Math.max(1, curve[0]);
-  const x = i => i / (curve.length - 1) * W, y = v => H - 2 - v / N * (H - 6);
-  c.clearRect(0, 0, W, H);
-  c.beginPath(); c.moveTo(0, H);
-  curve.forEach((v, i) => c.lineTo(x(i), y(v)));
-  c.lineTo(W, H); c.closePath();
-  c.fillStyle = "rgba(243,184,75,.18)"; c.fill();
-  c.beginPath(); curve.forEach((v, i) => (i ? c.lineTo(x(i), y(v)) : c.moveTo(x(i), y(v))));
-  c.strokeStyle = "#f3b84b"; c.lineWidth = 1.5; c.stroke();
-  const i = Math.max(0, Math.min(curve.length - 1, Math.round(S.t - T0)));
-  c.strokeStyle = "#e8ecf4"; c.lineWidth = 1; c.beginPath(); c.moveTo(x(i), 0); c.lineTo(x(i), H); c.stroke();
-  $("openNow").textContent = `막차 남은 역 ${curve[i]} / ${N}`;
-}

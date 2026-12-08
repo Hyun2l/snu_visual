@@ -1,15 +1,15 @@
 // 막차 대합실 채팅 — Supabase 실시간 연결.
 // 화면(말풍선)은 map.js 쪽이 그린다. 이 파일은 "메시지가 들어오고 나가는 것"만 맡는다.
 //
-//   import { connectChat, pacing, clean } from "./chat.js?v=20261208163714";
+//   import { connectChat, pacing, clean } from "./chat.js?v=20261208164511";
 //   const chat = await connectChat({ url, anonKey, onMessage, onStatus });
 //   if (!chat.isMember) await chat.join("입장코드");
 //   await chat.send({ text: "탔어요", kind: "preset", station: "강남", line: "2" });
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
-import { MAX_LEN, REPLAY_MS, REPLAY_MAX, clean } from "./chat-utils.js?v=20261208163714";
-export { MAX_LEN, REPLAY_MS, REPLAY_MAX, STALE_MS, clean, pacing, nick } from "./chat-utils.js?v=20261208163714";
+import { MAX_LEN, REPLAY_MS, REPLAY_MAX, clean } from "./chat-utils.js?v=20261208164511";
+export { MAX_LEN, REPLAY_MS, REPLAY_MAX, STALE_MS, clean, pacing, nick } from "./chat-utils.js?v=20261208164511";
 
 // DB 행 → 화면에서 쓰는 모양
 const toMsg = r => ({
@@ -34,7 +34,7 @@ function code(err) {
  * @param {(m: object, info: {replay: boolean}) => void} o.onMessage
  * @param {(s: string) => void} [o.onStatus]  "connecting" | "need_code" | "live" | "offline"
  */
-export async function connectChat({ url, anonKey, onMessage, onStatus = () => {} }) {
+export async function connectChat({ url, anonKey, onMessage, onStatus = () => {}, onPresence = () => {} }) {
   // 비밀 키(service_role, sb_secret_)는 모든 권한 규칙을 건너뛴다. 브라우저에 절대 두면 안 되니 연결을 거부한다.
   let role = "";
   try { role = JSON.parse(atob(anonKey.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).role; } catch {}
@@ -126,5 +126,10 @@ export async function connectChat({ url, anonKey, onMessage, onStatus = () => {}
 
   if (api.isMember) await start();  // 이름이 없어도 읽기는 된다 (쓰기는 서버가 name_required 로 막음)
   else onStatus("need_code");
+
+  // 지금 접속자 수: Realtime Presence. DB 에 아무것도 안 쓰고, 이름 없이 브라우저 수(uid 기준)만 센다.
+  const lobby = sb.channel("lobby", { config: { presence: { key: uid } } });
+  lobby.on("presence", { event: "sync" }, () => onPresence(Object.keys(lobby.presenceState()).length))
+    .subscribe(async s => { if (s === "SUBSCRIBED") await lobby.track({ at: Date.now() }); });
   return api;
 }

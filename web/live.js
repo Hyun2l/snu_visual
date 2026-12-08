@@ -1,7 +1,7 @@
 // 🚇 실시간 열차: 지금 실제로 달리는 지하철 위치 (막차는 빛나게).
 // 데이터는 Supabase Edge Function "live-trains" 가 서울시 실시간 API 를 대신 불러 준다 (키는 서버에만).
 // 시간 슬라이더(데모 시계)와는 별개로, 버튼을 켜면 "지금 이 순간" 열차가 겹쳐 보인다.
-import { S, $ } from "./util.js?v=20261208163714";
+import { S, $ } from "./util.js?v=20261208164511";
 
 const POLL_MS = 60_000;                 // 서버도 60초 캐시라 더 자주 불러도 같은 값
 const ALIAS = { "서울": "서울역", "뚝섬유원지": "자양", "성수지선": "성수" };   // 실시간 API 역 이름 → 우리 역 이름
@@ -16,15 +16,17 @@ const stationOf = name => {
   return S.D.ST[m] ? m : S.D.ST[m + "역"] ? m + "역" : null;
 };
 
+// 버튼은 아이콘만. 운행 수 같은 글은 지도 위 범례 줄에 한 칸으로 (onChange 로 넘김)
+let onChange = () => {};
 function label() {
   const b = $("liveBtn");
-  if (!on) { b.textContent = "🚇 실시간 열차"; b.classList.remove("on"); return; }
-  b.classList.add("on");
-  if (failedOnce && !updated) { b.textContent = "🚇 실시간 연결 안 됨"; return; }
-  if (!updated) { b.textContent = "🚇 불러오는 중…"; return; }
+  b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  if (!on) return onChange(null);
+  if (failedOnce && !updated) return onChange("실시간 연결 안 됨");
+  if (!updated) return onChange("실시간 불러오는 중…");
   const last = trains.filter(t => t.last).length;
   const hm = updated.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
-  b.textContent = `🚇 운행 ${trains.length} · 막차 ${last} · ${hm}`;
+  onChange(`지금 운행 ${trains.length}대 · 막차 ${last}대 · ${hm}`);
 }
 
 async function refresh() {
@@ -39,7 +41,8 @@ async function refresh() {
   label();
 }
 
-export function initLive(url, key) {
+export function initLive(url, key, cb) {
+  if (cb) onChange = cb;
   endpoint = new URL(url).origin + "/functions/v1/live-trains";
   apikey = key;
   const b = $("liveBtn");
