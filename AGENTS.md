@@ -35,10 +35,22 @@ python3 tools/bump_version.py        # web/ 의 JS 를 고쳤으면 커밋 전�
 ```
 Windows 는 `python3` 대신 `python`.
 
-## 깃 규칙 (꼭)
-- **`main` 에서 작업·커밋하지 않는다.** 사용자 이름 브랜치(`LEE`, `Min`, `Walnut`, `jun`, `kdkook`)에서 작업하고 PR 로 올린다. 리드가 합친다.
-- 시작 전에 `git switch <이름>` → `git pull origin main`.
-- PR 은 작게. 한 PR = 한 가지 일. 제목은 한 줄, 본문에 무엇을·어떻게 확인했는지.
+## 깃 규칙 (꼭) — 2026-12-08부터 리드 포함 모두 PR
+
+`main` 은 곧 배포 사이트다 (푸시하는 순간 모두에게 보인다). 그래서 **아무도 main 에 직접 올리지 않는다.**
+
+```
+git switch main && git pull                     # 최신 main 에서
+git switch -c <이름>/<할일>                      # 작업 하나당 짧은 브랜치 (예: hyun/sheet-drag, suyong/check-10)
+... 고치고 커밋 ...
+git push -u origin <이름>/<할일>
+gh pr create                                    # 또는 GitHub 웹에서 PR 열기
+```
+
+- **한 PR = 한 가지 일.** 제목 한 줄, 본문에 무엇을·어떻게 확인했는지. 화면이 바뀌면 **스크린샷**(휴대폰·데스크톱)을 붙인다.
+- 리드(현호)가 보고 합친다. 합치면 자동 배포되고, 브랜치는 지운다.
+- 작업이 길어지면 중간에 `git pull origin main` 으로 최신을 받는다. 예전 이름 브랜치(`LEE`, `Min` …)는 더 쓰지 않는다.
+- `web/` 의 JS 를 고쳤으면 커밋 전에 `python3 tools/bump_version.py`.
 - 새 폴더·새 파일은 만들어도 된다. 다른 사람 담당 파일을 크게 바꿨으면 PR 설명에 한 줄 적어서 담당자가 보게 한다. **이것 때문에 커밋을 멈추지 않는다.**
 - 커밋 메시지는 한국어 한 줄. AI 공동 작성 표시(Co-Authored-By 등)는 넣어도 되고 빼도 된다.
 - 커밋 작성자는 사용자 본인 이름이어야 한다 (`git config user.name` 이 "Claude" 등이면 사용자에게 본인 이름으로 바꾸자고 말한다).
