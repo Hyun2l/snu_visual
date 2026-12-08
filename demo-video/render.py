@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
-"""막차 대합실 — 서울 지하철의 하루를 픽셀아트 영상으로 (1920x1080, 16:9, 글씨 없이 시각만).
+"""막차 대합실 — 서울 지하철의 하루를 사이버펑크 픽셀아트 영상으로 (1920x1080, 16:9).
 
-위에서 내려다본 서울. 시간은 땅에 비치는 빛의 색·방향으로 보인다.
-새벽 → 첫차가 지나가며 호선 색으로 노선에 불이 켜짐 → 낮 → 해 질 녘 → 막차가 지난 역부터 꺼짐
-→ 지하철이 다 꺼진 어두운 서울 → N버스 노선이 밤을 밝힘.
+위에서 내려다본 서울이 화면을 꽉 채운다. 건물 지붕 블록 + 창문 불빛 + 네온사인처럼 빛나는 노선.
+새벽: 첫차가 지나가며 노선 네온이 깜빡이다 켜짐(호선 색) → 낮: 땅이 밝아지고 열차가 오감
+→ 밤: 막차가 지난 역부터 네온이 깜빡이며 꺼짐 → 지하철이 다 꺼진 서울을 N버스 네온이 밝힘.
+글씨는 없고 위쪽 가운데 시각 숫자만 있다.
 
 사용법
-  python3 demo-video/render.py                 # demo-video/makcha_day.mp4 만들기 (ffmpeg 필요)
-  python3 demo-video/render.py --still 1470    # 시계 24:30 장면 한 장을 PNG 로 (확인용)
+  python3 demo-video/render.py                    # demo-video/makcha_day.mp4 만들기 (ffmpeg 필요)
+  python3 demo-video/render.py --still 345 1470   # 05:45, 24:30 장면을 PNG 로 (확인용)
 
 데이터
   역·노선·막차: data/out/ 에 있으면 그것, 없으면 data/fixtures/ (가짜 데이터)
   N버스 정류장: data/manual/nbus_stops.csv (실제, OA-1095)
   서울 구 경계: demo-video/geo/seoul_gu.json (southkorea/seoul-maps, 통계청 2013)
-  첫차 시각은 데이터가 없어 05:30 전후 출발로 연출한다 (화면에 표시).
+  첫차 시각은 데이터가 없어 05:30 전후 출발로 연출한다. 건물 블록·창문은 장식(가짜 지형)이다.
 """
-import argparse, csv, json, math, random, subprocess, sys
+import argparse, colorsys, csv, json, math, subprocess, sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -40,54 +41,48 @@ def clock_at(sec):
     return TIMELINE[-1][1]
 
 
+def hhmm(m):
+    m = int(m) % 1440
+    return f"{m // 60:02d}:{m % 60:02d}"
+
+
 def hx(c):
     return np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)], dtype=np.float32)
 
 
-def keyframes(table, m):
-    """[(분, 값...)] 표에서 m 분의 값을 선형 보간 (하루 단위로 돈다)."""
-    m = m % 1440
-    for (a, *va), (b, *vb) in zip(table, table[1:]):
-        if a <= m <= b:
-            u = (m - a) / (b - a) if b > a else 0
-            return [x + (y - x) * u for x, y in zip(va, vb)]
-    return table[-1][1:]
+def daylight(m):
+    """땅의 밝기 0(밤)~1(낮). 해 뜨는 방향·노을 없이 단순하게."""
+    mm = m % 1440
+    if mm < 330 or mm >= 1200:
+        return 0.0
+    if mm < 420:
+        u = (mm - 330) / 90
+    elif mm < 1080:
+        return 1.0
+    else:
+        u = 1 - (mm - 1080) / 120
+    return u * u * (3 - 2 * u)
 
 
-def K(rows):
-    return [(m, *[hx(c) for c in cs]) for m, *cs in rows]
-
-
-# 땅 바탕색(햇빛 색을 입히기 전): (분, 서울 밖, 서울, 구 경계, 한강). 밝기만 바뀌고 색은 SUN 이 입힌다
-LAND = K([(0, "0c0e1c", "141829", "1c2138", "0a0d20"), (300, "0e1020", "161a2c", "1e223a", "0c0f24"),
-          (360, "3a3a4a", "55525e", "625e6a", "3e4a6a"), (430, "667462", "959186", "85827a", "5e86b4"),
-          (720, "748a6c", "a9a69a", "94928a", "5f94c8"), (1020, "6c7c62", "9c968a", "8a867c", "5c88b8"),
-          (1110, "3e3e4a", "58545e", "625e68", "3a466a"), (1180, "15182a", "1e2236", "282c46", "121633"),
-          (1260, "0c0e1c", "141829", "1c2138", "0a0d20"), (1440, "0c0e1c", "141829", "1c2138", "0a0d20")])
-SUN = [(0, "8a9cff", .10), (300, "8a9cff", .10), (335, "ff8fb8", .30), (370, "ff9e7a", .45),
-       (420, "ffc078", .38), (520, "ffe2b0", .22), (720, "fff6e6", .14), (930, "ffe6b8", .2),
-       (1030, "ffb064", .38), (1090, "ff7a4a", .48), (1125, "d8609a", .36), (1170, "8a6aff", .16),
-       (1230, "8a9cff", .10), (1440, "8a9cff", .10)]
-SUN = [(t, hx(c), np.float32(k)) for t, c, k in SUN]
-NIGHT = [(0, 1.0), (300, 1.0), (390, 0.35), (430, 0.0), (1050, 0.0), (1140, 0.6), (1200, 1.0), (1440, 1.0)]
-
-
-def nightness(m):
-    return keyframes([(a, np.float32(b)) for a, b in NIGHT], m)[0]
+def rnd(*k):
+    """같은 입력이면 늘 같은 0~1 난수 (네온 깜빡임용)."""
+    v = math.sin(sum(x * c for x, c in zip(k, (12.9898, 78.233, 37.719, 4.581)))) * 43758.5453
+    return v - math.floor(v)
 
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) / 16 - 0.5
 BAY = np.tile(BAYER, (H // 4 + 1, W // 4 + 1))[:H, :W][..., None]
+CHECK = (np.add.outer(np.arange(H), np.arange(W)) % 2 == 0)
 
 
-def dither(img, step=10.0):
-    """색을 step 단위로 끊고 4x4 패턴을 섞는다 → 픽셀아트식 그라데이션."""
+def posterize(img, step=10.0):
+    """색을 step 단위로 끊고 4x4 점무늬로 섞는다 → 밤낮이 바뀔 때도 픽셀아트식."""
     return np.clip(np.floor(img / step + 0.5 + BAY) * step, 0, 255)
 
 
-# ── 지도 투영: 위에서 똑바로 내려다본 시점(bird's-eye), 북쪽이 위
-LON_C, LAT_C, KX, KY = 126.99, 37.563, 88.2, 110.5
-PX, CX, CY = 7.6, 214, 110                   # 1km = 7.6픽셀, 서울 중심 → 화면 (214, 110)
+# ── 지도 투영: 위에서 내려다본 시점, 서울이 화면을 꽉 채우게
+LON_C, LAT_C, KX, KY = 126.976, 37.562, 88.2, 110.5
+PX, CX, CY = 9.4, W / 2, H / 2               # 1km = 9.4픽셀
 
 
 def proj(lon, lat):
@@ -111,7 +106,7 @@ class Path_:
 
     def at(self, s):
         s = min(max(s, 0), self.L)
-        i = max(0, min(len(self.cum) - 2, np.searchsorted(self.cum, s) - 1))
+        i = max(0, min(len(self.cum) - 2, int(np.searchsorted(self.cum, s)) - 1))
         seg = self.cum[i + 1] - self.cum[i] or 1
         u = (s - self.cum[i]) / seg
         (x0, y0), (x1, y1) = self.xy[i], self.xy[i + 1]
@@ -182,83 +177,188 @@ def river_centerline(gu):
     return chaikin(west + pts + east, 3)
 
 
-# ── 정적인 바탕(마스크) 미리 만들기
+# ── 팔레트: 칸 종류별 (밤 색, 낮 색). 레퍼런스처럼 남색·보라 계열
+#  0 길  1~3 지붕(낮은→높은)  4 지붕 그늘  5 지붕 윗변 빛  6 서울 밖 길  7 서울 밖 지붕  8 한강  9 강 물결  10 서울 경계
+PAL_NIGHT = np.array([hx(c) for c in ["090b26", "141846", "1b2058", "242a70", "0d1034", "343c96",
+                                      "05061a", "0b0d2c", "04051a", "141c58", "171b4c"]])
+PAL_DAY = np.array([hx(c) for c in ["5862a8", "8890d0", "9aa2dc", "aeb6ea", "6a72b8", "d4d8ff",
+                                    "3c4488", "4c5498", "3448a0", "6e84d8", "6a72b8"]])
+
+
 def build_static(gu, river_ll):
-    seoul = Image.new("L", (W, H), 0)
-    border = Image.new("L", (W, H), 0)
-    ds, db = ImageDraw.Draw(seoul), ImageDraw.Draw(border)
-    for i, f in enumerate(gu["features"]):
-        g = f["geometry"]
-        polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
-        for p in polys:
-            ds.polygon([proj(*q) for q in p[0]], fill=10 + i * 9)
-            db.line([proj(*q) for q in p[0]], fill=255, width=1)
-    river = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(river).line([proj(*p) for p in river_ll], fill=255, width=6, joint="curve")
-    seoul = np.array(seoul)
-    st = {
-        "dist": seoul,                                       # 0=서울 밖, 그 외 구 번호
-        "seoul": seoul > 0,
-        "border": (np.array(border) > 0) & (seoul > 0),
-        "river": np.array(river) > 0,
-    }
     rng = np.random.default_rng(7)
-    st["grain"] = rng.integers(-1, 2, (H, W)).astype(np.float32)
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    st["vignette"] = np.clip(1 - (((xx - W / 2) / (W * .62)) ** 2 + ((yy - H / 2) / (H * .7)) ** 2) * .55, 0, 1)[..., None]
-    # 강물 반짝임 위치
-    rv = np.argwhere(st["river"])
-    st["glints"] = [(int(y), int(x), rng.uniform(0, 6.28)) for y, x in rv[rng.choice(len(rv), 60, replace=False)]]
-    st["u"], st["v"] = (xx / W - .5)[..., None], (yy / H - .5)[..., None]   # 화면 가운데 기준 좌표
-    # 집·건물 불빛 (서울 안, 강 밖)
-    cand = np.argwhere(st["seoul"] & ~st["river"] & ~st["border"])
-    pick = cand[rng.choice(len(cand), 650, replace=False)]
-    lights = []
-    for y, x in pick:
-        on = rng.uniform(1050, 1170)
-        u = rng.random()
-        off = rng.uniform(1320, 1500) if u < .55 else rng.uniform(1500, 1620) if u < .85 else 9999
-        early = rng.random() < .18                   # 새벽부터 켜진 집
-        lights.append((int(y), int(x), on, off, early, rng.uniform(.5, 1)))
-    st["lights"] = lights
+    seoul = Image.new("L", (W, H), 0)
+    ds = ImageDraw.Draw(seoul)
+    for f in gu["features"]:
+        g = f["geometry"]
+        for p in ([g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]):
+            ds.polygon([proj(*q) for q in p[0]], fill=255)
+    seoul = np.array(seoul) > 0
+    # 서울 바깥 경계선(1픽셀)
+    sh = np.zeros_like(seoul)
+    sh[1:, :] |= seoul[1:, :] != seoul[:-1, :]
+    sh[:, 1:] |= seoul[:, 1:] != seoul[:, :-1]
+    border = sh & seoul
+    river = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(river).line([proj(*p) for p in river_ll], fill=255, width=8, joint="curve")
+    river = np.array(river) > 0
+
+    # 건물 블록: 화면을 길(1~2픽셀)로 계속 나누어 지붕 블록을 만든다 (장식)
+    code = np.zeros((H, W), np.int8)
+    blocks = []
+
+    def split(x0, y0, x1, y1, depth):
+        w, h = x1 - x0, y1 - y0
+        if w < 4 or h < 4:
+            return
+        if (w <= 8 and h <= 6) or (w <= 12 and h <= 9 and rng.random() < .3):
+            blocks.append((x0, y0, x1, y1))
+            return
+        gap = 2 if depth < 4 else 1
+        if w >= h * 1.3 or (w >= h / 1.3 and rng.random() < .5):
+            cut = int(rng.integers(x0 + 3, max(x0 + 4, x1 - 3)))
+            split(x0, y0, cut, y1, depth + 1)
+            split(cut + gap, y0, x1, y1, depth + 1)
+        else:
+            cut = int(rng.integers(y0 + 3, max(y0 + 4, y1 - 3)))
+            split(x0, y0, x1, cut, depth + 1)
+            split(x0, cut + gap, x1, y1, depth + 1)
+
+    split(0, 0, W, H, 0)
+    # 높은 건물이 모이는 곳(도심·강남·여의도·잠실) 근처일수록 지붕이 밝은 단계
+    hubs = [proj(126.978, 37.566), proj(127.028, 37.498), proj(126.925, 37.525), proj(127.100, 37.513)]
+    windows, beacons = [], []
+    for x0, y0, x1, y1 in blocks:
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        inside = seoul[min(cy, H - 1), min(cx, W - 1)]
+        if not inside:
+            code[y0:y1, x0:x1] = 7
+            code[y1 - 1, x0:x1] = 6
+            if rng.random() < .25:
+                windows.append((int(rng.integers(y0, y1 - 1)), int(rng.integers(x0, x1)), .35))
+            continue
+        near = min(math.hypot(cx - hx_, cy - hy) for hx_, hy in hubs)
+        tall = np.clip(1.6 - near / 45 + rng.normal(0, .5), 0, 2.4)
+        t = 1 + int(tall)                                   # 1~3
+        code[y0:y1, x0:x1] = t
+        code[y1 - 1, x0:x1] = 4                             # 아래 변 그늘
+        code[y0:y1, x1 - 1] = 4                             # 오른쪽 변 그늘
+        if t >= 2:
+            code[y0, x0:x1 - 1] = 5                         # 윗변 빛
+        # 창문 불빛 후보
+        for _ in range(int((x1 - x0) * (y1 - y0) * (.025 + .02 * t) + rng.random())):
+            windows.append((int(rng.integers(y0 + 1, max(y0 + 2, y1 - 1))),
+                            int(rng.integers(x0, max(x0 + 1, x1 - 1))), 1.0))
+        if t == 3 and rng.random() < .35:                   # 고층 빌딩 꼭대기 빨간 항공등
+            beacons.append((y0 + 1, x0 + 1, rng.uniform(0, 6.28)))
+    code[river] = 8
+    code[border & ~river] = 10
+
+    st = {"code": code, "seoul": seoul, "river": river}
+    # 강 물결 위치
+    rv = np.argwhere(river)
+    st["ripples"] = rv[rng.choice(len(rv), 140, replace=False)]
+    st["ripple_ph"] = rng.uniform(0, 6.28, 140)
+    # 창문: 위치, 켜지는 시각, 꺼지는 시각, 색
+    wy = np.array([w[0] for w in windows])
+    wx = np.array([w[1] for w in windows])
+    keep = (wy >= 0) & (wy < H) & (wx >= 0) & (wx < W)
+    keep &= ~river[np.clip(wy, 0, H - 1), np.clip(wx, 0, W - 1)]
+    wy, wx = wy[keep], wx[keep]
+    dim = np.array([w[2] for w in windows])[keep]
+    n = len(wy)
+    u = rng.random(n)
+    st["win"] = {
+        "y": wy, "x": wx, "dim": dim,
+        "on": rng.uniform(1110, 1210, n),
+        "off": np.where(u < .5, rng.uniform(1330, 1500, n), np.where(u < .82, rng.uniform(1500, 1600, n), 9999)),
+        "early": rng.random(n) < .15,
+        "col": np.array([hx("f2eaa8"), hx("cfe4ff"), hx("ffffff"), hx("ff9ad0")])[
+            rng.choice(4, n, p=[.55, .25, .14, .06])],
+    }
+    st["beacons"] = beacons
     return st
 
 
 def draw_base(st, m, sec):
-    """위에서 내려다본 땅: 서울 밖 / 구 / 구 경계 / 한강 + 구름 그림자 + 집 불빛."""
-    out_c, seo_c, bor_c, riv_c = keyframes(LAND, m)
-    nt = nightness(m)
-    g = st["grain"][..., None]
-    img = out_c + g * 3
-    dist = st["dist"][..., None].astype(np.float32)
-    seo = seo_c + ((dist * 37) % 9 - 4) * .9 + g * 2
-    img = np.where(st["seoul"][..., None], seo, img)
-    img = np.where(st["border"][..., None], bor_c, img)
-    rv = riv_c + g * 4
-    img = np.where(st["river"][..., None], rv, img)
-    # 땅에 비치는 빛: 해(낮)·달(밤)이 있는 쪽이 밝고 따뜻하게, 반대쪽은 어둡게
-    lc, ls = keyframes(SUN, m)
-    mm = m % 1440
-    if 330 <= mm <= 1130:                                   # 해: 동쪽(오른쪽) → 남쪽(아래) → 서쪽(왼쪽)
-        th = math.pi * (mm - 330) / 800
-    else:                                                   # 달: 밤새 천천히 같은 길을 간다
-        th = math.pi * (((mm - 1130) % 1440) / 640)
-    lx, ly = math.cos(th), math.sin(th)
-    side = np.clip(.5 + (st["u"] * lx * 1.6 + st["v"] * ly * 1.2), 0, 1)
-    img = img * (1 - ls * .55 * (1 - side))                  # 빛 반대쪽 그늘
-    img = img + (lc - img * .35) * (ls * side)               # 빛 받는 쪽 물들이기
-    # 강물 반짝임 (낮엔 햇빛, 밤엔 달빛)
-    for y, x, ph in st["glints"]:
-        a = max(0.0, math.sin(sec * 2.0 + ph)) ** 6 * (.8 - .4 * nt)
-        img[y, x] = img[y, x] * (1 - a) + np.array([255, 250, 235]) * a
-    # 집 불빛
-    if nt > .1:
-        for y, x, on, off, early, b in st["lights"]:
-            if (on <= m < off) or (early and m < 400):
-                k = nt * b * .75
-                img[y, x] = img[y, x] * (1 - k) + np.array([255, 205, 130]) * k
-    img = img * (.55 + .45 * st["vignette"])
-    return dither(img, 5.0)            # 빛의 그라데이션을 픽셀아트식 점무늬로
+    """건물 지붕 블록 + 한강 + 창문 + 항공등. 낮에는 팔레트가 밝아진다."""
+    k = daylight(m)
+    pal = PAL_NIGHT + (PAL_DAY - PAL_NIGHT) * k
+    img = pal[st["code"]]
+    # 강 물결: 가로로 짧은 줄이 반짝
+    for (y, x), ph in zip(st["ripples"], st["ripple_ph"]):
+        if math.sin(sec * 1.6 + ph) > -.1:
+            for dx in range(3):
+                if x + dx < W and st["river"][y, x + dx]:
+                    img[y, x + dx] = pal[9]
+    img = posterize(img, 8.0)
+    night = 1 - k
+    if night > .05:
+        w = st["win"]
+        lit = ((w["on"] <= m) & (m < w["off"])) | (w["early"] & (m < 400))
+        flick = np.sin(sec * 9 + w["x"] * 3.1 + w["y"] * 1.7) > .97      # 아주 일부는 지직
+        lit &= ~flick
+        a = (night * w["dim"])[lit][:, None]
+        yy, xx = w["y"][lit], w["x"][lit]
+        img[yy, xx] = img[yy, xx] * (1 - a) + w["col"][lit] * a
+    for y, x, ph in st["beacons"]:
+        if math.sin(sec * 3.2 + ph) > .2:
+            img[y, x] = hx("ff3050") * (.5 + .5 * night) + img[y, x] * (.5 - .5 * night)
+    return img
+
+
+# ── 네온: 점무늬 후광(밤) → 진한 테두리 → 호선 색 → 밝은 심지. 흐림(blur) 없이 픽셀로만
+def neon_color(c):
+    """노선 색을 네온처럼 밝고 진하게."""
+    h, s, v = colorsys.rgb_to_hsv(*(c / 255))
+    r, g, b = colorsys.hsv_to_rgb(h, max(s, .7), 1.0)
+    return np.array([r, g, b], np.float32) * 255
+
+
+def lighten(c, k):
+    return c + (255 - c) * k
+
+
+def T(c):
+    return tuple(int(max(0, min(255, v))) for v in c)
+
+
+class Neon:
+    """한 프레임 동안 네온을 모아 두었다가 한꺼번에 찍는다."""
+
+    def __init__(self):
+        self.halo = Image.new("RGB", (W, H), (0, 0, 0))
+        self.hm = Image.new("L", (W, H), 0)
+        self.top = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        self.dh, self.dm, self.dt = ImageDraw.Draw(self.halo), ImageDraw.Draw(self.hm), ImageDraw.Draw(self.top)
+
+    def line(self, pts, col, core=True, width=3, halo=7):
+        if len(pts) < 2:
+            return
+        self.dh.line(pts, fill=T(col), width=halo, joint="curve")
+        self.dm.line(pts, fill=255, width=halo, joint="curve")
+        if width >= 3:
+            self.dt.line(pts, fill=T(col * .45) + (255,), width=width, joint="curve")
+        self.dt.line(pts, fill=T(col) + (255,), width=max(1, width - 1), joint="curve")
+        if core:
+            self.dt.line(pts, fill=T(lighten(col, .7)) + (255,), width=1)
+
+    def dot(self, x, y, col, r=1, ring=None):
+        self.dh.rectangle([x - r - 3, y - r - 3, x + r + 3, y + r + 3], fill=T(col))
+        self.dm.rectangle([x - r - 3, y - r - 3, x + r + 3, y + r + 3], fill=255)
+        ring = col * .4 if ring is None else ring
+        self.dt.rectangle([x - r - 1, y - r - 1, x + r + 1, y + r + 1], fill=T(ring) + (255,))
+        self.dt.rectangle([x - r, y - r, x + r, y + r], fill=T(col) + (255,))
+
+    def apply(self, img, night):
+        if night > .05:
+            hm = (np.array(self.hm) > 0) & CHECK
+            hc = np.array(self.halo, np.float32)
+            a = .45 * night
+            img[hm] = img[hm] * (1 - a) + hc[hm] * a
+        top = np.array(self.top, np.float32)
+        al = top[..., 3:] / 255
+        return img * (1 - al) + top[..., :3] * al
 
 
 # ── 지하철
@@ -268,8 +368,8 @@ FIRST_SPEED = 0.6                     # km/분 (약 36km/h)
 
 class Line:
     def __init__(self, l, idx, stations, last):
-        self.id, self.loop = l["id"], l["loop"]
-        self.col = hx(l["color"][1:])
+        self.id, self.loop, self.idx = l["id"], l["loop"], idx
+        self.col = neon_color(hx(l["color"][1:]))
         stops = list(l["stops"]) + ([l["stops"][0]] if l["loop"] else [])
         self.stops = stops
         self.path = Path_([(stations[s]["lon"], stations[s]["lat"]) for s in stops])
@@ -296,21 +396,11 @@ class Line:
         return max(0.0, 1 - (m - self.last[i]) / 3)
 
 
-def lighten(c, k):
-    return c + (255 - c) * k
-
-
-def T(c):
-    return tuple(int(max(0, min(255, v))) for v in c)
-
-
-def draw_subway(img_pil, glow, lines, m, sec, nt):
-    """노선: 꺼진 흔적(호선 색이 희미하게) → 첫차가 지나간 곳부터 호선 색으로 켜짐 → 막차 뒤 꺼짐."""
-    d, g = ImageDraw.Draw(img_pil), ImageDraw.Draw(glow)
-    seo = keyframes(LAND, m)[1]
-    outline = T(seo * .45)
-    for ln in lines:                                    # 꺼진 노선: 호선 색이 아주 희미하게 남은 관
-        d.line(ln.path.xy, fill=T(seo * .78 + ln.col * .14), width=2)
+def draw_subway(neon, d_off, lines, m, sec, frame):
+    """꺼진 네온관 → 첫차가 지나간 곳부터 깜빡이며 켜짐 → 막차 뒤 지직거리며 꺼짐."""
+    fl = frame // 2                                     # 깜빡임은 2프레임마다 바뀜
+    for ln in lines:                                    # 꺼진 네온관: 호선 색이 아주 어둡게
+        d_off.line(ln.path.xy, fill=T(ln.col * .22) + (255,), width=2)
     for ln in lines:
         P, L, p = ln.path, ln.path.L, ln.head(m)
         lit_iv = [(0, min(p, L)), (max(L - p, 0), L)]
@@ -318,26 +408,21 @@ def draw_subway(img_pil, glow, lines, m, sec, nt):
             b = ln.seg_night(i, m)
             if b <= 0:
                 continue
+            if b < 1 and rnd(ln.idx, i, fl) > b * .9:   # 막차 뒤: 지직거리다 꺼짐
+                continue
             for a0, a1 in lit_iv:
                 s0, s1 = max(a0, P.cum[i]), min(a1, P.cum[i + 1])
-                pts = P.piece(s0, s1)
-                if len(pts) < 2:
-                    continue
-                if nt < .6:                             # 낮: 진한 테두리로 색이 또렷하게
-                    d.line(pts, fill=outline, width=4)
-                col = seo * .78 + ln.col * .14 + (ln.col - (seo * .78 + ln.col * .14)) * b
-                d.line(pts, fill=T(col), width=2)
-                g.line(pts, fill=T(ln.col * b * (.12 + .5 * nt)), width=5)
-        # 첫차: 호선 색 혜성처럼 꼬리를 끌며 노선에 불을 붙인다
-        if 0 < p < L / 2 + 1:
-            for s, back in ((p, -1), (L - p, 1)):
-                tail = P.piece(max(0, s - 1.6), s) if back < 0 else P.piece(s, min(L, s + 1.6))
-                if len(tail) >= 2:
-                    d.line(tail, fill=T(lighten(ln.col, .45)), width=3)
+                neon.line(P.piece(s0, s1), ln.col)
+        # 첫차: 밝은 머리, 바로 뒤 1.2km 는 막 켜지는 중이라 깜빡깜빡
+        if 0 < p < L / 2 + 1.2:
+            for s, sgn in ((p, -1), (L - p, 1)):
+                if rnd(ln.idx, sgn, fl) < .5:
+                    tail = P.piece(max(0, s - 1.2), s) if sgn < 0 else P.piece(s, min(L, s + 1.2))
+                    if len(tail) >= 2:
+                        neon.dt.line(tail, fill=T(ln.col * .3) + (255,), width=3)
                 x, y = P.at(s)
-                d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=T(lighten(ln.col, .8)))
-                g.ellipse([x - 7, y - 7, x + 7, y + 7], fill=T(ln.col))
-        # 낮 동안 다니는 열차: 호선 색 차량 + 밝은 머리
+                neon.dot(x, y, lighten(ln.col, .85), r=1, ring=ln.col)
+        # 낮 동안 다니는 열차: 밝은 차량 + 흰 머리
         if p >= L / 2:
             for k in range(ln.ntrain):
                 for direction in (1, -1):
@@ -350,153 +435,115 @@ def draw_subway(img_pil, glow, lines, m, sec, nt):
                         fwd = direction > 0
                         s = s if fwd else L - s
                     i = max(0, min(len(P.cum) - 2, int(np.searchsorted(P.cum, s)) - 1))
-                    if ln.seg_night(i, m) < .6:
+                    if ln.seg_night(i, m) < .7:
                         continue
                     hx_, hy = P.at(s)
-                    tx, ty = P.at(s - .7 if fwd else s + .7)
-                    d.line([(tx, ty), (hx_, hy)], fill=T(lighten(ln.col, .25)), width=2)
-                    d.rectangle([hx_ - .5, hy - .5, hx_ + .5, hy + .5], fill=T(lighten(ln.col, .85)))
-                    g.ellipse([hx_ - 3, hy - 3, hx_ + 3, hy + 3], fill=T(ln.col * (.3 + .7 * nt)))
+                    tx, ty = P.at(s - .8 if fwd else s + .8)
+                    neon.dt.line([(tx, ty), (hx_, hy)], fill=T(lighten(ln.col, .55)) + (255,), width=2)
+                    neon.dt.point((hx_, hy), fill=(255, 255, 255, 255))
 
 
-def draw_stations(img_pil, glow, lines, stations, m, nt, sec):
-    """역: 한 노선 역은 그 호선 색, 환승역은 흰색(켜진 노선이 하나 남으면 그 색). 막차 순간 호선 색 고리."""
-    d, g = ImageDraw.Draw(img_pil), ImageDraw.Draw(glow)
+def draw_stations(neon, lines, stations, m, frame):
+    """역: 한 노선 역은 그 호선 색, 환승역은 흰 네온 사각(켜진 노선이 하나 남으면 그 색)."""
+    fl = frame // 2
     st_lines = {}
     for ln in lines:
         for i, s in enumerate(ln.stops):
-            if (ln, i) not in st_lines.get(s, []) and not (ln.loop and i == len(ln.stops) - 1):
+            if not (ln.loop and i == len(ln.stops) - 1):
                 st_lines.setdefault(s, []).append((ln, i))
-    seo = keyframes(LAND, m)[1]
-    dark = seo * .78
-    for s, lst in st_lines.items():
+    for j, (s, lst) in enumerate(st_lines.items()):
         x, y = proj(stations[s]["lon"], stations[s]["lat"])
-        ons = [(ln.station_on(i, m), ln) for ln, i in lst]
-        lit = [(o, ln) for o, ln in ons if o > 0]
-        if not lit:
-            d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=T(dark * .9 + np.mean([ln.col for _, ln in ons], 0) * .1))
-        else:
-            o = max(v for v, _ in lit)
-            col = np.array([250, 250, 244.]) if len(lit) > 1 else lighten(lit[0][1].col, .3)
-            col = dark + (col - dark) * o
-            if nt < .6:
-                d.rectangle([x - 2, y - 2, x + 2, y + 2], fill=T(seo * .4))
-            d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=T(col))
-            g.ellipse([x - 4, y - 4, x + 4, y + 4], fill=T(np.mean([l.col for _, l in lit], 0) * o * (.2 + .6 * nt)))
-        # 막차가 지나가는 순간: 그 호선 색 고리가 퍼지며 꺼진다
+        lit = [(ln.station_on(i, m), ln) for ln, i in lst]
+        lit = [(o, ln) for o, ln in lit if o >= 1 or (o > 0 and rnd(j, fl, 3) < o)]
+        if len(lit) > 1:
+            neon.dot(x, y, np.array([255, 255, 255.]), r=1, ring=np.array([70, 76, 170.]))
+        elif lit:
+            neon.dot(x, y, lighten(lit[0][1].col, .5), r=1, ring=lit[0][1].col * .5)
+        # 막차가 지나가는 순간: 그 호선 색 네모 고리가 퍼지며 꺼진다
         for ln, i in lst:
             dt = m - ln.last[i]
             if 0 <= dt < 6:
-                r, a = 2 + dt * 1.3, 1 - dt / 6
-                d.ellipse([x - r, y - r, x + r, y + r], outline=T(dark + (lighten(ln.col, .3) - dark) * a))
-                g.ellipse([x - r - 1, y - r - 1, x + r + 1, y + r + 1], outline=T(ln.col * a * .8), width=2)
+                r = int(2 + dt * 1.2)
+                neon.dt.rectangle([x - r, y - r, x + r, y + r], outline=T(ln.col * (1 - dt / 6) + 20) + (255,))
 
 
-# ── N버스
+# ── N버스: 연한 노란 네온 (레퍼런스의 간판 색)
+NBUS = hx("f4d870")
+
+
 def nbus_level(m, sub_off):
     mm = m % 1440
     if m < 1440 and mm < 600:                           # 새벽: 막 운행이 끝나는 중
-        return float(np.clip((345 - mm) / 40, 0, 1)) * .55
-    a = float(np.clip((m - 1415) / 50, 0, 1)) * .22
-    b = float(np.clip((m - sub_off) / 25, 0, 1)) * .78
+        return float(np.clip((345 - mm) / 40, 0, 1)) * .6
+    a = float(np.clip((m - 1415) / 50, 0, 1)) * .3
+    b = float(np.clip((m - sub_off) / 25, 0, 1)) * .7
     return a + b
 
 
-AMBER = np.array([255, 182, 72], np.float32)
-
-
-def draw_nbus(img_pil, glow, routes, m, sec, level):
-    if level <= 0.01:
+def draw_nbus(neon, routes, m, sec, level, frame):
+    if level <= 0.02:
         return
-    d, g = ImageDraw.Draw(img_pil), ImageDraw.Draw(glow)
-    for rt in routes:
-        xy = rt.xy
-        col = tuple(int(v) for v in AMBER * (.3 + .6 * level))
-        d.line(xy, fill=col, width=1)
-        g.line(xy, fill=tuple(int(v * level * .22) for v in AMBER), width=3)
-        # 정류장 = 가로등처럼 반짝
-        for j, (x, y) in enumerate(xy[::3]):
-            tw = .6 + .4 * math.sin(sec * 3 + j * 1.7 + rt.L)
-            if 0 <= x < W and 0 <= y < H:
-                d.point((x, y), fill=tuple(int(v) for v in lighten(AMBER, .4) * min(1, level * tw + .2)))
-        # 달리는 버스
-        n = max(2, int(rt.L / 9))
-        for k in range(n):
-            s = (sec * 2.2 + k * rt.L / n + rt.L * .13) % rt.L
-            x, y = rt.at(s)
-            if 0 <= x < W and 0 <= y < H and level > .25:
-                d.rectangle([x - 1, y, x + 1, y], fill=(255, 238, 190))
-                g.ellipse([x - 3, y - 3, x + 3, y + 3], fill=tuple(int(v * level * .6) for v in AMBER))
+    fl = frame // 2
+    for r, rt in enumerate(routes):
+        if level < 1 and rnd(r, fl, 7) > level + .15:  # 켜질 때·꺼질 때 노선마다 지직
+            continue
+        col = NBUS * (.35 + .65 * level)
+        neon.line(rt.xy, col, core=False, width=1, halo=5)
+        if level > .4:
+            n = max(2, int(rt.L / 9))
+            for k in range(n):
+                x, y = rt.at((sec * 2.2 + k * rt.L / n + rt.L * .13) % rt.L)
+                neon.dt.rectangle([x - 1, y - 1, x, y], fill=(255, 255, 240, 255))
 
 
-# ── 글자
+# ── 시계
 def clock_font():
     f = HERE / "fonts/Galmuri11-Bold.ttf"
     if not f.exists():
-        sys.exit("폰트가 없습니다: demo-video/fonts/Galmuri11-Bold.ttf\n→ demo-video/README.md 의 '폰트 받기'를 따라 해 주세요.")
+        sys.exit("폰트가 없습니다: demo-video/fonts/Galmuri11-Bold.ttf")
     return ImageFont.truetype(str(f), 12)          # Galmuri11 은 12px 에서 픽셀이 정확히 맞는다
 
 
-def text(img, xy, s, font, col=(240, 238, 230), alpha=1.0, scale=1, shadow=(14, 14, 30), anchor="la"):
-    if alpha <= 0.01:
-        return
-    tmp = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    td = ImageDraw.Draw(tmp)
-    td.fontmode = "1"
-    x, y = xy
-    if scale > 1:
-        bb = td.textbbox((0, 0), s, font=font, anchor=anchor)
-        small = Image.new("RGBA", (bb[2] - bb[0] + 4, bb[3] - bb[1] + 4), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(small)
-        sd.fontmode = "1"
-        for dx, dy in ((1, 0), (0, 1), (1, 1), (-1, 0), (0, -1)):
-            sd.text((2 - bb[0] + dx, 2 - bb[1] + dy), s, font=font, fill=shadow + (255,), anchor=anchor)
-        sd.text((2 - bb[0], 2 - bb[1]), s, font=font, fill=col + (255,), anchor=anchor)
-        small = small.resize((small.width * scale, small.height * scale), Image.NEAREST)
-        if anchor[0] == "m":
-            x -= small.width // 2
-        tmp.paste(small, (int(x), int(y)))
-    else:
-        for dx, dy in ((1, 0), (0, 1), (1, 1), (-1, 0), (0, -1)):
-            td.text((x + dx, y + dy), s, font=font, fill=shadow + (255,), anchor=anchor)
-        td.text((x, y), s, font=font, fill=col + (255,), anchor=anchor)
-    if alpha < 1:
-        a = np.array(tmp)
-        a[..., 3] = (a[..., 3] * alpha).astype(np.uint8)
-        tmp = Image.fromarray(a)
-    img.alpha_composite(tmp)
-
-
-def hhmm(m):
-    m = int(m) % 1440
-    return f"{m // 60:02d}:{m % 60:02d}"
+def draw_clock(img, s, font, alpha):
+    """위쪽 가운데, 네온 간판처럼 테두리 있는 작은 상자 안에 시각."""
+    if alpha <= .01:
+        return img
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.fontmode = "1"
+    bb = d.textbbox((0, 0), s, font=font)
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    x0, y0 = W // 2 - tw // 2 - 5, 4
+    d.rectangle([x0, y0, x0 + tw + 9, y0 + th + 7], fill=(8, 10, 34, 235), outline=(90, 100, 220, 255))
+    d.text((x0 + 5 - bb[0], y0 + 4 - bb[1]), s, font=font, fill=(214, 220, 255, 255))
+    a = np.array(lay)
+    a[..., 3] = (a[..., 3] * alpha).astype(np.uint8)
+    img.alpha_composite(Image.fromarray(a))
+    return img
 
 
 def render_frame(sec, S):
     m = clock_at(sec)
-    nt = nightness(m)
-    base = draw_base(S["st"], m, sec)
-    img = Image.fromarray(base.astype(np.uint8))
-    glow = Image.new("RGB", (W, H), (0, 0, 0))
-    draw_nbus(img, glow, S["routes"], m, sec, nbus_level(m, S["sub_off"]))
-    draw_subway(img, glow, S["lines"], m, sec, nt)
-    draw_stations(img, glow, S["lines"], S["stations"], m, nt, sec)
-    gl = np.array(glow.filter(ImageFilter.BoxBlur(2)), np.float32)
-    arr = np.clip(np.array(img, np.float32) + gl * (.3 + .7 * nt), 0, 255)
-    # 처음엔 어둠에서 밝아지고, 끝엔 어둠으로
-    fade = min(1.0, sec / .8, (DUR - sec) / 1.2)
-    arr *= max(0.0, fade)
-    img = Image.fromarray(arr.astype(np.uint8)).convert("RGBA")
-    # 위쪽 가운데: 시각(숫자만)
-    text(img, (W // 2, 5), hhmm(m), S["font"], col=(244, 240, 230), alpha=max(0.0, fade), anchor="ma",
-         shadow=(10, 10, 24))
-    return img.convert("RGB")
+    frame = int(round(sec * FPS))
+    night = 1 - daylight(m)
+    img = draw_base(S["st"], m, sec)
+    neon = Neon()
+    off = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw_subway(neon, ImageDraw.Draw(off), S["lines"], m, sec, frame)
+    draw_nbus(neon, S["routes"], m, sec, nbus_level(m, S["sub_off"]), frame)
+    draw_stations(neon, S["lines"], S["stations"], m, frame)
+    o = np.array(off, np.float32)
+    img = img * (1 - o[..., 3:] / 255) + o[..., :3] * (o[..., 3:] / 255)
+    img = neon.apply(img, night)
+    fade = max(0.0, min(1.0, sec / .8, (DUR - sec) / 1.2))   # 처음·끝은 어둠에서/으로
+    pil = Image.fromarray(np.clip(img * fade, 0, 255).astype(np.uint8)).convert("RGBA")
+    pil = draw_clock(pil, hhmm(m), S["font"], fade)
+    return pil.convert("RGB")
 
 
 def setup():
     dd, stations, lines_raw, last, routes_ll, gu = load()
-    river = river_centerline(gu)
-    st = build_static(gu, river)
+    st = build_static(gu, river_centerline(gu))
     lines = [Line(l, i, stations, last) for i, l in enumerate(lines_raw)]
     sub_off = max(max(ln.last) for ln in lines) + 3
     routes = [Path_(v) for k, v in sorted(routes_ll.items())]
