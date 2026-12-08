@@ -49,13 +49,13 @@
 </main>
 
 <script type="module">
-import { connectChat, nick } from "./chat.js?v=20261208165904";
+import { connectChat, nick } from "./chat.js?v=20261208165955";
 
 const $ = id => document.getElementById(id);
 const say = (text, cls = "") => { $("status").textContent = text; $("status").className = cls; };
 
 let cfg;
-try { cfg = await import("./config.js?v=20261208165904"); }
+try { cfg = await import("./config.js?v=20261208165955"); }
 catch { say("web/config.js 가 없어요. config.example.js 를 복사해서 값을 채워 주세요.", "bad"); throw new Error("no config"); }
 if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) { say("config.js 에 URL과 anon 키를 채워 주세요.", "bad"); throw new Error("empty config"); }
 

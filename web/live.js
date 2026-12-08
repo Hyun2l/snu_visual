@@ -1,7 +1,7 @@
 // 🚇 실시간 열차: 지금 실제로 달리는 지하철 위치 (막차는 빛나게).
 // 데이터는 Supabase Edge Function "live-trains" 가 서울시 실시간 API 를 대신 불러 준다 (키는 서버에만).
 // 시간 슬라이더(데모 시계)와는 별개로, 버튼을 켜면 "지금 이 순간" 열차가 겹쳐 보인다.
-import { S, $, roundRect } from "./util.js?v=20261208165904";
+import { S, $ } from "./util.js?v=20261208165955";
 
 const POLL_MS = 60_000;                 // 서버도 60초 캐시라 더 자주 불러도 같은 값
 const ALIAS = { "서울": "서울역", "뚝섬유원지": "자양", "성수지선": "성수" };   // 실시간 API 역 이름 → 우리 역 이름
@@ -66,15 +66,12 @@ export function drawLive(ctx, now) {
     const p = S.P[t.station]; if (!p) continue;
     const off = t.dir === "0" ? -5 : 5, x = p[0] + off, y = p[1] - off * 0.6;
     const color = (S.D.LINE[t.line] || {}).color || "#e8ecf4";
-    ctx.save(); ctx.translate(x, y);
-    if (t.last) {   // 막차: 노랗게 빛나며 숨쉬듯
-      ctx.shadowColor = "#f3b84b"; ctx.shadowBlur = 14 + (now ? Math.sin(now / 260) * 6 : 0);
-      ctx.fillStyle = "#f3b84b"; roundRect(ctx, -8, -5, 16, 10, 3); ctx.fill();
-      ctx.shadowBlur = 0; ctx.fillStyle = "#0c1220"; ctx.fillRect(-5, -2, 3, 3); ctx.fillRect(-1, -2, 3, 3); ctx.fillRect(3, -2, 2, 3);
-    } else {        // 일반 열차: 노선색 작은 열차, 흰 테두리로 역 점과 구분
-      ctx.fillStyle = color; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
-      roundRect(ctx, -6, -4, 12, 8, 2.5); ctx.fill(); ctx.stroke();
+    if (t.last) {   // 막차: 노랗게 빛나는 점
+      ctx.save(); ctx.shadowColor = "#f3b84b"; ctx.shadowBlur = 12 + (now ? Math.sin(now / 260) * 5 : 0);
+      ctx.fillStyle = "#f3b84b"; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); ctx.restore();
+    } else {        // 일반 열차: 작은 노선색 점 + 얇은 흰 테두리 (역 점과만 구분되게)
+      ctx.fillStyle = color; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, 2.8, 0, 7); ctx.fill(); ctx.stroke();
     }
-    ctx.restore();
   }
 }

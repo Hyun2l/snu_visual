@@ -1,7 +1,7 @@
 // 한마디: 역 위 말풍선 → 작은 열차가 되어 노선을 따라 떠남.
-import { S, $, roundRect } from "./util.js?v=20261208165904";
-import { lineOf } from "./data.js?v=20261208165904";
-import { STALE_MS, nick, pacing } from "./chat-utils.js?v=20261208165904";
+import { S, $, roundRect } from "./util.js?v=20261208165955";
+import { lineOf } from "./data.js?v=20261208165955";
+import { STALE_MS, nick, pacing } from "./chat-utils.js?v=20261208165955";
 
 const SHRINK = 500, RUN = 2800;
 
