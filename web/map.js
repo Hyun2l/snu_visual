@@ -1,7 +1,7 @@
 // 지도 그리기: 노선, 역, 승객 점, 심야버스. (말풍선·열차는 bubbles.js)
-import { S, hash, roundRect } from "./util.js?v=202611301727";
-import { busFor, ratePerMin, stationLast } from "./data.js?v=202611301727";
-import { drawTrains, placeAll } from "./bubbles.js?v=202611301727";
+import { S, hash, roundRect } from "./util.js?v=202612081600";
+import { busFor, ratePerMin, stationLast } from "./data.js?v=202612081600";
+import { drawTrains, placeAll } from "./bubbles.js?v=202612081600";
 
 let cv, ctx, font;
 const people = {};          // 역마다 승객 점 30개의 고정 위치
@@ -16,8 +16,8 @@ export function initMap(canvas) {
     const h = hash(n);
     people[n] = Array.from({ length: 30 }, (_, i) => ({ a: ((h * (i + 3)) % 628) / 100, r: 5 + ((h * (i + 7)) % 13), sp: 0.2 + ((h + i) % 10) / 25 }));
   }
-  labels = new Set(Object.keys(D.ride).sort((a, b) => D.ride[b].h0 - D.ride[a].h0).slice(0, 12));
-  if (!labels.size) labels = new Set(D.inScope.slice(0, 12));
+  labels = new Set(Object.keys(D.ride).sort((a, b) => D.ride[b].h0 - D.ride[a].h0).slice(0, 24));
+  if (!labels.size) labels = new Set(D.inScope.slice(0, 24));
 }
 
 // 위도·경도 → 캔버스 좌표. 모든 역이 들어오게 비율을 맞춘다.
@@ -68,6 +68,7 @@ export function drawMap(now) {
 
   // 역과 승객 점
   const max10 = D.maxH23 / 6;
+  const names = [];   // 이름을 그릴 역 (아래에서 겹침 확인 후 그림)
   for (const n in D.ST) {
     const [x, y] = P[n], sl = stationLast(D, n);
     if (sl === null) { ctx.fillStyle = "#56607a"; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill(); continue; }
@@ -87,12 +88,23 @@ export function drawMap(now) {
     ctx.globalAlpha = 1;
     if (n === S.selected) { ctx.strokeStyle = "#f3b84b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.stroke(); }
     const bubbleHere = S.active.some(a => a.station === n && a.phase === "show");
-    if (!bubbleHere && (n === S.selected || labels.has(n))) {
-      ctx.font = (n === S.selected ? "600 13px " : "12px ") + font;
-      ctx.globalAlpha = fade;
-      ctx.fillStyle = left > 0 ? (n === S.selected ? "#f3b84b" : "#c9d0de") : "#5b6680";
-      ctx.fillText(n, x + 8, y - 7); ctx.globalAlpha = 1;
-    }
+    if (!bubbleHere && (n === S.selected || labels.has(n))) names.push({ n, x, y, left, fade });
+  }
+  // 역 이름: 내 역 먼저, 그다음 자정 승차 많은 순. 이미 그린 이름과 겹치면 건너뛴다 (역이 많아도 읽히게).
+  const order = [...labels];
+  names.sort((a, b) => (b.n === S.selected) - (a.n === S.selected) || order.indexOf(a.n) - order.indexOf(b.n));
+  const drawn = [];
+  for (const { n, x, y, left, fade } of names) {
+    const sel = n === S.selected;
+    ctx.font = (sel ? "600 13px " : "12px ") + font;
+    const w = ctx.measureText(n).width, box = [x + 6, y - 20, x + 10 + w, y - 3];
+    if (!sel && drawn.some(d => box[0] < d[2] && box[2] > d[0] && box[1] < d[3] && box[3] > d[1])) continue;
+    drawn.push(box);
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = left > 0 ? (sel ? "#f3b84b" : "#c9d0de") : "#5b6680";
+    ctx.strokeStyle = "#0c1220"; ctx.lineWidth = 3; ctx.lineJoin = "round";   // 글자 뒤 어두운 테두리: 선 위에서도 읽히게
+    ctx.strokeText(n, x + 8, y - 7);
+    ctx.fillText(n, x + 8, y - 7); ctx.globalAlpha = 1;
   }
   drawBuses(now);
   drawTrains(ctx, now);
@@ -101,7 +113,10 @@ export function drawMap(now) {
 // ── 심야버스: 막차가 끊긴 역 옆에 작은 버스, 내 역은 크게 ──
 function drawBuses(now) {
   const D = S.D, P = S.P, t = S.t;
-  for (const n in D.NB) if (n !== S.selected && stationLast(D, n) !== null && stationLast(D, n) <= t) drawBus(P[n][0] + 12, P[n][1] + 11, 0.8, now + hash(n) * 37, 0.85);
+  // 막차 끊긴 역 중 300m 안에 N버스가 있는 곳: 작은 노란 점 (역이 많아서 버스 그림은 내 역에만)
+  ctx.fillStyle = "#ffcf5c"; ctx.globalAlpha = 0.9;
+  for (const n in D.NB) if (n !== S.selected && stationLast(D, n) !== null && stationLast(D, n) <= t) { ctx.beginPath(); ctx.arc(P[n][0] + 6, P[n][1] + 6, 2.6, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
   if (!S.selected || stationLast(D, S.selected) > t) return;
   const b = busFor(D, S.selected); if (!b) return;
   const [sx, sy] = P[S.selected], [bx, by] = P[b.station];

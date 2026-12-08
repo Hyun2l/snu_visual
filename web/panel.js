@@ -1,6 +1,6 @@
 // 오른쪽 내 역 카드, 아래 시간 레일, "열린 역" 곡선.
-import { S, $, fmt } from "./util.js?v=202611301727";
-import { busFor, lastByDir, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=202611301727";
+import { S, $, fmt } from "./util.js?v=202612081600";
+import { busFor, lastByDir, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=202612081600";
 
 const T0 = 1350, T1 = 1530;     // 22:30 ~ 01:30
 let curve = [];                 // 1분마다 열린 역 수

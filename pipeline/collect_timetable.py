@@ -6,6 +6,7 @@
 - 출처: SearchLastTrainTimeByIDService/{STATION_CD}/{WEEK_TAG}/{INOUT_TAG}
   평일(1)만, 방향 1·2 둘 다.
 - 이 API는 그 역·방향의 열차를 늦은 순으로 준다. 행선지(SUBWAYENAME)마다 가장 늦은 열차 하나만 남긴다.
+- LEFTTIME 00:00:00 과 행선지가 자기 역인 줄은 '여기서 끝나는 열차'라서 뺀다.
 - 22시 전에 끝나는 행선지(낮에만 있는 회차 열차 등)는 막차 지도와 상관없어서 뺀다.
 - 원본은 data/raw/last/ 에 저장해 두고, 있으면 다시 부르지 않는다 (중간에 끊겨도 이어서 돈다).
 """
@@ -48,6 +49,9 @@ for i, (code, line, name) in enumerate(codes, 1):
                 cache.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
         best = {}
         for r in rows:
+            # LEFTTIME "00:00:00" = 이 역에서 끝나는 열차(출발 안 함)를 뜻하는 빈 값. 행선지가 자기 역인 줄도 같은 뜻.
+            if r["LEFTTIME"] == "00:00:00" or norm_name(r["SUBWAYENAME"]) == name:
+                continue
             t = to_min(r["LEFTTIME"])
             dest = norm_name(r["SUBWAYENAME"])
             if t >= 22 * 60 and (dest not in best or t > best[dest]):
