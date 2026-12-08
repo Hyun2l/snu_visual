@@ -58,13 +58,10 @@ export function drawMap(now) {
       ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b);
       if (L.excluded) { ctx.setLineDash([4, 4]); ctx.strokeStyle = "#56607a"; ctx.lineWidth = 2; ctx.globalAlpha = anyHl ? 0.35 : 0.8; }
       else {
-        const left = D.seg[L.id][k] - t, alive = left > 0, soon = alive && left < 10;
-        ctx.setLineDash(alive ? [] : [3, 4]); ctx.strokeStyle = alive ? L.color : "#2e3850";
-        if (isHl) { ctx.lineWidth = alive ? 7 : 3; ctx.shadowColor = L.color; ctx.shadowBlur = 16; ctx.globalAlpha = 1; }
-        else if (soon) {   // 곧 끝나는 구간: 굵게 + 숨쉬듯 빛나게
-          ctx.lineWidth = 6; ctx.shadowColor = L.color; ctx.shadowBlur = 10 + (now ? 6 * Math.sin(now / 240) : 0); ctx.globalAlpha = anyHl ? 0.4 : 1;
-        }
-        else { ctx.lineWidth = alive ? 3.5 : 2; ctx.globalAlpha = anyHl ? 0.3 : (alive ? 0.9 : 1); }
+        const alive = t < D.seg[L.id][k];
+        ctx.setLineDash([]); ctx.strokeStyle = alive ? L.color : "#3a4560";
+        if (isHl) { ctx.lineWidth = alive ? 7 : 4; ctx.shadowColor = L.color; ctx.shadowBlur = 16; ctx.globalAlpha = 1; }
+        else { ctx.lineWidth = alive ? 4 : 2.5; ctx.globalAlpha = anyHl ? 0.3 : 1; }
       }
       ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
