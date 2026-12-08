@@ -1,8 +1,8 @@
 // 지도 그리기: 노선, 역, 승객 점, 심야버스. (말풍선·열차는 bubbles.js)
-import { S, hash, roundRect } from "./util.js?v=202612081604";
-import { busFor, ratePerMin, stationLast } from "./data.js?v=202612081604";
-import { drawTrains, placeAll } from "./bubbles.js?v=202612081604";
-import { drawLive } from "./live.js?v=202612081604";
+import { S, hash, roundRect } from "./util.js?v=202612081636";
+import { busFor, ratePerMin, stationLast } from "./data.js?v=202612081636";
+import { drawTrains, placeAll } from "./bubbles.js?v=202612081636";
+import { drawLive } from "./live.js?v=202612081636";
 
 let cv, ctx, font;
 const people = {};          // 역마다 승객 점 30개의 고정 위치
@@ -58,34 +58,32 @@ export function drawMap(now) {
       ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b);
       if (L.excluded) { ctx.setLineDash([4, 4]); ctx.strokeStyle = "#56607a"; ctx.lineWidth = 2; ctx.globalAlpha = anyHl ? 0.35 : 0.8; }
       else {
-        const alive = t < D.seg[L.id][k];
-        ctx.setLineDash([]); ctx.strokeStyle = alive ? L.color : "#3a4560";
-        if (isHl) { ctx.lineWidth = alive ? 7 : 4; ctx.shadowColor = L.color; ctx.shadowBlur = 16; ctx.globalAlpha = 1; }
-        else { ctx.lineWidth = alive ? 4 : 2.5; ctx.globalAlpha = anyHl ? 0.3 : 1; }
+        const left = D.seg[L.id][k] - t, alive = left > 0, soon = alive && left < 10;
+        ctx.setLineDash(alive ? [] : [3, 4]); ctx.strokeStyle = alive ? L.color : "#2e3850";
+        if (isHl) { ctx.lineWidth = alive ? 7 : 3; ctx.shadowColor = L.color; ctx.shadowBlur = 16; ctx.globalAlpha = 1; }
+        else if (soon) {   // 곧 끝나는 구간: 굵게 + 숨쉬듯 빛나게
+          ctx.lineWidth = 6; ctx.shadowColor = L.color; ctx.shadowBlur = 10 + (now ? 6 * Math.sin(now / 240) : 0); ctx.globalAlpha = anyHl ? 0.4 : 1;
+        }
+        else { ctx.lineWidth = alive ? 3.5 : 2; ctx.globalAlpha = anyHl ? 0.3 : (alive ? 0.9 : 1); }
       }
       ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
   }
 
   // 역과 승객 점
-  const max10 = D.maxH23 / 6;
+  const maxH0 = Math.max(1, ...Object.values(D.ride).map(r => r.h0));
   const names = [];   // 이름을 그릴 역 (아래에서 겹침 확인 후 그림)
   for (const n in D.ST) {
     const [x, y] = P[n], sl = stationLast(D, n);
     if (sl === null) { ctx.fillStyle = "#56607a"; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill(); continue; }
     const left = sl - t, onHl = anyHl && Object.keys(D.ST[n].lines || {}).some(id => hl.has(id) || [...hl].some(h => h[0] === id));
     const fade = anyHl && !onHl ? 0.35 : 1;
+    const rr = 2 + Math.sqrt(((D.ride[n] || {}).h0 || 0) / maxH0) * 5;   // 원 크기 = 자정 이용객
     if (left > 0) {
-      const nDots = Math.min(30, Math.round(ratePerMin(D, n, t) * 10 / max10 * 30));
-      const pulse = left < 10 ? 0.6 + 0.4 * Math.sin(now / 180) : 1;
-      ctx.fillStyle = "#f3b84b";
-      for (let i = 0; i < nDots; i++) {
-        const p = people[n][i], a = p.a + now / 1000 * p.sp;
-        ctx.globalAlpha = 0.55 * pulse * fade; ctx.beginPath(); ctx.arc(x + Math.cos(a) * p.r * 1.3, y + Math.sin(a) * p.r, 1.6, 0, 7); ctx.fill();
-      }
       ctx.globalAlpha = fade; ctx.fillStyle = left < 10 ? "#ff6b5e" : "#e8ecf4";
-      ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill();
-    } else { ctx.globalAlpha = fade; ctx.strokeStyle = "#3a4560"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.stroke(); }
+      ctx.strokeStyle = "#0c1220"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); ctx.stroke();
+    } else { ctx.globalAlpha = fade; ctx.strokeStyle = "#3a4560"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, Math.max(2, rr - 1), 0, 7); ctx.stroke(); }
     ctx.globalAlpha = 1;
     if (n === S.selected) { ctx.strokeStyle = "#f3b84b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.stroke(); }
     const bubbleHere = S.active.some(a => a.station === n && a.phase === "show");

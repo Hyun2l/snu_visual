@@ -132,8 +132,8 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
       <canvas id="map" role="img" aria-label="서울 지하철 막차 지도. 시간이 지나면 막차가 끝난 구간이 꺼지고, 한마디가 역 위에 떴다가 열차가 되어 떠납니다."></canvas>
       <div class="bubbles" id="bubbles" aria-live="polite"></div>
       <div class="bubbles"><div class="nbus" id="nbusTag"></div></div>
-      <div class="maptop"><span id="passed">한마디는 역 위에 떴다가 열차가 되어 떠나요</span><button type="button" id="liveBtn" hidden>🚇 실시간 열차</button></div>
-      <div class="mapnote">점 = 평소 이 시각 그 역에서 타는 사람(월평균 추정) · 꺼진 선 = 그 구간 막차 지남 · 노란 점·버스 = 막차 뒤 심야버스 정류장(300m 안) · 📍 = 역 근처에서 보낸 한마디</div>
+      <div class="maptop"><span id="passed"></span><button type="button" id="liveBtn" hidden>🚇 실시간 열차</button></div>
+      <div class="mapnote">빛나는 선 = 10분 안에 막차 · 점선 = 운행 끝 · ● 크기 = 자정 이용객 · 노란 점 = 근처 심야버스</div>
     </div>
 
     <aside>
@@ -185,6 +185,6 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
   </div>
 </div>
 
-<script type="module" src="main.js?v=202612081604"></script>
+<script type="module" src="main.js?v=202612081636"></script>
 </body>
 </html>

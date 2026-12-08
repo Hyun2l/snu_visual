@@ -1,6 +1,6 @@
 // 오른쪽 내 역 카드, 아래 시간 레일, "열린 역" 곡선.
-import { S, $, fmt } from "./util.js?v=202612081604";
-import { busFor, lastByDir, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=202612081604";
+import { S, $, fmt } from "./util.js?v=202612081636";
+import { busFor, lastByDir, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=202612081636";
 
 const T0 = 1350, T1 = 1530;     // 22:30 ~ 01:30
 let curve = [];                 // 1분마다 열린 역 수
@@ -46,7 +46,7 @@ export function panel() {
     cd.textContent = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0") + " 남음";
     cd.classList.toggle("warn", left < 10);
     const per10 = Math.round(ratePerMin(D, n, t) * 10);
-    $("ambient").innerHTML = per10 ? `평소 이 시각 이 역에서 10분에 약 <b>${per10.toLocaleString()}명</b>이 타요. <span class="est">(월평균 추정)</span>` : "";
+    $("ambient").innerHTML = per10 ? `평소 10분에 <b>${per10.toLocaleString()}명</b> 타요` : "";
   } else {
     cd.textContent = "막차가 떠났어요"; cd.classList.add("warn");
     const alt = nearestOpen(D, n, t), b = busFor(D, n);
