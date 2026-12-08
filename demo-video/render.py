@@ -13,7 +13,8 @@
 데이터
   역·노선·막차: data/out/ 에 있으면 그것, 없으면 data/fixtures/ (가짜 데이터)
   N버스 정류장: data/manual/nbus_stops.csv (실제, OA-1095)
-  서울 구 경계: demo-video/geo/seoul_gu.json (southkorea/seoul-maps, 통계청 2013)
+  서울 구 경계: demo-video/geo/seoul_gu.json (southkorea/seoul-maps, 통계청 2013, Apache 2.0)
+  화면은 지하철역 전체에 맞춘다. 노선·N버스는 화면 밖·서울 밖으로 나가도 된다.
   첫차 시각은 데이터가 없어 05:30 전후 출발로 연출한다. 건물 블록·창문은 장식(가짜 지형)이다.
 """
 import argparse, colorsys, csv, json, math, subprocess, sys
@@ -80,9 +81,20 @@ def posterize(img, step=10.0):
     return np.clip(np.floor(img / step + 0.5 + BAY) * step, 0, 255)
 
 
-# ── 지도 투영: 위에서 내려다본 시점, 서울이 화면을 꽉 채우게
+# ── 지도 투영: 위에서 내려다본 시점. 중심은 지하철 노선도 (fit_to_network 가 역 전체가 꽉 차게 맞춘다)
 LON_C, LAT_C, KX, KY = 126.976, 37.562, 88.2, 110.5
-PX, CX, CY = 9.4, W / 2, H / 2               # 1km = 9.4픽셀
+PX, CX, CY = 9.4, W / 2, H / 2               # 1km = PX 픽셀
+
+
+def fit_to_network(stations):
+    """모든 역이 화면 안에 꽉 차도록 중심과 배율을 정한다. 노선·N버스는 화면 밖으로 나가도 된다."""
+    global LON_C, LAT_C, PX
+    lons = [s["lon"] for s in stations]
+    lats = [s["lat"] for s in stations]
+    LON_C, LAT_C = (min(lons) + max(lons)) / 2, (min(lats) + max(lats)) / 2
+    wkm = (max(lons) - min(lons)) * KX or 1
+    hkm = (max(lats) - min(lats)) * KY or 1
+    PX = min((W - 24) / wkm, (H - 34) / hkm)    # 위쪽 시계 자리만 조금 비운다
 
 
 def proj(lon, lat):
@@ -227,6 +239,7 @@ def build_static(gu, river_ll):
     split(0, 0, W, H, 0)
     # 높은 건물이 모이는 곳(도심·강남·여의도·잠실) 근처일수록 지붕이 밝은 단계
     hubs = [proj(126.978, 37.566), proj(127.028, 37.498), proj(126.925, 37.525), proj(127.100, 37.513)]
+    hub_r = 45 * PX / 9.4
     windows, beacons = [], []
     for x0, y0, x1, y1 in blocks:
         cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
@@ -238,7 +251,7 @@ def build_static(gu, river_ll):
                 windows.append((int(rng.integers(y0, y1 - 1)), int(rng.integers(x0, x1)), .35))
             continue
         near = min(math.hypot(cx - hx_, cy - hy) for hx_, hy in hubs)
-        tall = np.clip(1.6 - near / 45 + rng.normal(0, .5), 0, 2.4)
+        tall = np.clip(1.6 - near / hub_r + rng.normal(0, .5), 0, 2.4)
         t = 1 + int(tall)                                   # 1~3
         code[y0:y1, x0:x1] = t
         code[y1 - 1, x0:x1] = 4                             # 아래 변 그늘
@@ -481,19 +494,19 @@ def nbus_level(m, sub_off):
 
 
 def draw_nbus(neon, routes, m, sec, level, frame):
+    """N버스: 깜빡임 없이 서서히. 노선 빛은 level 만큼, 달리는 버스는 level 이 오를수록 한 대씩 늘어난다."""
     if level <= 0.02:
         return
-    fl = frame // 2
+    col = NBUS * (.25 + .75 * level)
     for r, rt in enumerate(routes):
-        if level < 1 and rnd(r, fl, 7) > level + .15:  # 켜질 때·꺼질 때 노선마다 지직
-            continue
-        col = NBUS * (.35 + .65 * level)
         neon.line(rt.xy, col, core=False, width=1, halo=5)
-        if level > .4:
-            n = max(2, int(rt.L / 9))
-            for k in range(n):
-                x, y = rt.at((sec * 2.2 + k * rt.L / n + rt.L * .13) % rt.L)
-                neon.dt.rectangle([x - 1, y - 1, x, y], fill=(255, 255, 240, 255))
+    for r, rt in enumerate(routes):
+        n = max(2, int(rt.L / 9))
+        for k in range(n):
+            if (k + .5) / n > level:                    # 아직 출발 안 한 버스
+                continue
+            x, y = rt.at((sec * 2.2 + k * rt.L / n + rt.L * .13) % rt.L)
+            neon.dt.rectangle([x - 1, y - 1, x, y], fill=(255, 255, 240, 255))
 
 
 # ── 시계
@@ -543,6 +556,8 @@ def render_frame(sec, S):
 
 def setup():
     dd, stations, lines_raw, last, routes_ll, gu = load()
+    used = {s for l in lines_raw for s in l["stops"]}
+    fit_to_network([stations[s] for s in used])
     st = build_static(gu, river_centerline(gu))
     lines = [Line(l, i, stations, last) for i, l in enumerate(lines_raw)]
     sub_off = max(max(ln.last) for ln in lines) + 3
