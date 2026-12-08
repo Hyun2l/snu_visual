@@ -14,8 +14,7 @@ export const S = {
   seen: new Set(),
   myId: null,
   passed: 0,
-  layers: { riders: false, bus: false },   // 오른쪽 버튼으로 켜는 층 (기본은 꺼짐)
-  stopAt: null,     // 첫 방문 자동 재생이 멈출 시각
+  live: false,      // 🚇 지금 모드 (실제 시각·실시간 열차)
 };
 
 export const $ = id => document.getElementById(id);

@@ -1,8 +1,8 @@
 // 지도 그리기: 노선, 역, 승객 점, 심야버스. (말풍선·열차는 bubbles.js)
-import { S, hash, roundRect } from "./util.js?v=20261208164511";
-import { busFor, ratePerMin, stationLast } from "./data.js?v=20261208164511";
-import { drawTrains, placeAll } from "./bubbles.js?v=20261208164511";
-import { drawLive } from "./live.js?v=20261208164511";
+import { S, hash, roundRect } from "./util.js?v=20261208165955";
+import { busFor, ratePerMin, stationLast } from "./data.js?v=20261208165955";
+import { drawTrains, placeAll } from "./bubbles.js?v=20261208165955";
+import { drawLive } from "./live.js?v=20261208165955";
 
 let cv, ctx, font;
 const people = {};          // 역마다 승객 점 30개의 고정 위치
@@ -29,13 +29,8 @@ export function layout() {
   const pts = Object.values(D.ST);
   const xs = pts.map(s => s.lon * KX), ys = pts.map(s => s.lat);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  // 지도가 그려질 빈 영역: 위 바·범례 아래, 오른쪽 버튼 왼쪽, 아래 시트 위 (큰 화면은 시트 오른쪽)
-  let x0 = 16, y0 = 16, x1 = S.W - 64, y1 = S.H - 16;
-  const top = document.querySelector(".legend"), sheet = document.getElementById("sheet");
-  if (top) y0 = top.getBoundingClientRect().bottom - r.top + 12;
-  if (sheet) { const b = sheet.getBoundingClientRect(); if (b.width > S.W * 0.7) y1 = b.top - r.top - 12; else x0 = b.right - r.left + 16; }
-  const s = Math.min((x1 - x0) / (maxX - minX), (y1 - y0) / (maxY - minY));
-  const ox = x0 + ((x1 - x0) - (maxX - minX) * s) / 2, oy = y0 + ((y1 - y0) - (maxY - minY) * s) / 2;
+  const pad = 44, s = Math.min((S.W - pad * 2) / (maxX - minX), (S.H - pad * 2 - 30) / (maxY - minY));
+  const ox = (S.W - (maxX - minX) * s) / 2, oy = 34 + (S.H - 64 - (maxY - minY) * s) / 2;
   for (const n in D.ST) S.P[n] = [ox + (D.ST[n].lon * KX - minX) * s, oy + (maxY - D.ST[n].lat) * s];
   placeAll();
 }
@@ -80,7 +75,7 @@ export function drawMap(now) {
     if (sl === null) { ctx.fillStyle = "#56607a"; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill(); continue; }
     const left = sl - t, onHl = anyHl && Object.keys(D.ST[n].lines || {}).some(id => hl.has(id) || [...hl].some(h => h[0] === id));
     const fade = anyHl && !onHl ? 0.35 : 1;
-    const rr = S.layers.riders ? 2 + Math.sqrt(((D.ride[n] || {}).h0 || 0) / maxH0) * 6 : 2.8;   // 이용객 층을 켜면 원 크기 = 자정 이용객
+    const rr = 2 + Math.sqrt(((D.ride[n] || {}).h0 || 0) / maxH0) * 5;   // 원 크기 = 자정 이용객
     if (left > 0) {
       ctx.globalAlpha = fade; ctx.fillStyle = left < 10 ? "#ff6b5e" : "#e8ecf4";
       ctx.strokeStyle = "#0c1220"; ctx.lineWidth = 1.2;
@@ -117,7 +112,7 @@ function drawBuses(now) {
   const D = S.D, P = S.P, t = S.t;
   // 막차 끊긴 역 중 300m 안에 N버스가 있는 곳: 작은 노란 점 (역이 많아서 버스 그림은 내 역에만)
   ctx.fillStyle = "#ffcf5c"; ctx.globalAlpha = 0.9;
-  if (S.layers.bus) for (const n in D.NB) if (n !== S.selected && stationLast(D, n) !== null && stationLast(D, n) <= t) { ctx.beginPath(); ctx.arc(P[n][0] + 6, P[n][1] + 6, 2.6, 0, 7); ctx.fill(); }
+  for (const n in D.NB) if (n !== S.selected && stationLast(D, n) !== null && stationLast(D, n) <= t) { ctx.beginPath(); ctx.arc(P[n][0] + 6, P[n][1] + 6, 2.6, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
   if (!S.selected || stationLast(D, S.selected) > t) return;
   const b = busFor(D, S.selected); if (!b) return;

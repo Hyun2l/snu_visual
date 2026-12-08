@@ -1,7 +1,7 @@
 // 🚇 실시간 열차: 지금 실제로 달리는 지하철 위치 (막차는 빛나게).
 // 데이터는 Supabase Edge Function "live-trains" 가 서울시 실시간 API 를 대신 불러 준다 (키는 서버에만).
 // 시간 슬라이더(데모 시계)와는 별개로, 버튼을 켜면 "지금 이 순간" 열차가 겹쳐 보인다.
-import { S, $ } from "./util.js?v=20261208164511";
+import { S, $ } from "./util.js?v=20261208165955";
 
 const POLL_MS = 60_000;                 // 서버도 60초 캐시라 더 자주 불러도 같은 값
 const ALIAS = { "서울": "서울역", "뚝섬유원지": "자양", "성수지선": "성수" };   // 실시간 API 역 이름 → 우리 역 이름
@@ -16,17 +16,15 @@ const stationOf = name => {
   return S.D.ST[m] ? m : S.D.ST[m + "역"] ? m + "역" : null;
 };
 
-// 버튼은 아이콘만. 운행 수 같은 글은 지도 위 범례 줄에 한 칸으로 (onChange 로 넘김)
-let onChange = () => {};
 function label() {
   const b = $("liveBtn");
-  b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
-  if (!on) return onChange(null);
-  if (failedOnce && !updated) return onChange("실시간 연결 안 됨");
-  if (!updated) return onChange("실시간 불러오는 중…");
+  if (!on) { b.textContent = "🚇 실시간 열차"; b.classList.remove("on"); return; }
+  b.classList.add("on");
+  if (failedOnce && !updated) { b.textContent = "🚇 실시간 연결 안 됨"; return; }
+  if (!updated) { b.textContent = "🚇 불러오는 중…"; return; }
   const last = trains.filter(t => t.last).length;
   const hm = updated.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
-  onChange(`지금 운행 ${trains.length}대 · 막차 ${last}대 · ${hm}`);
+  b.textContent = `🚇 운행 ${trains.length} · 막차 ${last} · ${hm}`;
 }
 
 async function refresh() {
@@ -41,8 +39,10 @@ async function refresh() {
   label();
 }
 
-export function initLive(url, key, cb) {
-  if (cb) onChange = cb;
+let onToggle = () => {};
+export function setLiveOn(v) { if (on !== v) $("liveBtn").click(); }
+export function initLive(url, key, toggle) {
+  if (toggle) onToggle = toggle;
   endpoint = new URL(url).origin + "/functions/v1/live-trains";
   apikey = key;
   const b = $("liveBtn");
@@ -52,6 +52,7 @@ export function initLive(url, key, cb) {
     clearInterval(timer);
     if (on) { refresh(); timer = setInterval(refresh, POLL_MS); } else { trains = []; }
     label();
+    onToggle(on);   // 켜면 지금 모드(실제 시각), 끄면 데모 시계로
   };
   document.addEventListener("visibilitychange", () => { if (on && document.visibilityState === "visible") refresh(); });
   label();
@@ -65,14 +66,12 @@ export function drawLive(ctx, now) {
     const p = S.P[t.station]; if (!p) continue;
     const off = t.dir === "0" ? -5 : 5, x = p[0] + off, y = p[1] - off * 0.6;
     const color = (S.D.LINE[t.line] || {}).color || "#e8ecf4";
-    if (t.last) {
-      const r = 6 + (now ? Math.sin(now / 260) * 1.5 : 0);
-      ctx.save(); ctx.shadowColor = "#f3b84b"; ctx.shadowBlur = 16;
-      ctx.fillStyle = "#f3b84b"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
-      ctx.fillStyle = "#0c1220"; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fill();
-    } else {
-      ctx.fillStyle = color; ctx.strokeStyle = "#0c1220"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(x, y, 3.6, 0, 7); ctx.fill(); ctx.stroke();
+    if (t.last) {   // 막차: 노랗게 빛나는 점
+      ctx.save(); ctx.shadowColor = "#f3b84b"; ctx.shadowBlur = 12 + (now ? Math.sin(now / 260) * 5 : 0);
+      ctx.fillStyle = "#f3b84b"; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); ctx.restore();
+    } else {        // 일반 열차: 작은 노선색 점 + 얇은 흰 테두리 (역 점과만 구분되게)
+      ctx.fillStyle = color; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, 2.8, 0, 7); ctx.fill(); ctx.stroke();
     }
   }
 }
