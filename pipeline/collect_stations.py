@@ -10,13 +10,22 @@
 import re
 from collections import defaultdict
 
-from seoul_api import KEY, LINE_COLORS, fetch_all, in_scope, line_id, norm_name, out_dir, save_json
+import json
+
+from seoul_api import ROOT, KEY, LINE_COLORS, fetch_all, in_scope, line_id, norm_name, out_dir, save_json
 
 master, total_m = fetch_all("subwayStationMaster")
 info, total_i = fetch_all("SearchInfoBySubwayNameService")
 print(f"좌표 {len(master)}/{total_m}행, 코드 {len(info)}/{total_i}행" + ("  (sample 키: 일부만)" if KEY == "sample" else ""))
 
 coord = {r["BLDN_ID"]: (float(r["LAT"]), float(r["LOT"])) for r in master if r.get("LAT") and r.get("LOT")}
+# 코드에 좌표가 없으면 같은 이름 역(다른 노선)의 좌표를 쓴다. 예: 까치산 2호선 0200 → 5호선 까치산 좌표
+by_name_coord = {}
+for r in master:
+    if r.get("LAT") and r.get("LOT"):
+        by_name_coord.setdefault(norm_name(r["BLDN_NM"]), (float(r["LAT"]), float(r["LOT"])))
+lines_fix_path = ROOT / "pipeline/lines_fix.json"
+lines_fix = json.loads(lines_fix_path.read_text(encoding="utf-8")) if lines_fix_path.exists() else {}
 
 stations = {}                 # 이름 → {id, name, lat, lon, lines}
 by_line = defaultdict(list)   # 노선 → [(FR_CODE, 이름)]
@@ -27,10 +36,10 @@ for r in info:
     if not in_scope(code, line):
         continue
     name = norm_name(r["STATION_NM"])
-    if code not in coord:
+    if code not in coord and name not in by_name_coord:
         no_coord.append(f"{name} {line}호선 {code}")
         continue
-    lat, lon = coord[code]
+    lat, lon = coord.get(code) or by_name_coord[name]
     s = stations.setdefault(name, {"id": name, "name": name, "_pts": [], "lines": {}})
     s["_pts"].append((lat, lon))
     s["lines"][line] = code
@@ -75,7 +84,7 @@ for line in sorted(by_line):
     for i, (key, stops) in enumerate(sorted(branches.items())):
         stops.sort()
         # 가지 번호(211-1)면 211번 역에서 갈라진다. 글자 앞머리(P549)는 갈라지는 역을 모르니 확인 필요.
-        root = num_to_name.get(int(key)) if key.isdigit() else None
+        root = num_to_name.get(int(key)) if key.isdigit() else lines_fix.get(line + key)
         seq = ([root] if root else []) + [nm for _, _, nm in stops]
         if not root:
             warn.append(f"{line}호선 지선 '{key}': 어느 역에서 갈라지는지 확인 필요 → pipeline/lines_fix.json")
