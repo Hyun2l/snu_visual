@@ -47,6 +47,22 @@ const chat = await connectChat({
 // 대기열에서 STALE_MS(1분) 넘은 건 버린다.
 ```
 
+## 🚇 실시간 열차 (Edge Function `live-trains`)
+
+서울시 실시간 열차 위치 API 는 http 만 되고 키가 필요해서, 배포 사이트(https)가 직접 못 부른다.
+그래서 Supabase Edge Function 이 키를 숨긴 채 대신 부르고, 60초 동안 결과를 재사용한다 (서울시 API 는 1분에 8번만 불림).
+
+처음 한 번 (리드, 대시보드에서):
+1. **Edge Functions → Deploy a new function → Via Editor**, 이름 `live-trains`
+2. [`functions/live-trains/index.ts`](functions/live-trains/index.ts) 전체를 붙여 넣고 **Deploy**
+3. 함수 설정에서 **Verify JWT (JWT 검증) 끄기** — 로그인 전 화면에서도 불러야 해서. 이 함수는 공개 열차 위치만 돌려준다
+4. **Edge Functions → Secrets** 에 이름 `SEOUL_REALTIME_KEY`, 값 = 실시간 지하철 인증키 → Save (저장소·채팅에 쓰지 않기)
+
+확인: 사이트에서 지도 오른쪽 위 **🚇 실시간 열차** → "운행 ○○ · 막차 ○ · 시각" 이 뜨면 성공. "연결 안 됨"이면 2~4번 확인.
+
+- 범위 밖(코레일 1호선, 일산선, 과천안산선, 7호선 인천 구간) 열차는 지도에 없어서 안 그린다.
+- 막차(`lstcarAt=1`)는 밤에만 나온다. 낮 발표면 "운행 중 열차"만 보이고, 막차 장면은 밤에 녹화한 시연 영상으로.
+
 ## 실명 입장 (ABS 14기 내부용)
 
 - 입장할 때 **이름(실명) + 입장 코드**를 받는다. 말풍선에 닉네임 대신 이름이 보인다.
