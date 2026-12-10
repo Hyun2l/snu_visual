@@ -37,7 +37,7 @@
 | 데이터 | 출처 | 기준 |
 |---|---|---|
 | 역 좌표·역 코드 | 서울 열린데이터광장 `subwayStationMaster`, `SearchInfoBySubwayNameService` | 역 249곳, 노선 11줄(지선 포함) |
-| 막차 (행선지별) | `SearchLastTrainTimeByIDService` | 평일, 1,905건 |
+| 막차 (행선지별) | `SearchLastTrainTimeByIDService` | 평일 1,905건, 토요일 2,005건, 휴일 2,002건 |
 | 시간대별 승차 | [OA-12252](https://data.seoul.go.kr/dataList/OA-12252/S/1/datasetView.do) `CardSubwayTime` | 2026년 11월, 역 241곳 |
 | 심야버스 정류장 | [OA-1095](https://data.seoul.go.kr/dataList/OA-1095/F/1/datasetView.do) 노선별 정류소 파일 | 2026-11-02판, N버스 18개 노선 |
 | 실시간 열차 위치 | 서울시 실시간 지하철 위치 API | 60초마다 갱신 |
