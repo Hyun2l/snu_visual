@@ -14,14 +14,16 @@ export function meters(lat1, lon1, lat2, lon2) {
 
 export const geoAvailable = () => "geolocation" in navigator;
 
-// 지금 위치 한 번 받기 → { lat, lon } 또는 { error }. 어디에도 저장하지 않는다.
+// 지금 위치 한 번 받기 → { lat, lon, acc } 또는 { error }. 어디에도 저장하지 않는다.
+// acc = 브라우저가 알려 주는 오차 반경(m). GPS·와이파이·기지국 중 무엇을 쓸지는 휴대폰이 정한다
+// (지상은 GPS 위주라 수십 m, 지하·노트북은 와이파이·기지국이라 수백 m). 웹에서는 고를 수 없다.
 export function here() {
   return new Promise(resolve => {
     if (!geoAvailable()) return resolve({ error: "unavailable" });
     navigator.geolocation.getCurrentPosition(
-      p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude }),
+      p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }),
       e => resolve({ error: e.code === 1 ? "denied" : "unavailable" }),
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
   });
 }

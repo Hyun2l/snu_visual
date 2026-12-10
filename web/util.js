@@ -16,7 +16,6 @@ export const S = {
   passed: 0,
   live: false,      // 🚇 지금 모드 (실제 시각·실시간 열차)
   zone: false,      // 🏘 동네 지도: 역마다 가장 가까운 구역을 면으로
-  near: null,       // 📍 내 주변: 반경 안 역 이름 Set (켜져 있을 때만)
   strand: false,    // 🔥 막차 뒤 타는 역 강조
   reach: false,     // 🚇 갈 수 있는 역: 지금 내 역에서 환승 없이 갈 수 있는 역만 밝게
   reachSet: null,   //   그 역 이름 Set (panel 이 시각이 바뀔 때마다 다시 계산)

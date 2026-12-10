@@ -1,10 +1,10 @@
 // 시작점: 데이터 읽기 → 지도·패널 준비 → 채팅 연결(설정돼 있으면) → 매 프레임 그리기
-import { S, $ } from "./util.js?v=20261210103413";
-import { loadData, lineOf, todayWeek, WEEK_NAME } from "./data.js?v=20261210103413";
-import { initMap, layout, drawMap, stationAt } from "./map.js?v=20261210103413";
-import { enqueue, tickBubbles } from "./bubbles.js?v=20261210103413";
-import { initPanel, panel, tickPlay, enterNow, exitNow, onLeaveNow, selectStation, refreshData } from "./panel.js?v=20261210103413";
-import { checkNear, geoAvailable, RADIUS_M, here, meters } from "./geo.js?v=20261210103413";
+import { S, $ } from "./util.js?v=20261210110416";
+import { loadData, lineOf, todayWeek, WEEK_NAME } from "./data.js?v=20261210110416";
+import { initMap, layout, drawMap, stationAt } from "./map.js?v=20261210110416";
+import { enqueue, tickBubbles } from "./bubbles.js?v=20261210110416";
+import { initPanel, panel, tickPlay, enterNow, exitNow, onLeaveNow, selectStation, refreshData } from "./panel.js?v=20261210110416";
+import { checkNear, geoAvailable, RADIUS_M, here, meters } from "./geo.js?v=20261210110416";
 
 const status = msg => { $("chatStatus").textContent = msg; };
 
@@ -38,29 +38,32 @@ weekPick.onchange = async () => {
   const u = new URL(location.href); u.searchParams.set("요일", WEEK_NAME[S.week]); history.replaceState(null, "", u);
   refreshData(); layout(); panel(); drawMap(0);
 };
-// 🚇 갈 수 있는 역: 지금 내 역에서 환승 없이 갈 수 있는 역만 밝게 (📍 내 주변과는 하나만 켜짐)
-$("reachBtn").onclick = () => {
-  S.reach = !S.reach; press("reachBtn", S.reach);
-  if (S.reach && S.near) { S.near = null; press("nearBtn", false); }
-  panel();
-};
+// 🚇 갈 수 있는 역: 지금 내 역에서 환승 없이 갈 수 있는 역만 밝게
+$("reachBtn").onclick = () => { S.reach = !S.reach; press("reachBtn", S.reach); panel(); };
 $("strandBtn").onclick = () => { S.strand = !S.strand; press("strandBtn", S.strand); $("strandCard").hidden = !S.strand; };
-// 내 주변: 위치를 한 번 받아 반경 1.5km 안 역과 그 역을 지나는 노선만 밝게. 위치는 저장·전송하지 않는다.
-const NEAR_M = 1500;
+// 📍 근처 역: 위치로 가장 가까운 역을 내 역으로. 위치는 거리 계산에만 쓰고 저장·전송하지 않는다.
+// 오차(acc)가 작으면(대개 지상) 바로 고르고, 크면(지하·노트북) 다른 후보도 보여 줘서 눌러 바꾸게 한다.
+// 한 번 고른 역은 기억되니까(selectStation), 역 안에서 다시 열 때는 위치가 없어도 그 역이 바로 나온다.
+const SURE_M = 150, FAR_M = 3000, nearMsg = $("nearPick");
 if (!geoAvailable()) $("nearBtn").hidden = true;
+const toSearch = msg => { nearMsg.textContent = msg + " 역 이름으로 찾아 주세요."; $("pick").focus(); };
 $("nearBtn").onclick = async () => {
-  if (S.near) { S.near = null; press("nearBtn", false); return; }
-  $("nearBtn").textContent = "📍 찾는 중…";
+  const b = $("nearBtn"); b.textContent = "📍 찾는 중…"; b.disabled = true;
   const p = await here();
-  $("nearBtn").textContent = "📍 내 주변";
-  if (p.error) { status(p.error === "denied" ? "위치 권한이 꺼져 있어요." : "위치를 못 잡았어요. 잠시 뒤 다시 눌러 주세요."); return; }
+  b.textContent = "📍 근처 역"; b.disabled = false;
+  if (p.error) return toSearch(p.error === "denied" ? "위치 권한이 꺼져 있어요." : "위치를 못 잡았어요.");
   const d = n => meters(p.lat, p.lon, S.D.ST[n].lat, S.D.ST[n].lon);
-  const near = S.D.inScope.filter(n => d(n) <= NEAR_M);
-  if (!near.length) { status(`반경 ${NEAR_M / 1000}km 안에 역이 없어요.`); return; }
-  S.near = new Set(near); press("nearBtn", true);
-  if (S.reach) { S.reach = false; press("reachBtn", false); }
-  selectStation(near.sort((a, b) => d(a) - d(b))[0]);   // 가장 가까운 역을 내 역으로
+  const all = [...S.D.inScope].sort((x, y) => d(x) - d(y)), first = all[0];
+  if (d(first) > FAR_M) return toSearch("근처에 지도 안 역이 없어요.");
+  selectStation(first);
+  const acc = Math.round(p.acc || 0), m = n => `${Math.round(d(n) / 10) * 10}m`;
+  // 오차 안에 들어오는 다른 역 = 진짜 가장 가까운 역일 수도 있는 후보 (최대 2개)
+  const alts = acc > SURE_M ? all.slice(1).filter(n => d(n) <= d(first) + acc).slice(0, 2) : [];
+  nearMsg.innerHTML = `📍 <b>${first}</b> ${m(first)}` + (alts.length
+    ? ` · 위치 오차 ${acc}m라 혹시: ${alts.map(n => `<button type="button" class="linkbtn" data-st="${n}">${n}</button>`).join(" ")}`
+    : "");
 };
+nearMsg.onclick = e => { const n = e.target.dataset.st; if (n) { selectStation(n); nearMsg.textContent = `📍 ${n}(으)로 바꿨어요`; } };
 window.addEventListener("resize", () => { layout(); panel(); drawMap(0); });
 
 // ── 채팅: web/config.js 에 Supabase 주소가 있으면 연결, 없으면 예시만 ──
@@ -86,14 +89,14 @@ setWritable(false);
 
 async function startChat() {
   let cfg;
-  try { cfg = await import("./config.js?v=20261210103413"); } catch { cfg = {}; }
+  try { cfg = await import("./config.js?v=20261210110416"); } catch { cfg = {}; }
   if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) { status("채팅 설정 전이에요."); return; }
   try {   // 🚇 실시간 열차 버튼: 켜면 지금 모드(실제 시각 + 지금 달리는 열차), 끄면 데모 시계로
-    const live = await import("./live.js?v=20261210103413");
+    const live = await import("./live.js?v=20261210110416");
     live.initLive(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, on => (on ? enterNow() : exitNow()));
     onLeaveNow(() => live.setLiveOn(false));
   } catch {}
-  const { connectChat } = await import("./chat.js?v=20261210103413");
+  const { connectChat } = await import("./chat.js?v=20261210110416");
   const TEXT = { connecting: "연결 중…", need_code: "입장 코드를 넣어 주세요.", live: "ABS 14기끼리만 보는 대합실이에요.", offline: "연결이 끊겼어요. 새로고침해 주세요." };
   const REASON = { need_name: "이름을 먼저 적어 주세요.", rate_limited: "천천히요. 3초에 한 번 띄울 수 있어요.", invalid: "60자 안으로 써 주세요.", not_member: "입장 코드를 먼저 넣어 주세요.", empty: "", error: "띄우지 못했어요. 잠시 뒤 다시 시도해 주세요." };
   let chat;
