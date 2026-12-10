@@ -1,6 +1,6 @@
 # 데이터 최신성 유지 방법
 
-확인일: 2026-12-08
+확인일: 2026-12-10
 
 수집 코드는 최신 공개 자료를 요청할 수 있지만, 이 프로젝트에는 자동 예약 실행이 없습니다. 아래 공식 주기대로 원천 자료를 확인하고 수동으로 수집·검증해야 합니다.
 
@@ -12,6 +12,7 @@
 | 막차 시간표 API (OA-108) | [공식 페이지](https://data.seoul.go.kr/dataList/OA-108/A/1/datasetView.do)는 서울교통공사 1~8호선 막차 API를 설명하지만 정기 갱신 주기는 안내하지 않습니다. 포털 검색 목록의 수정일은 2026-12-08입니다. 수정일은 실제 운행표의 적용일과 같다고 단정하지 않습니다. | 고정 주기는 없다고 보고 매월 페이지 수정일을 확인하고, 운행 변경 공지가 있으면 `python3 pipeline/collect_timetable.py --refresh`로 다시 받습니다. |
 | 전체 열차운행시각표 파일 (OA-22522) | [공식 페이지](https://data.seoul.go.kr/dataList/OA-22522/S/1/datasetView.do)의 내려받기 파일은 `250930` 기준이며 페이지의 데이터 갱신일은 2026-11-23입니다. 이 파일은 프로젝트의 평일 막차 API와 별도 자료입니다. | 이 페이지의 파일 기준일과 API의 수정일을 혼동하지 말고, 열차번호 기반 전체 시간표 기능을 사용할 때 별도로 확인합니다. |
 | 전체 기관 도시철도 운행정보 (KRIC) | [KRIC 파일 페이지](https://openapi.kric.go.kr/rips/M_01_01/detail.do?id=900)의 현재 파일 기준명은 `전체_도시철도운행정보_20260630`, 페이지 수정일은 2026-10-12이며 정기 갱신 주기는 “없음”입니다. 노선별 실제 기준일은 서로 다릅니다. | 매월 [KRIC 파일 목록](https://openapi.kric.go.kr/rips/M_01_01/intro.do)을 확인하고 새 파일의 노선별 `데이터기준일자`를 비교합니다. 전체 노선 분석과 변환 전 주의점은 [KRIC 파일 분석](./kric-rail-timetable.md)을 참고합니다. 원본은 `data/raw/`에만 두고 커밋하지 않습니다. |
+| 역사 편의시설·교통약자 정보 | 서울교통공사 [편의시설 위치 API](https://www.data.go.kr/data/15143841/openapi.do)는 엘리베이터·화장실 등의 위치와 운영 정보를, [교통약자 API](https://www.data.go.kr/data/15143843/openapi.do)는 장애인 화장실·휠체어 리프트 등 정보를 제공합니다. 별도 CSV도 있으며 파일 기준일과 갱신 주기는 자료별로 다릅니다. | 매월 API의 시설별 갱신 주기와 파일의 `데이터기준일자`를 확인합니다. 운영기관별 범위와 파일 한계는 [편의시설·교통약자 정보](./accessibility-facilities.md)를 참고합니다. |
 | N버스 노선·정류소 (OA-1095) | [공식 페이지](https://data.seoul.go.kr/dataList/OA-1095/F/1/datasetView.do)는 공개 주기를 “비정기(수시, 자료변경시)”로 안내합니다. 현재 최신 파일 기준일은 2026-11-02입니다. | 매월 페이지를 확인하고 더 새로운 기준일 파일이 있으면 내려받아 다시 추출합니다. |
 
 ## 정기 확인 절차
@@ -22,8 +23,9 @@
    - `python3 pipeline/extract_nbus_stops.py data/raw/bus/<다운로드한 파일명>.xlsx`
    - `python3 pipeline/build_nbus.py`
 4. **KRIC 시간표 파일 확인**: 매월 KRIC 파일 목록에서 새 파일을 확인하고, 파일명 외에도 노선별 `데이터기준일자`를 비교합니다. 이 파일은 현재 앱 데이터 계약과 다르므로, 역·노선·운행 유형을 대조하고 리드와 반영 범위를 합의하기 전에는 `data/out/`으로 변환하거나 교체하지 않습니다. 상세 내용은 [KRIC 파일 분석](./kric-rail-timetable.md)을 참고합니다.
-5. **역·노선 변경 확인**: 신설역·노선 변경 공지가 있거나 역 마스터 API 자료가 바뀌면 `python3 pipeline/collect_stations.py`를 실행한 뒤 `python3 pipeline/build_nbus.py`도 다시 실행합니다.
-6. 수집 후 `python3 pipeline/validate_out.py`를 실행하고, `docs/data/release-notes.md`에 자료 기준 월 또는 파일 기준일을 기록합니다.
+5. **편의시설 확인**: 서울교통공사 편의시설·교통약자 API의 활용 신청 상태와 시설별 갱신 주기를 확인합니다. CSV를 쓰는 경우 페이지 수정일만 보지 말고 파일명과 `데이터기준일자`를 확인합니다. 원본은 `data/raw/`에 두고, 운영기관·역 코드 대조 후 반영 범위를 리드와 합의합니다. 상세 출처는 [편의시설·교통약자 정보](./accessibility-facilities.md)를 참고합니다.
+6. **역·노선 변경 확인**: 신설역·노선 변경 공지가 있거나 역 마스터 API 자료가 바뀌면 `python3 pipeline/collect_stations.py`를 실행한 뒤 `python3 pipeline/build_nbus.py`도 다시 실행합니다.
+7. 수집 후 `python3 pipeline/validate_out.py`를 실행하고, `docs/data/release-notes.md`에 자료 기준 월 또는 파일 기준일을 기록합니다.
 
 ## 꼭 알아둘 점
 

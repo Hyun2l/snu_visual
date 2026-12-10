@@ -5,6 +5,7 @@
 - [현재 실데이터와 기준일](./release-notes.md)
 - [공식 갱신 주기와 최신화 절차](./refresh-guide.md)
 - [KRIC 전체 철도 시간표 파일 분석](./kric-rail-timetable.md)
+- [역사 편의시설·교통약자 정보](./accessibility-facilities.md)
 - [승하차 누락 및 코드 확인 목록](./review-list.md)
 - [출처·이용 조건 메모](./usage-notes.md)
 - [최근 API 연결 검사 결과](./check-latest.md)
