@@ -56,18 +56,28 @@ if ln is not None:
             problems.append(f"lines.json {L['id']}: 역이 2개 미만")
     notes.append(f"노선 {len(ln)}줄")
 
-lt = load("last_trains.json")
-if lt is not None:
-    need("last_trains.json", lt, ["station", "line", "code", "week", "dir", "dest", "t"])
+for filename, expected_week, required in (
+    ("last_trains.json", "1", True),
+    ("last_trains_saturday.json", "2", False),
+    ("last_trains_holiday.json", "3", False),
+):
+    lt = load(filename, required=required)
+    if lt is None:
+        continue
+    need(filename, lt, ["station", "line", "code", "week", "dir", "dest", "t"])
     bad = sorted({r["station"] for r in lt if r["station"] not in names})
     if bad:
-        problems.append(f"last_trains.json: stations.json 에 없는 역 {len(bad)}개 {bad[:5]}")
+        problems.append(f"{filename}: stations.json 에 없는 역 {len(bad)}개 {bad[:5]}")
     odd = [r for r in lt if not 1300 <= r["t"] <= 1600]
     if odd:
-        problems.append(f"last_trains.json: t 가 1300~1600 밖인 줄 {len(odd)}개 (예: {odd[0]['station']} {odd[0]['t']})")
+        problems.append(f"{filename}: t 가 1300~1600 밖인 줄 {len(odd)}개 (예: {odd[0]['station']} {odd[0]['t']})")
+    wrong_week = [r for r in lt if r["week"] != expected_week]
+    if wrong_week:
+        problems.append(f"{filename}: week 값이 {expected_week}가 아닌 줄 {len(wrong_week)}개")
     no_last = sorted(names - {r["station"] for r in lt})
     if no_last:
-        notes.append(f"막차 정보 없는 역 {len(no_last)}개: {no_last[:8]}")
+        notes.append(f"{filename}: 막차 정보 없는 역 {len(no_last)}개: {no_last[:8]}")
+    notes.append(f"{filename}: 막차 {len(lt)}줄")
 
 rd = load("ridership.json")
 if rd is not None:
