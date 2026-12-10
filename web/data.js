@@ -48,7 +48,46 @@ async function build(dir, stations) {
   for (const L of lines) if (!L.excluded) D.seg[L.id] = segments(L, D.trains);
 
   D.inScope = Object.keys(D.trains);
+  markFull(D);
   return D;
+}
+
+// ── 끝까지 가는 열차 표시 (r.full = true) ──
+// 강남 막차 00:54 는 삼성까지만 간다. 큰 숫자만 보고 있으면 집 방향 막차를 놓칠 수 있다.
+// 그래서 열차마다 "종점까지 가는지"를 표시한다.
+//   - 일반 노선: 행선지가 노선의 첫 역·끝 역이거나, 지도 밖(코레일 구간 등)이면 끝까지 가는 열차
+//   - 순환선(2호선): 종점이 없어서, 그 방향 열차 중 가장 멀리 가는 행선지(예: 성수)까지 가면 끝까지 가는 열차
+function markFull(D) {
+  const ends = new Set(), loops = D.LINES.filter(L => L.loop && !L.excluded);
+  for (const L of D.LINES) if (!L.loop) { ends.add(L.id[0] + "/" + L.stops[0]); ends.add(L.id[0] + "/" + L.stops[L.stops.length - 1]); }
+  const onLine = (base, s) => D.LINES.some(L => L.id[0] === base && L.stops.includes(s));
+
+  // 순환선 방향 배우기: 방향 태그(dir)마다, 앞으로 도는 쪽과 뒤로 도는 쪽 중 행선지까지 거리 합이 짧은 쪽
+  const loopStep = {};   // "노선/dir" → +1 또는 -1
+  for (const L of loops) {
+    const n = L.stops.length, idx = new Map(L.stops.map((s, i) => [s, i])), sum = {};
+    for (const s of L.stops) for (const r of D.trains[s] || []) {
+      if (r.line !== L.id[0] || !idx.has(r.dest)) continue;
+      const f = (idx.get(r.dest) - idx.get(s) + n) % n, a = (sum[r.dir] ||= [0, 0]);
+      a[0] += f; a[1] += n - f;
+    }
+    for (const d in sum) loopStep[L.id + "/" + d] = sum[d][0] <= sum[d][1] ? 1 : -1;
+  }
+  for (const n in D.trains) {
+    const rows = D.trains[n];
+    for (const r of rows) r.full = ends.has(r.line + "/" + r.dest) || !onLine(r.line, r.dest);
+    for (const L of loops) {
+      if (!L.stops.includes(n)) continue;
+      const k = L.stops.length, i = L.stops.indexOf(n), far = {};
+      for (const r of rows) {
+        const j = L.stops.indexOf(r.dest), st = loopStep[L.id + "/" + r.dir];
+        if (r.line !== L.id[0] || j < 0 || !st) continue;
+        r.reach = ((j - i) * st + k) % k;                 // 이 역에서 행선지까지 몇 정거장
+        far[r.dir] = Math.max(far[r.dir] || 0, r.reach);
+      }
+      for (const r of rows) if (r.reach !== undefined) r.full = r.reach === far[r.dir];
+    }
+  }
 }
 
 // ── 구간이 언제까지 살아 있나 ──
@@ -87,6 +126,27 @@ function segments(L, trains) {
 // ── 화면에서 쓰는 계산 ──
 export const stationLast = (D, n) => (D.trains[n] && D.trains[n][0] ? D.trains[n][0].t : null);
 export const lineOf = (D, n) => (D.trains[n] && D.trains[n][0] ? D.trains[n][0].line : Object.keys((D.ST[n] || {}).lines || {})[0] || "2");
+
+// 끝까지 가는 마지막 열차 (없으면 null). 내 역 카드의 큰 숫자는 이 열차 기준.
+export const fullLast = (D, n) => (D.trains[n] || []).find(r => r.full) || null;
+
+// 끝까지 가는 막차보다 늦게 떠나지만 중간에서 끝나는 열차들 (카드에 작게)
+export const partialAfter = (D, n, t) => (D.trains[n] || []).filter(r => !r.full && r.t > t);
+
+// ── 막차 뒤에도 타는 역 ──
+// 1시대 승차는 거의 모든 역이 0명이라, 0시대(00:00~00:59) 승차로 본다.
+// "끝까지 가는 막차가 떠난 뒤 ~ 이 역 마지막 열차 사이에 타는 사람"을 23시대·0시대 하루 평균으로 어림한다.
+// 이 사람들은 중간까지만 가는 열차밖에 못 탄다. 한 시간 안에서는 고르게 탄다고 가정한 추정값.
+export function afterFullRiders(D, n) {
+  const f = fullLast(D, n), r = D.ride[n], end = stationLast(D, n);
+  if (!f || !r) return 0;
+  const part = (h0, h1, perHour) => Math.max(0, Math.min(h1, end) - Math.max(h0, f.t)) / 60 * perHour;
+  return part(1380, 1440, r.h23) + part(1440, 1500, r.h0);
+}
+export function strandedRank(D, k = 10) {
+  return D.inScope.map(n => ({ n, v: afterFullRiders(D, n), full: fullLast(D, n) }))
+    .filter(x => x.v >= 1).sort((a, b) => b.v - a.v).slice(0, k);
+}
 
 // 노선·방향마다 가장 늦은 열차 하나씩 (내 역 카드에 보여 줌)
 export function lastByDir(D, n) {

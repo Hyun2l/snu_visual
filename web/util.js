@@ -15,6 +15,10 @@ export const S = {
   myId: null,
   passed: 0,
   live: false,      // 🚇 지금 모드 (실제 시각·실시간 열차)
+  zone: false,      // 🏘 동네 지도: 역마다 가장 가까운 구역을 면으로
+  near: null,       // 📍 내 주변: 반경 안 역 이름 Set (켜져 있을 때만)
+  strand: false,    // 🔥 막차 뒤 타는 역 강조
+  pxPerKm: 1,       // 지도에서 1km 가 몇 픽셀인지 (layout 이 계산)
 };
 
 export const $ = id => document.getElementById(id);

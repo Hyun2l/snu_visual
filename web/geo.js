@@ -14,6 +14,18 @@ export function meters(lat1, lon1, lat2, lon2) {
 
 export const geoAvailable = () => "geolocation" in navigator;
 
+// 지금 위치 한 번 받기 → { lat, lon } 또는 { error }. 어디에도 저장하지 않는다.
+export function here() {
+  return new Promise(resolve => {
+    if (!geoAvailable()) return resolve({ error: "unavailable" });
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude }),
+      e => resolve({ error: e.code === 1 ? "denied" : "unavailable" }),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
+    );
+  });
+}
+
 // → { near: true/false, dist: 미터 } 또는 { error: "denied" | "unavailable" | "timeout" }
 export function checkNear(station) {
   return new Promise(resolve => {
