@@ -75,6 +75,7 @@ aside { display: grid; gap: 14px; min-width: 0; }
 .card h2 { font-size: 13px; margin: 0; color: var(--dim); font-weight: 500; }
 .row { display: flex; align-items: center; gap: 10px; }
 select, input#pick { font: inherit; background: var(--night); color: var(--ink); border: 1px solid var(--rail); border-radius: 8px; padding: 6px 8px; flex: 1; min-width: 0; }
+.weekpick { font: inherit; font-size: 12px; background: var(--night); color: var(--ink); border: 1px solid var(--rail); border-radius: 999px; padding: 2px 8px; }
 .maptools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .later { font-size: 12px; color: var(--dim); }
 .later b { color: var(--ink); font-weight: 500; }
@@ -128,6 +129,7 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
     <div class="clock">
       <span id="dataPill" class="pill" hidden title="data/out 이 비어 있어서 가짜 데이터로 보여 주는 중">예시 데이터</span>
       <span id="online" class="pill live" hidden>● <span id="onlineN"></span></span>
+      <select id="weekPick" class="weekpick" aria-label="요일 시간표" title="금요일은 평일 시간표예요. 공휴일엔 '휴일'을 고르세요."><option value="1">평일</option><option value="2">토요일</option><option value="3">휴일</option></select>
       <span id="modePill" class="pill">데모 시계</span>
       <span class="time" id="clock">23:40</span>
     </div>
@@ -139,7 +141,7 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
       <canvas id="map" role="img" aria-label="서울 지하철 막차 지도. 시간이 지나면 막차가 끝난 구간이 꺼지고, 한마디가 역 위에 떴다가 열차가 되어 떠납니다."></canvas>
       <div class="bubbles" id="bubbles" aria-live="polite"></div>
       <div class="bubbles"><div class="nbus" id="nbusTag"></div></div>
-      <div class="maptop"><span id="passed"></span><span class="maptools"><button type="button" id="zoneBtn" aria-pressed="false">🏘 동네</button><button type="button" id="nearBtn" aria-pressed="false">📍 내 주변</button><button type="button" id="strandBtn" aria-pressed="false">🔥 막차 뒤 타는 역</button><button type="button" id="liveBtn" hidden>🚇 실시간 열차</button></span></div>
+      <div class="maptop"><span id="passed"></span><span class="maptools"><button type="button" id="zoneBtn" aria-pressed="false">🏘 동네</button><button type="button" id="nearBtn" aria-pressed="false">📍 내 주변</button><button type="button" id="reachBtn" aria-pressed="false">🚇 갈 수 있는 역</button><button type="button" id="strandBtn" aria-pressed="false">🔥 막차 뒤 타는 역</button><button type="button" id="liveBtn" hidden>🚇 실시간 열차</button></span></div>
       <div class="mapnote">꺼진 선 = 막차 지난 구간 · ● 크기 = 자정 이용객 · 노란 점 = 근처 심야버스</div>
     </div>
 
@@ -153,6 +155,7 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
         </div>
         <div class="dirs" id="dirs"></div>
         <div class="later" id="later"></div>
+        <div class="later" id="reachInfo"></div>
         <div class="count" id="countdown">--:--</div>
         <div class="ticket" aria-hidden="true"><i id="burn"></i></div>
         <div class="ambient" id="ambient"></div>
@@ -200,6 +203,6 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
   </div>
 </div>
 
-<script type="module" src="main.js?v=20261210094050"></script>
+<script type="module" src="main.js?v=20261210103413"></script>
 </body>
 </html>

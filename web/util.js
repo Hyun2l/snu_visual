@@ -18,6 +18,9 @@ export const S = {
   zone: false,      // 🏘 동네 지도: 역마다 가장 가까운 구역을 면으로
   near: null,       // 📍 내 주변: 반경 안 역 이름 Set (켜져 있을 때만)
   strand: false,    // 🔥 막차 뒤 타는 역 강조
+  reach: false,     // 🚇 갈 수 있는 역: 지금 내 역에서 환승 없이 갈 수 있는 역만 밝게
+  reachSet: null,   //   그 역 이름 Set (panel 이 시각이 바뀔 때마다 다시 계산)
+  week: "1",        // 요일: 1 평일, 2 토요일, 3 휴일
   pxPerKm: 1,       // 지도에서 1km 가 몇 픽셀인지 (layout 이 계산)
 };
 

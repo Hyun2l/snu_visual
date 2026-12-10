@@ -1,8 +1,8 @@
 // 지도 그리기: 노선, 역, 승객 점, 심야버스. (말풍선·열차는 bubbles.js)
-import { S, hash, roundRect } from "./util.js?v=20261210094050";
-import { busFor, ratePerMin, stationLast } from "./data.js?v=20261210094050";
-import { drawTrains, placeAll } from "./bubbles.js?v=20261210094050";
-import { drawLive } from "./live.js?v=20261210094050";
+import { S, hash, roundRect } from "./util.js?v=20261210103413";
+import { busFor, ratePerMin, stationLast } from "./data.js?v=20261210103413";
+import { drawTrains, placeAll } from "./bubbles.js?v=20261210103413";
+import { drawLive } from "./live.js?v=20261210103413";
 
 let cv, ctx, font;
 const people = {};          // 역마다 승객 점 30개의 고정 위치
@@ -85,6 +85,9 @@ export function drawMap(now) {
   const hl = new Set(S.active.map(a => a.line));
   // 📍 내 주변: 주변 역이 하나라도 있는 노선만 밝게
   const nearLine = L => !S.near || L.stops.some(s => S.near.has(s));
+  // 🚇 갈 수 있는 역: 양 끝이 모두 갈 수 있는 역인 구간만 밝게
+  const R = S.reachSet, reachSeg = (a, b) => !R || (R.has(a) && R.has(b));
+  const focus = R || S.near;
   const anyHl = hl.size > 0;
 
   // 노선: 강조 안 된 것 먼저, 강조된 것은 빛나게 위에
@@ -102,7 +105,7 @@ export function drawMap(now) {
         ctx.setLineDash([]); ctx.strokeStyle = alive ? L.color : "#3a4560";
         if (isHl) { ctx.lineWidth = alive ? 7 : 4; ctx.shadowColor = L.color; ctx.shadowBlur = 16; ctx.globalAlpha = 1; }
         else { ctx.lineWidth = alive ? 4 : 2.5; ctx.globalAlpha = anyHl ? 0.3 : 1; }
-        if (!nearLine(L)) ctx.globalAlpha *= 0.18;
+        if (!nearLine(L) || !reachSeg(L.stops[k], L.stops[(k + 1) % n])) ctx.globalAlpha *= 0.18;
       }
       ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
@@ -115,7 +118,7 @@ export function drawMap(now) {
     const [x, y] = P[n], sl = stationLast(D, n);
     if (sl === null) { ctx.fillStyle = "#56607a"; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill(); continue; }
     const left = sl - t, onHl = anyHl && Object.keys(D.ST[n].lines || {}).some(id => hl.has(id) || [...hl].some(h => h[0] === id));
-    const fade = (anyHl && !onHl ? 0.35 : 1) * (S.near && !S.near.has(n) ? 0.25 : 1);
+    const fade = (anyHl && !onHl ? 0.35 : 1) * (focus && !focus.has(n) ? 0.25 : 1);
     const rr = 2 + Math.sqrt(((D.ride[n] || {}).h0 || 0) / maxH0) * 5;   // 원 크기 = 자정 이용객
     if (left > 0) {
       ctx.globalAlpha = fade; ctx.fillStyle = left < 10 ? "#ff6b5e" : "#e8ecf4";
