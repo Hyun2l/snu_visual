@@ -1,16 +1,15 @@
 // 시작점: 데이터 읽기 → 지도·패널 준비 → 채팅 연결(설정돼 있으면) → 매 프레임 그리기
-import { S, $ } from "./util.js?v=20261210110416";
-import { loadData, lineOf, todayWeek, WEEK_NAME } from "./data.js?v=20261210110416";
-import { initMap, layout, drawMap, stationAt } from "./map.js?v=20261210110416";
-import { enqueue, tickBubbles } from "./bubbles.js?v=20261210110416";
-import { initPanel, panel, tickPlay, enterNow, exitNow, onLeaveNow, selectStation, refreshData } from "./panel.js?v=20261210110416";
-import { checkNear, geoAvailable, RADIUS_M, here, meters } from "./geo.js?v=20261210110416";
+import { S, $ } from "./util.js?v=20261211091951";
+import { loadData, lineOf, todayWeek } from "./data.js?v=20261211091951";
+import { initMap, layout, drawMap, stationAt } from "./map.js?v=20261211091951";
+import { enqueue, tickBubbles } from "./bubbles.js?v=20261211091951";
+import { initPanel, panel, tickPlay, enterNow, exitNow, onLeaveNow, selectStation, previewText } from "./panel.js?v=20261211091951";
+import { checkNear, geoAvailable, RADIUS_M, here, meters } from "./geo.js?v=20261211091951";
 
 const status = msg => { $("chatStatus").textContent = msg; };
 
-// 요일: 주소의 ?요일=토요일 → 없으면 오늘 운행일 요일 (토요일 밤 0시 반 = 토요일 시간표)
-const WEEK_OF = Object.fromEntries(Object.entries(WEEK_NAME).flatMap(([k, v]) => [[v, k], [v[0], k]]));
-S.week = WEEK_OF[new URLSearchParams(location.search).get("요일")] || todayWeek();
+// 요일: 오늘 운행일 요일의 시간표로 (토요일 밤 0시 반 = 토요일 시간표)
+S.week = todayWeek();
 try {
   S.D = await loadData(S.week);
   S.week = S.D.week;            // 토·휴일 파일이 없으면 평일로 돌아옴
@@ -26,21 +25,21 @@ $("map").addEventListener("click", e => {
   const r = e.currentTarget.getBoundingClientRect(), n = stationAt(e.clientX - r.left, e.clientY - r.top);
   if (n) selectStation(n);
 });
+// 마우스 올리면 막차 미리보기 (PC만. 휴대폰은 누르면 그 역이 선택됨)
+const tip = $("mapTip");
+$("map").addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  const r = e.currentTarget.getBoundingClientRect(), n = stationAt(e.clientX - r.left, e.clientY - r.top);
+  e.currentTarget.style.cursor = n ? "pointer" : "";
+  if (!n) { tip.hidden = true; return; }
+  tip.textContent = previewText(n);
+  tip.style.left = S.P[n][0] + "px"; tip.style.top = S.P[n][1] + "px"; tip.hidden = false;
+});
+$("map").addEventListener("pointerleave", () => { tip.hidden = true; });
 
-// ── 지도 위 버튼: 🏘 동네 · 📍 내 주변 · 🔥 막차 뒤 타는 역 ──
+// ── 지도 위 버튼: 🏘 동네 ──
 const press = (id, on) => { const b = $(id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); };
 $("zoneBtn").onclick = () => { S.zone = !S.zone; press("zoneBtn", S.zone); };
-// 요일 바꾸기: 그 요일 막차·첫차로 다시 계산. 주소에도 남겨서 링크로 공유 가능
-const weekPick = $("weekPick");
-weekPick.value = S.week;
-weekPick.onchange = async () => {
-  S.D = await loadData(weekPick.value); S.week = weekPick.value = S.D.week;
-  const u = new URL(location.href); u.searchParams.set("요일", WEEK_NAME[S.week]); history.replaceState(null, "", u);
-  refreshData(); layout(); panel(); drawMap(0);
-};
-// 🚇 갈 수 있는 역: 지금 내 역에서 환승 없이 갈 수 있는 역만 밝게
-$("reachBtn").onclick = () => { S.reach = !S.reach; press("reachBtn", S.reach); panel(); };
-$("strandBtn").onclick = () => { S.strand = !S.strand; press("strandBtn", S.strand); $("strandCard").hidden = !S.strand; };
 // 📍 근처 역: 위치로 가장 가까운 역을 내 역으로. 위치는 거리 계산에만 쓰고 저장·전송하지 않는다.
 // 오차(acc)가 작으면(대개 지상) 바로 고르고, 크면(지하·노트북) 다른 후보도 보여 줘서 눌러 바꾸게 한다.
 // 한 번 고른 역은 기억되니까(selectStation), 역 안에서 다시 열 때는 위치가 없어도 그 역이 바로 나온다.
@@ -55,8 +54,10 @@ $("nearBtn").onclick = async () => {
   const d = n => meters(p.lat, p.lon, S.D.ST[n].lat, S.D.ST[n].lon);
   const all = [...S.D.inScope].sort((x, y) => d(x) - d(y)), first = all[0];
   if (d(first) > FAR_M) return toSearch("근처에 지도 안 역이 없어요.");
+  const acc = Math.round(p.acc || 0);
+  S.me = { lat: p.lat, lon: p.lon, acc };   // "지금 출발하면 탈 수 있나"에 씀 (이 탭 안에서만, 저장 안 함)
   selectStation(first);
-  const acc = Math.round(p.acc || 0), m = n => `${Math.round(d(n) / 10) * 10}m`;
+  const m = n => `${Math.round(d(n) / 10) * 10}m`;
   // 오차 안에 들어오는 다른 역 = 진짜 가장 가까운 역일 수도 있는 후보 (최대 2개)
   const alts = acc > SURE_M ? all.slice(1).filter(n => d(n) <= d(first) + acc).slice(0, 2) : [];
   nearMsg.innerHTML = `📍 <b>${first}</b> ${m(first)}` + (alts.length
@@ -89,14 +90,14 @@ setWritable(false);
 
 async function startChat() {
   let cfg;
-  try { cfg = await import("./config.js?v=20261210110416"); } catch { cfg = {}; }
+  try { cfg = await import("./config.js?v=20261211091951"); } catch { cfg = {}; }
   if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) { status("채팅 설정 전이에요."); return; }
   try {   // 🚇 실시간 열차 버튼: 켜면 지금 모드(실제 시각 + 지금 달리는 열차), 끄면 데모 시계로
-    const live = await import("./live.js?v=20261210110416");
+    const live = await import("./live.js?v=20261211091951");
     live.initLive(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, on => (on ? enterNow() : exitNow()));
     onLeaveNow(() => live.setLiveOn(false));
   } catch {}
-  const { connectChat } = await import("./chat.js?v=20261210110416");
+  const { connectChat } = await import("./chat.js?v=20261211091951");
   const TEXT = { connecting: "연결 중…", need_code: "입장 코드를 넣어 주세요.", live: "ABS 14기끼리만 보는 대합실이에요.", offline: "연결이 끊겼어요. 새로고침해 주세요." };
   const REASON = { need_name: "이름을 먼저 적어 주세요.", rate_limited: "천천히요. 3초에 한 번 띄울 수 있어요.", invalid: "60자 안으로 써 주세요.", not_member: "입장 코드를 먼저 넣어 주세요.", empty: "", error: "띄우지 못했어요. 잠시 뒤 다시 시도해 주세요." };
   let chat;

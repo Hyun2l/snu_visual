@@ -1,8 +1,8 @@
 // 지도 그리기: 노선, 역, 승객 점, 심야버스. (말풍선·열차는 bubbles.js)
-import { S, hash, roundRect } from "./util.js?v=20261210110416";
-import { busFor, ratePerMin, stationLast } from "./data.js?v=20261210110416";
-import { drawTrains, placeAll } from "./bubbles.js?v=20261210110416";
-import { drawLive } from "./live.js?v=20261210110416";
+import { S, hash, roundRect } from "./util.js?v=20261211091951";
+import { busFor, ratePerMin, stationLast } from "./data.js?v=20261211091951";
+import { drawTrains, placeAll } from "./bubbles.js?v=20261211091951";
+import { drawLive } from "./live.js?v=20261211091951";
 
 let cv, ctx, font;
 const people = {};          // 역마다 승객 점 30개의 고정 위치
@@ -83,8 +83,6 @@ export function drawMap(now) {
   ctx.clearRect(0, 0, S.W, S.H);
   if (S.zone && zone) drawZones();
   const hl = new Set(S.active.map(a => a.line));
-  // 🚇 갈 수 있는 역: 양 끝이 모두 갈 수 있는 역인 구간만 밝게
-  const R = S.reachSet, reachSeg = (a, b) => !R || (R.has(a) && R.has(b));
   const anyHl = hl.size > 0;
 
   // 노선: 강조 안 된 것 먼저, 강조된 것은 빛나게 위에
@@ -102,7 +100,6 @@ export function drawMap(now) {
         ctx.setLineDash([]); ctx.strokeStyle = alive ? L.color : "#3a4560";
         if (isHl) { ctx.lineWidth = alive ? 7 : 4; ctx.shadowColor = L.color; ctx.shadowBlur = 16; ctx.globalAlpha = 1; }
         else { ctx.lineWidth = alive ? 4 : 2.5; ctx.globalAlpha = anyHl ? 0.3 : 1; }
-        if (!reachSeg(L.stops[k], L.stops[(k + 1) % n])) ctx.globalAlpha *= 0.18;
       }
       ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
@@ -115,7 +112,7 @@ export function drawMap(now) {
     const [x, y] = P[n], sl = stationLast(D, n);
     if (sl === null) { ctx.fillStyle = "#56607a"; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill(); continue; }
     const left = sl - t, onHl = anyHl && Object.keys(D.ST[n].lines || {}).some(id => hl.has(id) || [...hl].some(h => h[0] === id));
-    const fade = (anyHl && !onHl ? 0.35 : 1) * (R && !R.has(n) ? 0.25 : 1);
+    const fade = (anyHl && !onHl ? 0.35 : 1);
     const rr = 2 + Math.sqrt(((D.ride[n] || {}).h0 || 0) / maxH0) * 5;   // 원 크기 = 자정 이용객
     if (left > 0) {
       ctx.globalAlpha = fade; ctx.fillStyle = left < 10 ? "#ff6b5e" : "#e8ecf4";
@@ -124,12 +121,8 @@ export function drawMap(now) {
     } else { ctx.globalAlpha = fade; ctx.strokeStyle = "#3a4560"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, Math.max(2, rr - 1), 0, 7); ctx.stroke(); }
     ctx.globalAlpha = 1;
     if (n === S.selected) { ctx.strokeStyle = "#f3b84b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.stroke(); }
-    if (S.strand && S.strandSet && S.strandSet.has(n)) {   // 🔥 막차 뒤 타는 역: 주황 고리
-      ctx.strokeStyle = "#ff8a3d"; ctx.lineWidth = 2; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    }
     const bubbleHere = S.active.some(a => a.station === n && a.phase === "show");
-    if (!bubbleHere && (n === S.selected || labels.has(n) || (S.strand && S.strandSet && S.strandSet.has(n)))) names.push({ n, x, y, left, fade });
+    if (!bubbleHere && (n === S.selected || labels.has(n))) names.push({ n, x, y, left, fade });
   }
   // 역 이름: 내 역 먼저, 그다음 자정 승차 많은 순. 이미 그린 이름과 겹치면 건너뛴다 (역이 많아도 읽히게).
   const order = [...labels];
@@ -158,6 +151,12 @@ function drawBuses(now) {
   // 막차 끊긴 역 중 300m 안에 N버스가 있는 곳: 작은 노란 점 (역이 많아서 버스 그림은 내 역에만)
   ctx.fillStyle = "#ffcf5c"; ctx.globalAlpha = 0.9;
   for (const n in D.NB) if (n !== S.selected && stationLast(D, n) !== null && stationLast(D, n) <= t) { ctx.beginPath(); ctx.arc(P[n][0] + 6, P[n][1] + 6, 2.6, 0, 7); ctx.fill(); }
+  // 막차 끊긴 역 중 300m 안에 N버스도 없는 곳: 빨간 ✕ (사각지대. PR #15 분석과 같은 기준)
+  ctx.strokeStyle = "#ff6b5e"; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.85;
+  for (const n of D.inScope) {
+    const sl = stationLast(D, n); if (D.NB[n] || sl === null || sl > t) continue;
+    const [x, y] = P[n]; ctx.beginPath(); ctx.moveTo(x + 3, y + 3); ctx.lineTo(x + 9, y + 9); ctx.moveTo(x + 9, y + 3); ctx.lineTo(x + 3, y + 9); ctx.stroke();
+  }
   ctx.globalAlpha = 1;
   if (!S.selected || stationLast(D, S.selected) > t) return;
   const b = busFor(D, S.selected); if (!b) return;

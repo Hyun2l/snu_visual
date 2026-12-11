@@ -1,6 +1,7 @@
 // 오른쪽 내 역 카드, 아래 시간 레일, "열린 역" 곡선.
-import { S, $, fmt } from "./util.js?v=20261210110416";
-import { busFor, firstTrain, fullLast, partialAfter, nearestOpen, openCount, ratePerMin, reachable, stationLast, strandedRank } from "./data.js?v=20261210110416";
+import { S, $, fmt } from "./util.js?v=20261211091951";
+import { meters } from "./geo.js?v=20261211091951";
+import { busFor, firstTrain, fullLast, partialAfter, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=20261211091951";
 
 const T0 = 1350, T1 = 1530;     // 22:30 ~ 01:30
 let curve = [];                 // 1분마다 열린 역 수
@@ -46,13 +47,6 @@ export function initPanel() {
   pick.oninput = () => { const n = findStation(pick.value); if (n && n !== S.selected) selectStation(n); };
   pick.onchange = () => { const n = findStation(pick.value); n ? selectStation(n) : (pick.value = S.selected); };
   pick.onfocus = () => pick.select();          // 누르면 전체 선택 → 바로 새 이름을 칠 수 있게
-  $("shareBtn").onclick = async () => {
-    const b = $("shareBtn");
-    try { await navigator.clipboard.writeText(location.href); b.textContent = "복사됨"; }
-    catch { prompt("이 주소를 복사하세요", location.href); }
-    setTimeout(() => (b.textContent = "🔗 링크"), 1500);
-  };
-  $("strandList").onclick = e => { const n = e.target.dataset.st; if (n) selectStation(n); };
   refreshData();
   // 슬라이더·재생을 만지면 지금 모드에서 나와 데모 시계로 (값을 먼저 읽어야 되돌려지지 않음)
   $("slider").oninput = e => { const v = +e.target.value; if (S.live) leaveNow(); S.t = v; S.speed = 60; panel(); };
@@ -62,13 +56,9 @@ export function initPanel() {
   window.addEventListener("resize", drawCurve);
 }
 
-// 데이터(요일)가 바뀌면 다시 계산하는 것들: 막차 뒤 타는 역 순위, 열린 역 곡선
+// 데이터를 읽은 뒤 한 번 계산: 열린 역 곡선
 export function refreshData() {
   const D = S.D;
-  const rank = strandedRank(D, 10);
-  S.strandSet = new Set(rank.map(x => x.n));
-  $("strandList").innerHTML = rank.map(x =>
-    `<li><button type="button" data-st="${x.n}">${x.n}</button> <span class="v">${Math.round(x.v)}명</span> · 끝까지 ${x.full.dest}행 ${fmt(x.full.t)}</li>`).join("");
   curve = Array.from({ length: T1 - T0 + 1 }, (_, i) => openCount(D, T0 + i));
   if (!D.inScope.includes(S.selected)) S.selected = D.inScope.includes("강남") ? "강남" : D.inScope[0];
 }
@@ -118,17 +108,46 @@ export function panel() {
     const ft1 = firstTrain(D, n), first = ft1 ? `이 역 첫차 <b>${fmt(ft1.t)}</b> (${ft1.dest}행)` : "";
     $("ambient").innerHTML = [bus, open, first].filter(Boolean).join("<br>") || "남은 열차가 없어요.";
   }
-  // 🚇 갈 수 있는 역: 지금 이 역에서 환승 없이 갈 수 있는 역 (지도는 map.js 가 S.reachSet 으로 밝힘)
-  if (S.reach) {
-    const R = reachable(D, n, t);
-    S.reachSet = new Set([n, ...R.keys()]);
-    $("reachInfo").innerHTML = R.size ? `지금 환승 없이 갈 수 있는 역 <b>${R.size}곳</b>` : "지금 이 역에서 갈 수 있는 열차가 없어요.";
-  } else { S.reachSet = null; $("reachInfo").textContent = ""; }
+  walkLine(D, n, t, left);
   $("burn").style.width = Math.max(0, Math.min(100, left / (ft - 1380) * 100)) + "%";
   $("clock").textContent = fmt(t);
   $("slider").value = Math.min(T1, Math.max(T0, t));
   busTag();
   drawCurve();
+}
+
+// ── 지금 출발하면 막차 탈 수 있나 ──
+// 📍 근처 역에서 받은 위치 → 역까지 직선거리 × 1.3(골목 보정) ÷ 분당 75m(시속 4.5km). 길찾기 API는 안 씀
+// (키를 공개 저장소에 못 넣고, 위치를 외부로 보내야 해서). 역 입구→승강장 시간은 빠져 있어 3분 이하 여유는 경고색.
+const SURE_M = 150, walkMin = d => d * 1.3 / 75;
+const leftAt = (D, x, t) => { const f = fullLast(D, x); return (f ? f.t : stationLast(D, x)) - t; };
+function walkLine(D, n, t, left) {
+  const w = $("walk"), me = S.me;
+  w.classList.remove("warn");
+  if (!me || !(left > 0)) { w.textContent = ""; return; }
+  const dist = x => meters(me.lat, me.lon, D.ST[x].lat, D.ST[x].lon);
+  const err = me.acc > SURE_M ? me.acc : 0;      // 오차가 크면(지하·노트북) "약 10~15분"처럼 넓게
+  const d = dist(n), lo = Math.max(1, Math.round(walkMin(Math.max(0, d - err)))), hi = Math.max(1, Math.round(walkMin(d + err)));
+  const km = d >= 1000 ? (d / 1000).toFixed(1) + "km" : Math.round(d / 10) * 10 + "m";
+  const spare = Math.floor(left - hi);           // 느린 쪽으로 계산
+  let tail = `→ <b>${spare}분 여유</b>`;
+  if (spare < 0) {
+    // 못 타면: 걸어가서 아직 끝까지 가는 막차를 탈 수 있는 가장 가까운 역
+    const alt = D.inScope.filter(x => x !== n && leftAt(D, x, t) - walkMin(dist(x) + err) >= 0).sort((a, b) => dist(a) - dist(b))[0];
+    tail = `→ <b>못 탐</b>` + (alt ? ` · 걸어서 탈 수 있는 역: <b>${alt}</b>` : "");
+  }
+  w.innerHTML = `📍 여기서 ${km} · 걸어서 약 ${lo === hi ? hi : `${lo}~${hi}`}분 · 막차까지 ${Math.floor(left)}분 ${tail}`;
+  w.classList.toggle("warn", spare <= 3);
+}
+
+// 지도에 마우스 올렸을 때 한 줄 미리보기
+export function previewText(n) {
+  const D = S.D, t = S.t, sl = stationLast(D, n);
+  if (sl === null) return `${n} · 막차 정보 없음`;
+  const f = fullLast(D, n), left = (f ? f.t : sl) - t;
+  if (left > 0) return `${n} · 끝까지 ${fmt(f ? f.t : sl)} · ${left >= 60 ? `${Math.floor(left / 60)}시간 ${Math.floor(left % 60)}분` : `${Math.ceil(left)}분`} 남음`;
+  if (sl > t) return `${n} · 끝까지 가는 막차 지남 · 중간까지 ${fmt(sl)}`;
+  return `${n} · 막차 지남 · ${D.NB[n] ? "근처 심야버스 있음" : "심야버스도 없음"}`;
 }
 
 // 노선·방향마다 { full: 끝까지 가는 마지막 열차, part: 가장 늦은 중간 종착 열차 }

@@ -14,9 +14,8 @@ const optional = (url, fallback) => getJSON(url).catch(() => fallback);
 
 // ── 요일: 1 평일, 2 토요일, 3 휴일 (서울교통공사 시간표 구분. 금요일은 평일 시간표) ──
 const WEEK_FILE = { "1": "last_trains.json", "2": "last_trains_saturday.json", "3": "last_trains_holiday.json" };
-export const WEEK_NAME = { "1": "평일", "2": "토요일", "3": "휴일" };
 // 오늘 운행일의 요일. 새벽 6시 전은 전날 운행일로 본다 (토요일 밤 00:30 = 토요일 시간표).
-// 공휴일 달력은 없어서 일요일만 휴일로 고른다. 공휴일엔 화면에서 직접 '휴일'을 고르면 된다.
+// 공휴일 달력은 없어서 일요일만 휴일로 고른다.
 export function todayWeek(d = new Date()) {
   const day = new Date(d.getTime() - 6 * 3600e3).getDay();
   return day === 6 ? "2" : day === 0 ? "3" : "1";
@@ -158,37 +157,6 @@ function learnDirs(L, trains) {
 // 이 역 첫차 (이른 순 첫 줄). 막차가 다 끊긴 뒤 "첫차 05:30"으로 보여 줌.
 export const firstTrain = (D, n) => (D.first[n] || [])[0] || null;
 
-// ── 지금 이 역에서 환승 없이 갈 수 있는 역 ──
-// 시각 t 뒤에 떠나는 열차마다, 이 역에서 행선지까지 지나는 역을 모은다. 환승은 계산하지 않는다
-// (환승역 도착 시각을 알려면 열차별 시간표가 필요해서). 막차 자료는 행선지마다 가장 늦은 열차라서,
-// t 뒤에 떠나는 줄이 하나라도 있으면 그 행선지까지는 아직 갈 수 있다.
-// 결과: Map(역 → 그 역까지 가는 가장 늦은 열차의 출발 시각)
-export function reachable(D, n, t) {
-  const out = new Map();
-  const add = (s, tt) => { if (s !== n && !(out.get(s) >= tt)) out.set(s, tt); };
-  const paint = (L, i, j, tt) => { const st = Math.sign(j - i); for (let k = i + st; st && k !== j + st; k += st) add(L.stops[k], tt); };
-  for (const r of D.trains[n] || []) {
-    if (r.t <= t) continue;
-    for (const L of D.LINES) {
-      if (L.excluded || L.id[0] !== r.line || !L.stops.includes(n)) continue;
-      const i = L.stops.indexOf(n), j = L.stops.indexOf(r.dest);
-      if (L.loop) {        // 2호선 순환: markFull 이 센 '행선지까지 몇 정거장'과 방향으로
-        const st = D.loopStep[L.id + "/" + r.dir], k = L.stops.length;
-        if (r.reach !== undefined && st) for (let m = 1; m <= r.reach; m++) add(L.stops[((i + st * m) % k + k) % k], r.t);
-        continue;
-      }
-      if (j >= 0) { paint(L, i, j, r.t); continue; }
-      // 행선지가 같은 호선의 다른 가지(지선·본선)에 있으면: 갈라지는 역까지 + 그 가지에서 행선지까지
-      const B = D.LINES.find(x => x !== L && !x.excluded && !x.loop && x.id[0] === r.line && x.stops.includes(r.dest));
-      const jn = B && B.stops.find(s => L.stops.includes(s));
-      if (jn) { paint(L, i, L.stops.indexOf(jn), r.t); add(jn, r.t); paint(B, B.stops.indexOf(jn), B.stops.indexOf(r.dest), r.t); continue; }
-      // 행선지가 지도 밖(코레일 구간 등): 배운 방향으로 노선 끝까지
-      const s = L.id.length > 1 ? 0 : (D.dirSign[L.id] || {})[r.dir];
-      if (s) paint(L, i, s > 0 ? L.stops.length - 1 : 0, r.t);
-    }
-  }
-  return out;
-}
 export const stationLast = (D, n) => (D.trains[n] && D.trains[n][0] ? D.trains[n][0].t : null);
 export const lineOf = (D, n) => (D.trains[n] && D.trains[n][0] ? D.trains[n][0].line : Object.keys((D.ST[n] || {}).lines || {})[0] || "2");
 
@@ -197,21 +165,6 @@ export const fullLast = (D, n) => (D.trains[n] || []).find(r => r.full) || null;
 
 // 끝까지 가는 막차보다 늦게 떠나지만 중간에서 끝나는 열차들 (카드에 작게)
 export const partialAfter = (D, n, t) => (D.trains[n] || []).filter(r => !r.full && r.t > t);
-
-// ── 막차 뒤에도 타는 역 ──
-// 1시대 승차는 거의 모든 역이 0명이라, 0시대(00:00~00:59) 승차로 본다.
-// "끝까지 가는 막차가 떠난 뒤 ~ 이 역 마지막 열차 사이에 타는 사람"을 23시대·0시대 하루 평균으로 어림한다.
-// 이 사람들은 중간까지만 가는 열차밖에 못 탄다. 한 시간 안에서는 고르게 탄다고 가정한 추정값.
-export function afterFullRiders(D, n) {
-  const f = fullLast(D, n), r = D.ride[n], end = stationLast(D, n);
-  if (!f || !r) return 0;
-  const part = (h0, h1, perHour) => Math.max(0, Math.min(h1, end) - Math.max(h0, f.t)) / 60 * perHour;
-  return part(1380, 1440, r.h23) + part(1440, 1500, r.h0);
-}
-export function strandedRank(D, k = 10) {
-  return D.inScope.map(n => ({ n, v: afterFullRiders(D, n), full: fullLast(D, n) }))
-    .filter(x => x.v >= 1).sort((a, b) => b.v - a.v).slice(0, k);
-}
 
 // 노선·방향마다 가장 늦은 열차 하나씩 (내 역 카드에 보여 줌)
 export function lastByDir(D, n) {

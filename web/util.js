@@ -16,9 +16,7 @@ export const S = {
   passed: 0,
   live: false,      // 🚇 지금 모드 (실제 시각·실시간 열차)
   zone: false,      // 🏘 동네 지도: 역마다 가장 가까운 구역을 면으로
-  strand: false,    // 🔥 막차 뒤 타는 역 강조
-  reach: false,     // 🚇 갈 수 있는 역: 지금 내 역에서 환승 없이 갈 수 있는 역만 밝게
-  reachSet: null,   //   그 역 이름 Set (panel 이 시각이 바뀔 때마다 다시 계산)
+  me: null,         // 📍 근처 역을 누를 때 받은 내 위치 {lat, lon, acc} (저장·전송 안 함)
   week: "1",        // 요일: 1 평일, 2 토요일, 3 휴일
   pxPerKm: 1,       // 지도에서 1km 가 몇 픽셀인지 (layout 이 계산)
 };
