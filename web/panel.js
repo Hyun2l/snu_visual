@@ -1,9 +1,17 @@
 // 오른쪽 내 역 카드, 아래 시간 레일, "열린 역" 곡선.
-import { S, $, fmt } from "./util.js?v=202611301727";
-import { busFor, lastByDir, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=202611301727";
+import { S, $, fmt } from "./util.js?v=20261208165955";
+import { busFor, lastByDir, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=20261208165955";
 
 const T0 = 1350, T1 = 1530;     // 22:30 ~ 01:30
 let curve = [];                 // 1분마다 열린 역 수
+
+// 지금 시각 (운행일 기준 분: 새벽 0~6시는 1440 을 더함)
+export function realNow() { const d = new Date(); let m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; if (m < 360) m += 1440; return m; }
+// 🚇 지금 모드: 데모 시계를 접어 두고 실제 시각으로. 끄면 보던 데모 시각으로 돌아감.
+let demoT = null, leaveNow = () => {};
+export const onLeaveNow = f => { leaveNow = f; };
+export function enterNow() { demoT = S.t; S.live = true; S.t = realNow(); S.speed = 1; setLive(true); setPlay(true); panel(); }
+export function exitNow() { S.live = false; setLive(false); setPlay(false); S.speed = 60; if (demoT !== null) S.t = demoT; demoT = null; panel(); }
 
 export function initPanel() {
   const D = S.D, pick = $("pick");
@@ -15,22 +23,20 @@ export function initPanel() {
   pick.onchange = () => { S.selected = pick.value; panel(); };
 
   curve = Array.from({ length: T1 - T0 + 1 }, (_, i) => openCount(D, T0 + i));
-  $("slider").oninput = e => { S.t = +e.target.value; S.speed = 60; setLive(false); panel(); };
-  $("play").onclick = () => { if (!S.playing && S.t >= T1) S.t = T0; setPlay(!S.playing); };
-  $("nowBtn").onclick = () => {
-    const d = new Date(); let m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; if (m < 360) m += 1440;
-    if (m >= 1380 && m <= T1) { S.t = m; S.speed = 1; setLive(true); setPlay(true); }
-    else { setLive(false); $("modePill").textContent = "지금은 문 닫음"; }
-    panel();
-  };
+  // 슬라이더·재생을 만지면 지금 모드에서 나와 데모 시계로 (값을 먼저 읽어야 되돌려지지 않음)
+  $("slider").oninput = e => { const v = +e.target.value; if (S.live) leaveNow(); S.t = v; S.speed = 60; panel(); };
+  $("play").onclick = () => { if (S.live) leaveNow(); S.speed = 60; if (!S.playing && S.t >= T1) S.t = T0; setPlay(!S.playing); };
+  // "지금" = 🚇 실시간 열차와 같은 버튼: 실제 시각 + 지금 달리는 열차
+  $("nowBtn").onclick = () => { $("liveBtn").hidden ? (S.live ? exitNow() : enterNow()) : $("liveBtn").click(); };
   window.addEventListener("resize", drawCurve);
 }
 
-const setLive = live => { const p = $("modePill"); p.className = "pill" + (live ? " live" : ""); p.textContent = live ? "운영 중" : "데모 시계"; };
+const setLive = live => { const p = $("modePill"); p.className = "pill" + (live ? " live" : ""); p.textContent = live ? "지금" : "데모 시계"; $("nowBtn").textContent = live ? "데모로" : "지금"; };
 export const setPlay = on => { S.playing = on; $("play").textContent = on ? "❚❚ 멈춤" : "▶ 재생"; };
 
 export function tickPlay(dt) {
   if (!S.playing) return false;
+  if (S.live) { S.t = realNow(); return true; }   // 지금 모드: 실제 시계를 그대로 따라감
   S.t += dt * S.speed / 60;
   if (S.t > T1) { S.t = T1; setPlay(false); }
   return true;
@@ -43,10 +49,13 @@ export function panel() {
   $("dirs").textContent = lastByDir(D, n).slice(0, 4).map(r => `${r.dest}행 ${fmt(r.t)}`).join(" · ");
   if (left > 0) {
     const sec = Math.floor(left * 60);
-    cd.textContent = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0") + " 남음";
+    cd.textContent = left >= 60   // 1시간이 넘으면 "7시간 59분 남음", 그 안이면 "09:30 남음"
+      ? `${Math.floor(left / 60)}시간 ${Math.floor(left % 60)}분 남음`
+      : String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0") + " 남음";
     cd.classList.toggle("warn", left < 10);
-    const per10 = Math.round(ratePerMin(D, n, t) * 10);
-    $("ambient").innerHTML = per10 ? `평소 이 시각 이 역에서 10분에 약 <b>${per10.toLocaleString()}명</b>이 타요. <span class="est">(월평균 추정)</span>` : "";
+    // 승차 데이터는 밤 11시·0시·1시만 있음 → 그 전 시각(지금 모드의 낮 등)엔 "밤 11시엔"으로 밝힘
+    const night = t >= 1380, per10 = Math.round(ratePerMin(D, n, Math.max(t, 1380)) * 10);
+    $("ambient").innerHTML = per10 ? `${night ? "평소" : "밤 11시엔 평소"} 10분에 <b>${per10.toLocaleString()}명</b> 타요` : "";
   } else {
     cd.textContent = "막차가 떠났어요"; cd.classList.add("warn");
     const alt = nearestOpen(D, n, t), b = busFor(D, n);

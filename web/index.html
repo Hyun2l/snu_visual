@@ -48,6 +48,7 @@ canvas#map { display: block; width: 100%; height: 620px; cursor: pointer; }
 @media (max-width: 860px) { canvas#map { height: 460px; } }
 .maptop { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--dim); pointer-events: none; }
 .maptop button { pointer-events: auto; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+.maptop button.on { border-color: var(--lamp); color: var(--lamp); }
 .mapnote { position: absolute; left: 12px; bottom: 10px; right: 12px; font-size: 12px; color: var(--dim); pointer-events: none; }
 .bubbles { position: absolute; inset: 0; pointer-events: none; }
 
@@ -70,7 +71,7 @@ canvas#map { display: block; width: 100%; height: 620px; cursor: pointer; }
 .bubble.sample .who::after { content: "· 예시"; }
 
 aside { display: grid; gap: 14px; min-width: 0; }
-.card { background: var(--platform); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card { background: var(--platform); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 .card h2 { font-size: 13px; margin: 0; color: var(--dim); font-weight: 500; }
 .row { display: flex; align-items: center; gap: 10px; }
 select { font: inherit; background: var(--night); color: var(--ink); border: 1px solid var(--rail); border-radius: 8px; padding: 6px 8px; flex: 1; min-width: 0; }
@@ -120,6 +121,7 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
     <h1>막차 대합실<span class="team">ABS 14기</span></h1>
     <div class="clock">
       <span id="dataPill" class="pill" hidden title="data/out 이 비어 있어서 가짜 데이터로 보여 주는 중">예시 데이터</span>
+      <span id="online" class="pill live" hidden>● <span id="onlineN"></span></span>
       <span id="modePill" class="pill">데모 시계</span>
       <span class="time" id="clock">23:40</span>
     </div>
@@ -131,8 +133,8 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
       <canvas id="map" role="img" aria-label="서울 지하철 막차 지도. 시간이 지나면 막차가 끝난 구간이 꺼지고, 한마디가 역 위에 떴다가 열차가 되어 떠납니다."></canvas>
       <div class="bubbles" id="bubbles" aria-live="polite"></div>
       <div class="bubbles"><div class="nbus" id="nbusTag"></div></div>
-      <div class="maptop"><span id="passed">한마디는 역 위에 떴다가 열차가 되어 떠나요</span></div>
-      <div class="mapnote">점 = 평소 이 시각 그 역에서 타는 사람(월평균 추정) · 꺼진 선 = 그 구간 막차 지남 · 버스 = 막차 뒤 심야버스 · 📍 = 역 근처에서 보낸 한마디</div>
+      <div class="maptop"><span id="passed"></span><button type="button" id="liveBtn" hidden>🚇 실시간 열차</button></div>
+      <div class="mapnote">꺼진 선 = 막차 지난 구간 · ● 크기 = 자정 이용객 · 노란 점 = 근처 심야버스</div>
     </div>
 
     <aside>
@@ -184,6 +186,6 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
   </div>
 </div>
 
-<script type="module" src="main.js?v=202611301727"></script>
+<script type="module" src="main.js?v=20261208165955"></script>
 </body>
 </html>
