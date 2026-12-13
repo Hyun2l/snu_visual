@@ -1,0 +1,685 @@
+{
+  "metadata": {
+    "title": "N버스 공식 공개 운행시간표 수집본 (Walnut 검토용)",
+    "collected_at": "2026-12-13T14:43:17+09:00",
+    "sources": [
+      {
+        "name": "서울특별시 심야 전용 시내버스(올빼미버스) 운행 안내",
+        "url": "https://news.seoul.go.kr/traffic/archives/27974",
+        "covers": "시내 N버스 14개 노선의 기종점, 배차간격, 노선 첫·막차 운행시간"
+      },
+      {
+        "name": "인천국제공항 제1여객터미널 서울 심야버스 시간표",
+        "url": "https://airport.kr/ap_ko/979/subview.do",
+        "covers": "N6000, N6002, N6701, N6703의 T1 및 시내 방향 출발·도착 시각"
+      },
+      {
+        "name": "인천국제공항 제2여객터미널 서울 심야버스 시간표",
+        "url": "https://airport.kr/ap_ko/982/subview.do",
+        "covers": "N6000, N6002, N6701, N6703의 T2 및 시내 방향 출발·도착 시각"
+      },
+      {
+        "name": "서울시 정류소별 노선 첫차/막차 예정시간 API",
+        "url": "https://data.seoul.go.kr/bsp/wgs/dataView/data300View/21691.do",
+        "endpoint": "http://ws.bus.go.kr/api/rest/stationinfo/getBustimeByStation",
+        "covers": "정류소별 첫차·막차 예정시간 API 안내; 테스트 정류소 응답은 HTTP 401"
+      }
+    ],
+    "coverage": {
+      "city_night_route_count": 14,
+      "airport_night_route_count": 4,
+      "stop_level_time_record_count": 4,
+      "stop_level_time_routes": [
+        "N75"
+      ]
+    },
+    "limitations": [
+      "서울 시내 노선 공개 페이지는 노선 전체의 첫차·막차 운행시간과 배차간격을 제공하며, 정류소별·회차별 전체 시간표는 제공하지 않습니다.",
+      "공항 페이지는 T1·T2 출발 및 목적지 도착 시각을 제공하지만, 모든 중간 정류소의 정차 시각은 포함하지 않습니다.",
+      "정류소별로 확인된 시각은 N75 4곳뿐입니다. 나머지는 추정하지 않았습니다.",
+      "저장소 데이터 계약에 시간표 형식이 없으므로 이 파일은 검토용이며 저장소에는 반영하지 않았습니다."
+    ]
+  },
+  "city_night_routes": [
+    {
+      "route_no": "N13",
+      "service_type": "city_night_bus",
+      "terminals": "상계동~장지동",
+      "operator": "흥안운수, 한국BRT",
+      "vehicles": 12,
+      "distance_km": 74.5,
+      "headway": "20~30분",
+      "first_last": "23:30~03:40",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N15",
+      "service_type": "city_night_bus",
+      "terminals": "우이동~사당역",
+      "operator": "동아운수, 우신운수",
+      "vehicles": 13,
+      "distance_km": 76.0,
+      "headway": "15~30분",
+      "first_last": "23:30~03:30",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N16",
+      "service_type": "city_night_bus",
+      "terminals": "도봉산~온수동",
+      "operator": "서울교통네트웍, 아진교통, 양천운수",
+      "vehicles": 12,
+      "distance_km": 76.1,
+      "headway": "20~30분",
+      "first_last": "23:50~03:45",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N26",
+      "service_type": "city_night_bus",
+      "terminals": "방화동~신내동",
+      "operator": "메트로, 다모아",
+      "vehicles": 10,
+      "distance_km": 72.3,
+      "headway": "20~25분",
+      "first_last": "00:00~03:25",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N30",
+      "service_type": "city_night_bus",
+      "terminals": "강일동~서울역",
+      "operator": "서울승합",
+      "vehicles": 4,
+      "distance_km": 45.5,
+      "headway": "30~35분",
+      "first_last": "23:10~03:50",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N31",
+      "service_type": "city_night_bus",
+      "terminals": "강일동~정릉동",
+      "operator": "대원여객, 대진여객",
+      "vehicles": 8,
+      "distance_km": 73.7,
+      "headway": "35~40분",
+      "first_last": "23:30~03:50",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N37",
+      "service_type": "city_night_bus",
+      "terminals": "장지동~진관동",
+      "operator": "한국BRT, 제일여객",
+      "vehicles": 8,
+      "distance_km": 69.0,
+      "headway": "25~30분",
+      "first_last": "00:00~03:10",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N51",
+      "service_type": "city_night_bus",
+      "terminals": "시흥동~하계동",
+      "operator": "범일운수, 한성여객",
+      "vehicles": 8,
+      "distance_km": 77.4,
+      "headway": "30분",
+      "first_last": "23:40~03:45",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N61",
+      "service_type": "city_night_bus",
+      "terminals": "신정동~상계동",
+      "operator": "관악교통, 영인운수, 삼화상운",
+      "vehicles": 16,
+      "distance_km": 90.0,
+      "headway": "10~30분",
+      "first_last": "23:40~04:10",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N62",
+      "service_type": "city_night_bus",
+      "terminals": "신정동~면목동",
+      "operator": "도원교통, 경성여객",
+      "vehicles": 12,
+      "distance_km": 72.3,
+      "headway": "15~20분",
+      "first_last": "23:40~03:10",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N64",
+      "service_type": "city_night_bus",
+      "terminals": "개화동~염곡동",
+      "operator": "공항버스, 삼성여객",
+      "vehicles": 8,
+      "distance_km": 70.3,
+      "headway": "30~35분",
+      "first_last": "23:40~03:15",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N72",
+      "service_type": "city_night_bus",
+      "terminals": "수색동~신내동",
+      "operator": "보광교통, 유성운수, 북부운수",
+      "vehicles": 9,
+      "distance_km": 70.0,
+      "headway": "30~40분",
+      "first_last": "23:30~03:45",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N73",
+      "service_type": "city_night_bus",
+      "terminals": "구산동~장지동",
+      "operator": "한국BRT, 선진운수",
+      "vehicles": 8,
+      "distance_km": 76.0,
+      "headway": "35분",
+      "first_last": "23:30~03:35",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    },
+    {
+      "route_no": "N75",
+      "service_type": "city_night_bus",
+      "terminals": "진관동~신림동",
+      "operator": "제일여객, 한남여객",
+      "vehicles": 12,
+      "distance_km": 88.2,
+      "headway": "25~30분",
+      "first_last": "23:30~03:50",
+      "source": "https://news.seoul.go.kr/traffic/archives/27974"
+    }
+  ],
+  "airport_night_routes": [
+    {
+      "route_no": "N6000",
+      "service_type": "airport_night_bus",
+      "terminals": "인천공항~강남고속버스터미널",
+      "operator": "공항리무진",
+      "headway": null,
+      "terminal_departures": {
+        "T1_to_city": [
+          {
+            "departure": "00:10",
+            "arrival": "01:20"
+          },
+          {
+            "departure": "00:50",
+            "arrival": "02:00"
+          },
+          {
+            "departure": "01:30",
+            "arrival": "02:40"
+          },
+          {
+            "departure": "02:10",
+            "arrival": "03:20"
+          },
+          {
+            "departure": "03:40",
+            "arrival": "04:50"
+          },
+          {
+            "departure": "04:20",
+            "arrival": "05:30"
+          }
+        ],
+        "city_to_T1": [
+          {
+            "departure": "23:20",
+            "arrival": "00:30"
+          },
+          {
+            "departure": "00:00",
+            "arrival": "01:10"
+          },
+          {
+            "departure": "01:40",
+            "arrival": "02:50"
+          },
+          {
+            "departure": "02:20",
+            "arrival": "03:30"
+          },
+          {
+            "departure": "03:00",
+            "arrival": "04:10"
+          },
+          {
+            "departure": "03:30",
+            "arrival": "04:40"
+          }
+        ],
+        "T2_to_city": [
+          {
+            "departure": "23:50",
+            "arrival": "01:20"
+          },
+          {
+            "departure": "00:30",
+            "arrival": "02:00"
+          },
+          {
+            "departure": "01:10",
+            "arrival": "02:40"
+          },
+          {
+            "departure": "01:50",
+            "arrival": "03:20"
+          },
+          {
+            "departure": "03:20",
+            "arrival": "04:50"
+          },
+          {
+            "departure": "04:00",
+            "arrival": "05:30"
+          }
+        ],
+        "city_to_T2": [
+          {
+            "departure": "23:20",
+            "arrival": "00:47"
+          },
+          {
+            "departure": "00:00",
+            "arrival": "01:27"
+          },
+          {
+            "departure": "01:40",
+            "arrival": "03:07"
+          },
+          {
+            "departure": "02:20",
+            "arrival": "03:47"
+          },
+          {
+            "departure": "03:00",
+            "arrival": "04:27"
+          },
+          {
+            "departure": "03:30",
+            "arrival": "04:57"
+          }
+        ]
+      },
+      "sources": [
+        "https://airport.kr/ap_ko/979/subview.do",
+        "https://airport.kr/ap_ko/982/subview.do"
+      ]
+    },
+    {
+      "route_no": "N6002",
+      "service_type": "airport_night_bus",
+      "terminals": "인천공항~청량리",
+      "operator": "공항리무진",
+      "headway": null,
+      "terminal_departures": {
+        "T1_to_city": [
+          {
+            "departure": "00:00",
+            "arrival": "01:30"
+          },
+          {
+            "departure": "00:30",
+            "arrival": "02:00"
+          },
+          {
+            "departure": "01:00",
+            "arrival": "02:30"
+          },
+          {
+            "departure": "01:40",
+            "arrival": "03:10"
+          },
+          {
+            "departure": "04:00",
+            "arrival": "05:30"
+          },
+          {
+            "departure": "04:40",
+            "arrival": "06:10"
+          }
+        ],
+        "city_to_T1": [
+          {
+            "departure": "22:20",
+            "arrival": "23:50"
+          },
+          {
+            "departure": "23:10",
+            "arrival": "00:40"
+          },
+          {
+            "departure": "01:40",
+            "arrival": "03:10"
+          },
+          {
+            "departure": "02:10",
+            "arrival": "03:40"
+          },
+          {
+            "departure": "02:40",
+            "arrival": "04:10"
+          },
+          {
+            "departure": "03:20",
+            "arrival": "04:50"
+          }
+        ],
+        "T2_to_city": [
+          {
+            "departure": "23:40",
+            "arrival": "01:30"
+          },
+          {
+            "departure": "00:10",
+            "arrival": "02:00"
+          },
+          {
+            "departure": "00:40",
+            "arrival": "02:30"
+          },
+          {
+            "departure": "01:20",
+            "arrival": "03:10"
+          },
+          {
+            "departure": "03:40",
+            "arrival": "05:30"
+          },
+          {
+            "departure": "04:20",
+            "arrival": "06:10"
+          }
+        ],
+        "city_to_T2": [
+          {
+            "departure": "22:20",
+            "arrival": "00:07"
+          },
+          {
+            "departure": "23:10",
+            "arrival": "00:57"
+          },
+          {
+            "departure": "01:40",
+            "arrival": "03:27"
+          },
+          {
+            "departure": "02:10",
+            "arrival": "03:57"
+          },
+          {
+            "departure": "02:40",
+            "arrival": "04:27"
+          },
+          {
+            "departure": "03:20",
+            "arrival": "05:07"
+          }
+        ]
+      },
+      "sources": [
+        "https://airport.kr/ap_ko/979/subview.do",
+        "https://airport.kr/ap_ko/982/subview.do",
+        "https://www.airportlimousine.co.kr/sub/sub01.php?cat_no=82"
+      ]
+    },
+    {
+      "route_no": "N6701",
+      "service_type": "airport_night_bus",
+      "terminals": "인천공항~동대문디자인플라자",
+      "operator": "한국공항리무진(KAL Limousine)",
+      "headway": "115~130분",
+      "terminal_departures": {
+        "T1_to_city": [
+          {
+            "departure": "23:50",
+            "arrival": "01:00"
+          },
+          {
+            "departure": "00:40",
+            "arrival": "01:50"
+          },
+          {
+            "departure": "01:40",
+            "arrival": "02:50"
+          },
+          {
+            "departure": "03:45",
+            "arrival": "04:55"
+          },
+          {
+            "departure": "04:40",
+            "arrival": "05:50"
+          }
+        ],
+        "city_to_T1": [
+          {
+            "departure": "23:00",
+            "arrival": "00:20"
+          },
+          {
+            "departure": "01:05",
+            "arrival": "02:25"
+          },
+          {
+            "departure": "01:55",
+            "arrival": "03:15"
+          },
+          {
+            "departure": "02:55",
+            "arrival": "04:15"
+          }
+        ],
+        "T2_to_city": [
+          {
+            "departure": "23:30",
+            "arrival": "01:00"
+          },
+          {
+            "departure": "00:20",
+            "arrival": "01:50"
+          },
+          {
+            "departure": "01:20",
+            "arrival": "02:50"
+          },
+          {
+            "departure": "03:25",
+            "arrival": "04:55"
+          },
+          {
+            "departure": "04:20",
+            "arrival": "05:50"
+          }
+        ],
+        "city_to_T2": [
+          {
+            "departure": "23:00",
+            "arrival": "00:40"
+          },
+          {
+            "departure": "01:05",
+            "arrival": "02:45"
+          },
+          {
+            "departure": "01:55",
+            "arrival": "03:35"
+          },
+          {
+            "departure": "02:55",
+            "arrival": "04:35"
+          }
+        ]
+      },
+      "sources": [
+        "https://airport.kr/ap_ko/979/subview.do",
+        "https://airport.kr/ap_ko/982/subview.do",
+        "https://www.klimousine.com/bus/realbus.php?bus_no=N6701"
+      ]
+    },
+    {
+      "route_no": "N6703",
+      "service_type": "airport_night_bus",
+      "terminals": "인천공항~광나루역 극동아파트",
+      "operator": "한국공항리무진(KAL Limousine)",
+      "headway": null,
+      "terminal_departures": {
+        "T1_to_city": [
+          {
+            "departure": "23:40",
+            "arrival": "01:05"
+          },
+          {
+            "departure": "00:20",
+            "arrival": "01:45"
+          },
+          {
+            "departure": "01:05",
+            "arrival": "02:30"
+          },
+          {
+            "departure": "01:45",
+            "arrival": "03:10"
+          },
+          {
+            "departure": "03:50",
+            "arrival": "05:15"
+          },
+          {
+            "departure": "04:50",
+            "arrival": "06:15"
+          }
+        ],
+        "city_to_T1": [
+          {
+            "departure": "22:20",
+            "arrival": "23:50"
+          },
+          {
+            "departure": "23:00",
+            "arrival": "00:30"
+          },
+          {
+            "departure": "01:10",
+            "arrival": "02:40"
+          },
+          {
+            "departure": "01:50",
+            "arrival": "03:20"
+          },
+          {
+            "departure": "02:35",
+            "arrival": "04:05"
+          },
+          {
+            "departure": "03:15",
+            "arrival": "04:45"
+          }
+        ],
+        "T2_to_city": [
+          {
+            "departure": "23:20",
+            "arrival": "01:05"
+          },
+          {
+            "departure": "00:00",
+            "arrival": "01:45"
+          },
+          {
+            "departure": "00:45",
+            "arrival": "02:30"
+          },
+          {
+            "departure": "01:25",
+            "arrival": "03:10"
+          },
+          {
+            "departure": "03:30",
+            "arrival": "05:15"
+          },
+          {
+            "departure": "04:30",
+            "arrival": "06:15"
+          }
+        ],
+        "city_to_T2": [
+          {
+            "departure": "22:20",
+            "arrival": "00:05"
+          },
+          {
+            "departure": "23:00",
+            "arrival": "00:45"
+          },
+          {
+            "departure": "01:10",
+            "arrival": "02:55"
+          },
+          {
+            "departure": "01:50",
+            "arrival": "03:35"
+          },
+          {
+            "departure": "02:35",
+            "arrival": "04:20"
+          },
+          {
+            "departure": "03:15",
+            "arrival": "05:00"
+          }
+        ]
+      },
+      "sources": [
+        "https://airport.kr/ap_ko/979/subview.do",
+        "https://airport.kr/ap_ko/982/subview.do"
+      ]
+    }
+  ],
+  "stop_level_times_found": [
+    {
+      "route_no": "N75",
+      "seq": "173",
+      "station_id": "111000013",
+      "ars_id": "12013",
+      "stop_name": "박석고개.신도고등학교",
+      "first_bus_time": "01:10",
+      "last_bus_time": "02:54"
+    },
+    {
+      "route_no": "N75",
+      "seq": "174",
+      "station_id": "111000011",
+      "ars_id": "12011",
+      "stop_name": "구파발역입구",
+      "first_bus_time": "01:11",
+      "last_bus_time": "02:57"
+    },
+    {
+      "route_no": "N75",
+      "seq": "175",
+      "station_id": "111000009",
+      "ars_id": "12009",
+      "stop_name": "은평뉴타운10단지",
+      "first_bus_time": "01:13",
+      "last_bus_time": "02:33"
+    },
+    {
+      "route_no": "N75",
+      "seq": "176",
+      "station_id": "111001113",
+      "ars_id": "12470",
+      "stop_name": "진관공영차고지",
+      "first_bus_time": "01:16",
+      "last_bus_time": "02:37"
+    }
+  ]
+}

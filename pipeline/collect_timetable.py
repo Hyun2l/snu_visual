@@ -3,6 +3,7 @@
     python3 pipeline/collect_timetable.py --limit 3 --week 2  # 토요일 자료 3개 역만 시험
     python3 pipeline/collect_timetable.py --week 2           # 토요일 전체
     python3 pipeline/collect_timetable.py --week 3           # 휴일 전체
+    python3 pipeline/collect_timetable.py --refresh          # 캐시 무시하고 API에서 다시 받기
 
 - 출처: SearchLastTrainTimeByIDService/{STATION_CD}/{WEEK_TAG}/{INOUT_TAG}
   평일(1)·토요일(2)·휴일(3)을 각각 수집한다. 방향 1·2 모두 조회한다.
@@ -20,6 +21,7 @@ from seoul_api import KEY, ROOT, ApiError, fetch_all, in_scope, line_id, norm_na
 ap = argparse.ArgumentParser()
 ap.add_argument("--limit", type=int, help="앞에서부터 이 개수의 역만")
 ap.add_argument("--week", choices=("1", "2", "3"), default="1", help="1 평일, 2 토요일, 3 휴일")
+ap.add_argument("--refresh", action="store_true", help="기존 원자료 캐시를 쓰지 않고 API에서 다시 받기")
 args = ap.parse_args()
 
 info, _ = fetch_all("SearchInfoBySubwayNameService")
@@ -39,7 +41,7 @@ out, failed = [], []
 for i, (code, line, name) in enumerate(codes, 1):
     for d in ("1", "2"):
         cache = raw_dir / f"{code}_{args.week}_{d}.json"
-        if cache.exists() and KEY != "sample":
+        if cache.exists() and KEY != "sample" and not args.refresh:
             rows = json.loads(cache.read_text(encoding="utf-8"))
         else:
             try:
