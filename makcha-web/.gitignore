@@ -1,0 +1,17 @@
+# 원본 자료(용량 큼, 다시 받을 수 있음)와 만들어지는 공유 파일, 로컬에 복사하는 Pixelcore 엔진
+data/raw/
+share/
+intro-px/engine/
+intro-px/shots/
+room-px/engine/
+room-px/shots/
+room-px/out/
+room2-px/engine/
+room2-px/shots/
+room2-px/out/
+train-px/engine/
+train-px/shots/
+train-px/out/
+dawn-px/engine/
+dawn-px/shots/
+dawn-px/out/

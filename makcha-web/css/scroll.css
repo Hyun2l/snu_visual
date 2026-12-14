@@ -1,0 +1,71 @@
+/* 2안 · 스크롤 카메라 여행 (우주 → 지구 → 서울 → 홍대입구), 전부 촘촘한 도트로 */
+@font-face{font-family:'Galmuri11';src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2) format("woff2"),url(../fonts/Galmuri11-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+:root{--y:#FFC23A;--ink:#05070D;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:#F4F1E8;font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.px{font-family:'Galmuri11',monospace;font-weight:700}
+.lcd{font-family:'VT323',monospace;font-weight:400}
+.track{display:none}
+html,body{overflow:hidden}
+.stage{transition:opacity .6s ease}
+body.leave .stage{opacity:0}
+
+.stage{position:fixed;inset:0;overflow:hidden}
+/* 저해상도 캔버스를 키우고 점 무늬로 가려서 LED 전광판처럼 */
+#dots{position:absolute;left:0;top:0;image-rendering:pixelated;
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 52%,transparent 60%) 0 0/var(--p,4px) var(--p,4px);
+  mask:radial-gradient(circle at 50% 50%,#000 52%,transparent 60%) 0 0/var(--p,4px) var(--p,4px)}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(5,7,13,.85))}
+
+.top{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:18px;padding:0 32px;z-index:3}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:17px}
+.mark{width:26px;height:26px;display:grid;place-items:center;background:var(--y);color:var(--ink);font-size:15px}
+.tag{font-size:12px;font-weight:700;color:#8F97AB}
+.skip{margin-left:auto;height:34px;padding:0 16px;display:inline-flex;align-items:center;background:#fff;color:var(--ink);font-size:13px;font-weight:800;text-decoration:none;transition:background .3s}
+.skip:hover{background:var(--y)}
+
+/* 오른쪽 진행 막대 */
+.rail{position:absolute;right:32px;top:50%;transform:translateY(-50%);z-index:3;display:flex;gap:14px;align-items:stretch;height:300px}
+.rail-bar{width:2px;background:repeating-linear-gradient(180deg,#2A3146 0 2px,transparent 2px 4px);position:relative}
+.rail-bar i{position:absolute;left:0;top:0;width:2px;background:var(--y);height:0}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;font-weight:700;color:#5D6580}
+.rail li{transition:color .4s}
+.rail li.on{color:#fff}
+
+/* 큰 자막 */
+.cap{position:absolute;left:32px;bottom:44px;z-index:3;max-width:min(880px,70vw)}
+.kicker{font-size:13px;font-weight:700;color:var(--y);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.title{margin:12px 0 0;font-size:clamp(40px,6.2vw,96px);font-weight:900;line-height:1.02;letter-spacing:-.05em;text-shadow:0 4px 40px rgba(0,0,0,.7)}
+.sub{margin:16px 0 0;max-width:520px;font-size:16px;line-height:1.6;color:#C9CDD8}
+.cap.swap .kicker,.cap.swap .title,.cap.swap .sub{animation:capIn .9s var(--ease) both}
+.cap.swap .title{animation-delay:.05s}.cap.swap .sub{animation-delay:.12s}
+@keyframes capIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.cta{margin-top:24px;display:flex;gap:10px;animation:capIn .9s var(--ease) both}
+.btn{height:48px;padding:0 22px;display:inline-flex;align-items:center;color:#fff;font-size:15px;font-weight:800;text-decoration:none;box-shadow:inset 0 0 0 2px #3A4258;transition:background .3s,color .3s,box-shadow .3s}
+.btn:hover{box-shadow:inset 0 0 0 2px #fff}
+.btn.y{background:var(--y);color:var(--ink);box-shadow:none}.btn.y:hover{background:#fff}
+.btn,.skip,.mark{clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
+
+/* 오른쪽 아래 계기판 */
+.hud{position:absolute;right:32px;bottom:40px;z-index:3;text-align:right}
+.hud-row{display:flex;justify-content:flex-end;align-items:baseline;gap:12px;font-size:12px;font-weight:700;color:#8F97AB}
+.hud-row b{font-size:24px;color:#fff;min-width:150px}
+.clock{margin-top:6px;font-size:clamp(72px,9vw,150px);line-height:.8;color:var(--y);
+  -webkit-mask:radial-gradient(circle,#000 70%,transparent 76%) 0 0/3px 3px;mask:radial-gradient(circle,#000 70%,transparent 76%) 0 0/3px 3px;
+  filter:drop-shadow(0 0 12px rgba(255,194,58,.55))}
+
+.hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:3;font-size:12px;font-weight:700;color:#8F97AB;transition:opacity .5s}
+.hint span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+
+@media (max-width:760px){.rail{display:none}.hud{left:20px;right:auto;text-align:left;top:76px;bottom:auto}.hud-row{justify-content:flex-start}.cap{left:20px;right:20px;bottom:28px}.top{padding:0 20px}.tag{display:none}}
+@media (prefers-reduced-motion: reduce){.cap.swap *{animation:none!important}.hint span{animation:none}}
+.cta[hidden]{display:none}
+
+/* 도입부는 멘트 없이 그림만 (요청) */
+.cap,.hint,.top .tag{display:none!important}
+
+/* Pixelcore 지구 장면 (우주 → 지구 → 한국 → 서울): 끝나면 서서히 사라지고 아래 서울 지도가 이어받는다 */
+#px{position:absolute;inset:0;width:100%;height:100%;border:0;background:#010205;z-index:1;transition:opacity .7s ease}
+#px.off{opacity:0;pointer-events:none}
+.stage>.top,.stage>.hud,.stage>.rail{z-index:2}
