@@ -13,7 +13,7 @@
   const NLINE = new Set(MAP.lines.map((l) => l.name)).size; // 지도에 있는 지하철 노선 수
   const HERE = [ST[ORIG][1], ST[ORIG][2]];
   const IMG = { city: 'img/city-hd.png', ext: 'img/city-ext.png', // ext: 서울 밖(경기·인천)까지 넓힌 바닥 그림
-    h1: 'img/head1.png', h2: 'img/head2.png', s1: 'img/sprite1.png', s2: 'img/sprite2.png', r2: 'img/room2.png', r1: 'img/room1.png', pf: 'img/platform.mp4', pfp: 'img/platform.png', lg: 'img/lounge.mp4', lgp: 'img/lounge.png', t1: 'img/sprite1-t.png', t2: 'img/sprite2-t.png' }; // t: 배경을 뺀 걷는 캐릭터용
+    h1: 'img/head1.png', h2: 'img/head2.png', s1: 'img/sprite1.png', s2: 'img/sprite2.png', r2: 'img/room2.png', r1: 'img/room1.png', pf: 'img/platform.mp4', pfp: 'img/platform.png', lg: 'img/lounge.mp4', lgp: 'img/lounge.png', lt: 'img/lasttrain.mp4', ltp: 'img/lasttrain.png', t1: 'img/sprite1-t.png', t2: 'img/sprite2-t.png' }; // t: 배경을 뺀 걷는 캐릭터용
   const EX = '<span class="ex">예시</span>';
   // 1~8호선 밖 노선 막차: KRIC 공개 파일(js/rail.js). 노선 전체 모양과 새 역은 js/geo.js가 이미 MAP에 합쳐 둠
   if (typeof RAIL === 'object') {
@@ -107,6 +107,7 @@
   }
   function showToast(text) { clearTimeout(toastTimer); setState({ toast: text, toastOn: true }); toastTimer = setTimeout(() => setState({ toastOn: false }), 2800); }
   // 첫 화면(index.html)의 '내 막차 찾기'로 오면 인트로를 건너뛰고 바로 목적지 창을 연다
+  if (location.hash === '#result') Object.assign(S, { screen: 'result', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 내 막차 (확인용)
   if (location.hash === '#room') Object.assign(S, { screen: 'room', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 대합실 (확인용)
   if (location.hash === '#pick') Object.assign(S, { phase: 'pick', p: 1, t: NOW, loadT: 1, q: '', sel: 0, zh: PICKZ, zhTouched: true });
   // 도착역 고르기를 열면서, 지금 보던 자리에서 낙성대(현재 위치)까지 0.9초 동안 날아간다
@@ -380,7 +381,7 @@
     const rem = has ? lv - NOW : 0;
 
     if (s.screen === 'result' || isGone) {
-      const zr = s.zr || defZ('zr');
+      const zr = s.zr || (has && !isGone ? (({ z, cx, cy }) => ({ z, cx, cy }))(routeBox(P)) : defZ('zr'));   // 내 막차: 출발~도착 경로가 다 보이게
       const nr = net(nowM, zr.z, { dimLines: true, hl: isGone && P.n ? P.n[0] : null });
       const rk = mk(nr);
       const hR = mapHandlers('zr', 'meet', 1, 6);
@@ -538,15 +539,18 @@
     const remS = Math.max(0, rem * 60 - s.sec);
     const mmss = Math.floor(remS / 60) + '분 ' + String(remS % 60).padStart(2, '0') + '초';
     let o = '<div style="display: flex; align-items: center; height: 40px; padding: 0 8px 0 16px; border-radius: 20px; background: #0E1220; border: 1px solid #262E44"><span style="font-size: 14px; font-weight: 700">' + ON + ' → ' + esc(dName) + '</span><button type="button"' + ev({ click: openPick }) + ' style="margin-left: auto; height: 30px; padding: 0 10px; border: 0; background: transparent; color: #6FA8FF; font-size: 12px; cursor: pointer">바꾸기</button></div>';
-    o += '<div class="kicker" style="margin-top: 26px">(03) 오늘 내 막차 ' + (has && P.src === 'KRIC' ? '(KRIC 공개 시간표 평일 기준)' : has && P.s.every((g) => /^[1-8][ab]?$/.test(g[0])) ? '(팀 자료 1~8호선 막차 기준)' : has ? EX : '') + '</div>';
+    o += '<video data-k="ltvid" src="' + IMG.lt + '" poster="' + IMG.ltp + '" autoplay muted loop playsinline aria-label="낙성대 승강장에서 2호선 막차가 떠나는 도트 그림" style="display: block; width: 100%; aspect-ratio: 166 / 60; margin-top: 16px; border-radius: 8px; border: 1px solid #262E44; image-rendering: pixelated; background: #0A0D17"></video>';
+    o += '<div class="kicker" style="margin-top: 18px">(03) 오늘 내 막차 ' + (has && P.src === 'KRIC' ? '(KRIC 공개 시간표 평일 기준)' : has && P.s.every((g) => /^[1-8][ab]?$/.test(g[0])) ? '(팀 자료 1~8호선 막차 기준)' : has ? EX : '') + '</div>';
     o += '<div class="lcd led" style="margin-top: 4px; font-size: 104px; line-height: .95; color: #FFC23A; text-shadow: 0 0 18px rgba(255,194,58,.35)">' + (has ? P.ls : '--:--') + '</div>';
     o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45">' + esc(has ? '' + ON + '에서 ' + P.ls + '에 타야 ' + dName + '까지 갈 수 있어요.' : dName + '까지 바로 가는 지하철 경로를 아직 못 만들었어요. N버스와 택시를 확인해 보세요.') + '</p>';
     if (has) o += rem > 0 ? '<span style="display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 700; color: #7EE8A0; background: rgba(59,224,122,.14)">탑승까지 ' + mmss + ' 남음</span>' : '<span style="display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 700; color: #FF8A7A; background: rgba(255,90,95,.14)">지금 ' + CLOCK(NOW) + ' · 이미 떠났어요</span>';
     if (has) {
-      const steps = P.s.map((g, i) => ({ time: g[4], c: i === 0 ? '#3BE07A' : '#FFC23A', text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + '에서 갈아타기') + ' · ' + g[3] + '행 · ' + g[6] + '정거장', chip: chipHtml(chip(g[0])) }));
-      steps.push({ time: P.as, c: '#7EE8A0', text: dName + ' 도착', chip: '' });
-      o += '<div style="margin-top: 22px; font-size: 13px; color: #9AA2B6">가는 길 · 열차와 환승역</div><div style="position: relative; margin-top: 10px; padding-left: 4px"><div style="position: absolute; left: 9px; top: 12px; bottom: 12px; width: 2px; background: #2E3650"></div>' +
-        steps.map((st) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px"><span style="width: 12px; height: 12px; border-radius: 50%; background: ' + st.c + '; flex: none; box-shadow: 0 0 0 3px #11151F"></span><span class="lcd" style="font-size: 24px; width: 60px; flex: none">' + st.time + '</span><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: #D3D7E2">' + esc(st.text) + '</span><span style="flex: none">' + st.chip + '</span></div>').join('') + '</div>';
+      // 노선도처럼: 점 사이 선을 그 구간 노선 색으로, 점은 네모 픽셀(환승역은 흰 테두리)
+      const steps = P.s.map((g, i) => ({ time: g[4], seg: LC(g[0]), kind: i === 0 ? 'start' : 'xfer', text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + '에서 갈아타기') + ' · ' + g[3] + '행 · ' + g[6] + '정거장', chip: chipHtml(chip(g[0])) }));
+      steps.push({ time: P.as, seg: '', kind: 'end', text: dName + ' 도착', chip: '' });
+      const dot = (st) => st.kind === 'xfer' ? 'background: #11151F; box-shadow: inset 0 0 0 3px #FFFFFF' : st.kind === 'end' ? 'background: #7EE8A0; box-shadow: 0 0 10px rgba(126,232,160,.5)' : 'background: ' + st.seg + '; box-shadow: 0 0 10px ' + st.seg;
+      o += '<div style="margin-top: 22px; font-size: 13px; color: #9AA2B6">가는 길 · 열차와 환승역</div><div style="position: relative; margin-top: 10px; padding-left: 4px">' +
+        steps.map((st) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px">' + (st.seg ? '<span aria-hidden="true" style="position: absolute; left: 4px; top: 50%; height: 100%; width: 6px; background: ' + st.seg + '"></span>' : '') + '<span aria-hidden="true" style="position: relative; width: 14px; height: 14px; flex: none; ' + dot(st) + '"></span><span class="lcd" style="font-size: 24px; width: 60px; flex: none' + (st.kind === 'start' ? '; color: #FFC23A' : '') + '">' + st.time + '</span><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: #D3D7E2">' + esc(st.text) + '</span><span style="flex: none">' + st.chip + '</span></div>').join('') + '</div>';
     }
     if (has && gap > 0) o += '<div style="margin-top: 18px; font-size: 13px; color: #C4C9D6">' + esc(dName) + '역 막차 ' + CLOCK(destLast) + '보다 <b style="color: #FF6B6B">' + gap + '분 먼저 끊겨요</b></div><div style="margin-top: 8px; height: 6px; border-radius: 3px; background: #2A3146"><div style="width: ' + Math.max(10, Math.min(95, (1 - gap / 90) * 100)).toFixed(0) + '%; height: 100%; border-radius: 3px; background: #FF7A6B"></div></div>';
     // 막차 끊기면? 갈 수 있는 방법을 바로 아래에
