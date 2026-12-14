@@ -24,6 +24,7 @@ const ping = () => window.dispatchEvent(new Event('makcha-live'));
 const L = window.MAKCHA_LIVE = {
   status: 'connecting',                // connecting | need_code | live | offline
   msgs: [],                            // { id, uid, name, station, line, kind, text, at, verified }
+  total: 0,                            // 지금까지 받은 수 (msgs 는 최근 것만 들고 있어서 따로 셈)
   people: 0,                           // 지금 접속 중 (브라우저 수)
   uid: null, isMember: false, myName: null,
   geo: geoAvailable(),
@@ -74,7 +75,7 @@ const L = window.MAKCHA_LIVE = {
 
 function add(m) {
   if (L.msgs.some((x) => x.id === m.id)) return;
-  L.msgs.push(m);
+  L.msgs.push(m); L.total++;
   if (L.msgs.length > KEEP) L.msgs.splice(0, L.msgs.length - KEEP);
   ping();
 }

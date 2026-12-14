@@ -717,7 +717,7 @@
     const myLine = live ? LV.lineOf(ON) : null;
     const recent = live ? LV.msgs.filter((m) => Date.now() - m.at < 30 * 60 * 1000) : [];
     const cnt = (k) => live ? recent.filter((m) => m.kind === 'preset' && m.text === STAT[k][0]).length : base[k] + (s.myStatus === k ? 1 : 0);
-    const liveSend = (t, kind) => { if (!canSend) { showToast('입장 코드와 이름을 먼저 넣어 주세요'); return; } myBubAt = Date.now(); myBub = t; setState({ draft: '' }); beep(980); LV.send(t, ON, kind).then((r) => { if (r.note) showToast(r.note); }); };
+    const liveSend = (t, kind) => { if (!canSend) { showToast('입장 코드와 이름을 먼저 넣어 주세요'); return; } myBubAt = Date.now(); myBub = t; const keep = S.draft; setState({ draft: '' }); beep(980); LV.send(t, ON, kind).then((r) => { if (!r.ok && kind === 'text' && !S.draft) setState({ draft: keep }); if (r.note) showToast(r.note); }); };
     const post = (t) => { if (live) return liveSend(t, 'text'); myBubAt = Date.now(); myBub = t; setState({ draft: '', mine: S.mine.concat([{ st: S.myStatus, text: t, time: CLOCK(NOW + 1) }]) }); beep(980); };
     const send = () => { const v = (S.draft || '').trim(); if (v) post(v); };
     const T2 = [[1, 31, 67], [5, 62, 70], [0, 46, 61], [4, 80, 86]];   // 룸: 발 위치
@@ -842,7 +842,7 @@
     if (key !== lastScreen + ':' + lastPhase && S.screen === 'home' && S.phase === 'pick') { const q = document.getElementById('pickq'); if (q) q.focus(); }
     lastScreen = S.screen; lastPhase = S.phase;
     const log = document.getElementById('chatlog');
-    const nLog = S.mine.length + (window.MAKCHA_LIVE ? window.MAKCHA_LIVE.msgs.length : 0);
+    const nLog = S.mine.length + (window.MAKCHA_LIVE ? window.MAKCHA_LIVE.total : 0);
     if (log && nLog !== chatLen) { log.scrollTop = log.scrollHeight; chatLen = nLog; }
   }
 
