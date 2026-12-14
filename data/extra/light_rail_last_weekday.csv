@@ -1,0 +1,83 @@
+﻿line,station,direction,first,last,last_min,source
+용인에버라인,기흥,전대·에버랜드행,05:30,23:30,1410,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,강남대,기흥행,05:37,23:57,1437,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,강남대,전대·에버랜드행,05:31,23:31,1411,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,지석,기흥행,05:35,23:55,1435,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,지석,전대·에버랜드행,05:33,23:33,1413,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,어정,기흥행,05:34,23:53,1433,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,어정,전대·에버랜드행,05:35,23:35,1415,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,동백,기흥행,05:32,23:51,1431,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,동백,전대·에버랜드행,05:37,23:37,1417,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,초당,기흥행,05:30,23:49,1429,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,초당,전대·에버랜드행,05:30,23:39,1419,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,삼가,기흥행,05:36,23:45,1425,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,삼가,전대·에버랜드행,05:33,23:42,1422,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,시청·용인대,기흥행,05:35,23:44,1424,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,시청·용인대,전대·에버랜드행,05:35,23:44,1424,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,명지대,기흥행,05:33,23:42,1422,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,명지대,전대·에버랜드행,05:36,23:46,1426,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,김량장,기흥행,05:31,23:40,1420,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,김량장,전대·에버랜드행,05:38,23:47,1427,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,용인중앙시장,기흥행,05:30,23:39,1419,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,용인중앙시장,전대·에버랜드행,05:30,23:49,1429,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,고진,기흥행,05:37,23:37,1417,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,고진,전대·에버랜드행,05:31,23:51,1431,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,보평,기흥행,05:35,23:35,1415,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,보평,전대·에버랜드행,05:34,23:53,1433,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,둔전,기흥행,05:33,23:33,1413,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,둔전,전대·에버랜드행,05:35,23:55,1435,https://www.ever-line.co.kr/page/?M2_IDX=28909
+용인에버라인,전대·에버랜드,기흥행,05:30,23:30,1410,https://www.ever-line.co.kr/page/?M2_IDX=28909
+인천2호선,운연,검단오류 방면,05:30,24:12,1452,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,인천대공원,검단오류 방면,05:32,24:14,1454,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,남동구청,검단오류 방면,05:34,24:17,1457,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,만수,검단오류 방면,05:37,24:19,1459,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,모래내시장,검단오류 방면,05:39,24:21,1461,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,석천사거리,검단오류 방면,05:41,24:23,1463,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,인천시청,검단오류 방면,05:30,24:25,1465,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,석바위시장,검단오류 방면,05:31,24:26,1466,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,시민공원,검단오류 방면,05:33,24:28,1468,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,주안,검단오류 방면,05:30,24:31,1471,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,주안국가산단,검단오류 방면,05:31,24:32,1472,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,가재울,검단오류 방면,05:33,24:34,1474,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,인천가좌,검단오류 방면,05:36,24:37,1477,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,서부여성회관,검단오류 방면,05:30,24:39,1479,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,석남,검단오류 방면,05:31,24:40,1480,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,가정중앙시장,검단오류 방면,05:33,24:42,1482,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,가정,검단오류 방면,05:35,24:44,1484,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,서해구청,검단오류 방면,05:38,24:47,1487,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,아시아드경기장,검단오류 방면,05:39,24:48,1488,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,검바위,검단오류 방면,05:41,24:50,1490,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,검암,검단오류 방면,05:30,24:52,1492,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,독정,검단오류 방면,05:33,24:55,1495,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,완정,검단오류 방면,05:34,24:57,1497,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,마전,검단오류 방면,05:36,24:59,1499,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,검단사거리,검단오류 방면,05:38,25:01,1501,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,왕길,검단오류 방면,05:40,25:03,1503,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,검단오류,검단오류 방면,05:42,25:06,1506,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,검단오류,운연 방면,05:30,24:12,1452,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,왕길,운연 방면,05:32,24:14,1454,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,검단사거리,운연 방면,05:34,24:17,1457,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,마전,운연 방면,05:36,24:19,1459,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,완정,운연 방면,05:38,24:21,1461,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,독정,운연 방면,05:40,24:22,1462,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,검암,운연 방면,05:30,24:25,1465,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,검바위,운연 방면,05:31,24:27,1467,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,아시아드경기장,운연 방면,05:34,24:29,1469,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,서해구청,운연 방면,05:30,24:31,1471,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,가정,운연 방면,05:32,24:34,1474,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,가정중앙시장,운연 방면,05:34,24:36,1476,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,석남,운연 방면,05:36,24:38,1478,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,서부여성회관,운연 방면,05:30,24:39,1479,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,인천가좌,운연 방면,05:31,24:41,1481,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,가재울,운연 방면,05:34,24:44,1484,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,주안국가산단,운연 방면,05:36,24:46,1486,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,주안,운연 방면,05:38,24:48,1488,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,시민공원,운연 방면,05:40,24:50,1490,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,석바위시장,운연 방면,05:42,24:52,1492,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,인천시청,운연 방면,05:30,24:53,1493,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,석천사거리,운연 방면,05:31,24:55,1495,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,모래내시장,운연 방면,05:33,24:57,1497,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,만수,운연 방면,05:35,24:58,1498,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,남동구청,운연 방면,05:37,25:01,1501,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,인천대공원,운연 방면,05:40,25:03,1503,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+인천2호선,운연,운연 방면,05:41,25:06,1506,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
