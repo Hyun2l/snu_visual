@@ -1,0 +1,13 @@
+{
+  "city": "Osaka",
+  "status": "excluded",
+  "decided_at": "2026-12-14",
+  "reason": "No openly licensed scheduled timetable data (GTFS or similar) for Osaka Metro subway or Osaka City Bus was found, and the operator's website prohibits use, reproduction or distribution of its content without permission.",
+  "checked": [
+    {"source": "ODPT (Public Transportation Open Data Center) catalog", "url": "https://ckan.odpt.org/dataset/?q=%E5%A4%A7%E9%98%AA", "result": "Only Hankyu Ferry timetable for Osaka; no Osaka Metro / Osaka City Bus dataset."},
+    {"source": "Japanese GTFS / GTFS-JP open data list", "url": "https://tshimada291.sakura.ne.jp/transport/gtfs-list.html", "result": "Osaka Prefecture: only Daito City community bus."},
+    {"source": "Mobility Database catalog", "url": "https://files.mobilitydatabase.org/feeds_v2.csv", "result": "No Osaka Metro or Osaka City Bus GTFS feed."},
+    {"source": "Osaka Metro terms for service information", "url": "https://subway.osakametro.co.jp/guide/page/readme_46_pc.php/1000", "result": "States that content may not be used, reproduced or distributed without the company's permission."}
+  ],
+  "possible_later_options": ["Request reuse permission from Osaka Metro", "Re-check ODPT in case Osaka Metro data is published later"]
+}

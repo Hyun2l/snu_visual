@@ -1,0 +1,155 @@
+{
+  "metadata": {
+    "title": "Tokyo Toei Metro and Bus Last Departures",
+    "collected_at": "2026-12-14",
+    "scope": "Toei Subway route_type 1 and Toei Bus route_type 3 only; all routes in the two official Toei feeds.",
+    "method": "For each route, direction, stop occurrence and service date, select the latest explicit GTFS departure_time (or arrival_time when departure_time is blank) from trips active under calendar.txt and calendar_dates.txt.",
+    "representative_dates": [
+      {
+        "day_type": "weekday",
+        "date": "2026-12-16"
+      },
+      {
+        "day_type": "saturday",
+        "date": "2026-12-19"
+      },
+      {
+        "day_type": "sunday",
+        "date": "2026-12-20"
+      }
+    ],
+    "sources": [
+      {
+        "name": "Tokyo Metropolitan Bureau of Transportation - Toei Train GTFS",
+        "url": "https://mobilitydatabase.org/feeds/mdb-3176",
+        "download_url": "https://files.mobilitydatabase.org/mdb-3176/latest.zip",
+        "feed_version": "20261208",
+        "license": "CC-BY-4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "東京都交通局 GTFS feed (mdb-3176) via Mobility Database"
+      },
+      {
+        "name": "Tokyo Metropolitan Bureau of Transportation - Toei Bus GTFS",
+        "url": "https://mobilitydatabase.org/feeds/mdb-3175",
+        "download_url": "https://files.mobilitydatabase.org/mdb-3175/latest.zip",
+        "feed_version": "20261209_030925",
+        "license": "CC-BY-4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "都営バス GTFS feed (mdb-3175) via Mobility Database"
+      }
+    ],
+    "limitations": [
+      "Coverage is the Tokyo Metropolitan Bureau of Transportation only, not all Tokyo-area subway or bus operators.",
+      "Train feed route_type 1 subway lines are included; the single Nippori-Toneri rail line and Tokyo Sakura Tram are excluded.",
+      "Last departures are calculated from scheduled stop_times for active services on the three representative dates; no real-time changes are included.",
+      "GTFS rows without a stop time are omitted rather than interpolated."
+    ],
+    "gtfs_route_counts": {
+      "metro": 4,
+      "bus": 150
+    }
+  },
+  "coverage": {
+    "representative_dates": [
+      {
+        "day_type": "weekday",
+        "date": "2026-12-16"
+      },
+      {
+        "day_type": "saturday",
+        "date": "2026-12-19"
+      },
+      {
+        "day_type": "sunday",
+        "date": "2026-12-20"
+      }
+    ],
+    "feeds": [
+      {
+        "feed_id": "mdb-3176",
+        "publisher": "Tokyo Metropolitan Bureau of Transportation",
+        "version": "20261208",
+        "route_counts": {
+          "1": 4
+        },
+        "days": [
+          {
+            "day_type": "weekday",
+            "active_trip_templates": 1904,
+            "active_stop_time_rows": 44013,
+            "rows_without_time": 255,
+            "rows_with_time": 43758,
+            "route_count_with_service": 4,
+            "timed_stop_direction_occurrences": 482
+          },
+          {
+            "day_type": "saturday",
+            "active_trip_templates": 1708,
+            "active_stop_time_rows": 38629,
+            "rows_without_time": 285,
+            "rows_with_time": 38344,
+            "route_count_with_service": 4,
+            "timed_stop_direction_occurrences": 482
+          },
+          {
+            "day_type": "sunday",
+            "active_trip_templates": 1708,
+            "active_stop_time_rows": 38629,
+            "rows_without_time": 285,
+            "rows_with_time": 38344,
+            "route_count_with_service": 4,
+            "timed_stop_direction_occurrences": 482
+          }
+        ]
+      },
+      {
+        "feed_id": "mdb-3175",
+        "publisher": "Tokyo Metropolitan Bureau of Transportation - Toei Bus",
+        "version": "20261209_030925",
+        "route_counts": {
+          "3": 150
+        },
+        "days": [
+          {
+            "day_type": "weekday",
+            "active_trip_templates": 15051,
+            "active_stop_time_rows": 291551,
+            "rows_without_time": 0,
+            "rows_with_time": 291551,
+            "route_count_with_service": 145,
+            "timed_stop_direction_occurrences": 10315
+          },
+          {
+            "day_type": "saturday",
+            "active_trip_templates": 12841,
+            "active_stop_time_rows": 256703,
+            "rows_without_time": 0,
+            "rows_with_time": 256703,
+            "route_count_with_service": 139,
+            "timed_stop_direction_occurrences": 9287
+          },
+          {
+            "day_type": "sunday",
+            "active_trip_templates": 11528,
+            "active_stop_time_rows": 233638,
+            "rows_without_time": 0,
+            "rows_with_time": 233638,
+            "route_count_with_service": 134,
+            "timed_stop_direction_occurrences": 8668
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "Coverage is the Tokyo Metropolitan Bureau of Transportation only, not all Tokyo-area subway or bus operators.",
+      "Train feed route_type 1 subway lines are included; the single Nippori-Toneri rail line and Tokyo Sakura Tram are excluded.",
+      "Last departures are calculated from scheduled stop_times for active services on the three representative dates; no real-time changes are included.",
+      "GTFS rows without a stop time are omitted rather than interpolated."
+    ],
+    "route_counts": {
+      "metro": 4,
+      "bus": 150
+    }
+  },
+  "compressed_bytes": 210180
+}
