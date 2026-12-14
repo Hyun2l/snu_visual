@@ -1,17 +1,18 @@
 """시연용(낙성대역, 평일 00:30) 데이터 4가지를 CSV 로 만든다.
 
   ① data/extra/nakseongdae_wait_places.csv   낙성대역 1.5km 안 첫차 기다릴 곳
-  ② data/extra/nakseongdae_bus_last.csv      낙성대역 근처를 지나는 일반 시내버스 막차
-  ③ data/extra/nakseongdae_nbus.csv          낙성대역 근처 N15·N61·N75
+  ② data/extra/nakseongdae_bus_last.csv      낙성대역 근처 정류소별 일반·마을·경기 버스 첫차·막차
+  ③ data/extra/nakseongdae_nbus.csv          낙성대역 근처 정류소별 N15·N61·N75 첫차·막차
   ④ data/extra/light_rail_last_weekday.csv   용인에버라인·인천2호선 평일 막차
 
 입력
   data/raw/extra/ 의 목욕장업·PC방 인허가 CSV (커밋 안 함)
   data/extra/bus_routes.json   (build_extra_bus_wait.py 결과)
   data/raw/extra/서울시버스노선별정류소정보(*).xlsx (정류소 좌표·순번, 커밋 안 함)
-  data/manual/nbus_stops.csv, nbus_public_timetable_20261213.json
+  data/manual/nbus_public_timetable_20261213.json   (N버스 배차간격)
   data/manual/nakseongdae_kakao_check_20261214.json  (카카오맵에서 본 영업시간·좌표)
-  data/manual/light_rail_last_weekday_20261214.json
+  data/manual/nakseongdae_stop_times_20261214.json   (bus.go.kr 정류소별 첫차·막차)
+  data/manual/light_rail_last_weekday_20261214.json  (운영사 공식 시간표)
 
 표준 라이브러리만 쓴다. 실행: python3 pipeline/build_nakseongdae_demo.py
 """
@@ -28,7 +29,6 @@ EXTRA = ROOT / "data/extra"
 MANUAL = ROOT / "data/manual"
 STATION = "낙성대"
 PLACE_RADIUS = 1500   # ① 반경 (m)
-BUS_RADIUS = 400      # ②③ 정류소 반경 (m)
 
 
 def meters(lat1, lon1, lat2, lon2):
@@ -158,7 +158,7 @@ for path, kind_fn in ((RAW / "서울시 목욕장업 인허가 정보.csv", lamb
         except ValueError:
             continue
         places.append({"name": r["사업장명"].strip(), "kind": kind_fn(r), "lat": lat, "lon": lon,
-                       "addr": (r["도로명주소"] or r["지번주소"]).strip()})
+                       "addr": (r["도로명주소"] or r["지번주소"]).strip(), "tel": (r.get("전화번호") or "").strip()})
 rows = []
 for p in places:
     d = meters(SLAT, SLON, p["lat"], p["lon"])
@@ -168,8 +168,8 @@ for p in places:
     hours = k.get("hours", "")
     rows.append({
         "name": p["name"], "kind": p["kind"], "lat": round(p["lat"], 6), "lon": round(p["lon"], 6),
-        "walk_m": round(d), "hours": hours or "확인 못 함", "overnight": overnight(hours), "price": "",
-        "addr": p.get("addr", ""), "kakao_name": k.get("kakao_name", ""),
+        "walk_m": round(d), "hours": hours or "확인 못 함", "overnight": overnight(hours), "price": k.get("price", ""),
+        "tel": p.get("tel", ""), "addr": p.get("addr", ""), "kakao_name": k.get("kakao_name", ""),
         "source": "서울시 인허가(좌표) + 카카오맵(영업시간)" if hours else "서울시 인허가",
         "note": k.get("note", "") or ("" if k else "카카오맵 주변 검색 결과에 안 나옴(폐업·이름 변경일 수 있음)"),
     })
@@ -180,71 +180,68 @@ for p in kakao["kakao_only"]:
         continue
     rows.append({
         "name": p["name"], "kind": p["kind"], "lat": round(lat, 6), "lon": round(lon, 6),
-        "walk_m": round(d), "hours": p["hours"] or "확인 못 함", "overnight": overnight(p["hours"]), "price": "",
-        "addr": p["addr"], "kakao_name": p["name"], "source": "카카오맵(좌표·영업시간)", "note": "",
+        "walk_m": round(d), "hours": p["hours"] or "확인 못 함", "overnight": overnight(p["hours"]), "price": p.get("price", ""),
+        "tel": "", "addr": p["addr"], "kakao_name": p["name"], "source": "카카오맵(좌표·영업시간)", "note": p.get("note", ""),
     })
 order = {"Y": 0, "미확인": 1, "N": 2}
 rows.sort(key=lambda r: (order[r["overnight"]], r["walk_m"]))
 write_csv(EXTRA / "nakseongdae_wait_places.csv",
-          ["name", "kind", "lat", "lon", "walk_m", "hours", "overnight", "price", "addr", "kakao_name", "source", "note"], rows)
+          ["name", "kind", "lat", "lon", "walk_m", "hours", "overnight", "price", "tel", "addr", "kakao_name", "source", "note"], rows)
 
-# ---------- ② 일반 시내버스 막차 ----------
+# ---------- ②③ 정류소별 첫차·막차 ----------
+# bus.go.kr 정류소 화면의 "[전일] 첫차 ~ 막차" = 전날 그 정류소를 실제로 처음·마지막으로 지난 시각.
+# (12/14 에 본 값이라 전일은 12/13 일요일. 평일 값은 평일 다음 날 다시 보면 됨)
+stop_times = json.loads((MANUAL / "nakseongdae_stop_times_20261214.json").read_text(encoding="utf-8"))
 routes = {r["no"]: r for r in json.loads((EXTRA / "bus_routes.json").read_text(encoding="utf-8"))["routes"]}
 stop_file = sorted(glob.glob(str(ROOT / "data/raw/extra/서울시버스노선별정류소정보(*).xlsx")))[-1]
 srows = list(read_rows(stop_file))
 c = {n: i for i, n in enumerate(srows[0])}
-seq, near = {}, {}
+stop_pos = {}
 for r in srows[1:]:
-    no = str(r[c["노선명"]]).strip()
     try:
-        lat, lon = float(r[c["Y좌표"]]), float(r[c["X좌표"]])
+        stop_pos[str(r[c["ARS_ID"]])] = (float(r[c["Y좌표"]]), float(r[c["X좌표"]]))
     except (TypeError, ValueError):
         continue
-    sq = int(float(r[c["순번"]]))
-    seq.setdefault(no, []).append((sq, r[c["정류소명"]]))
-    d = meters(SLAT, SLON, lat, lon)
-    if d <= BUS_RADIUS and (no not in near or d < near[no][0]):
-        near[no] = (d, r[c["정류소명"]], str(r[c["ARS_ID"]]), sq)
-rows = []
-for no, (d, name, ars, sq) in sorted(near.items(), key=lambda x: x[1][0]):
-    if no.startswith("N") or no not in routes:
-        continue
-    rt = routes[no]
-    nxt = [s for s in sorted(seq[no]) if s[0] > sq]
-    note = ""
-    if rt["last"] < "12:00" and rt["last"] >= "03:00":
-        note = "막차가 새벽이라 출근 시간대만 다니는 노선으로 보임"
-    rows.append({
-        "bus_no": no, "type": rt["type"], "route": f'{rt["from"]}→{rt["to"]}',
-        "stop_name": name, "ars_id": ars, "walk_m": round(d), "next_stop": nxt[0][1] if nxt else "",
-        "first": rt["first"], "last_from_start": rt["last"], "note": note,
-    })
+
+
+def hm_to_min(t):
+    """'00:21' → 1461 처럼 운행일 기준 분. 새벽 4시 전은 전날 밤의 연장으로 본다."""
+    h, m = map(int, t.split(":"))
+    return (h + 24 if h < 4 else h) * 60 + m
+
+
+bus_rows, n_rows = [], []
+for r in stop_times["rows"]:
+    lat, lon = stop_pos.get(r["ars_id"], (None, None))
+    walk = round(meters(SLAT, SLON, lat, lon)) if lat is not None else ""
+    base = {"bus_no": r["bus_no"], "type": r["type"], "stop_name": r["stop_name"], "ars_id": r["ars_id"],
+            "walk_m": walk, "toward": r["toward"], "first_at_stop": r["first"], "last_at_stop": r["last"],
+            "last_min": hm_to_min(r["last"]), "basis": "12/13(일) 실제" if r["basis"] == "전일" else "시간표"}
+    if r["bus_no"].startswith("N"):
+        base.pop("type")
+        n_rows.append(base)
+    else:
+        rt = routes.get(r["bus_no"])
+        note = ""
+        if r["type"] == "경기":
+            note = "경기도 버스(서울시 노선 자료에는 없음)"
+        elif r["last"] < "12:00" and r["last"] >= "03:00":
+            note = "새벽 출근 시간대만 다니는 노선"
+        base.update({"route": f'{rt["from"]}→{rt["to"]}' if rt else "", "last_from_start": rt["last"] if rt else "", "note": note})
+        bus_rows.append(base)
+bus_rows.sort(key=lambda r: (r["walk_m"], r["bus_no"]))
 write_csv(EXTRA / "nakseongdae_bus_last.csv",
-          ["bus_no", "type", "route", "stop_name", "ars_id", "walk_m", "next_stop", "first", "last_from_start", "note"], rows)
+          ["bus_no", "type", "route", "stop_name", "ars_id", "walk_m", "toward", "first_at_stop", "last_at_stop",
+           "last_min", "basis", "last_from_start", "note"], bus_rows)
 
-# ---------- ③ N버스 ----------
 tt = {r["route_no"]: r for r in json.loads((MANUAL / "nbus_public_timetable_20261213.json").read_text(encoding="utf-8"))["city_night_routes"]}
-with open(MANUAL / "nbus_stops.csv", encoding="utf-8") as fp:
-    nrows = list(csv.DictReader(fp))
-byr = {}
-for r in nrows:
-    byr.setdefault(r["route"], []).append(r)
-rows = []
-for no in ("N15", "N61", "N75"):
-    s = sorted(byr[no], key=lambda r: int(r["seq"]))
-    for i, r in enumerate(s):
-        d = meters(SLAT, SLON, float(r["lat"]), float(r["lon"]))
-        if d > BUS_RADIUS:
-            continue
-        rows.append({
-            "route": no, "terminals": tt[no]["terminals"], "stop_name": r["stop_name"], "ars_id": r["ars_id"],
-            "seq": r["seq"], "walk_m": round(d), "next_stop": s[i + 1]["stop_name"] if i + 1 < len(s) else "",
-            "first_last": tt[no]["first_last"], "headway": tt[no]["headway"],
-            "note": "첫차~막차는 노선 전체 운행시간(기점 기준). 정류소 도착 시각 아님",
-        })
+for r in n_rows:
+    r.update({"route_first_last": tt[r["bus_no"]]["first_last"], "headway": tt[r["bus_no"]]["headway"]})
+n_rows.sort(key=lambda r: (r["bus_no"], r["walk_m"]))
 write_csv(EXTRA / "nakseongdae_nbus.csv",
-          ["route", "terminals", "stop_name", "ars_id", "seq", "walk_m", "next_stop", "first_last", "headway", "note"], rows)
+          ["bus_no", "stop_name", "ars_id", "walk_m", "toward", "first_at_stop", "last_at_stop", "last_min", "basis",
+           "route_first_last", "headway"], n_rows)
 
-# ---------- ④ 에버라인·인천2호선 ----------
+# ---------- ④ 에버라인·인천2호선 (운영사 공식 시간표, 전 역) ----------
 lr = json.loads((MANUAL / "light_rail_last_weekday_20261214.json").read_text(encoding="utf-8"))
-write_csv(EXTRA / "light_rail_last_weekday.csv", ["line", "station", "direction", "last", "source"], lr["rows"])
+write_csv(EXTRA / "light_rail_last_weekday.csv", ["line", "station", "direction", "first", "last", "last_min", "source"], lr["rows"])
