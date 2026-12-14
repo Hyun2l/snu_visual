@@ -81,3 +81,17 @@
 인천2호선,남동구청,운연 방면,05:37,25:01,1501,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
 인천2호선,인천대공원,운연 방면,05:40,25:03,1503,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
 인천2호선,운연,운연 방면,05:41,25:06,1506,https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp
+GTX-A,운정중앙,서울역 방면,05:30,24:38,1478,https://news.tf.co.kr/read/economy/2165447.htm
+GTX-A,킨텍스,서울역 방면,,24:42,1482,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+GTX-A,대곡,서울역 방면,,24:47,1487,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+GTX-A,연신내,서울역 방면,,24:54,1494,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+GTX-A,서울역,운정중앙 방면,05:30,24:38,1478,https://news.tf.co.kr/read/economy/2165447.htm
+GTX-A,연신내,운정중앙 방면,,24:44,1484,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+GTX-A,대곡,운정중앙 방면,,24:50,1490,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+GTX-A,킨텍스,운정중앙 방면,,24:55,1495,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+GTX-A,수서,동탄 방면,,24:39,1479,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+GTX-A,성남,동탄 방면,,24:46,1486,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+GTX-A,구성,동탄 방면,,24:53,1493,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+GTX-A,동탄,수서 방면,,24:27,1467,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+GTX-A,구성,수서 방면,,24:34,1474,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+GTX-A,성남,수서 방면,,24:41,1481,"https://map.kakao.com (역별 GTX-A 시간표, 평일)"
