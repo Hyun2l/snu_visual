@@ -4,7 +4,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--ink);color:#F4F1E8;font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .px{font-family:'Galmuri11',monospace;font-weight:700}
-.lcd{font-family:'VT323',monospace;font-weight:400}
+.lcd{font-family:'VT323','Galmuri11',monospace;font-weight:400}
 .track{display:none}
 html,body{overflow:hidden}
 .stage{transition:opacity .6s ease}

@@ -226,7 +226,7 @@
     const sz = 3.0 / Math.pow(z, 0.25);
     const st = ST.map((s, i) => { const on = MAP.stOff[i] > t && !opt.hideLit; const big = MAP.stLines[i].length > 1; const r = big ? sz * 1.2 : sz; return { x: (s[1] - r / 2).toFixed(1), y: (s[2] - r / 2).toFixed(1), s: r.toFixed(2), c: on ? '#D9DCE3' : '#3C4354', bc: big ? (on ? '#FFFFFF' : '#59617A') : 'none', bw: (0.9 / k).toFixed(2) }; });
     const fs = (11 / Math.pow(z, 0.75)).toFixed(1);
-    const labels = (z >= 2.2 ? ST.map((s) => s[0]).filter((n) => n !== '' + ON + '') : LABELS).map((n) => { const i = IDX(n); return { name: n, x: (ST[i][1] + 5 / Math.pow(z, 0.75)).toFixed(1), y: (ST[i][2] + 13 / Math.pow(z, 0.75)).toFixed(1), fs }; });
+    const labels = (z >= 2.2 ? ST.map((s) => s[0]).filter((n) => n !== '' + ON + '') : LABELS).map((n) => { const i = IDX(n); return { name: n, x: (ST[i][1] + 5 / Math.pow(z, 0.75)).toFixed(1), y: (ST[i][2] + 13 / Math.pow(z, 0.75)).toFixed(1), fs, sx: ST[i][1], sy: ST[i][2], sr: sz * 0.7 }; });
     return { lines, bus, nb, st, labels, hereR: (7 / k).toFixed(1), k };
   }
   const mk = (n) => ({ k: n.k, rw: (2.6 / n.k).toFixed(2), gw: (7 / n.k).toFixed(1), r0: (5 / n.k).toFixed(1), r1: (3.5 / n.k).toFixed(1), fs: (13 / Math.pow(n.k, 1.6)).toFixed(1), off: (12 / Math.pow(n.k, 1.6)) });
@@ -287,8 +287,50 @@
     '<button type="button" class="zb"' + ev({ click: h.loc }) + ' aria-label="내 위치로" style="margin-top: 8px">◎</button></div>';
 
   // 지도 한 장 (모든 화면이 같이 씀)
+
+  // ── 지도 글자 자리 잡기: 노선·역 네모·다른 글자와 겹치지 않는 자리를 8곳 중에서 고른다 (지도 좌표 단위) ──
+  function txtW(str, fs) { let w = 0; for (const ch of String(str)) w += /[가-힣ㄱ-ㅎ]/.test(ch) ? 1 : ch === ' ' ? 0.4 : ch === '·' ? 0.5 : 0.55; return w * fs; }
+  function segHit(x1, y1, x2, y2, r) {   // 선분이 사각형 r=[x0,y0,x1,y1]과 만나는가 (Liang–Barsky)
+    let t0 = 0, t1 = 1; const dx = x2 - x1, dy = y2 - y1;
+    const pq = [[-dx, x1 - r[0]], [dx, r[2] - x1], [-dy, y1 - r[1]], [dy, r[3] - y1]];
+    for (let i = 0; i < 4; i++) { const p = pq[i][0], q = pq[i][1]; if (p === 0) { if (q < 0) return false; continue; } const k = q / p; if (p < 0) { if (k > t1) return false; if (k > t0) t0 = k; } else { if (k < t0) return false; if (k < t1) t1 = k; } }
+    return true;
+  }
+  // items: [{ text, x, y, fs, r, must }] 앞쪽이 우선. 반환: 같은 순서, 놓은 곳이 있으면 { x, y }(왼쪽 아래 기준), 못 놓으면 null.
+  function placeText(items, segs, dots) {
+    const placed = [], out = [], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    for (const it of items) {
+      const w = txtW(it.text, it.fs) + it.fs * 0.3, h = it.fs * 1.05, g = it.r + it.fs * 0.3, below = it.fs * 0.15;
+      const cands = [[g, -g], [g, g + h * 0.7], [-g - w, -g], [-g - w, g + h * 0.7], [-w / 2, -g - below], [-w / 2, g + h], [g, h * 0.35], [-g - w, h * 0.35]];
+      const reach = Math.max(w, h) + g * 2 + 4, near = [];
+      for (const sg of segs) if (Math.min(sg[0], sg[2]) < it.x + reach && Math.max(sg[0], sg[2]) > it.x - reach && Math.min(sg[1], sg[3]) < it.y + reach && Math.max(sg[1], sg[3]) > it.y - reach) near.push(sg);
+      const nd = dots.filter((d) => Math.abs(d[0] - it.x) < reach && Math.abs(d[1] - it.y) < reach);
+      let best = null;
+      cands.forEach((c, i) => {
+        const bx = it.x + c[0], by = it.y + c[1], r = [bx, by - h * 0.85, bx + w, by + h * 0.2];
+        const pad = it.fs * 0.12; let cost = i * 0.4;
+        for (const sg of near) if (segHit(sg[0], sg[1], sg[2], sg[3], [r[0] - pad, r[1] - pad, r[2] + pad, r[3] + pad])) cost += 10;
+        for (const d of nd) if (hit(r, [d[0] - d[2], d[1] - d[2], d[0] + d[2], d[1] + d[2]])) cost += 6;
+        for (const q of placed) if (hit(r, q)) cost += 30;
+        if (!best || cost < best.cost) best = { cost, r, x: bx, y: by };
+      });
+      if (!it.must && best.cost >= 30) { out.push(null); continue; }   // 다른 글자와 겹칠 수밖에 없으면 덜 중요한 글자는 뺀다
+      placed.push(best.r); out.push({ x: best.x, y: best.y });
+    }
+    return out;
+  }
   function mapSvg(o) {
     const n = o.n;
+    {   // 글자 자리 잡기: 내 역·환승·도착 이름(꼭 보여 줌) → 나머지 역 이름 순서
+      const segs = []; MAP.lines.forEach((l) => l.s.forEach((q) => segs.push([q[0], q[1], q[2], q[3]])));
+      if (o.route) { const nums = String(o.route).match(/-?[\d.]+/g) || []; for (let i = 0; i + 3 < nums.length; i += 2) segs.push([+nums[i], +nums[i + 1], +nums[i + 2], +nums[i + 3]]); }
+      const dots = ST.map((q) => [q[1], q[2], n.st.length ? 3 : 3]); dots.push([HERE[0], HERE[1], 5]);
+      if (o.extra) { const re = /<rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g; let m; while ((m = re.exec(o.extra))) dots.push([+m[1] + m[3] / 2, +m[2] + m[4] / 2, +m[3] / 2 + 1]); }
+      const marks = o.marks || [];
+      const res = placeText(marks.map((m) => ({ text: m.label, x: m.x, y: m.y, fs: +m.fs, r: +m.r, must: true })).concat(n.labels.map((t) => ({ text: t.name, x: t.sx, y: t.sy, fs: +t.fs, r: t.sr, must: false }))), segs, dots);
+      marks.forEach((m, i) => { const q = res[i]; if (q) { m.lx = q.x; m.ly = q.y; m.anchor = 'start'; } });
+      n.labels = n.labels.map((t, i) => { const q = res[marks.length + i]; return q ? Object.assign({}, t, { x: q.x.toFixed(1), y: q.y.toFixed(1) }) : null; }).filter(Boolean);
+    }
     let s = '<svg viewBox="' + o.vb + '" preserveAspectRatio="xMidYMid ' + (o.mode || 'slice') + '" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block" role="img" aria-label="서울 지하철·버스 지도">';
     s += '<rect x="-3000" y="-3000" width="7000" height="7000" fill="#0A0D17"></rect>';
     // 고해상도 도트 지도: 멀리서는 부드럽게 줄이고, 가까이 당기면 점 하나하나가 또렷하게
