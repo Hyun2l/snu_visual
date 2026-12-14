@@ -1,7 +1,8 @@
 // 오른쪽 내 역 카드, 아래 시간 레일, "열린 역" 곡선.
-import { S, $, fmt } from "./util.js?v=20261211091951";
-import { meters } from "./geo.js?v=20261211091951";
-import { busFor, firstTrain, fullLast, partialAfter, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=20261211091951";
+import { S, $, fmt } from "./util.js?v=20261214095607";
+import { meters } from "./geo.js?v=20261214095607";
+import { taxiBetween, won } from "./taxi.js?v=20261214095607";
+import { busFor, firstTrain, fullLast, partialAfter, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=20261214095607";
 
 const T0 = 1350, T1 = 1530;     // 22:30 ~ 01:30
 let curve = [];                 // 1분마다 열린 역 수
@@ -47,6 +48,18 @@ export function initPanel() {
   pick.oninput = () => { const n = findStation(pick.value); if (n && n !== S.selected) selectStation(n); };
   pick.onchange = () => { const n = findStation(pick.value); n ? selectStation(n) : (pick.value = S.selected); };
   pick.onfocus = () => pick.select();          // 누르면 전체 선택 → 바로 새 이름을 칠 수 있게
+  // 🚕 택시 도착 역: 한 번 고르면 이 브라우저에 기억 (집 근처 역을 넣어 두면 됨)
+  const to = $("taxiTo");
+  try { S.taxiTo = findStation(localStorage.getItem("taxiTo")); } catch {}
+  to.value = S.taxiTo || "";
+  const setTo = () => {
+    const n = findStation(to.value);
+    if (to.value.trim() && !n) return;         // 치는 중: 아직 역 이름이 아님
+    S.taxiTo = n; try { n ? localStorage.setItem("taxiTo", n) : localStorage.removeItem("taxiTo"); } catch {}
+    panel();
+  };
+  to.oninput = setTo; to.onchange = () => { setTo(); to.value = S.taxiTo || ""; };
+  to.onfocus = () => to.select();
   refreshData();
   // 슬라이더·재생을 만지면 지금 모드에서 나와 데모 시계로 (값을 먼저 읽어야 되돌려지지 않음)
   $("slider").oninput = e => { const v = +e.target.value; if (S.live) leaveNow(); S.t = v; S.speed = 60; panel(); };
@@ -103,12 +116,14 @@ export function panel() {
     const alt = nearestOpen(D, n, t), b = busFor(D, n);
     const nos = b ? b.routes.slice(0, 3).map(r => r.no).join(", ") : "";
     const bus = b ? `심야버스 <b>${nos}</b>${b.station === n ? ` · 가장 가까운 정류장 ${b.route.walk_m}m` : ` (${b.station} 근처)`}` : "";
-    const open = alt ? `가장 가까운 열린 역: <b>${alt}</b> (막차 ${fmt(stationLast(D, alt))})` : "";
+    const tx = alt && taxiBetween(D, n, alt, t);   // 열린 역까지 택시로 가서 막차를 타는 값
+    const open = alt ? `가장 가까운 열린 역: <b>${alt}</b> (막차 ${fmt(stationLast(D, alt))})${tx ? ` · 택시 약 <b>${won(tx.won)}</b>` : ""}` : "";
     // 첫차: 택시를 탈지, 첫차를 기다릴지 고를 수 있게
     const ft1 = firstTrain(D, n), first = ft1 ? `이 역 첫차 <b>${fmt(ft1.t)}</b> (${ft1.dest}행)` : "";
     $("ambient").innerHTML = [bus, open, first].filter(Boolean).join("<br>") || "남은 열차가 없어요.";
   }
   walkLine(D, n, t, left);
+  taxiLine(D, n, t);
   $("burn").style.width = Math.max(0, Math.min(100, left / (ft - 1380) * 100)) + "%";
   $("clock").textContent = fmt(t);
   $("slider").value = Math.min(T1, Math.max(T0, t));
@@ -138,6 +153,18 @@ function walkLine(D, n, t, left) {
   }
   w.innerHTML = `📍 여기서 ${km} · 걸어서 약 ${lo === hi ? hi : `${lo}~${hi}`}분 · 막차까지 ${Math.floor(left)}분 ${tail}`;
   w.classList.toggle("warn", spare <= 3);
+}
+
+// ── 🚕 막차 놓치면 택시비 ── (요금표·계산은 taxi.js)
+// 내 역 → 도착 역을 "지금 시각"에 타면 얼마인지. 밤 11시~새벽 2시는 40% 할증이라 낮 요금도 같이 보여 준다.
+function taxiLine(D, n, t) {
+  const o = $("taxiOut"), x = S.taxiTo && taxiBetween(D, n, S.taxiTo, t);
+  if (!S.taxiTo) { o.textContent = ""; return; }
+  if (!x) { o.textContent = "내 역과 도착 역이 같아요."; return; }
+  const extra = x.won - x.dayWon;
+  o.innerHTML = `🚕 ${n} → ${S.taxiTo} 약 ${x.km.toFixed(1)}km · 지금 타면 약 <b>${won(x.won)}</b>`
+    + (extra > 0 ? ` (${x.label}, 낮보다 +${won(extra)})` : "")
+    + `<br><small>직선거리 × 1.3 어림 · 신호 대기 요금·서울 밖 할증·호출료 빠짐 (서울시 요금표)</small>`;
 }
 
 // 지도에 마우스 올렸을 때 한 줄 미리보기

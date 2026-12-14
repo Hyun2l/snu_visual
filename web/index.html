@@ -87,6 +87,10 @@ select, input#pick { font: inherit; background: var(--night); color: var(--ink);
 .walk { font-size: 13px; color: var(--dim); }
 .walk b { color: var(--ink); font-weight: 600; }
 .walk.warn b { color: var(--alarm); }
+.taxi { font-size: 13px; color: var(--dim); display: grid; gap: 4px; margin-top: 6px; }
+.taxi b { color: var(--ink); font-weight: 600; }
+.taxi input { font: inherit; font-size: 13px; width: 100%; min-width: 0; box-sizing: border-box; }
+.taxi small { font-size: 11px; }
 .maptip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; background: var(--night); border: 1px solid var(--rail); color: var(--ink); font-size: 12px; padding: 4px 9px; border-radius: 8px; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.45); }
 .ambient b { color: var(--ink); font-weight: 500; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -158,6 +162,10 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
         <div class="later" id="later"></div>
         <div class="count" id="countdown">--:--</div>
         <div class="walk" id="walk"></div>
+        <div class="taxi">
+          <input id="taxiTo" list="stationList" type="search" autocomplete="off" placeholder="🚕 막차 놓치면 택시비? 도착 역 입력 (예: 노원)" aria-label="택시 도착 역">
+          <div id="taxiOut" aria-live="polite"></div>
+        </div>
         <div class="ticket" aria-hidden="true"><i id="burn"></i></div>
         <div class="ambient" id="ambient"></div>
       </div>
@@ -199,6 +207,6 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
   </div>
 </div>
 
-<script type="module" src="main.js?v=20261211091951"></script>
+<script type="module" src="main.js?v=20261214095607"></script>
 </body>
 </html>
