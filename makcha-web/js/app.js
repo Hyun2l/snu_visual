@@ -710,8 +710,15 @@
     const all = TABMSG[s.tab] || TABMSG.st;
     const likeBase = [3, 1, 5, 2, 4];
     const base = { run: 12, ride: 8, miss: 3, wait: 0 };
-    const cnt = (k) => base[k] + (s.myStatus === k ? 1 : 0);
-    const post = (t) => { myBubAt = Date.now(); myBub = t; setState({ draft: '', mine: S.mine.concat([{ st: S.myStatus, text: t, time: CLOCK(NOW + 1) }]) }); beep(980); };
+    // 진짜 채팅(js/chat-live.js)이 연결되면 예시 대신 실제 메시지·인원·상태 수를 쓴다
+    const LV = window.MAKCHA_LIVE;
+    const live = !!LV && (LV.status === 'live' || LV.status === 'need_code' || (LV.status === 'offline' && !!LV.uid));
+    const canSend = live && LV.isMember && !!LV.myName;
+    const myLine = live ? LV.lineOf(ON) : null;
+    const recent = live ? LV.msgs.filter((m) => Date.now() - m.at < 30 * 60 * 1000) : [];
+    const cnt = (k) => live ? recent.filter((m) => m.kind === 'preset' && m.text === STAT[k][0]).length : base[k] + (s.myStatus === k ? 1 : 0);
+    const liveSend = (t, kind) => { if (!canSend) { showToast('입장 코드와 이름을 먼저 넣어 주세요'); return; } myBubAt = Date.now(); myBub = t; const keep = S.draft; setState({ draft: '' }); beep(980); LV.send(t, ON, kind).then((r) => { if (!r.ok && kind === 'text' && !S.draft) setState({ draft: keep }); if (r.note) showToast(r.note); }); };
+    const post = (t) => { if (live) return liveSend(t, 'text'); myBubAt = Date.now(); myBub = t; setState({ draft: '', mine: S.mine.concat([{ st: S.myStatus, text: t, time: CLOCK(NOW + 1) }]) }); beep(980); };
     const send = () => { const v = (S.draft || '').trim(); if (v) post(v); };
     const T2 = [[1, 31, 67], [5, 62, 70], [0, 46, 61], [4, 80, 86]];   // 룸: 발 위치
     const T1 = [[0, 38, 64], [1, 50, 71], [2, 34, 56], [3, 64, 86]];   // 승강장: 발 위치 (머리 위치는 아래에서 키로 계산)
@@ -719,7 +726,8 @@
     const feet = (s.me && s.me[art]) || ME0[art];
     const SW = swAt(art, feet[1]);                    // 내 캐릭터 너비(그림 너비 대비 %): 승강장은 앞일수록 크게
     const meXY = [feet[0], feet[1] - SW * (1024 / 572) * 0.9]; // 이름표·말풍선은 머리 위
-    const bm = all[s.bub % all.length];
+    const bm = all[s.bub % all.length].slice();
+    if (live) { const o2 = LV.msgs.filter((m) => m.uid !== LV.uid && m.kind === 'text').slice(-1)[0]; bm[3] = o2 ? o2.text : '아직 조용해요'; }
     const headOf = (t) => [t[0], t[1], t[2] - swAt(art, t[2]) * (1024 / 572) * 0.9];
     const bxy = headOf((art === '2' ? T2 : T1).find((x) => x[0] === bm[0]) || [0, art === '2' ? 40 : 50, art === '2' ? 52 : 60]);
 
@@ -730,7 +738,7 @@
     const hM = mapHandlers('zm', 'slice', 1, 6);
     let o = '<section data-k="room" style="position: absolute; top: 84px; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column" aria-label="대합실">';
     o += '<div style="position: relative; flex: 0 0 42%; min-height: 220px; background: #0A0D17; border-bottom: 1px solid #1C2232">' + mapWrap(hM, mapSvg({ vb: vbStr(view(zm)), mode: 'slice', n, route: routeD, routeKey: 'room' + S.dest, k, marks: marks(k) }));
-    o += '<div style="position: absolute; left: 20px; top: 16px; z-index: 5; padding: 12px 16px; border-radius: 12px; background: rgba(12,16,28,.9); border: 1px solid #2B3348"><div style="display: flex; align-items: center; gap: 12px"><h2 class="px" style="margin: 0; font-size: 22px">' + ON + ' 대합실</h2><span style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 13px; background: rgba(59,224,122,.14); color: #7EE8A0; font-size: 12px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3BE07A"></span>지금 ' + (23 + (s.mine.length > 1 ? 1 : 0)) + '명</span></div><div style="margin-top: 6px; font-size: 12px; color: #9AA2B6">빛나는 노선이 지금(' + CLOCK(NOW) + ') 아직 다니는 길이에요. 노란 길이 내 막차.</div></div>';
+    o += '<div style="position: absolute; left: 20px; top: 16px; z-index: 5; padding: 12px 16px; border-radius: 12px; background: rgba(12,16,28,.9); border: 1px solid #2B3348"><div style="display: flex; align-items: center; gap: 12px"><h2 class="px" style="margin: 0; font-size: 22px">' + ON + ' 대합실</h2><span style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 13px; background: rgba(59,224,122,.14); color: #7EE8A0; font-size: 12px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3BE07A"></span>지금 ' + (live ? Math.max(1, LV.people) : 23 + (s.mine.length > 1 ? 1 : 0)) + '명' + (live ? '' : ' ' + EX) + '</span></div><div style="margin-top: 6px; font-size: 12px; color: #9AA2B6">빛나는 노선이 지금(' + CLOCK(NOW) + ') 아직 다니는 길이에요. 노란 길이 내 막차.</div></div>';
     o += '<div style="position: absolute; right: 20px; top: 16px; z-index: 5; padding: 10px 16px; border-radius: 8px; background: rgba(10,12,22,.92); border: 1.5px solid #FFC23A; min-width: 260px"><div style="display: flex; align-items: baseline; gap: 10px"><span class="lcd" style="font-size: 30px; color: #FFC23A">' + (has ? P.ls : '--:--') + '</span><span class="px" style="font-size: 18px; color: #FFC23A">' + esc(dName) + ' 방면 막차</span></div><div style="margin-top: 2px; font-size: 12px; color: #C4C9D6">' + (has ? (rem > 0 ? dur(rem) + ' 남음' : '이미 떠났어요') + ' · 환승 ' + (P.s.length - 1) + '번' : '경로 준비 중') + '</div></div>';
     o += '</div>';
 
@@ -767,18 +775,37 @@
     o += '</div>';
 
     // 채팅
-    const msgs = all.filter((m) => m[0] !== myIdx).map((m, mi) => {
+    const hashIdx = (u) => { let h = 7; for (const c of String(u || 'x')) h = (h * 31 + c.charCodeAt(0)) % 9973; return h % 8; };
+    const statOf = (m) => Object.keys(STAT).find((k) => m.kind === 'preset' && STAT[k][0] === m.text);
+    const HM = (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    const NOPILL = { label: '', style: 'display: none' };
+    const liveMsgs = !live ? [] : LV.msgs.filter((m) => s.tab === 'st' ? m.station === ON : s.tab === 'line' ? (!!myLine && m.line === myLine) : true).map((m) => {
+      const mine = m.uid === LV.uid; const ci = mine ? myIdx : hashIdx(m.uid); const k = statOf(m);
+      return { av: sprite(HEAD, ci, 36), name: (mine ? '나 · ' : '') + (m.name || '이름 없음') + (m.verified ? ' 📍' : '') + (s.tab === 'st' ? '' : ' · ' + m.station), nc: COLS[ci], pill: k ? pill(k) : NOPILL, time: HM(m.at), text: m.text, mine, like: '' };
+    });
+    const msgs = live ? liveMsgs : all.filter((m) => m[0] !== myIdx).map((m, mi) => {
       const key = s.tab + ':' + m[0]; const on = !!s.liked[key];
       return { av: sprite(HEAD, m[0], 36), name: NAMES[m[0]], nc: COLS[m[0]], pill: pill(m[1]), time: m[2], text: m[3], mine: false, like: '<button type="button"' + ev({ click: () => setState({ liked: Object.assign({}, S.liked, { [key]: !on }) }) }) + ' aria-pressed="' + on + '" style="margin-top: 6px; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 11px; font-family: inherit; cursor: pointer; ' + (on ? 'background: rgba(255,194,58,.16); color: #FFC23A; border: 1px solid #FFC23A' : 'background: transparent; color: #9AA2B6; border: 1px solid #2B3348') + '">나도 ' + (likeBase[mi % 5] + (on ? 1 : 0)) + '</button>' };
     }).concat(s.mine.map((m) => ({ av: sprite(HEAD, myIdx, 36), name: '나 · ' + NAMES[myIdx], nc: COLS[myIdx], pill: pill(m.st), time: m.time, text: m.text, mine: true, like: '' })));
     o += '<aside style="width: 420px; flex: none; display: flex; flex-direction: column; padding: 14px 20px 12px; background: #11151F; border-left: 1px solid #1C2232">';
-    o += '<div style="display: flex; gap: 8px">' + [['st', '이 역'], ['line', '같은 노선'], ['time', '내 막차 시각']].map(([kk, l]) => '<button type="button"' + ev({ click: set({ tab: kk }) }) + ' aria-pressed="' + (s.tab === kk) + '" style="height: 30px; padding: 0 16px; border-radius: 15px; font-size: 13px; font-family: inherit; cursor: pointer; ' + (s.tab === kk ? 'background: #FFC23A; color: #14161C; border: 1px solid #FFC23A; font-weight: 700' : 'background: transparent; color: #C9CEDA; border: 1px solid #3A4258') + '">' + l + '</button>').join('') + '</div>';
-    o += '<div id="chatlog" class="scroll" style="flex: 1; min-height: 0; margin-top: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px">' + msgs.map((m, i) => '<div data-k="' + s.tab + (m.mine ? 'm' : 'o') + i + '" class="rise" style="display: flex; gap: 10px"><div style="' + m.av + '"></div><div style="flex: 1; min-width: 0"><div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: ' + m.nc + '">' + esc(m.name) + '</span><span style="' + m.pill.style + '">' + m.pill.label + '</span><span class="lcd" style="margin-left: auto; font-size: 15px; color: #6E7891">' + m.time + '</span></div><div style="margin-top: 5px; max-width: 100%; padding: 9px 13px; border-radius: 10px; font-size: 14px; line-height: 1.45; ' + (m.mine ? 'color: #FFFFFF; background: #2A2A22; border: 1.5px solid #FFC23A' : 'color: #E6E8EF; background: #1D2337; border: 1px solid #1D2337') + '">' + esc(m.text) + '</div>' + m.like + '</div></div>').join('') + '</div>';
-    o += '<div style="margin-top: 6px; height: 18px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #8F97AB"><span class="pulse" style="width: 6px; height: 6px; border-radius: 50%; background: #8F97AB"></span>' + NAMES[all[(s.bub + 1) % all.length][0]] + ' 님이 입력 중</div>';
-    o += '<div style="margin-top: 6px; display: flex; gap: 8px">' + [['run', 0], ['ride', 1], ['miss', 3]].map(([kk, ci]) => '<button type="button"' + ev({ click: set({ myStatus: kk }) }) + ' aria-pressed="' + (s.myStatus === kk) + '" style="display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; min-height: 46px; padding: 6px 10px; border-radius: 10px; font-family: inherit; cursor: pointer; text-align: left; background: #151A2A; ' + (s.myStatus === kk ? 'border: 1.5px solid #FFC23A' : 'border: 1px solid #2B3348') + '"><span style="' + sprite(SPR, kk === s.myStatus ? myIdx : ci, 30) + '"></span><span><span style="display: block; font-size: 13px; font-weight: 700; color: ' + STAT[kk][1] + '">' + STAT[kk][0] + '</span><span style="display: block; font-size: 11px; color: #9AA2B6">' + cnt(kk) + '명</span></span></button>').join('') + '</div>';
+    o += '<div style="display: flex; gap: 8px">' + [['st', '이 역'], ['line', '같은 노선'], ['time', live ? '전체' : '내 막차 시각']].map(([kk, l]) => '<button type="button"' + ev({ click: set({ tab: kk }) }) + ' aria-pressed="' + (s.tab === kk) + '" style="height: 30px; padding: 0 16px; border-radius: 15px; font-size: 13px; font-family: inherit; cursor: pointer; ' + (s.tab === kk ? 'background: #FFC23A; color: #14161C; border: 1px solid #FFC23A; font-weight: 700' : 'background: transparent; color: #C9CEDA; border: 1px solid #3A4258') + '">' + l + '</button>').join('') + '</div>';
+    o += '<div id="chatlog" class="scroll" style="flex: 1; min-height: 0; margin-top: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px">' + (live && !msgs.length ? '<p style="margin: 24px 0; text-align: center; font-size: 13px; color: #6E7891">' + (LV.isMember ? '아직 한마디가 없어요. 첫 마디를 남겨 보세요.' : '입장 코드와 이름을 넣으면 대화가 보여요.') + '</p>' : '') + msgs.map((m, i) => '<div data-k="' + s.tab + (m.mine ? 'm' : 'o') + i + '" class="rise" style="display: flex; gap: 10px"><div style="' + m.av + '"></div><div style="flex: 1; min-width: 0"><div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: ' + m.nc + '">' + esc(m.name) + '</span><span style="' + m.pill.style + '">' + m.pill.label + '</span><span class="lcd" style="margin-left: auto; font-size: 15px; color: #6E7891">' + m.time + '</span></div><div style="margin-top: 5px; max-width: 100%; padding: 9px 13px; border-radius: 10px; font-size: 14px; line-height: 1.45; ' + (m.mine ? 'color: #FFFFFF; background: #2A2A22; border: 1.5px solid #FFC23A' : 'color: #E6E8EF; background: #1D2337; border: 1px solid #1D2337') + '">' + esc(m.text) + '</div>' + m.like + '</div></div>').join('') + '</div>';
+    if (!live) o += '<div style="margin-top: 6px; height: 18px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #8F97AB"><span class="pulse" style="width: 6px; height: 6px; border-radius: 50%; background: #8F97AB"></span>' + NAMES[all[(s.bub + 1) % all.length][0]] + ' 님이 입력 중</div>';
+    o += '<div style="margin-top: 6px; display: flex; gap: 8px">' + [['run', 0], ['ride', 1], ['miss', 3]].map(([kk, ci]) => '<button type="button"' + ev({ click: live ? () => { setState({ myStatus: kk }); liveSend(STAT[kk][0], 'preset'); } : set({ myStatus: kk }) }) + ' aria-pressed="' + (s.myStatus === kk) + '" style="display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; min-height: 46px; padding: 6px 10px; border-radius: 10px; font-family: inherit; cursor: pointer; text-align: left; background: #151A2A; ' + (s.myStatus === kk ? 'border: 1.5px solid #FFC23A' : 'border: 1px solid #2B3348') + '"><span style="' + sprite(SPR, kk === s.myStatus ? myIdx : ci, 30) + '"></span><span><span style="display: block; font-size: 13px; font-weight: 700; color: ' + STAT[kk][1] + '">' + STAT[kk][0] + '</span><span style="display: block; font-size: 11px; color: #9AA2B6">' + cnt(kk) + '명</span></span></button>').join('') + '</div>';
+    // 진짜 채팅인데 아직 입장 전이면: 입장 코드 + 이름 (코드는 팀 안에서만 공유, 어디에도 적지 않기)
+    const needJoin = live && !canSend;
+    const fld = 'min-width: 0; height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid #2B3348; background: #0B0F1A; color: #FFFFFF; font-size: 14px; font-family: inherit';
+    const doJoin = async () => {
+      const nm = (S.jname || '').trim(); if (!nm) { showToast('이름을 적어 주세요'); return; }
+      const ok = LV.isMember ? await LV.setName(nm) : await LV.join(S.jcode || '', nm);
+      if (ok) { S.jcode = ''; showToast(LV.myName + ' 님, 어서 오세요'); setState({}); } else showToast(LV.isMember ? '이름을 저장하지 못했어요' : '코드가 맞지 않아요');
+    };
+    if (needJoin) o += '<div style="margin-top: 8px; display: flex; gap: 8px">' + (LV.isMember ? '' : '<input type="password" autocomplete="off" value="' + esc(S.jcode || '') + '"' + ev({ input: (e) => { S.jcode = e.target.value; } }) + ' placeholder="입장 코드" aria-label="입장 코드" style="flex: 1; ' + fld + '">') + '<input value="' + esc(S.jname || '') + '"' + ev({ input: (e) => { S.jname = e.target.value.slice(0, 20); }, keydown: (e) => { if (e.key === 'Enter' && !e.isComposing) { S.jname = e.target.value; doJoin(); } } }) + ' maxlength="20" placeholder="이름 (실명)" aria-label="이름" style="flex: 1; ' + fld + '"><button type="button"' + ev({ click: doJoin }) + ' style="height: 42px; padding: 0 16px; border-radius: 10px; border: 0; background: #FFC23A; color: #14161C; font-size: 15px; font-weight: 700; cursor: pointer">입장</button></div>';
+    else {
     o += '<div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap">' + ['저도 뛰는 중이에요', '몇 번째 칸이 빨라요?', '다들 화이팅', '첫차 같이 기다려요'].map((t) => '<button type="button"' + ev({ click: () => post(t) }) + ' style="height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid #3A4258; background: transparent; color: #C9CEDA; font-size: 12px; font-family: inherit; cursor: pointer">' + t + '</button>').join('') + '</div>';
-    o += '<div style="margin-top: 8px; display: flex; gap: 10px"><input value="' + esc(s.draft) + '"' + ev({ input: (e) => { S.draft = e.target.value.slice(0, 30); }, keydown: (e) => { if (e.key === 'Enter' && !e.isComposing) { S.draft = e.target.value; send(); } } }) + ' maxlength="30" placeholder="한마디 남기기 (익명, 30자)" aria-label="한마디 남기기" style="flex: 1; min-width: 0; height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid #2B3348; background: #0B0F1A; color: #FFFFFF; font-size: 14px; font-family: inherit"><button type="button"' + ev({ click: send }) + ' style="height: 42px; padding: 0 18px; border-radius: 10px; border: 0; background: #FFC23A; color: #14161C; font-size: 15px; font-weight: 700; cursor: pointer">보내기</button></div>';
-    o += '<div style="margin-top: 6px; font-size: 11px; color: #6E7891">채팅은 발표용 예시예요 · 욕설·개인정보는 자동으로 가려져요</div></aside>';
+    o += '<div style="margin-top: 8px; display: flex; gap: 10px"><input value="' + esc(s.draft) + '"' + ev({ input: (e) => { S.draft = e.target.value.slice(0, 30); }, keydown: (e) => { if (e.key === 'Enter' && !e.isComposing) { S.draft = e.target.value; send(); } } }) + ' maxlength="30" placeholder="' + (live ? '한마디 남기기 (실명, 30자)' : '한마디 남기기 (익명, 30자)') + '" aria-label="한마디 남기기" style="flex: 1; min-width: 0; height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid #2B3348; background: #0B0F1A; color: #FFFFFF; font-size: 14px; font-family: inherit"><button type="button"' + ev({ click: send }) + ' style="height: 42px; padding: 0 18px; border-radius: 10px; border: 0; background: #FFC23A; color: #14161C; font-size: 15px; font-weight: 700; cursor: pointer">보내기</button></div>';
+    }
+    o += '<div style="margin-top: 6px; display: flex; align-items: center; gap: 10px; font-size: 11px; color: #6E7891">' + (live ? '<span style="flex: 1">' + (LV.status === 'offline' ? '연결이 끊겼어요. 새로고침해 주세요.' : '진짜 채팅 · ABS 14기끼리 실명 · 욕설·전화번호는 가려져요') + '</span>' + (LV.geo ? '<label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap" title="위치는 이 브라우저에서만 계산하고, 서버에는 인증 여부만 보내요"><input type="checkbox"' + (LV.verify ? ' checked' : '') + ev({ change: (e) => LV.setVerify(e.target.checked) }) + '> 📍 ' + esc(ON) + ' 근처면 현장 인증</label>' : '') : '채팅은 발표용 예시예요 · 욕설·개인정보는 자동으로 가려져요') + '</div></aside>';
     return o + '</div></section>';
   }
 
@@ -801,7 +828,7 @@
       if (i < rows.length - 1) o += '<div aria-hidden="true" style="display: grid; grid-template-columns: 1fr 44px 1fr 44px 1fr; height: 40px; color: #FFC23A; font-size: 22px"><span style="grid-column: ' + (rev ? 1 : 5) + '; display: grid; place-items: center">↓</span></div>';
     });
     o += '<h3 style="margin: 40px 0 8px; font-size: 18px; font-weight: 900">자료</h3><div style="border-radius: 12px; border: 1px solid #262E44; overflow: hidden; font-size: 13px; line-height: 1.5">' +
-      [['1~8호선 역 249개 · 평일 막차 시각 (지도 구간)', '팀 저장소 (서울 열린데이터광장)', false], ['모든 역 막차 경로 (' + ON + ' 출발)', 'KRIC 평일 시간표로 계산', false], ['첫차 기다릴 곳 (찜질방·PC방·24시 카페)', 'OpenStreetMap · 기획팀 조사', false], ['N버스 노선', '팀 저장소 (서울 열린데이터광장 OA-1095)', false], ['N버스 운행시간·배차간격 18개 노선', '팀 저장소 data-only-review (서울시·인천공항 공개 시간표)', false], ['1~8호선 연장 구간과 나머지 수도권 노선 평일 막차, 249개 역 밖 목적지 경로', '팀 확인 KRIC 공개 파일 (철도 데이터 포털, 2026-06-30 기준 파일)', false], ['수도권 지하철 역 위치, ' + ON + ' 지나는 시내버스 ' + MAP.buses.length + '개 노선 모양', 'T-Data 서울교통빅데이터플랫폼 (지하철역·버스 노선·정류장 마스터)', false], ['시내버스 막차 시각', '추정 (기점 22:40 출발, 평균 20km/h)', false], ['용인에버라인·인천2호선 막차', '추정 (원본에 시각 없음, 00:00)', false], ['N버스 정류소별 시각', '예시', true], ['택시 요금·첫차 시각·요금', '예시', true], ['대합실 사람 수·채팅', '예시', true]]
+      [['1~8호선 역 249개 · 평일 막차 시각 (지도 구간)', '팀 저장소 (서울 열린데이터광장)', false], ['모든 역 막차 경로 (' + ON + ' 출발)', 'KRIC 평일 시간표로 계산', false], ['첫차 기다릴 곳 (찜질방·PC방·24시 카페)', 'OpenStreetMap · 기획팀 조사', false], ['N버스 노선', '팀 저장소 (서울 열린데이터광장 OA-1095)', false], ['N버스 운행시간·배차간격 18개 노선', '팀 저장소 data-only-review (서울시·인천공항 공개 시간표)', false], ['1~8호선 연장 구간과 나머지 수도권 노선 평일 막차, 249개 역 밖 목적지 경로', '팀 확인 KRIC 공개 파일 (철도 데이터 포털, 2026-06-30 기준 파일)', false], ['수도권 지하철 역 위치, ' + ON + ' 지나는 시내버스 ' + MAP.buses.length + '개 노선 모양', 'T-Data 서울교통빅데이터플랫폼 (지하철역·버스 노선·정류장 마스터)', false], ['시내버스 막차 시각', '추정 (기점 22:40 출발, 평균 20km/h)', false], ['용인에버라인·인천2호선 막차', '추정 (원본에 시각 없음, 00:00)', false], ['N버스 정류소별 시각', '예시', true], ['택시 요금·첫차 시각·요금', '예시', true], ['대합실 채팅·사람 수', '실제 (팀 Supabase 채팅, web/ 사이트와 같은 방). 연결 안 되면 예시', false]]
         .map(([a, b, ex], i) => '<div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; padding: 12px 16px; ' + (i ? 'border-top: 1px solid #1E2436' : 'background: #151A2A') + '"><b>' + a + '</b><span style="color: #C4C9D6">' + (ex ? EX : b) + '</span></div>').join('') + '</div>';
     return o + '</section>';
   }
@@ -815,7 +842,8 @@
     if (key !== lastScreen + ':' + lastPhase && S.screen === 'home' && S.phase === 'pick') { const q = document.getElementById('pickq'); if (q) q.focus(); }
     lastScreen = S.screen; lastPhase = S.phase;
     const log = document.getElementById('chatlog');
-    if (log && S.mine.length !== chatLen) { log.scrollTop = log.scrollHeight; chatLen = S.mine.length; }
+    const nLog = S.mine.length + (window.MAKCHA_LIVE ? window.MAKCHA_LIVE.total : 0);
+    if (log && nLog !== chatLen) { log.scrollTop = log.scrollHeight; chatLen = nLog; }
   }
 
   // 키보드
@@ -853,6 +881,7 @@
     (function loop() { cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22; cur.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)'; requestAnimationFrame(loop); })();
   }
 
+  window.addEventListener('makcha-live', () => { if (S.screen === 'room') setState({}); });
   draw();
   setInterval(tick, 50);
 })();
