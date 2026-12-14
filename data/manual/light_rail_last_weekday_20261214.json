@@ -1,0 +1,70 @@
+{
+ "checked": "2026-12-14",
+ "day": "평일",
+ "note": "KRIC 자료에는 두 노선 시각이 없어 공개 시간표 사이트에서 옮김. 운영사 공식 시간표와 한 번 더 맞춰 보면 좋음",
+ "rows": [
+  {
+   "line": "용인에버라인",
+   "station": "기흥",
+   "direction": "전대·에버랜드행",
+   "last": "23:30",
+   "source": "https://metro-time-info.appspot.com/seoul/%EA%B8%B0%ED%9D%A5%EC%97%AD-%EC%B2%AB%EC%B0%A8-%EB%A7%89%EC%B0%A8-%EC%8B%9C%EA%B0%84%ED%91%9C"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "전대·에버랜드",
+   "direction": "기흥행",
+   "last": "23:30",
+   "source": "https://metro-time-info.appspot.com/seoul/%EC%A0%84%EB%8C%80%C2%B7%EC%97%90%EB%B2%84%EB%9E%9C%EB%93%9C%EC%97%AD-%EC%B2%AB%EC%B0%A8-%EB%A7%89%EC%B0%A8-%EC%8B%9C%EA%B0%84%ED%91%9C"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "어정",
+   "direction": "기흥행",
+   "last": "23:55",
+   "source": "https://metro-time-info.appspot.com/seoul/%EC%96%B4%EC%A0%95%EC%97%AD-%EC%B2%AB%EC%B0%A8-%EB%A7%89%EC%B0%A8-%EC%8B%9C%EA%B0%84%ED%91%9C"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "명지대",
+   "direction": "전대·에버랜드행",
+   "last": "23:49",
+   "source": "https://metro-time-info.appspot.com/seoul/%EB%AA%85%EC%A7%80%EB%8C%80%EC%97%AD-%EC%B2%AB%EC%B0%A8-%EB%A7%89%EC%B0%A8-%EC%8B%9C%EA%B0%84%ED%91%9C"
+  },
+  {
+   "line": "인천2호선",
+   "station": "검단오류",
+   "direction": "운연행",
+   "last": "23:32",
+   "source": "https://metro-time-info.appspot.com/seoul/%EA%B2%80%EB%8B%A8%EC%98%A4%EB%A5%98%EC%97%AD-%EC%B2%AB%EC%B0%A8-%EB%A7%89%EC%B0%A8-%EC%8B%9C%EA%B0%84%ED%91%9C"
+  },
+  {
+   "line": "인천2호선",
+   "station": "운연",
+   "direction": "검단오류행",
+   "last": "00:12",
+   "source": "https://metro-time-info.appspot.com/seoul/%EC%9A%B4%EC%97%B0%EC%97%AD-%EC%B2%AB%EC%B0%A8-%EB%A7%89%EC%B0%A8-%EC%8B%9C%EA%B0%84%ED%91%9C"
+  },
+  {
+   "line": "인천2호선",
+   "station": "인천가좌",
+   "direction": "검단오류행",
+   "last": "00:37",
+   "source": "https://makka.co.kr/subway/incheon2/I215"
+  },
+  {
+   "line": "인천2호선",
+   "station": "인천대공원",
+   "direction": "검단오류행",
+   "last": "00:23",
+   "source": "https://makka.co.kr/subway/incheon2/I226"
+  },
+  {
+   "line": "인천2호선",
+   "station": "서구청",
+   "direction": "검단오류행",
+   "last": "00:47",
+   "source": "https://makka.co.kr/subway/incheon2/I210"
+  }
+ ]
+}
