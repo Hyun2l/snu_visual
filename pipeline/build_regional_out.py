@@ -28,13 +28,23 @@ CITY = {'부산': 'busan', '대구': 'daegu', '광주': 'gwangju', '대전': 'da
 LINE_ID = {
     '부산 1호선': '1', '부산 2호선': '2', '부산 3호선': '3', '부산 4호선': '4', '부산김해경전철': 'BGL',
     '대구 1호선': '1', '대구 2호선': '2', '대구 3호선': '3', '광주 1호선': '1', '대전 1호선': '1',
+    '동해선': 'DH', '대경선': 'DG',
 }
+LINE_CITY = {'동해선': '부산', '대경선': '대구'}  # 이름이 도시로 시작하지 않는 노선
 # 노선 색 (각 운영기관 노선도 색에 가깝게)
 COLOR = {
     '부산 1호선': '#F06A00', '부산 2호선': '#81BF48', '부산 3호선': '#BB8C00', '부산 4호선': '#217DCB',
     '부산김해경전철': '#8652A1', '대구 1호선': '#D93F5C', '대구 2호선': '#00AA80', '대구 3호선': '#FFB100',
     '광주 1호선': '#009088', '대전 1호선': '#007448',
+    '동해선': '#5AB0E0', '대경선': '#6B7B8C',  # 이 두 색은 노선도 색을 확인 못 해 임시로 고른 색
 }
+# 역사정보 파일의 코레일 역 이름('부전역')을 도시철도 쪽 이름에 맞춘다
+COORD_NAME = {
+    '동해선': {'좌천역': '좌천(동해선)'},  # 1호선 좌천과 이름만 같고 17km 떨어진 다른 역
+    '대경선': {'대구역': '대구역', '동대구역': '동대구역'},  # 1호선과 같은 역 (이름 그대로)
+}
+# 역번호 순서가 실제 순서와 다른 노선: 시간표 순서를 쓴다 (동해선 부산원동 8015 는 안락과 재송 사이)
+TIMETABLE_ORDER = {'동해선'}
 ALIAS = base.ALIAS  # 시간표 쪽 역 이름 → 역사정보(좌표 파일) 쪽 이름
 WEEK = {'평일': '1', '토요일': '2', '휴일': '3'}
 OUT_FILE = {'1': 'last_trains.json', '2': 'last_trains_saturday.json', '3': 'last_trains_holiday.json'}
@@ -53,7 +63,12 @@ def load_coords():
     rows = list(csv.DictReader(open('data/manual/regional_station_coords_kric_20260630.csv', encoding='utf-8')))
     by_line = collections.defaultdict(list)
     for r in rows:
-        by_line[r['line']].append((r['station_no'], norm(r['kric_name']), float(r['lat']), float(r['lon'])))
+        name = COORD_NAME.get(r['line'], {}).get(r['kric_name'])
+        if name is None:
+            name = norm(r['kric_name'])
+            if r['line'] in LINE_CITY and name.endswith('역'):
+                name = name[:-1]
+        by_line[r['line']].append((r['station_no'], name, float(r['lat']), float(r['lon'])))
     for v in by_line.values():
         v.sort()  # 역번호 순서 = 노선 위 순서
     return by_line
@@ -66,7 +81,7 @@ def kric_last(rows):
     seen = set()
     for code, train, day, dest, stops in base.trips(rows):
         city, line = base.LINES[code]
-        if city == '부산':
+        if city == '부산' and line != '동해선':  # 부산 1~4호선·김해는 공식 사이트 값을 쓴다
             continue
         stops = [(base.RENAME.get(n, n), v) for n, v in stops if n not in base.DEPOT]
         key = (code, train, day, tuple(stops))
@@ -74,10 +89,12 @@ def kric_last(rows):
             continue
         seen.add(key)
         by_line[line].append((day, stops))
+    orders = {}
     for line, ts in by_line.items():
         b = max((s for _, s in ts if all(n for n, _ in s)), key=len)
         order = {n: i for i, (n, _) in enumerate(b)}
         names = [n for n, _ in b]
+        orders[line] = [canon(n) for n in names]
         for day, stops in ts:
             stops = base.fill(stops, order, names)
             known = [order[n] for n, _ in stops if n in order]
@@ -91,7 +108,7 @@ def kric_last(rows):
                 k = (line, canon(n), canon(end), day, canon(dest))
                 if v > best.get(k, -1):
                     best[k] = v
-    return best
+    return best, orders
 
 
 def busan_last():
@@ -100,6 +117,11 @@ def busan_last():
         end = r['direction'].replace(' 방면', '')
         for day in WEEK:
             best[(r['line'], canon(r['station']), canon(end), day, canon(r['dest']))] = int(r['last_min'])
+    for r in csv.DictReader(open(base.DAEGYEONG, encoding='utf-8')):
+        end = r['direction'].replace(' 방면', '')
+        for day in WEEK:
+            k = ('대경선', r['station'], end, day, r['dest'])
+            best[k] = max(best.get(k, 0), base.to_min(r['last']))
     for r in csv.DictReader(open(base.GIMHAE, encoding='utf-8')):
         for end, col in (('가야대', 'gaya_last'), ('사상', 'sasang_last')):
             if r[col]:
@@ -114,11 +136,17 @@ def main(path):
     next(rows)
     rows = [tuple(r) + ('',) * (13 - len(r)) for r in rows]
     coords = load_coords()
-    last = kric_last(rows)
+    last, orders = kric_last(rows)
     last.update(busan_last())
+    for line in TIMETABLE_ORDER:
+        pos = {n: i for i, n in enumerate(orders[line])}
+        missing = [n for _, n, _, _ in coords[line] if n not in pos]
+        if missing:
+            sys.exit(f'{line}: 시간표 순서에 없는 역 {missing}')
+        coords[line].sort(key=lambda x: pos[x[1]])
 
     for city, slug in CITY.items():
-        lines_here = [l for l in LINE_ID if l.startswith(city)]
+        lines_here = [l for l in LINE_ID if LINE_CITY.get(l, l).startswith(city)]
         stations, lines, trains = {}, [], collections.defaultdict(list)
         for line in lines_here:
             lid = LINE_ID[line]

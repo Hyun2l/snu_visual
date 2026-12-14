@@ -31,7 +31,15 @@ LINES = {
     'S2703': ('대구', '대구 3호선'),
     'S2901': ('광주', '광주 1호선'),
     'S3001': ('대전', '대전 1호선'),
+    'I26K6': ('부산', '동해선'),  # 코레일 광역전철 (부전~태화강). 서울도 코레일 노선을 넣었으니 맞춘다
 }
+# 노선별로 원본 요일을 다르게 읽는 곳: 동해선(코레일)은 '휴일' 표가 토요일에도 쓰인다
+# (카카오맵 부전역 토요일 막차 22:58·23:19 = KRIC 휴일 값, 2026-12-14 확인)
+# 대전 1호선도 원본에 토요일 표가 없고, 카카오맵 시청역 토요일 막차·배차(23:19, 23:31, 23:45, 23:59 …)가 KRIC 휴일 값과 같다
+LINE_DAY = {'I26K6': {'휴일': ['토요일', '휴일']}, 'S3001': {'휴일': ['토요일', '휴일']}}
+# 노선별 역 이름 바로잡기: 동해선 KRIC 시간표는 역 이름을 줄여 적었다
+LINE_RENAME = {'I26K6': {'거제해': '거제해맞이', '부교대': '교대', '부산원': '부산원동', '신해운': '신해운대',
+                         '오시리': '오시리아', '좌천': '좌천(동해선)'}}
 DAY = {'평일': ['평일'], '토요일': ['토요일'], '공휴일': ['휴일'], '휴일': ['휴일'], '일요일': ['휴일'],
        '평일+토요일+공휴일': ['평일', '토요일', '휴일']}  # '명절'은 뺀다
 DEPOT = {'옥동기지', '기지사업소'}  # 광주 차량기지: 손님이 타는 역이 아님
@@ -105,11 +113,15 @@ def trips(rows):
         for k in sorted(set(st) | set(dep) | set(arr)):
             v = to_min(dep.get(k)) or to_min(arr.get(k))
             stops.append((st.get(k), v))
-        for d in DAY[r[6]]:
+        ren = LINE_RENAME.get(code, {})
+        stops = [(ren.get(n, n), v) for n, v in stops]
+        for d in LINE_DAY.get(code, {}).get(r[6], DAY[r[6]]):
             yield code, str(r[0]), d, r[4], stops
     for (code, train, day, dest), stops in per_stop.items():
         stops.sort(key=lambda x: (x[1] is None, x[1]))
-        for d in DAY[day]:
+        ren = LINE_RENAME.get(code, {})
+        stops = [(ren.get(n, n), v) for n, v in stops]
+        for d in LINE_DAY.get(code, {}).get(day, DAY[day]):
             yield code, train, d, dest, stops
 
 
@@ -177,6 +189,31 @@ def gimhae_official(out):
     return kept
 
 
+DAEGYEONG = 'data/manual/daegyeong_kakao_last_20261214.csv'
+DAEGYEONG_SRC = '카카오맵 역별 시간표 (2026-12-14 확인, 평일·토·휴일 같음)'
+DAEGYEONG_ORDER = ['구미', '사곡', '북삼', '왜관', '서대구', '대구역', '동대구역', '경산']
+
+
+def daegyeong(out):
+    """대경선(코레일 광역철도, 구미~경산): KRIC 시간표에 없어서 카카오맵 역별 시간표에서 옮긴 막차.
+    방향별 가장 늦은 막차만 표에 넣는다 (첫차는 모으지 않아 빈칸)."""
+    try:
+        rows = list(csv.DictReader(open(DAEGYEONG, encoding='utf-8')))
+    except FileNotFoundError:
+        return out
+    best = {}
+    for r in rows:
+        k = (r['station'], r['direction'])
+        t = to_min(r['last'])
+        if k not in best or t > best[k][0]:
+            best[k] = (t, r['dest'])
+    for (st, d), (t, dest) in best.items():
+        for day in ('평일', '토요일', '휴일'):
+            out.append(['대구', '대경선', st, DAEGYEONG_ORDER.index(st) + 1, d, day, '', fmt(t), t, dest,
+                        '2026-12-14', DAEGYEONG_SRC])
+    return out
+
+
 def main(path):
     from xlsx_lite import read_rows  # 표준 라이브러리만으로 xlsx 읽기
     rows = read_rows(path)
@@ -239,6 +276,7 @@ def run(rows):
                         date.get(code, ''), SOURCE])
     out = busan_official(out)
     out = gimhae_official(out)
+    out = daegyeong(out)
     for r in out:
         r[2] = ALIAS.get(r[2], r[2])
         r[9] = ALIAS.get(r[9], r[9])
