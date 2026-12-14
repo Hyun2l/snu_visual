@@ -97,3 +97,4 @@ python3 -m http.server 8765
 - 걸을 수 있는 바닥 모양은 `FLOOR['1']`, 전광판 자리는 `css/style.css`의 `.board`예요.
 - 그림을 고치려면 `room-px/main.js`를 고치세요. 다시 녹화할 때는 Pixelcore 엔진을 `room-px/engine/`에 복사해야 해요. 엔진은 저장소에 올리지 않아요.
 - 확인용 바로가기: `app.html#room`을 열면 바로 대합실이에요.
+- '룸' 탭 배경도 Pixelcore로 새로 그렸어요(`room2-px/`). 넓고 낮은 지하 대기실이에요. 주황 의자 세 줄, 불 켜진 매점, 광고판, 개찰구가 있어요. 가운데 광고판이 2초마다 바뀌고 다운라이트 하나가 깜빡여요. 앱은 `img/lounge.mp4`를 틀어요.
