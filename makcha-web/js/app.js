@@ -137,18 +137,25 @@
     if (!T) return '🚇 ' + hm;
     if (T.failed && !T.updated) return '🚇 ' + hm + ' · 연결 안 됨';
     if (!T.updated) return '🚇 ' + hm + ' · …';
-    const nl = T.trains.filter((t) => t.last).length;
-    return '🚇 ' + hm + ' · 열차 ' + T.trains.length + (nl ? ' · 막차 ' + nl : '');
+    const shown = shownTrains(), nl = shown.filter((t) => t.last).length;
+    return '🚇 ' + hm + ' · ' + (shown.length - nl) + '대' + (nl ? ' · 막차 ' + nl : '');
   }
   setInterval(() => { if (nowOn) applyNow(); }, 30000);
   // 실시간 열차 점: 역 이름 → 지도 좌표 (처음 쓸 때 만든다. geo.js 가 넓힌 역까지 포함)
   let STXY = null;
+  // 다 찍으면 300대가 넘어 지도가 어지럽다 → 내 경로 위(그 노선, 그 역들)에 있는 열차 + 어느 노선이든 막차만
+  function shownTrains() {
+    const LT = window.MAKCHA_TRAINS; if (!LT || !LT.on) return [];
+    const on = new Set();
+    (plan(S.dest).s || []).forEach((g) => { const l = String(g[0]).replace(/[ab]$/, ''); g[7].forEach((k) => on.add(l + ':' + ST[k][0])); });
+    return LT.trains.filter((t) => t.last || on.has(t.line + ':' + t.st));
+  }
   function liveTrainsSvg(vbW) {
-    const LT = window.MAKCHA_TRAINS;
-    if (!LT || !LT.on || !LT.trains.length) return '';
+    const list = shownTrains();
+    if (!list.length) return '';
     if (!STXY) { STXY = {}; ST.forEach((q) => { STXY[q[0]] = [q[1], q[2]]; }); }
-    const r = Math.max(1.4, vbW / 300);
-    return '<g data-k="live" aria-hidden="true">' + LT.trains.map((t) => {
+    const r = Math.max(1.6, vbW / 240);
+    return '<g data-k="live" aria-hidden="true">' + list.map((t) => {
       const p = STXY[t.st]; if (!p) return '';
       const off = (t.dir === '0' ? -1 : 1) * r * 1.4, x = (p[0] + off).toFixed(1), y = (p[1] - off * 0.6).toFixed(1);
       return t.last
@@ -500,7 +507,7 @@
         navDefs.map(([k, label, fn]) => '<button type="button" class="navb' + (cur === k ? ' on' : '') + '"' + ev({ click: fn }) + (cur === k ? ' aria-current="page"' : '') + '><i>' + SCR[k][0] + '</i>' + label + '</button>').join('') + '</nav>' +
         '<div style="margin-left: auto; display: flex; align-items: center; gap: 10px">' +
         '<button type="button" class="pillb"' + ev({ click: openPick }) + '>' + ON + ' → ' + esc(dName) + ' <span aria-hidden="true">↗</span></button>' +
-        '<button type="button" class="pillb"' + ev({ click: toggleNow }) + ' aria-pressed="' + nowOn + '" title="발표용 고정 시각 ↔ 실제 시각과 실시간 열차"' + (nowOn ? ' style="border-color: #FFC23A; color: #FFC23A"' : '') + '>' + esc(nowLabel()) + '</button>' +
+        '<button type="button" class="pillb"' + ev({ click: toggleNow }) + ' aria-pressed="' + nowOn + '" title="발표용 고정 시각 ↔ 실제 시각. 켜면 내 경로 위 실시간 열차와 막차가 지도에 보여요"' + (nowOn ? ' style="border-color: #FFC23A; color: #FFC23A"' : '') + '>' + esc(nowLabel()) + '</button>' +
         '<button type="button"' + ev({ click: toggleSound }) + ' aria-label="' + (s.sound ? '소리 끄기' : '소리 켜기') + '" style="width: 36px; height: 36px; border: 0; background: transparent; color: ' + (s.sound ? '#FFC23A' : '#E6E8EF') + '; font-size: 18px; cursor: pointer">♪</button>' +
         '<button type="button" class="menub"' + ev({ click: set({ menu: true }) }) + ' aria-label="메뉴 열기" aria-expanded="' + s.menu + '">메뉴 <span aria-hidden="true" style="display: inline-flex; flex-direction: column; gap: 3px"><i></i><i></i></span></button></div></div>' +
         '<div class="ticker" aria-label="지하철 노선별 평일 막차와 ' + ON + ' 지나는 버스 막차(추정)"><div class="ticker-in">' + TICK + TICK + '</div></div></header>';
