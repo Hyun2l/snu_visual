@@ -1,11 +1,15 @@
 """모든 역·방향의 막차 → data/out/last_trains.json
 
-    python3 pipeline/collect_timetable.py --limit 3     # 먼저 3개 역만
-    python3 pipeline/collect_timetable.py               # 전체 (몇 분)
+    python3 pipeline/collect_timetable.py --limit 3 --week 2  # 토요일 자료 3개 역만 시험
+    python3 pipeline/collect_timetable.py --week 2           # 토요일 전체
+    python3 pipeline/collect_timetable.py --week 3           # 휴일 전체
+    python3 pipeline/collect_timetable.py --refresh          # 캐시 무시하고 API에서 다시 받기
 
 - 출처: SearchLastTrainTimeByIDService/{STATION_CD}/{WEEK_TAG}/{INOUT_TAG}
-  평일(1)만, 방향 1·2 둘 다.
+  평일(1)·토요일(2)·휴일(3)을 각각 수집한다. 방향 1·2 모두 조회한다.
+- 결과는 요일별 파일로 분리한다. 기존 웹 화면은 평일 파일만 사용한다.
 - 이 API는 그 역·방향의 열차를 늦은 순으로 준다. 행선지(SUBWAYENAME)마다 가장 늦은 열차 하나만 남긴다.
+- LEFTTIME 00:00:00 과 행선지가 자기 역인 줄은 '여기서 끝나는 열차'라서 뺀다.
 - 22시 전에 끝나는 행선지(낮에만 있는 회차 열차 등)는 막차 지도와 상관없어서 뺀다.
 - 원본은 data/raw/last/ 에 저장해 두고, 있으면 다시 부르지 않는다 (중간에 끊겨도 이어서 돈다).
 """
@@ -16,7 +20,8 @@ from seoul_api import KEY, ROOT, ApiError, fetch_all, in_scope, line_id, norm_na
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--limit", type=int, help="앞에서부터 이 개수의 역만")
-ap.add_argument("--week", default="1", help="1 평일, 2 토요일, 3 휴일")
+ap.add_argument("--week", choices=("1", "2", "3"), default="1", help="1 평일, 2 토요일, 3 휴일")
+ap.add_argument("--refresh", action="store_true", help="기존 원자료 캐시를 쓰지 않고 API에서 다시 받기")
 args = ap.parse_args()
 
 info, _ = fetch_all("SearchInfoBySubwayNameService")
@@ -36,7 +41,7 @@ out, failed = [], []
 for i, (code, line, name) in enumerate(codes, 1):
     for d in ("1", "2"):
         cache = raw_dir / f"{code}_{args.week}_{d}.json"
-        if cache.exists() and KEY != "sample":
+        if cache.exists() and KEY != "sample" and not args.refresh:
             rows = json.loads(cache.read_text(encoding="utf-8"))
         else:
             try:
@@ -48,6 +53,9 @@ for i, (code, line, name) in enumerate(codes, 1):
                 cache.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
         best = {}
         for r in rows:
+            # LEFTTIME "00:00:00" = 이 역에서 끝나는 열차(출발 안 함)를 뜻하는 빈 값. 행선지가 자기 역인 줄도 같은 뜻.
+            if r["LEFTTIME"] == "00:00:00" or norm_name(r["SUBWAYENAME"]) == name:
+                continue
             t = to_min(r["LEFTTIME"])
             dest = norm_name(r["SUBWAYENAME"])
             if t >= 22 * 60 and (dest not in best or t > best[dest]):
@@ -59,7 +67,12 @@ for i, (code, line, name) in enumerate(codes, 1):
     if i % 20 == 0:
         print(f"  {i}/{len(codes)}")
 
-save_json(out_dir() / "last_trains.json", out)
+output_by_week = {
+    "1": "last_trains.json",
+    "2": "last_trains_saturday.json",
+    "3": "last_trains_holiday.json",
+}
+save_json(out_dir() / output_by_week[args.week], out)
 print(f"막차 {len(out)}줄, 문제 {len(failed)}건")
 for f in failed:
     print("확인:", f)

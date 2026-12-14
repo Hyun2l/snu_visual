@@ -14,6 +14,7 @@ export const S = {
   seen: new Set(),
   myId: null,
   passed: 0,
+  live: false,      // 🚇 지금 모드 (실제 시각·실시간 열차)
 };
 
 export const $ = id => document.getElementById(id);

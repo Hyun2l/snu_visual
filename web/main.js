@@ -1,10 +1,10 @@
 // 시작점: 데이터 읽기 → 지도·패널 준비 → 채팅 연결(설정돼 있으면) → 매 프레임 그리기
-import { S, $ } from "./util.js?v=202611301727";
-import { loadData, lineOf } from "./data.js?v=202611301727";
-import { initMap, layout, drawMap, stationAt } from "./map.js?v=202611301727";
-import { enqueue, tickBubbles } from "./bubbles.js?v=202611301727";
-import { initPanel, panel, tickPlay } from "./panel.js?v=202611301727";
-import { checkNear, geoAvailable, RADIUS_M } from "./geo.js?v=202611301727";
+import { S, $ } from "./util.js?v=20261208165955";
+import { loadData, lineOf } from "./data.js?v=20261208165955";
+import { initMap, layout, drawMap, stationAt } from "./map.js?v=20261208165955";
+import { enqueue, tickBubbles } from "./bubbles.js?v=20261208165955";
+import { initPanel, panel, tickPlay, enterNow, exitNow, onLeaveNow } from "./panel.js?v=20261208165955";
+import { checkNear, geoAvailable, RADIUS_M } from "./geo.js?v=20261208165955";
 
 const status = msg => { $("chatStatus").textContent = msg; };
 
@@ -47,9 +47,14 @@ setWritable(false);
 
 async function startChat() {
   let cfg;
-  try { cfg = await import("./config.js?v=202611301727"); } catch { cfg = {}; }
+  try { cfg = await import("./config.js?v=20261208165955"); } catch { cfg = {}; }
   if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) { status("채팅 설정 전이에요."); return; }
-  const { connectChat } = await import("./chat.js?v=202611301727");
+  try {   // 🚇 실시간 열차 버튼: 켜면 지금 모드(실제 시각 + 지금 달리는 열차), 끄면 데모 시계로
+    const live = await import("./live.js?v=20261208165955");
+    live.initLive(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, on => (on ? enterNow() : exitNow()));
+    onLeaveNow(() => live.setLiveOn(false));
+  } catch {}
+  const { connectChat } = await import("./chat.js?v=20261208165955");
   const TEXT = { connecting: "연결 중…", need_code: "입장 코드를 넣어 주세요.", live: "ABS 14기끼리만 보는 대합실이에요.", offline: "연결이 끊겼어요. 새로고침해 주세요." };
   const REASON = { need_name: "이름을 먼저 적어 주세요.", rate_limited: "천천히요. 3초에 한 번 띄울 수 있어요.", invalid: "60자 안으로 써 주세요.", not_member: "입장 코드를 먼저 넣어 주세요.", empty: "", error: "띄우지 못했어요. 잠시 뒤 다시 시도해 주세요." };
   let chat;
@@ -58,6 +63,7 @@ async function startChat() {
       url: cfg.SUPABASE_URL, anonKey: cfg.SUPABASE_ANON_KEY,
       onMessage: (m, { replay }) => enqueue(Object.assign(m, { replay })),
       onStatus: s => status(TEXT[s] || ""),
+      onPresence: n => { $("online").hidden = false; $("onlineN").textContent = `${n}명 접속 중`; },
     });
   } catch { status("채팅에 연결하지 못했어요. 새로고침해 주세요."); return; }
   S.myId = chat.uid;
