@@ -3,7 +3,7 @@
   ① data/extra/nakseongdae_wait_places.csv   낙성대역 1.5km 안 첫차 기다릴 곳
   ② data/extra/nakseongdae_bus_last.csv      낙성대역 근처 정류소별 일반·마을·경기 버스 첫차·막차
   ③ data/extra/nakseongdae_nbus.csv          낙성대역 근처 정류소별 N15·N61·N75 첫차·막차
-  ④ data/extra/light_rail_last_weekday.csv   용인에버라인·인천2호선 평일 막차
+  ④ data/extra/light_rail_last_weekday.csv   용인에버라인·인천2호선·GTX-A 평일 막차
 
 입력
   data/raw/extra/ 의 목욕장업·PC방 인허가 CSV (커밋 안 함)
@@ -12,7 +12,7 @@
   data/manual/nbus_public_timetable_20261213.json   (N버스 배차간격)
   data/manual/nakseongdae_kakao_check_20261214.json  (카카오맵에서 본 영업시간·좌표)
   data/manual/nakseongdae_stop_times_20261214.json   (bus.go.kr 정류소별 첫차·막차)
-  data/manual/light_rail_last_weekday_20261214.json  (운영사 공식 시간표)
+  data/manual/light_rail_last_weekday_20261214.json  (운영사 공식 시간표, GTX-A 는 카카오맵 역별 시간표)
 
 표준 라이브러리만 쓴다. 실행: python3 pipeline/build_nakseongdae_demo.py
 """
@@ -242,6 +242,6 @@ write_csv(EXTRA / "nakseongdae_nbus.csv",
           ["bus_no", "stop_name", "ars_id", "walk_m", "toward", "first_at_stop", "last_at_stop", "last_min", "basis",
            "route_first_last", "headway"], n_rows)
 
-# ---------- ④ 에버라인·인천2호선 (운영사 공식 시간표, 전 역) ----------
+# ---------- ④ 에버라인·인천2호선·GTX-A (전 역) ----------
 lr = json.loads((MANUAL / "light_rail_last_weekday_20261214.json").read_text(encoding="utf-8"))
 write_csv(EXTRA / "light_rail_last_weekday.csv", ["line", "station", "direction", "first", "last", "last_min", "source"], lr["rows"])
