@@ -47,7 +47,13 @@ BUSAN_SRC = 'https://www.humetro.busan.kr/homepage/default/stationtime/page/list
 # 공식 표는 요일 구분이 없어서 평일·토요일·휴일에 같은 값을 넣는다. 막차 행선지는 종점(가야대/사상).
 GIMHAE = 'data/manual/gimhae_bglrt_first_last_20261214.csv'
 GIMHAE_SRC = 'https://www.bglrt.com/00014/00161/00364.web'
-SAME = {'부산역': '부산', '경성대.부경대': '경성대·부경대', '국제금융.부산은행': '국제금융센터·부산은행'}  # KRIC 표기 → 공식 표기
+SAME = {'부산역': '부산', '경성대.부경대': '경성대·부경대', '국제금융.부산은행': '국제금융센터·부산은행'}  # KRIC 표기 → 부산교통공사 표기
+# 마지막에 역 이름을 '도시광역철도 역사정보'(좌표 파일) 이름으로 맞춘다. 서울 규칙처럼 괄호 표기는 뗀 이름.
+ALIAS = {
+    '광주송정': '광주송정역', '금남4가': '금남로4가', '금남5가': '금남로5가', '양동': '양동시장',
+    '컨벤션': '김대중컨벤션센터', '학동증심사': '학동증심사입구', '부산': '부산역',
+    '경성대.부경대': '경성대·부경대', '국제금융.부산은행': '국제금융센터·부산은행',
+}
 
 
 def to_min(t):
@@ -233,6 +239,9 @@ def run(rows):
                         date.get(code, ''), SOURCE])
     out = busan_official(out)
     out = gimhae_official(out)
+    for r in out:
+        r[2] = ALIAS.get(r[2], r[2])
+        r[9] = ALIAS.get(r[9], r[9])
     dorder = {'평일': 0, '토요일': 1, '휴일': 2}
     out.sort(key=lambda r: (r[0], r[1], dorder[r[5]], r[4], int(r[3] or 0)))
     with open(OUT, 'w', newline='', encoding='utf-8-sig') as fp:

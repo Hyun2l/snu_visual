@@ -5,7 +5,29 @@
 수도권 밖에서 지하철(도시철도)이 다니는 도시 4곳의 **역별·방향별 첫차와 막차**를 모았다.
 광주 2호선(2028년 말 개통 예정)과 대전 2호선 트램(2030년 하반기 예정)은 아직 안 다녀서 뺐다.
 
-결과 파일: `data/extra/regional_last_trains.csv` (1,524줄)
+결과 파일 두 가지
+- **서울과 같은 모양 JSON** (화면용): `data/out/regional/<busan|daegu|gwangju|daejeon>/`
+  `stations.json`, `lines.json`, `last_trains.json`(평일), `last_trains_saturday.json`, `last_trains_holiday.json`
+  → 모양은 `docs/data-contract.md` 그대로. 서울 파일(`data/out/*.json`)은 건드리지 않았다
+- 사람이 보기 쉬운 표: `data/extra/regional_last_trains.csv` (1,524줄, 역·방향별 첫차/막차)
+
+### JSON에서 서울과 다른 점 (모양은 같음)
+- 노선 ID: 그 도시의 `"1"`~`"4"`호선, 부산김해경전철은 `"BGL"`
+- `dir`: `"1"` = `lines.json` stops 첫 역 쪽으로 가는 열차, `"2"` = 마지막 역 쪽
+- 역 ID는 그 도시 폴더 안에서만 하나뿐이다 (부산 `시청` ≠ 서울 `시청`)
+- 역 좌표·역 코드(`lines` 안 값): 국가철도공단 「도시광역철도 역사정보」(전체_도시철도역사정보_20260630.xlsx, 레일포털)
+  → `data/manual/regional_station_coords_kric_20260630.csv`
+- 역 이름은 그 파일 이름에서 괄호를 뗀 것 (예: `문화전당(구도청)` → `문화전당`, `광주송정역`, `부산역`)
+- 노선 색은 운영기관 노선도 색에 가깝게 고른 값이다
+- 대전은 원본에 토요일 시간표가 따로 없어 `last_trains_saturday.json`이 없다
+- 부산 1~4호선·김해경전철은 공식 사이트상 평일·토·휴일 막차가 같아서 세 파일이 같다
+
+| 도시 | 역 | 노선 | 평일 막차 줄 (행선지별) |
+|---|---|---|---|
+| 부산 | 127 | 5 | 364 |
+| 대구 | 91 | 3 | 299 |
+| 광주 | 20 | 1 | 56 |
+| 대전 | 22 | 1 | 52 |
 
 | 도시 | 노선 | 역 수 | 출처 · 기준일 |
 |---|---|---|---|
@@ -27,7 +49,8 @@
 
 ## 어떻게 만들었나
 ```bash
-python3 pipeline/build_regional_last.py data/raw/kric/<KRIC 파일>.xlsx
+python3 pipeline/build_regional_last.py data/raw/kric/<KRIC 파일>.xlsx   # 표(csv)
+python3 pipeline/build_regional_out.py  data/raw/kric/<KRIC 파일>.xlsx   # 서울 모양 JSON
 ```
 1. KRIC 파일(수도권 막차를 뽑은 것과 같은 파일)에서 4개 도시 노선을 읽는다
 2. 부산 1~4호선과 부산김해경전철은 원본이 2022년 것이라 **공식 사이트 값으로 바꾼다** (`data/manual/` 의 두 CSV)
@@ -49,6 +72,7 @@ python3 pipeline/build_regional_last.py data/raw/kric/<KRIC 파일>.xlsx
 - 광주 원본의 행선지 칸은 노선 끝(녹동)으로 적혀 있어서, 실제 마지막 정거장(예: 소태)을 행선지로 썼다
 
 ## 아직 없는 것
-- 역 좌표(위도·경도): 지도에 찍으려면 필요. 다음 PR에서
+- 화면(`makcha-web`)에 붙이는 일: 이 PR은 데이터만. 지도 모양(`js/geo.js`)은 화면 담당이 만든다
+- 승하차 인원(`ridership.json`)·심야버스(`nbus.json`): 서울만 있음
 - 부산 동해선(코레일 광역전철)은 '도시철도'가 아니라서 뺐다. 필요하면 KRIC 파일에 있어서 금방 넣을 수 있다
 - 시간표 기준이다. 공사·파업·행사 연장 운행은 반영 안 된다
