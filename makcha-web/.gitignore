@@ -3,3 +3,6 @@ data/raw/
 share/
 intro-px/engine/
 intro-px/shots/
+room-px/engine/
+room-px/shots/
+room-px/out/

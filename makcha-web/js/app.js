@@ -13,7 +13,7 @@
   const NLINE = new Set(MAP.lines.map((l) => l.name)).size; // 지도에 있는 지하철 노선 수
   const HERE = [ST[ORIG][1], ST[ORIG][2]];
   const IMG = { city: 'img/city-hd.png', ext: 'img/city-ext.png', // ext: 서울 밖(경기·인천)까지 넓힌 바닥 그림
-    h1: 'img/head1.png', h2: 'img/head2.png', s1: 'img/sprite1.png', s2: 'img/sprite2.png', r2: 'img/room2.png', r1: 'img/room1.png', t1: 'img/sprite1-t.png', t2: 'img/sprite2-t.png' }; // t: 배경을 뺀 걷는 캐릭터용
+    h1: 'img/head1.png', h2: 'img/head2.png', s1: 'img/sprite1.png', s2: 'img/sprite2.png', r2: 'img/room2.png', r1: 'img/room1.png', pf: 'img/platform.mp4', pfp: 'img/platform.png', t1: 'img/sprite1-t.png', t2: 'img/sprite2-t.png' }; // t: 배경을 뺀 걷는 캐릭터용
   const EX = '<span class="ex">예시</span>';
   // 1~8호선 밖 노선 막차: KRIC 공개 파일(js/rail.js). 노선 전체 모양과 새 역은 js/geo.js가 이미 MAP에 합쳐 둠
   if (typeof RAIL === 'object') {
@@ -107,6 +107,7 @@
   }
   function showToast(text) { clearTimeout(toastTimer); setState({ toast: text, toastOn: true }); toastTimer = setTimeout(() => setState({ toastOn: false }), 2800); }
   // 첫 화면(index.html)의 '내 막차 찾기'로 오면 인트로를 건너뛰고 바로 목적지 창을 연다
+  if (location.hash === '#room') Object.assign(S, { screen: 'room', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 대합실 (확인용)
   if (location.hash === '#pick') Object.assign(S, { phase: 'pick', p: 1, t: NOW, loadT: 1, q: '', sel: 0, zh: PICKZ, zhTouched: true });
   // 도착역 고르기를 열면서, 지금 보던 자리에서 낙성대(현재 위치)까지 0.9초 동안 날아간다
   function goPick(extra) {
@@ -663,8 +664,10 @@
 
   // ===== 대합실에서 '나' 걷기: 방향키(WASD)·클릭·터치 =====
   // 바닥 모양(그림 대비 %): 승강장은 벽 아래~노란 선 안쪽, 룸은 마름모 바닥
-  const FLOOR = { '1': [[33, 58], [96, 70.5], [91, 96], [32, 60.5]], '2': [[33, 51], [55, 37], [77, 59], [55, 76]] };
-  const ME0 = { '1': [72, 78], '2': [60, 62] };
+  const FLOOR = { '1': [[30, 51], [38.5, 51], [83, 98], [1, 98], [1, 93]], '2': [[33, 51], [55, 37], [77, 59], [55, 76]] };
+  const ME0 = { '1': [52, 80], '2': [60, 62] };
+  // 승강장(Pixelcore 그림, 448×250)은 한 점 투시: 바닥 줄(y)이 앞으로 올수록 사람이 커진다. 눈높이 y=108px, 뒷벽 바닥 y=124px
+  const swAt = (art, y) => art === '2' ? 6 : Math.max(3.2, Math.min(21, (15 * Math.max(1, (y * 2.5 - 108) / 16)) / 448 * 100));
   const inFloor = (art, x, y) => { const P = FLOOR[art]; let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
   let walkT = 0;
   function walkTo(x, y, dur) {
@@ -694,13 +697,14 @@
     const post = (t) => { myBubAt = Date.now(); myBub = t; setState({ draft: '', mine: S.mine.concat([{ st: S.myStatus, text: t, time: CLOCK(NOW + 1) }]) }); beep(980); };
     const send = () => { const v = (S.draft || '').trim(); if (v) post(v); };
     const T2 = [[1, 49.6, 26.5], [5, 56.2, 35.2], [0, 48.6, 52.4], [4, 59.2, 57.6]];
-    const T1 = [[0, 49.6, 72.2], [1, 61.7, 73.4], [2, 73.2, 67.5], [3, 82.0, 73.8]];
+    const T1 = [[0, 38, 64], [1, 50, 71], [2, 34, 56], [3, 64, 86]];   // 승강장: 발 위치 (머리 위치는 아래에서 키로 계산)
     const TS = art === '2' ? { 1: 'ride', 5: 'wait', 0: 'run', 4: 'run' } : { 0: 'run', 1: 'ride', 2: 'wait', 3: 'miss' };
     const feet = (s.me && s.me[art]) || ME0[art];
-    const SW = art === '2' ? 6 : 10;                  // 내 캐릭터 너비(그림 너비 대비 %)
+    const SW = swAt(art, feet[1]);                    // 내 캐릭터 너비(그림 너비 대비 %): 승강장은 앞일수록 크게
     const meXY = [feet[0], feet[1] - SW * (1024 / 572) * 0.9]; // 이름표·말풍선은 머리 위
     const bm = all[s.bub % all.length];
-    const bxy = (art === '2' ? T2 : T1).find((x) => x[0] === bm[0]) || [0, art === '2' ? 40 : 50, art === '2' ? 52 : 60];
+    const headOf = (t) => art === '2' ? t : [t[0], t[1], t[2] - swAt(art, t[2]) * (1024 / 572) * 0.9];
+    const bxy = headOf((art === '2' ? T2 : T1).find((x) => x[0] === bm[0]) || [0, art === '2' ? 40 : 50, art === '2' ? 52 : 60]);
 
     // 위: 지도
     const zm = s.zm || defZ('zm');
@@ -716,9 +720,11 @@
     // 아래: 룸 + 채팅
     o += '<div style="flex: 1; min-height: 0; display: flex">';
     o += '<div style="position: relative; flex: 1; min-width: 0; background: #12152A; overflow: hidden"><div class="artbox" style="position: absolute; inset: 0; display: grid; place-items: center"><div class="art"' + ev({ click: (e) => { const r = e.currentTarget.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100; const cur = (S.me && S.me[S.art]) || ME0[S.art]; walkTo(x, y, Math.max(0.25, Math.min(2.5, Math.hypot(x - cur[0], (y - cur[1]) * 0.56) / 22))); } }) + ' style="cursor: pointer">';
-    o += '<img src="' + (art === '2' ? IMG.r2 : IMG.r1) + '" alt="막차를 기다리는 사람들이 있는 도트 대합실" style="width: 100%; height: 100%; display: block; image-rendering: pixelated">';
+    if (art === '2') o += '<img src="' + IMG.r2 + '" alt="막차를 기다리는 사람들이 있는 도트 대합실" style="width: 100%; height: 100%; display: block; image-rendering: pixelated">';
+    else o += '<video data-k="pfvid" src="' + IMG.pf + '" poster="' + IMG.pfp + '" autoplay muted loop playsinline aria-label="자정 넘은 낙성대역 2호선 승강장 (도트 그림)" style="width: 100%; height: 100%; display: block; image-rendering: pixelated"></video>';
+    if (art === '1') o += T1.filter((x) => x[0] !== myIdx).map(([i, x, y]) => '<div data-k="oth' + i + '" class="me-spr" aria-hidden="true" style="left: ' + x + '%; top: ' + y + '%; width: ' + swAt('1', y).toFixed(2) + '%; transform: translate(-50%, -96%)' + (i % 2 ? ' scaleX(-1)' : '') + '; background-image: url(' + IMG.t1 + '); background-position: ' + (i * 100 / 7).toFixed(3) + '% 0"></div>').join('');
     if (art === '1') o += '<div class="board" aria-label="전광판 ' + (has ? P.ls : '--:--') + ' ' + esc(dName) + '행"><span class="lcd">' + (has ? P.ls : '--:--') + '</span><span class="px">' + esc(dName) + '</span></div>';
-    o += (art === '2' ? T2 : T1).filter((x) => x[0] !== myIdx).map(([i, x, y]) => {
+    o += (art === '2' ? T2 : T1).filter((x) => x[0] !== myIdx).map(headOf).map(([i, x, y]) => {
       const wave = () => { myBubAt = Date.now(); myBub = NAMES[i] + ' 님, 손 흔들어요!'; setState({}); beep(740); showToast(NAMES[i] + ' 님에게 손을 흔들었어요 (예시)'); };
       return '<button type="button" class="bob"' + ev({ click: wave }) + ' aria-label="' + NAMES[i] + ' · ' + STAT[TS[i]][0] + ', 손 흔들기" title="눌러서 손 흔들기" style="position: absolute; left: ' + x + '%; top: ' + y + '%; transform: translate(-50%, -100%); display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-family: inherit; white-space: nowrap; color: #FFFFFF; background: rgba(10,13,24,.86); border: 1px solid #39425C; cursor: pointer"><span style="width: 7px; height: 7px; border-radius: 50%; flex: none; background: ' + STAT[TS[i]][1] + '"></span>' + NAMES[i] + '</button>';
     }).join('');
