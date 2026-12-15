@@ -177,6 +177,14 @@ def main(path):
         dump(f'{out}/stations.json', sorted(stations.values(), key=lambda s: s['id']))
         dump(f'{out}/lines.json', lines)
         for w, fn in OUT_FILE.items():
+            # 행선지별 막차 중, 낮에 끊기는 짧은 구간 열차(예: 토요일 아침에만 학동증심사입구까지 가는 열차)는
+            # 서울 계약의 막차 범위(t 1300~1600, 21:40~26:40)를 벗어난다. 같은 역·방향에 밤 막차가 따로 있으면 뺀다.
+            late = {(r['line'], r['code'], r['dir']) for r in trains.get(w, []) if r['t'] >= 1300}
+            dropped = [r for r in trains.get(w, []) if r['t'] < 1300 and (r['line'], r['code'], r['dir']) in late]
+            alone = [r for r in trains.get(w, []) if r['t'] < 1300 and (r['line'], r['code'], r['dir']) not in late]
+            if alone:
+                sys.exit(f'{city} {fn}: 밤 막차가 없는 역·방향 {[(r["station"], r["dest"], r["t"]) for r in alone][:5]}')
+            trains[w] = [r for r in trains.get(w, []) if r not in dropped]
             rows_w = sorted(trains.get(w, []), key=lambda r: (r['line'], r['code'], r['dir'], -r['t']))
             if rows_w:
                 dump(f'{out}/{fn}', rows_w)
