@@ -1,12 +1,16 @@
 /* 막차 대합실 · 화면 스타일 */
 @font-face{font-family:'Galmuri11';src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2) format("woff2"),url(../fonts/Galmuri11-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:'NanumSquareRound';src:url(../fonts/NanumSquareRoundR.woff2) format("woff2");font-weight:100 500;font-display:swap}
+@font-face{font-family:'NanumSquareRound';src:url(../fonts/NanumSquareRoundB.woff2) format("woff2");font-weight:600 750;font-display:swap}
+@font-face{font-family:'NanumSquareRound';src:url(../fonts/NanumSquareRoundEB.woff2) format("woff2");font-weight:751 950;font-display:swap}
 html,body{margin:0;height:100%;background:#0A0D17}
 *{box-sizing:border-box}
-#app{position:relative;width:100%;height:100vh;min-height:680px;overflow:hidden;background:#0A0D17;font-family:'Noto Sans KR',sans-serif;color:#FFFFFF}
+#app{position:relative;width:100%;height:100vh;min-height:680px;overflow:hidden;background:#0A0D17;font-family:'NanumSquareRound','Noto Sans KR',sans-serif;color:#FFFFFF}
 .px{font-family:'Galmuri11','Noto Sans KR',monospace;font-weight:700}
 .lcd{font-family:VT323,'Galmuri11',monospace;letter-spacing:2px}
+.num{font-family:'NanumSquareRound','Noto Sans KR',sans-serif;font-weight:800;letter-spacing:0;font-variant-numeric:tabular-nums}
 .ex{display:inline-block;padding:1px 5px;border-radius:3px;background:#FFC23A;color:#14161C;font-weight:700;font-size:10px;line-height:1.4;vertical-align:middle}
-button{font-family:'Noto Sans KR',sans-serif;transition:transform .1s ease,filter .15s ease,background .15s ease}
+button{font-family:'NanumSquareRound','Noto Sans KR',sans-serif;transition:transform .1s ease,filter .15s ease,background .15s ease}
 button:active{transform:scale(.96)}
 button:hover{filter:brightness(1.12)}
 button:focus-visible,input:focus-visible{outline:2px solid #FFC23A;outline-offset:2px}
@@ -48,7 +52,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 /* ===== 편집 디자인 층 (어워즈 느낌): 큰 글자, 격자, 띠, 전체 메뉴, 화면 전환, 커서 ===== */
 :root{--y:#FFC23A;--ink:#0A0D17;--ease:cubic-bezier(.77,0,.18,1)}
 .kicker{font-size:12px;font-weight:700;letter-spacing:.02em;color:#8F97AB;font-variant-numeric:tabular-nums}
-.mega{font-size:56px;font-weight:900;letter-spacing:-.045em;line-height:.98}
+.mega{font-family:'Noto Sans KR',sans-serif;font-size:56px;font-weight:900;letter-spacing:-.045em;line-height:.98}
 .big-h{display:block;font-size:clamp(40px,5.4vw,84px);font-weight:900;letter-spacing:-.05em;line-height:.98;text-shadow:0 4px 30px rgba(0,0,0,.55)}
 .mask{overflow:hidden;padding-bottom:.08em}
 .rise-up{display:inline-block;animation:riseUp .9s var(--ease) both}
@@ -101,7 +105,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 /* 화면 흐름도 상자 */
 .flowb{flex:1;min-height:128px;padding:18px;display:flex;flex-direction:column;border-radius:0;border:1.5px solid #2E3650;background:#0F1320;color:#fff;text-align:left;cursor:pointer;transition:background .35s var(--ease),color .35s,border-color .35s}
-.flowt{display:block;margin-top:auto;font-size:26px;font-weight:900;letter-spacing:-.04em}
+.flowt{font-family:'Noto Sans KR',sans-serif;display:block;margin-top:auto;font-size:26px;font-weight:900;letter-spacing:-.04em}
 .flowb:hover{background:var(--y);border-color:var(--y);color:var(--ink)}
 
 /* 필름 결 */
@@ -150,3 +154,15 @@ section[data-k]{animation:softIn .35s ease-out both}
 @keyframes mestep{50%{margin-top:-.5%}}
 .me-tag{transition-property:left,top;transition-timing-function:linear}
 @media (prefers-reduced-motion: reduce){.me-spr,.me-tag{transition:none}.me-spr.walk{animation:none}}
+/* 대합실: 블랙홀(공간 사이 이동), 출구 앞 간판 글자, 건너온 순간 */
+.warp{position:absolute;transform:translate(-50%,-50%);aspect-ratio:2.4/1;padding:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(closest-side,#000 0 52%,#14062A 62%,#5B2BD6 78%,rgba(91,43,214,0) 100%);box-shadow:0 0 14px rgba(123,76,255,.55);image-rendering:pixelated}
+.warp::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:conic-gradient(from 0deg,rgba(190,160,255,0) 0 10%,rgba(190,160,255,.9) 14%,rgba(190,160,255,0) 26% 44%,rgba(120,210,255,.8) 50%,rgba(120,210,255,0) 62% 78%,rgba(255,140,220,.7) 84%,rgba(255,140,220,0) 94%);-webkit-mask:radial-gradient(closest-side,transparent 48%,#000 60%,#000 80%,transparent 100%);mask:radial-gradient(closest-side,transparent 48%,#000 60%,#000 80%,transparent 100%);animation:warpspin 1.6s steps(8) infinite}
+.warp:hover,.warp:focus-visible{box-shadow:0 0 22px rgba(160,120,255,.9);outline:none}
+.warp-tag{position:absolute;left:50%;bottom:120%;transform:translateX(-50%);padding:2px 7px;border-radius:4px;background:rgba(20,8,42,.9);border:1px solid #7B4CFF;color:#D9C8FF;font-size:11px;white-space:nowrap}
+@keyframes warpspin{to{transform:rotate(360deg)}}
+.me-spr.warpin{animation:warpin .5s steps(6) both}
+@keyframes warpin{0%{opacity:0;filter:brightness(3) drop-shadow(0 0 6px #B49CFF)}100%{opacity:1}}
+.sign3{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;pointer-events:none}
+.sign3.blink{animation:blink3 1s steps(1) infinite}
+@keyframes blink3{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.warp::before,.me-spr.warpin,.sign3.blink{animation:none}}
