@@ -6,7 +6,7 @@
   const P = 4;                // 점 하나 = 화면 4px
   const MW = 876, MH = 753;   // 지도 좌표 크기 (data.js 기준)
   const ON = MAP.st[MAP.orig][0];                        // 출발역(지금 있는 곳) = 낙성대
-  const HD = [MAP.st[MAP.orig][1], MAP.st[MAP.orig][2]];
+  const HD = Rails.points[MAP.orig];
   const cv = document.getElementById('dots');
   const ctx = cv.getContext('2d', { willReadFrequently: false });
   document.documentElement.style.setProperty('--p', P + 'px');
@@ -21,8 +21,9 @@
     });
   }
   const SEGS = [];
-  MAP.lines.forEach((l) => l.s.forEach((g) => SEGS.push({ x1: g[0], y1: g[1], x2: g[2], y2: g[3], off: g[4], c: l.c, name: l.name })));
-  // 출발역을 지나는 시내버스 (막차는 추정). '달리는 노선' 숫자에는 지하철만 센다
+  MAP.lines.forEach(l => l.s.forEach(g => SEGS.push({
+    path: Rails.segments.get(g).path, off:g[4], c:l.c, name:l.name
+  })));
   (MAP.buses || []).forEach((b) => b.p.slice(1).forEach((q, i) => SEGS.push({ x1: b.p[i][0], y1: b.p[i][1], x2: q[0], y2: q[1], off: b.off, c: b.c, name: 'bus' })));
   const liveCount = (t) => { const s = {}; SEGS.forEach((g) => { if (g.off > t && g.name !== 'bus') s[g.name] = 1; }); return Object.keys(s).length; };
 
@@ -138,13 +139,21 @@
     ctx.fillRect(0, 0, W, H);
     ctx.lineCap = 'round';
     const lw = Math.max(0.7, 1.5 * base * Math.min(mz, 1.6)); // 확대해도 선은 너무 굵어지지 않게
+    const trace = g => {
+      if (!g.path) {
+        ctx.moveTo(X(g.x1), Y(g.y1));
+        ctx.lineTo(X(g.x2), Y(g.y2));
+        return;
+      }
+      g.path.forEach(([x,y],i) => i ? ctx.lineTo(X(x),Y(y)) : ctx.moveTo(X(x),Y(y)));
+    };
     // 끝난 노선
     ctx.strokeStyle = '#1F2638'; ctx.lineWidth = Math.max(0.6, lw * 0.6);
-    ctx.beginPath(); SEGS.forEach((g) => { if (g.off <= t) { ctx.moveTo(X(g.x1), Y(g.y1)); ctx.lineTo(X(g.x2), Y(g.y2)); } }); ctx.stroke();
+    ctx.beginPath(); SEGS.forEach((g) => { if (g.off <= t) { trace(g); } }); ctx.stroke();
     // 달리는 노선: 넓은 빛 + 심
     (Mega.original ? [[lw * 2.4, 0.22]] : [[lw * 2.4, 0.22], [lw, 1]]).forEach(([w, a]) => {
       ctx.lineWidth = w; ctx.globalAlpha = alpha * a;
-      SEGS.forEach((g) => { if (g.off > t) { ctx.strokeStyle = g.c; ctx.beginPath(); ctx.moveTo(X(g.x1), Y(g.y1)); ctx.lineTo(X(g.x2), Y(g.y2)); ctx.stroke(); } });
+      SEGS.forEach((g) => { if (g.off > t) { ctx.strokeStyle = g.c; ctx.beginPath(); trace(g); ctx.stroke(); } });
     });
     // 지금 있는 곳 표시: 숨 쉬는 고리
     ctx.globalAlpha = alpha;

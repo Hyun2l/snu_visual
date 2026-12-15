@@ -12,7 +12,8 @@
   const ST = MAP.st, ORIG = MAP.orig;
   const ON = ST[ORIG][0]; // 출발역(현재 위치) 이름 = 낙성대
   const NLINE = new Set(MAP.lines.map((l) => l.name)).size; // 지도에 있는 지하철 노선 수
-  const HERE = [ST[ORIG][1], ST[ORIG][2]];
+  const HERE = Rails.points[ORIG];
+  const MAX_ZOOM = 24;
   const IMG = {
     h1: 'img/head1.png', h2: 'img/head2.png', s1: 'img/sprite1.png', s2: 'img/sprite2.png', r2: 'img/room2.png', r1: 'img/room1.png', pf: 'img/platform.mp4', pfp: 'img/platform.png', lg: 'img/lounge.mp4', lgp: 'img/lounge.png', lt: 'img/lasttrain.mp4', ltp: 'img/lasttrain.png', dw: 'img/dawn.mp4', dwp: 'img/dawn.png', t1: 'img/sprite1-t.png', t2: 'img/sprite2-t.png' }; // t: 배경을 뺀 걷는 캐릭터용
   const EX = '<span class="ex">예시</span>';
@@ -28,7 +29,7 @@
     Object.keys(RAIL).forEach((k) => RAIL[k].st.forEach((e) => { if (e.i == null) return; const t = Math.max(e.a ? e.a[0] : -1e9, e.b ? e.b[0] : -1e9); if (t > MAP.stOff[e.i]) MAP.stOff[e.i] = t; }));
   }
 
-  const SEG = (s) => 'M' + s[0] + ' ' + s[1] + 'L' + s[2] + ' ' + s[3];
+  const SEG = s => Rails.segments.get(s).d;
   const PL = (pts) => (pts.length ? 'M' + pts.map((p) => p[0] + ' ' + p[1]).join('L') : '');
   const CLOCK = (t) => { const m = 21 * 60 + Math.round(t); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(((m % 60) + 60) % 60).padStart(2, '0'); };
   // '00:30' → 21:00부터 지난 분 (210). 정오 전 시각은 다음 날로 본다
@@ -153,7 +154,7 @@
   function liveTrainsSvg(vbW) {
     const list = shownTrains();
     if (!list.length) return '';
-    if (!STXY) { STXY = {}; ST.forEach((q) => { STXY[q[0]] = [q[1], q[2]]; }); }
+    if (!STXY) { STXY = {}; ST.forEach((q,i) => { STXY[q[0]] = Rails.points[i]; }); }
     const r = Math.max(1.6, vbW / 240);
     return '<g data-k="live" aria-hidden="true">' + list.map((t) => {
       const p = STXY[t.st]; if (!p) return '';
@@ -247,11 +248,11 @@
       l.s.forEach((s) => { if (t >= s[4]) dark.push(SEG(s)); else lit.push(SEG(s)); });
       return { dark: dark.join(''), lit: opt.hideLit ? '' : lit.join(''), c: l.c, op: opt.dimLines ? 0.45 : 1 };
     });
-    const bus = MAP.buses.map((b) => { const on = t < b.off; return { d: PL(b.p), c: on && !opt.hideLit ? b.c : '#252C3C', w: (1.0 / k).toFixed(2), op: on ? (opt.dimLines ? 0.35 : 0.7) : 0.35 }; });
-    const nb = MAP.nb.map((b) => { const on = t >= b.on; const hl = opt.hl && opt.hl.indexOf(b.no) >= 0; return { hl, d: PL(b.p), c: hl ? '#5AA0FF' : on && !opt.hideLit ? '#4B7FD6' : '#1E2638', w: ((hl ? 2.4 : 1.2) / k).toFixed(2), op: hl ? 1 : on ? (opt.dimLines ? 0.3 : 0.8) : 0.45, dash: (5 / k).toFixed(1) + ' ' + (4 / k).toFixed(1) }; });
     const scale = mapScale(z);
+    const bus = MAP.buses.map((b) => { const on = t < b.off; return { d: PL(b.p), c: on && !opt.hideLit ? b.c : '#252C3C', w: 1 / scale, op: on ? (opt.dimLines ? 0.35 : 0.7) : 0.35 }; });
+    const nb = MAP.nb.map((b) => { const on = t >= b.on; const hl = opt.hl && opt.hl.indexOf(b.no) >= 0; return { hl, d: PL(b.p), c: hl ? '#5AA0FF' : on && !opt.hideLit ? '#4B7FD6' : '#1E2638', w: (hl ? 2.4 : 1.2) / scale, op: hl ? 1 : on ? (opt.dimLines ? 0.3 : 0.8) : 0.45, dash: (5 / k).toFixed(1) + ' ' + (4 / k).toFixed(1) }; });
     const fs = 11 / scale;
-    const labels = (z >= 2.2 ? ST.map((s) => s[0]).filter((n) => n !== '' + ON + '') : LABELS).map((n) => { const i = IDX(n); return { name: n, x: (ST[i][1] + 6 / scale).toFixed(1), y: (ST[i][2] + 14 / scale).toFixed(1), fs }; });
+    const labels = (z >= 2.2 ? ST.map((s) => s[0]).filter((n) => n !== '' + ON + '') : LABELS).map((n) => { const i = IDX(n); return { name: n, x: (Rails.points[i][0] + 6 / scale).toFixed(1), y: (Rails.points[i][1] + 14 / scale).toFixed(1), fs }; });
     return { lines, bus, nb, scale, labels, hereR: 8 / scale, k };
   }
   const mk = ({k,scale}) => ({ k, rw: 3/scale, gw: 8/scale, r0: 4/scale, r1: 3/scale, fs: 12/scale, off: 10/scale });
@@ -339,13 +340,13 @@
     }
     if (o.rev) {
       s += '<g data-k="rev"><circle class="ring" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="20" fill="none" stroke="#FFC23A" stroke-width="2" vector-effect="non-scaling-stroke"></circle><g filter="url(#halo)">';
-      s += MAP.rev.map((r) => '<path class="spread" pathLength="1" d="' + r.d + '" fill="none" stroke="' + r.c + '" stroke-width="' + (1.4 / n.scale) + '" stroke-linecap="square" style="animation-delay: ' + r.del + 's; animation-duration: ' + r.dur + 's"></path>').join('') + '</g></g>';
+      s += MAP.rev.map((r) => '<path class="spread" pathLength="1" d="' + (Rails.reveal.get(r.d) || r.d) + '" fill="none" stroke="' + r.c + '" stroke-width="' + (1.4 / n.scale) + '" stroke-linecap="square" style="animation-delay: ' + r.del + 's; animation-duration: ' + r.dur + 's"></path>').join('') + '</g></g>';
     }
     if (o.route != null) {
       const k = o.k;
       s += '<path d="' + o.route + '" fill="none" stroke="#FFC23A" stroke-width="' + k.gw + '" stroke-opacity="0.22" stroke-linecap="round" stroke-linejoin="round"></path>';
-      s += '<path data-k="route-' + o.routeKey + '" class="draw" pathLength="1" d="' + o.route + '" fill="none" stroke="#FFC23A" stroke-width="' + k.rw + '" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowy)"></path>';
-      s += '<circle data-k="train-' + o.routeKey + '" r="' + k.r1 + '" fill="#FFFFFF" filter="url(#glowy)"><animateMotion dur="6s" repeatCount="indefinite" path="' + o.route + '"></animateMotion></circle>';
+      s += '<path data-k="route-' + o.routeKey + '" class="draw" pathLength="1" d="' + o.route + '" fill="none" stroke="#FFC23A" stroke-width="' + k.rw + '" stroke-linecap="round" stroke-linejoin="round" ></path>';
+      s += '<circle data-k="train-' + o.routeKey + '" r="' + k.r1 + '" fill="#FFFFFF"><animateMotion dur="6s" repeatCount="indefinite" path="' + o.route + '"></animateMotion></circle>';
       s += o.marks.map((m) => '<g><circle cx="' + m.x + '" cy="' + m.y + '" r="' + m.r + '" fill="' + m.c + '" stroke="#0A0D17" stroke-width="1" vector-effect="non-scaling-stroke"></circle><text x="' + m.lx.toFixed(1) + '" y="' + m.ly.toFixed(1) + '" font-size="' + m.fs + '" fill="' + m.tc + '" text-anchor="' + m.anchor + '" font-weight="700" stroke="#0A0D17" stroke-width="0.3em" paint-order="stroke">' + esc(m.label) + '</text></g>').join('');
     }
 
@@ -396,9 +397,9 @@
       else if (!s.zhTouched && s.phase === 'reveal') { const f = Math.min(1, (Date.now() - s.rs) / 900); const e = 1 - Math.pow(1 - f, 3); const a = camAt(NOW); zh = { z: lerp(a.z, DEFZ.z, e), cx: lerp(a.cx, DEFZ.cx, e), cy: lerp(a.cy, DEFZ.cy, e) }; }
       const revealOn = !tLive && (s.phase === 'reveal' || s.phase === 'pick' || s.phase === 'map');
       const nh = net(tH, zh.z, { hideLit: revealOn });
-      const hH = mapHandlers('zh', 'slice', 1, 6);
+      const hH = mapHandlers('zh', 'slice', 1, MAX_ZOOM);
       const hHit = s.phase === 'map' && !s.pickMap ? MAP.lines.map((l, i) => ({ d: l.s.map(SEG).join(''), w: (14 / nh.k).toFixed(1), enter: () => setState({ hover: i }), leave: () => setState({ hover: -1 }) })) : null;
-      const stHit = s.pickMap ? ST.map((x, i) => ({ x: x[1], y: x[2], r: (9 / nh.k).toFixed(1), name: x[0], pick: () => { if (moved) return; if (i !== ORIG) choose(i); } })) : null;
+      const stHit = s.pickMap ? ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nh.k).toFixed(1), name: x[0], pick: () => { if (moved) return; if (i !== ORIG) choose(i); } })) : null;
       out += '<section data-k="home" style="position: absolute; inset: 0; overflow: hidden" aria-label="꺼지는 서울">';
       out += mapWrap(hH, mapSvg({ vb: vbStr(view(zh)), n: nh, dim: Math.min(0.62, 0.02 + 0.4 * Math.pow(tH / NOW, 1.2)).toFixed(3), warm: Math.max(0, 1 - tH / 45).toFixed(3), rev: revealOn, hHit, stHit }));
 
@@ -472,13 +473,11 @@
     }
 
     // ===== 3·4. 내 막차 / 막차가 떠난 뒤 =====
-    const routePts = [], transfers = [];
-    if (has) P.s.forEach((g, gi) => { g[7].forEach((k, j) => { if (gi > 0 && j === 0) return; routePts.push([ST[k][1], ST[k][2]]); }); if (gi > 0) transfers.push(g[1]); });
-    const destPt = [ST[D][1], ST[D][2]];
-    if (!has) { routePts.push(HERE); routePts.push(destPt); }
-    const routeD = PL(routePts);
+    const transfers = has ? P.s.slice(1).map(g => g[1]) : [];
+    const destPt = Rails.points[D];
+    const routeD = has ? Rails.route(P.s) : PL([HERE,destPt]);
     const marks = (k) => [{ x: HERE[0], y: HERE[1], r: k.r0, c: '#FFFFFF', label: '' + ON + '', lx: HERE[0], ly: HERE[1] + 2.2 * k.off, anchor: 'middle', tc: '#FFFFFF', fs: k.fs }]
-      .concat(transfers.map((i) => ({ x: ST[i][1], y: ST[i][2], r: k.r1, c: '#FFFFFF', label: '환승 · ' + ST[i][0], lx: ST[i][1] + 1.2 * k.off, ly: ST[i][2] + 0.4 * k.off, anchor: 'start', tc: '#E6E8EF', fs: k.fs })))
+      .concat(transfers.map((i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: k.r1, c: '#FFFFFF', label: '환승 · ' + ST[i][0], lx: Rails.points[i][0] + 1.2 * k.off, ly: Rails.points[i][1] + 0.4 * k.off, anchor: 'start', tc: '#E6E8EF', fs: k.fs })))
       .concat([{ x: destPt[0], y: destPt[1], r: k.r0, c: '#7EE8A0', label: dName, lx: destPt[0] + 1.3 * k.off, ly: destPt[1] + 0.4 * k.off, anchor: 'start', tc: '#7EE8A0', fs: k.fs }]);
     const isGone = s.screen === 'gone';
     const nowM = s.screen === 'gone' ? s.nowM : NOW;
@@ -490,7 +489,7 @@
       const zr = insideMap(s.zr || (has && !isGone ? routeBox(P) : defZ('zr')));
       const nr = net(nowM, zr.z, { dimLines: true, hl: isGone && P.n ? P.n[0] : null });
       const rk = mk(nr);
-      const hR = mapHandlers('zr', 'meet', 1, 6, zr);
+      const hR = mapHandlers('zr', 'meet', 1, MAX_ZOOM, zr);
       out += '<section data-k="panel" style="position: absolute; top: 84px; left: 0; right: 0; bottom: 0; display: flex" aria-label="' + (isGone ? '막차가 떠난 뒤' : '내 막차') + '">';
       out += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #11151F; border-right: 1px solid #1C2232">';
       if (!isGone) out += resultHtml({ P, has, dName, lv, rem, destLast, openPick, set });
@@ -514,8 +513,8 @@
       const vd = view(zd);
       const nd = net(NOW, zd.z, {});
       const dk = mk(nd);
-      const hD = mapHandlers('zd', 'slice', 1, 8, zd);
-      const stHit = ST.map((x, i) => ({ x: x[1], y: x[2], r: (9 / nd.k).toFixed(1), name: x[0], pick: () => { if (!moved) setState({ popup: i }); } }));
+      const hD = mapHandlers('zd', 'slice', 1, MAX_ZOOM, zd);
+      const stHit = ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nd.k).toFixed(1), name: x[0], pick: () => { if (!moved) setState({ popup: i }); } }));
       out += '<section data-k="detail" style="position: absolute; top: 84px; left: 0; right: 0; bottom: 0" aria-label="지도 자세히 보기">';
       out += mapWrap(hD, mapSvg({ vb: vbStr(vd), n: nd, route: routeD, routeKey: D, k: dk, marks: marks(dk), stHit }));
       out += '<button type="button"' + ev({ click: set({ screen: 'result' }) }) + ' style="position: absolute; top: 20px; left: 20px; z-index: 5; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #3A4258; background: rgba(14,18,32,.92); color: #FFFFFF; font-size: 13px; cursor: pointer">↺ 되돌리기 <span style="color: #8F97AB">Esc</span></button>';
@@ -531,7 +530,7 @@
       out += '<div class="mini" style="position: absolute; left: 20px; bottom: 20px; z-index: 5; width: 200px; height: 172px; border-radius: 10px; overflow: hidden; border: 1px solid #3A4258; background: #0A0D17">' + Mega.html + '<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="-70 48 859 713" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
         '<path d="' + routeD + '" fill="none" stroke="#FFC23A" stroke-width="8"></path>' +
         '<rect x="' + vd.x.toFixed(1) + '" y="' + vd.y.toFixed(1) + '" width="' + vd.w.toFixed(1) + '" height="' + vd.h.toFixed(1) + '" fill="rgba(255,194,58,.12)" stroke="#FFC23A" stroke-width="5"></rect></svg></div>';
-      out += '<div class="zoom-readout" style="position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 5; height: 34px; padding: 0 16px; display: flex; align-items: center; border-radius: 17px; background: rgba(14,18,32,.92); border: 1px solid #2B3348; font-size: 13px; color: #E6E8EF">확대 ' + Math.round(zd.z) + ' / 8 · ' + esc(ST[nearest(zd.cx, zd.cy)][0]) + '</div>';
+      out += '<div class="zoom-readout" style="position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 5; height: 34px; padding: 0 16px; display: flex; align-items: center; border-radius: 17px; background: rgba(14,18,32,.92); border: 1px solid #2B3348; font-size: 13px; color: #E6E8EF">확대 ' + Math.round(zd.z) + ' / ' + MAX_ZOOM + ' · ' + esc(ST[nearest(zd.cx, zd.cy)][0]) + '</div>';
       out += '<div class="legend" style="position: absolute; right: 20px; bottom: 20px; z-index: 5; display: grid; grid-template-columns: auto auto; gap: 6px 14px; padding: 12px 14px; border-radius: 10px; background: rgba(14,18,32,.92); border: 1px solid #2B3348; font-size: 12px; color: #C4C9D6"><span><span style="display: inline-block; width: 16px; height: 3px; background: #FFC23A; vertical-align: middle"></span> 내 노선</span><span><span style="display: inline-block; width: 8px; height: 8px; background: white; border-radius: 50%"></span> 일반역</span><span><span style="display: inline-block; width: 8px; height: 8px; background: #FFC23A; border-radius: 50%"></span> 출발역</span><span><span style="display: inline-block; width: 8px; height: 8px; border: 1.5px solid #FFFFFF; background: #D9DCE3"></span> 환승역</span></div>';
       out += '<div class="map-help" style="position: absolute; left: 240px; bottom: 26px; z-index: 5; font-size: 11px; color: #8F97AB">역을 누르면 그 역 마지막 열차를 보여줘요 · 휠·드래그로 움직여요</div>';
       out += '</section>';
@@ -722,7 +721,7 @@
     const zf = s.zf || defZ('zf');
     const n = net(NOW, zf.z, { dimLines: true });
 
-    const hF = mapHandlers('zf', 'slice', 1, 8);
+    const hF = mapHandlers('zf', 'slice', 1, MAX_ZOOM);
     const sel = s.pf == null ? -1 : s.pf;
     // 장소가 같은 건물에 있어도 번호는 분리한다. 옮긴 번호는 실제 위치에 선으로 연결한다.
     const pins = [], leaders = [];
@@ -764,7 +763,7 @@
     }
     o += '<div style="margin-top: 22px; font-size: 16px; font-weight: 900">근처에서 기다릴 곳</div><div style="margin-top: 4px; font-size: 12px; color: #9AA2B6">' + esc(ON) + '역에서 가까운 순 · 걸어서 분당 70m로 계산</div>';
     o += '<div style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap">' + [['all', '전체']].concat(KINDS.map((k) => [k, k])).map(([k, l]) => { const c = k === 'all' ? ALL.length : ALL.filter((p) => p.kind === k).length; return '<button type="button"' + ev({ click: set({ pk: k, pf: null }) }) + ' aria-pressed="' + (pk === k) + '" style="height: 30px; padding: 0 12px; border-radius: 15px; font-size: 12px; font-family: inherit; white-space: nowrap; cursor: pointer; ' + (pk === k ? 'background: #FFC23A; color: #14161C; border: 1px solid #FFC23A; font-weight: 700' : 'background: transparent; color: #C9CEDA; border: 1px solid #3A4258') + '">' + (k !== 'all' ? '<span style="display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: ' + KC[k] + '"></span>' : '') + l + ' ' + c + '</button>'; }).join('') + '</div>';
-    o += '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px">' + PL_.map((p, i) => '<button type="button"' + ev({ click: set({ zf: { z: 6, cx: p.x, cy: p.y }, pf: i }) }) + ' aria-pressed="' + (i === sel) + '" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #151A2A; border: 1px solid ' + (i === sel ? '#FFFFFF' : '#262E44') + '; color: #FFFFFF; font-family: inherit; text-align: left; cursor: pointer"><span class="px" style="width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 4px; background: ' + KC[p.kind] + '; color: #0A0D17; font-size: 13px">' + (i + 1) + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(p.name) + '</span><span style="display: block; margin-top: 2px; font-size: 12px; color: #9AA2B6">' + esc(p.kind + (p.h ? ' · ' + p.h : ' · 영업시간 정보 없음')) + '</span></span><span style="text-align: right; font-size: 13px; white-space: nowrap"><b>' + (p.m >= 1000 ? (p.m / 1000).toFixed(1) + 'km' : p.m + 'm') + '</b><span style="display: block; font-size: 11px; color: #9AA2B6">걸어서 ' + Math.max(1, Math.round(p.m * 1.25 / 70)) + '분</span></span></button>').join('') + '</div>';
+    o += '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px">' + PL_.map((p, i) => '<button type="button"' + ev({ click: set({ zf: { z: Math.max(6, zf.z), cx: p.x, cy: p.y }, pf: i }) }) + ' aria-pressed="' + (i === sel) + '" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #151A2A; border: 1px solid ' + (i === sel ? '#FFFFFF' : '#262E44') + '; color: #FFFFFF; font-family: inherit; text-align: left; cursor: pointer"><span class="px" style="width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 4px; background: ' + KC[p.kind] + '; color: #0A0D17; font-size: 13px">' + (i + 1) + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(p.name) + '</span><span style="display: block; margin-top: 2px; font-size: 12px; color: #9AA2B6">' + esc(p.kind + (p.h ? ' · ' + p.h : ' · 영업시간 정보 없음')) + '</span></span><span style="text-align: right; font-size: 13px; white-space: nowrap"><b>' + (p.m >= 1000 ? (p.m / 1000).toFixed(1) + 'km' : p.m + 'm') + '</b><span style="display: block; font-size: 11px; color: #9AA2B6">걸어서 ' + Math.max(1, Math.round(p.m * 1.25 / 70)) + '분</span></span></button>').join('') + '</div>';
     const empty = KINDS.filter((k) => !ALL.some((p) => p.kind === k));
     if (!PL_.length) o += '<div style="padding: 18px 14px; border-radius: 12px; border: 1px dashed #3A4258; font-size: 13px; line-height: 1.5; color: #9AA2B6">' + esc(pk) + ' 가운데 밤새 연다고 확인된 곳이 1.5km 안에 없어요.</div>';
     else if (empty.length) o += '<p style="margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #9AA2B6">' + esc(empty.join('·')) + ' 가운데 밤새 연다고 확인된 곳이 1.5km 안에 없어요.</p>';
@@ -861,7 +860,7 @@
     const zm = s.zm || defZ('zm');
     const n = net(NOW, zm.z, {});
     const k = mk(n);
-    const hM = mapHandlers('zm', 'slice', 1, 6);
+    const hM = mapHandlers('zm', 'slice', 1, MAX_ZOOM);
     let o = '<section data-k="room" style="position: absolute; top: 84px; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column" aria-label="대합실">';
     o += '<div style="position: relative; flex: 0 0 42%; min-height: 220px; background: #0A0D17; border-bottom: 1px solid #1C2232">' + mapWrap(hM, mapSvg({ vb: vbStr(view(zm)), mode: 'slice', n, route: routeD, routeKey: 'room' + S.dest, k, marks: marks(k) }));
     o += '<div style="position: absolute; left: 20px; top: 16px; z-index: 5; padding: 12px 16px; border-radius: 12px; background: rgba(12,16,28,.9); border: 1px solid #2B3348"><div style="display: flex; align-items: center; gap: 12px"><h2 class="px" style="margin: 0; font-size: 22px">' + ON + ' 대합실</h2><span style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 13px; background: rgba(59,224,122,.14); color: #7EE8A0; font-size: 12px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3BE07A"></span>지금 ' + (live ? Math.max(1, LV.people) : 23 + (s.mine.length > 1 ? 1 : 0)) + '명' + (live ? '' : ' ' + EX) + '</span></div><div style="margin-top: 6px; font-size: 12px; color: #9AA2B6">빛나는 노선이 지금(' + CLOCK(NOW) + ') 아직 다니는 길이에요. 노란 길이 내 막차.</div></div>';

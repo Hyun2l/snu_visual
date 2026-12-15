@@ -111,3 +111,44 @@ const Mega = (() => {
   });
   return {draw, original, html:'<mega-map aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></mega-map>'};
 })();
+
+// 배경과 같은 변환으로 선로를 투영한다. 시간표·경로 탐색의 역 좌표는 그대로 둔다.
+const Rails = (() => {
+  const project = ([x,y]) => MAP.proj(37.71-y*0.29/12875, 126.755+x*0.44/15530)
+    .map(v => +v.toFixed(4));
+  const points = MAP.st.map((st,i) => TRACKS.points[i] ? project(TRACKS.points[i]) : st.slice(1,3));
+  const ids = new Map(MAP.st.map((st,i) => [st.slice(1,3).join(), i]));
+  const lines = new Map(MAP.lines.map(l => [l.id, l.name]));
+  const paths = new Map();
+  for (const [key,coords] of Object.entries(TRACKS.edges)) {
+    const [name,a,b] = key.split(':');
+    const path = coords.map(project);
+    paths.set(key,path);
+    paths.set(name+':'+b+':'+a,path.slice().reverse());
+  }
+  const svg = pts => 'M'+pts.map(p => p.join(' ')).join('L');
+  const segments = new Map(), reveal = new Map();
+  for (const l of MAP.lines) for (const s of l.s) {
+    const a = ids.get(s.slice(0,2).join()), b = ids.get(s.slice(2,4).join());
+    const path = paths.get(l.name+':'+a+':'+b) || [points[a],points[b]];
+    const d = svg(path);
+    segments.set(s,{path,d});
+    const old = [s.slice(0,2),s.slice(2,4)];
+    reveal.set(svg(old),d);
+    reveal.set(svg(old.reverse()),svg(path.slice().reverse()));
+  }
+  function route(legs) {
+    const pts = [];
+    for (const g of legs) {
+      const name = lines.get(g[0]);
+      g[7].forEach((b,i) => {
+        if (!i) return;
+        const a = g[7][i-1];
+        const part = paths.get(name+':'+a+':'+b) || [points[a],points[b]];
+        pts.push(...part);
+      });
+    }
+    return pts.length ? svg(pts) : '';
+  }
+  return {points, segments, reveal, route};
+})();
