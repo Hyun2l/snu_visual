@@ -150,3 +150,35 @@ section[data-k]{animation:softIn .35s ease-out both}
 @keyframes mestep{50%{margin-top:-.5%}}
 .me-tag{transition-property:left,top;transition-timing-function:linear}
 @media (prefers-reduced-motion: reduce){.me-spr,.me-tag{transition:none}.me-spr.walk{animation:none}}
+
+/* 좁은 화면에서도 지도를 보면서 아래 정보를 스크롤한다. */
+@media (max-width: 760px) {
+  section:is([data-k="panel"],[data-k="first"],[data-k="why"]) { flex-direction:column-reverse }
+  section > aside.scroll { width:100%!important; height:57%; padding:16px!important }
+  section[data-k="room"] { overflow-y:auto }
+  section[data-k="room"] > div:first-child { flex-basis:36%!important }
+  section[data-k="room"] > div:first-child > div:nth-child(2) { left:6px!important; top:6px!important; padding:6px!important }
+  section[data-k="room"] > div:first-child > div:last-child { right:6px!important; top:auto!important; bottom:6px; padding:6px!important }
+  section[data-k="room"] > div:nth-child(2) { flex-direction:column; flex:none!important }
+  section[data-k="room"] > div:nth-child(2) > div:first-child { flex:none!important; height:380px }
+  section[data-k="room"] aside { width:100%!important; height:420px }
+  section[data-k="home"] [role="dialog"] { width:calc(100vw - 32px)!important }
+  header > div:first-child { padding:0 12px!important }
+  header nav,.navb { display:none!important }
+  header .pillb:first-child { display:none }
+  header button { white-space:nowrap }
+  header .menub,header .pillb { padding:0 10px }
+  header > div:first-child > div { gap:4px!important }
+  .hero { padding:24px 16px!important }
+  .hero .kicker { font-size:10px; letter-spacing:0 }
+  .hero > div:last-child { flex-direction:column }
+  .grid5 .cell span { font-size:16vw }
+  .mini { width:120px!important; height:103px!important; left:10px!important }
+  .zoom-readout { left:10px!important; bottom:132px!important; transform:none!important }
+  .legend { right:10px!important; padding:10px!important }
+  .map-help { display:none }
+}
+@media (max-width:760px) {
+  .detail-open { width:40px; padding:0!important; font-size:20px!important }
+  .detail-label { display:none }
+}

@@ -12,8 +12,9 @@
   const ST = MAP.st, ORIG = MAP.orig;
   const ON = ST[ORIG][0]; // 출발역(현재 위치) 이름 = 낙성대
   const NLINE = new Set(MAP.lines.map((l) => l.name)).size; // 지도에 있는 지하철 노선 수
-  const HERE = [ST[ORIG][1], ST[ORIG][2]];
-  const IMG = { city: 'img/city-hd.png', ext: 'img/city-ext.png', // ext: 서울 밖(경기·인천)까지 넓힌 바닥 그림
+  const HERE = Rails.points[ORIG];
+  const MAX_ZOOM = 24;
+  const IMG = {
     h1: 'img/head1.png', h2: 'img/head2.png', s1: 'img/sprite1.png', s2: 'img/sprite2.png', r2: 'img/room2.png', r1: 'img/room1.png', pf: 'img/platform.mp4', pfp: 'img/platform.png', lg: 'img/lounge.mp4', lgp: 'img/lounge.png', lt: 'img/lasttrain.mp4', ltp: 'img/lasttrain.png', dw: 'img/dawn.mp4', dwp: 'img/dawn.png', t1: 'img/sprite1-t.png', t2: 'img/sprite2-t.png' }; // t: 배경을 뺀 걷는 캐릭터용
   const EX = '<span class="ex">예시</span>';
   // 1~8호선 밖 노선 막차: KRIC 공개 파일(js/rail.js). 노선 전체 모양과 새 역은 js/geo.js가 이미 MAP에 합쳐 둠
@@ -28,7 +29,7 @@
     Object.keys(RAIL).forEach((k) => RAIL[k].st.forEach((e) => { if (e.i == null) return; const t = Math.max(e.a ? e.a[0] : -1e9, e.b ? e.b[0] : -1e9); if (t > MAP.stOff[e.i]) MAP.stOff[e.i] = t; }));
   }
 
-  const SEG = (s) => 'M' + s[0] + ' ' + s[1] + 'L' + s[2] + ' ' + s[3];
+  const SEG = s => Rails.segments.get(s).d;
   const PL = (pts) => (pts.length ? 'M' + pts.map((p) => p[0] + ' ' + p[1]).join('L') : '');
   const CLOCK = (t) => { const m = 21 * 60 + Math.round(t); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(((m % 60) + 60) % 60).padStart(2, '0'); };
   // '00:30' → 21:00부터 지난 분 (210). 정오 전 시각은 다음 날로 본다
@@ -153,7 +154,7 @@
   function liveTrainsSvg(vbW) {
     const list = shownTrains();
     if (!list.length) return '';
-    if (!STXY) { STXY = {}; ST.forEach((q) => { STXY[q[0]] = [q[1], q[2]]; }); }
+    if (!STXY) { STXY = {}; ST.forEach((q,i) => { STXY[q[0]] = Rails.points[i]; }); }
     const r = Math.max(1.6, vbW / 240);
     return '<g data-k="live" aria-hidden="true">' + list.map((t) => {
       const p = STXY[t.st]; if (!p) return '';
@@ -213,27 +214,52 @@
   // ---------- 지도 ----------
   const view = (zs) => { const w = W / zs.z, h = H / zs.z; return { x: zs.cx - w / 2, y: zs.cy - h / 2, w, h }; };
   const vbStr = (v) => v.x.toFixed(1) + ' ' + v.y.toFixed(1) + ' ' + v.w.toFixed(1) + ' ' + v.h.toFixed(1);
+  // SVG 한 칸이 화면에서 차지하는 CSS 픽셀 수. 패널과 지도 배치를 반영한다.
+  function mapSize() {
+    const mobile = matchMedia('(max-width: 760px)').matches;
+    const h = innerHeight - 84;
+    if (S.screen === 'home') return [innerWidth, innerHeight];
+    if (S.screen === 'detail') return [innerWidth, h];
+    if (S.screen === 'room') return [innerWidth, Math.max(220, h * (mobile ? .36 : .42))];
+    return mobile ? [innerWidth, h * .43] : [innerWidth - 380, h];
+  }
+  function mapScale(z) {
+    const [w,h] = mapSize();
+    const fit = ['result','gone'].includes(S.screen) ? Math.min : Math.max;
+    return fit(w/W, h/H) * z;
+  }
+
+  // 메가맵 네 변 안에 실제 보이는 사각형을 유지한다. 경계에 2칸 여유를 둔다.
+  function insideMap(camera) {
+    const [w,h] = mapSize();
+    const [left,top] = MAP.proj(37.71,126.755);
+    const [right,bottom] = MAP.proj(37.42,127.195);
+    const scale = Math.max(mapScale(camera.z), w/(right-left-4), h/(bottom-top-4));
+    const x = w/(2*scale)+2, y = h/(2*scale)+2;
+    return { z:scale/mapScale(1), cx:Math.max(left+x, Math.min(right-x,camera.cx)),
+      cy:Math.max(top+y, Math.min(bottom-y,camera.cy)) };
+  }
+
   function net(t, z, opt) {
     opt = opt || {};
     const k = Math.pow(z, 0.38);
     const lines = MAP.lines.map((l) => {
       const dark = [], lit = [];
       l.s.forEach((s) => { if (t >= s[4]) dark.push(SEG(s)); else lit.push(SEG(s)); });
-      return { dark: dark.join(''), lit: opt.hideLit ? '' : lit.join(''), c: l.c, w: (1.9 / k).toFixed(2), dw: (1.6 / k).toFixed(2), op: opt.dimLines ? 0.45 : 1 };
+      return { dark: dark.join(''), lit: opt.hideLit ? '' : lit.join(''), c: l.c, op: opt.dimLines ? 0.45 : 1 };
     });
-    const bus = MAP.buses.map((b) => { const on = t < b.off; return { d: PL(b.p), c: on && !opt.hideLit ? b.c : '#252C3C', w: (1.0 / k).toFixed(2), op: on ? (opt.dimLines ? 0.35 : 0.7) : 0.35 }; });
-    const nb = MAP.nb.map((b) => { const on = t >= b.on; const hl = opt.hl && opt.hl.indexOf(b.no) >= 0; return { hl, d: PL(b.p), c: hl ? '#5AA0FF' : on && !opt.hideLit ? '#4B7FD6' : '#1E2638', w: ((hl ? 2.4 : 1.2) / k).toFixed(2), op: hl ? 1 : on ? (opt.dimLines ? 0.3 : 0.8) : 0.45, dash: (5 / k).toFixed(1) + ' ' + (4 / k).toFixed(1) }; });
-    const sz = 3.0 / Math.pow(z, 0.25);
-    const st = ST.map((s, i) => { const on = MAP.stOff[i] > t && !opt.hideLit; const big = MAP.stLines[i].length > 1; const r = big ? sz * 1.2 : sz; return { x: (s[1] - r / 2).toFixed(1), y: (s[2] - r / 2).toFixed(1), s: r.toFixed(2), c: on ? '#D9DCE3' : '#3C4354', bc: big ? (on ? '#FFFFFF' : '#59617A') : 'none', bw: (0.9 / k).toFixed(2) }; });
-    const fs = (11 / Math.pow(z, 0.75)).toFixed(1);
-    const labels = (z >= 2.2 ? ST.map((s) => s[0]).filter((n) => n !== '' + ON + '') : LABELS).map((n) => { const i = IDX(n); return { name: n, x: (ST[i][1] + 5 / Math.pow(z, 0.75)).toFixed(1), y: (ST[i][2] + 13 / Math.pow(z, 0.75)).toFixed(1), fs }; });
-    return { lines, bus, nb, st, labels, hereR: (7 / k).toFixed(1), k };
+    const scale = mapScale(z);
+    const bus = MAP.buses.map((b) => { const on = t < b.off; return { d: PL(b.p), c: on && !opt.hideLit ? b.c : '#252C3C', w: 1 / scale, op: on ? (opt.dimLines ? 0.35 : 0.7) : 0.35 }; });
+    const nb = MAP.nb.map((b) => { const on = t >= b.on; const hl = opt.hl && opt.hl.indexOf(b.no) >= 0; return { hl, d: PL(b.p), c: hl ? '#5AA0FF' : on && !opt.hideLit ? '#4B7FD6' : '#1E2638', w: (hl ? 2.4 : 1.2) / scale, op: hl ? 1 : on ? (opt.dimLines ? 0.3 : 0.8) : 0.45, dash: (5 / k).toFixed(1) + ' ' + (4 / k).toFixed(1) }; });
+    const fs = 11 / scale;
+    const labels = (z >= 2.2 ? ST.map((s) => s[0]).filter((n) => n !== '' + ON + '') : LABELS).map((n) => { const i = IDX(n); return { name: n, x: (Rails.points[i][0] + 6 / scale).toFixed(1), y: (Rails.points[i][1] + 14 / scale).toFixed(1), fs }; });
+    return { lines, bus, nb, scale, labels, hereR: 8 / scale, k };
   }
-  const mk = (n) => ({ k: n.k, rw: (2.6 / n.k).toFixed(2), gw: (7 / n.k).toFixed(1), r0: (5 / n.k).toFixed(1), r1: (3.5 / n.k).toFixed(1), fs: (13 / Math.pow(n.k, 1.6)).toFixed(1), off: (12 / Math.pow(n.k, 1.6)) });
+  const mk = ({k,scale}) => ({ k, rw: 3/scale, gw: 8/scale, r0: 4/scale, r1: 3/scale, fs: 12/scale, off: 10/scale });
 
   function defZ(key) {
     // 화면마다 확대만 다르고, 가운데는 늘 출발역(낙성대)
-    const Z = { zh: 1, zr: 1.35, zd: 2.2, zf: 4.2, zm: 2.1 };
+    const Z = { zh: 1, zr: 1.35, zd: 2.2, zf: innerWidth <= 760 ? 6 : 4.2, zm: 2.1 };
     return { z: Z[key] || 1.35, cx: HERE[0], cy: HERE[1] };
   }
 
@@ -246,10 +272,10 @@
     return { z, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
   }
   // 확대·드래그
-  function mapHandlers(key, mode, zmin, zmax) {
-    const get = () => S[key] || defZ(key);
+  function mapHandlers(key, mode, zmin, zmax, camera) {
+    const get = () => camera || S[key] || defZ(key);
     const set = (zs) => setState(key === 'zh' ? { zh: zs, zhTouched: true } : { [key]: zs });
-    const clampZ = (zs) => ({ z: Math.max(zmin, Math.min(zmax, zs.z)), cx: Math.max(0, Math.min(W, zs.cx)), cy: Math.max(0, Math.min(H, zs.cy)) });
+    const clampZ = (zs) => camera ? insideMap({...zs, z:Math.min(zmax,zs.z)}) : ({ z: Math.max(zmin, Math.min(zmax, zs.z)), cx: Math.max(0, Math.min(W, zs.cx)), cy: Math.max(0, Math.min(H, zs.cy)) });
     const geo = (e, zs) => {
       const r = e.currentTarget.getBoundingClientRect();
       const v = view(zs);
@@ -287,38 +313,60 @@
     '<button type="button" class="zb"' + ev({ click: h.loc }) + ' aria-label="내 위치로" style="margin-top: 8px">◎</button></div>';
 
   // 지도 한 장 (모든 화면이 같이 씀)
+  // 출발·환승·도착 안내를 먼저 두고, 그 위에 겹치는 일반 역명은 생략한다.
+  function stationLabels(labels, marks = []) {
+    const reserved = marks.map(m => {
+      const width = m.label.length * m.fs;
+      const left = m.lx - (m.anchor === 'middle' ? width / 2 : 0);
+      return { left, right: left + width, top: m.ly - m.fs, bottom: m.ly + m.fs * .3 };
+    });
+    return labels.filter(t => !reserved.some(r =>
+      +t.x < r.right && +t.x + t.name.length * t.fs > r.left &&
+      +t.y - t.fs < r.bottom && +t.y + .3 * t.fs > r.top));
+  }
+
   function mapSvg(o) {
     const n = o.n;
-    let s = '<svg viewBox="' + o.vb + '" preserveAspectRatio="xMidYMid ' + (o.mode || 'slice') + '" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block" role="img" aria-label="서울 지하철·버스 지도">';
-    s += '<rect x="-3000" y="-3000" width="7000" height="7000" fill="#0A0D17"></rect>';
-    // 고해상도 도트 지도: 멀리서는 부드럽게 줄이고, 가까이 당기면 점 하나하나가 또렷하게
+    let s = Mega.html + '<svg viewBox="' + o.vb + '" preserveAspectRatio="xMidYMid ' + (o.mode || 'slice') + '" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block" role="img" aria-label="서울 지하철·버스 지도">';
     const vbW = +String(o.vb).split(' ')[2] || 876;
-    s += '<rect x="-700" y="-600" width="2300" height="2100" fill="url(#dotbg)"></rect>';
-    s += '<image href="' + IMG.ext + '" x="-560" y="-440" width="1900" height="1780" preserveAspectRatio="none" style="image-rendering: ' + (vbW < 520 ? 'pixelated' : 'auto') + '"></image>';
     if (o.dim != null) s += '<rect x="-3000" y="-3000" width="7000" height="7000" fill="#03050B" opacity="' + o.dim + '"></rect>';
     if (o.warm != null) s += '<rect x="-3000" y="-600" width="7000" height="1800" fill="url(#warm)" opacity="' + o.warm + '"></rect>';
     s += '<g>' + n.bus.map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('');
     // N버스는 타야 할 노선(hl)일 때만 실선으로
     s += n.nb.filter((b) => b.hl).map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('') + '</g>';
-    s += n.lines.map((l) => '<g opacity="' + l.op + '"><path d="' + l.dark + '" fill="none" stroke="' + l.c + '" stroke-width="' + l.dw + '" stroke-linecap="round" opacity=".45"></path><path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="' + l.w + '" stroke-linecap="square" stroke-linejoin="round" filter="url(#glow)"></path></g>').join('');
+    if (o.dim != null || o.route != null) {
+      // 원본 노선 위에는 운행이 끝난 구간의 어둠과 운행 중인 구간의 빛만 얹는다.
+      s += n.lines.map(l => '<g fill="none" opacity="' + l.op + '"><path d="' + l.dark + '" stroke="#080D19" stroke-width="' + (1.4/n.scale) + '" opacity=".78"></path><path d="' + l.lit + '" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity=".38" filter="url(#halo)"></path></g>').join('');
+    }
     if (o.rev) {
-      s += '<g data-k="rev"><circle class="ring" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="20" fill="none" stroke="#FFC23A" stroke-width="2" vector-effect="non-scaling-stroke"></circle><g filter="url(#glow)">';
-      s += MAP.rev.map((r) => '<path class="spread" pathLength="1" d="' + r.d + '" fill="none" stroke="' + r.c + '" stroke-width="' + r.w + '" stroke-linecap="square" style="animation-delay: ' + r.del + 's; animation-duration: ' + r.dur + 's"></path>').join('') + '</g>';
-      s += MAP.stPop.map((d, i) => (d >= 0 ? '<rect class="pop" x="' + (ST[i][1] - 2.6).toFixed(1) + '" y="' + (ST[i][2] - 2.6).toFixed(1) + '" width="5.2" height="5.2" fill="#E8EAF0" style="animation-delay: ' + d + 's"></rect>' : '')).join('') + '</g>';
+      s += '<g data-k="rev"><circle class="ring" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="20" fill="none" stroke="#FFC23A" stroke-width="2" vector-effect="non-scaling-stroke"></circle><g filter="url(#halo)">';
+      s += MAP.rev.map((r) => '<path class="spread" pathLength="1" d="' + (Rails.reveal.get(r.d) || r.d) + '" fill="none" stroke="' + r.c + '" stroke-width="' + (1.4 / n.scale) + '" stroke-linecap="square" style="animation-delay: ' + r.del + 's; animation-duration: ' + r.dur + 's"></path>').join('') + '</g></g>';
     }
     if (o.route != null) {
       const k = o.k;
       s += '<path d="' + o.route + '" fill="none" stroke="#FFC23A" stroke-width="' + k.gw + '" stroke-opacity="0.22" stroke-linecap="round" stroke-linejoin="round"></path>';
-      s += '<path data-k="route-' + o.routeKey + '" class="draw" pathLength="1" d="' + o.route + '" fill="none" stroke="#FFC23A" stroke-width="' + k.rw + '" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowy)"></path>';
-      s += '<circle data-k="train-' + o.routeKey + '" r="' + k.r1 + '" fill="#FFFFFF" filter="url(#glowy)"><animateMotion dur="6s" repeatCount="indefinite" path="' + o.route + '"></animateMotion></circle>';
-      s += o.marks.map((m) => '<g><circle cx="' + m.x + '" cy="' + m.y + '" r="' + m.r + '" fill="' + m.c + '" stroke="#0A0D17" stroke-width="0.15em"></circle><text x="' + m.lx.toFixed(1) + '" y="' + m.ly.toFixed(1) + '" font-size="' + m.fs + '" fill="' + m.tc + '" text-anchor="' + m.anchor + '" font-weight="700" stroke="#0A0D17" stroke-width="0.3em" paint-order="stroke">' + esc(m.label) + '</text></g>').join('');
+      s += '<path data-k="route-' + o.routeKey + '" class="draw" pathLength="1" d="' + o.route + '" fill="none" stroke="#FFC23A" stroke-width="' + k.rw + '" stroke-linecap="round" stroke-linejoin="round" ></path>';
+      s += '<circle data-k="train-' + o.routeKey + '" r="' + k.r1 + '" fill="#FFFFFF"><animateMotion dur="6s" repeatCount="indefinite" path="' + o.route + '"></animateMotion></circle>';
+      s += o.marks.map((m) => '<g><circle cx="' + m.x + '" cy="' + m.y + '" r="' + m.r + '" fill="' + m.c + '" stroke="#0A0D17" stroke-width="1" vector-effect="non-scaling-stroke"></circle><text x="' + m.lx.toFixed(1) + '" y="' + m.ly.toFixed(1) + '" font-size="' + m.fs + '" fill="' + m.tc + '" text-anchor="' + m.anchor + '" font-weight="700" stroke="#0A0D17" stroke-width="0.3em" paint-order="stroke">' + esc(m.label) + '</text></g>').join('');
     }
-    if (o.extra) s += o.extra;
+
     if (o.ring) s += '<circle class="pulse" cx="' + o.ring[0] + '" cy="' + o.ring[1] + '" r="6" fill="none" stroke="#FF7A6B" stroke-width="2"></circle>';
     s += '<circle class="pulse" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="' + n.hereR + '" fill="#FFC23A" opacity="0.45"></circle>';
-    s += '<rect x="' + (HERE[0] - 3.5) + '" y="' + (HERE[1] - 3.5) + '" width="7" height="7" fill="#FFC23A" stroke="#FFFFFF" stroke-width="1.2"></rect>';
-    s += n.st.map((p) => '<rect x="' + p.x + '" y="' + p.y + '" width="' + p.s + '" height="' + p.s + '" fill="' + p.c + '" stroke="' + p.bc + '" stroke-width="' + p.bw + '"></rect>').join('');
-    s += n.labels.map((t) => '<text x="' + t.x + '" y="' + t.y + '" font-size="' + t.fs + '" fill="#C4C9D6" stroke="#0A0D17" stroke-width="0.25em" paint-order="stroke" class="px">' + esc(t.name) + '</text>').join('');
+    s += '<circle cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="' + 4/n.scale + '" fill="#FFC23A" stroke="#FFFFFF" stroke-width="1" vector-effect="non-scaling-stroke"></circle>';
+
+    if (!Mega.original) {
+      const used = [];
+      for (const t of stationLabels(n.labels, o.marks)) {
+        const x = +t.x, y = +t.y, f = t.fs, width = (t.name.length + .6) * f;
+        if (o.pins?.some(p => Math.abs(p.y-y+.4*f)<1.6*f && p.x>x-f && p.x<x+width+f)) continue;
+        if (used.some(b => Math.abs(y-b.y)<1.55*f && x<b.end && x+width>b.x)) continue;
+        used.push({x,y,end:x+width});
+        s += `<g class="station-name" pointer-events="none" transform="translate(${x} ${y})">
+          <rect x="${-.3*f}" y="${-1.1*f}" width="${width}" height="${1.45*f}" fill="#05070F" opacity=".8"/>
+          <text font-size="${f}" font-weight="600" fill="#fff">${esc(t.name)}</text></g>`;
+      }
+    }
+    if (o.extra) s += o.extra;
     s += liveTrainsSvg(vbW);
     if (o.hHit) s += o.hHit.map((h) => '<path d="' + h.d + '" fill="none" stroke="transparent" stroke-width="' + h.w + '"' + ev({ mouseenter: h.enter, mouseleave: h.leave }) + ' style="cursor: pointer"></path>').join('');
     if (o.stHit) s += o.stHit.map((h) => '<circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.r + '" fill="#FFC23A" fill-opacity="0.001" class="sthit"' + ev({ click: h.pick }) + ' style="cursor: pointer"><title>' + esc(h.name) + '</title></circle>').join('');
@@ -349,9 +397,9 @@
       else if (!s.zhTouched && s.phase === 'reveal') { const f = Math.min(1, (Date.now() - s.rs) / 900); const e = 1 - Math.pow(1 - f, 3); const a = camAt(NOW); zh = { z: lerp(a.z, DEFZ.z, e), cx: lerp(a.cx, DEFZ.cx, e), cy: lerp(a.cy, DEFZ.cy, e) }; }
       const revealOn = !tLive && (s.phase === 'reveal' || s.phase === 'pick' || s.phase === 'map');
       const nh = net(tH, zh.z, { hideLit: revealOn });
-      const hH = mapHandlers('zh', 'slice', 1, 6);
+      const hH = mapHandlers('zh', 'slice', 1, MAX_ZOOM);
       const hHit = s.phase === 'map' && !s.pickMap ? MAP.lines.map((l, i) => ({ d: l.s.map(SEG).join(''), w: (14 / nh.k).toFixed(1), enter: () => setState({ hover: i }), leave: () => setState({ hover: -1 }) })) : null;
-      const stHit = s.pickMap ? ST.map((x, i) => ({ x: x[1], y: x[2], r: (9 / nh.k).toFixed(1), name: x[0], pick: () => { if (moved) return; if (i !== ORIG) choose(i); } })) : null;
+      const stHit = s.pickMap ? ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nh.k).toFixed(1), name: x[0], pick: () => { if (moved) return; if (i !== ORIG) choose(i); } })) : null;
       out += '<section data-k="home" style="position: absolute; inset: 0; overflow: hidden" aria-label="꺼지는 서울">';
       out += mapWrap(hH, mapSvg({ vb: vbStr(view(zh)), n: nh, dim: Math.min(0.62, 0.02 + 0.4 * Math.pow(tH / NOW, 1.2)).toFixed(3), warm: Math.max(0, 1 - tH / 45).toFixed(3), rev: revealOn, hHit, stHit }));
 
@@ -425,13 +473,11 @@
     }
 
     // ===== 3·4. 내 막차 / 막차가 떠난 뒤 =====
-    const routePts = [], transfers = [];
-    if (has) P.s.forEach((g, gi) => { g[7].forEach((k, j) => { if (gi > 0 && j === 0) return; routePts.push([ST[k][1], ST[k][2]]); }); if (gi > 0) transfers.push(g[1]); });
-    const destPt = [ST[D][1], ST[D][2]];
-    if (!has) { routePts.push(HERE); routePts.push(destPt); }
-    const routeD = PL(routePts);
+    const transfers = has ? P.s.slice(1).map(g => g[1]) : [];
+    const destPt = Rails.points[D];
+    const routeD = has ? Rails.route(P.s) : PL([HERE,destPt]);
     const marks = (k) => [{ x: HERE[0], y: HERE[1], r: k.r0, c: '#FFFFFF', label: '' + ON + '', lx: HERE[0], ly: HERE[1] + 2.2 * k.off, anchor: 'middle', tc: '#FFFFFF', fs: k.fs }]
-      .concat(transfers.map((i) => ({ x: ST[i][1], y: ST[i][2], r: k.r1, c: '#FFFFFF', label: '환승 · ' + ST[i][0], lx: ST[i][1] + 1.2 * k.off, ly: ST[i][2] + 0.4 * k.off, anchor: 'start', tc: '#E6E8EF', fs: k.fs })))
+      .concat(transfers.map((i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: k.r1, c: '#FFFFFF', label: '환승 · ' + ST[i][0], lx: Rails.points[i][0] + 1.2 * k.off, ly: Rails.points[i][1] + 0.4 * k.off, anchor: 'start', tc: '#E6E8EF', fs: k.fs })))
       .concat([{ x: destPt[0], y: destPt[1], r: k.r0, c: '#7EE8A0', label: dName, lx: destPt[0] + 1.3 * k.off, ly: destPt[1] + 0.4 * k.off, anchor: 'start', tc: '#7EE8A0', fs: k.fs }]);
     const isGone = s.screen === 'gone';
     const nowM = s.screen === 'gone' ? s.nowM : NOW;
@@ -440,17 +486,17 @@
     const rem = has ? lv - NOW : 0;
 
     if (s.screen === 'result' || isGone) {
-      const zr = s.zr || (has && !isGone ? (({ z, cx, cy }) => ({ z, cx, cy }))(routeBox(P)) : defZ('zr'));   // 내 막차: 출발~도착 경로가 다 보이게
+      const zr = insideMap(s.zr || (has && !isGone ? routeBox(P) : defZ('zr')));
       const nr = net(nowM, zr.z, { dimLines: true, hl: isGone && P.n ? P.n[0] : null });
       const rk = mk(nr);
-      const hR = mapHandlers('zr', 'meet', 1, 6);
+      const hR = mapHandlers('zr', 'meet', 1, MAX_ZOOM, zr);
       out += '<section data-k="panel" style="position: absolute; top: 84px; left: 0; right: 0; bottom: 0; display: flex" aria-label="' + (isGone ? '막차가 떠난 뒤' : '내 막차') + '">';
       out += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #11151F; border-right: 1px solid #1C2232">';
       if (!isGone) out += resultHtml({ P, has, dName, lv, rem, destLast, openPick, set });
       else out += goneHtml({ P, has, dName, lv, nowM, left, set });
       out += '</aside><div style="position: relative; flex: 1; min-width: 0; background: #0A0D17">';
       out += mapWrap(hR, mapSvg({ vb: vbStr(view(zr)), mode: 'meet', n: nr, route: routeD, routeKey: D, k: rk, marks: marks(rk) }));
-      out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 12px"><button type="button"' + ev({ click: set({ screen: 'detail', zd: null, popup: -1 }) }) + ' style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #3A4258; background: rgba(14,18,32,.92); color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer">⤢ 자세히 보기</button>' + zoomBtns(hR) + '</div>';
+      out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 12px"><button type="button"' + ev({ click: set({ screen: 'detail', zd: null, popup: -1 }) }) + ' aria-label="지도 자세히 보기" class="detail-open" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #3A4258; background: rgba(14,18,32,.92); color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer">⤢<span class="detail-label"> 자세히 보기</span></button>' + zoomBtns(hR) + '</div>';
       if (isGone) out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 10px; background: rgba(12,16,28,.9); border: 1px solid #2B3348; font-size: 12px; color: #C4C9D6"><span style="width: 22px; height: 0; border-top: 3px dashed #5AA0FF"></span> 파란 점선이 타야 할 N버스 (노선은 팀 자료, 시각은 ' + EX + ')</div>';
       out += '</div></section>';
     }
@@ -463,12 +509,12 @@
 
     // ===== 지도 자세히 =====
     if (s.screen === 'detail') {
-      const zd = s.zd || defZ('zd');
+      const zd = insideMap(s.zd || defZ('zd'));
       const vd = view(zd);
       const nd = net(NOW, zd.z, {});
       const dk = mk(nd);
-      const hD = mapHandlers('zd', 'slice', 1, 8);
-      const stHit = ST.map((x, i) => ({ x: x[1], y: x[2], r: (9 / nd.k).toFixed(1), name: x[0], pick: () => { if (!moved) setState({ popup: i }); } }));
+      const hD = mapHandlers('zd', 'slice', 1, MAX_ZOOM, zd);
+      const stHit = ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nd.k).toFixed(1), name: x[0], pick: () => { if (!moved) setState({ popup: i }); } }));
       out += '<section data-k="detail" style="position: absolute; top: 84px; left: 0; right: 0; bottom: 0" aria-label="지도 자세히 보기">';
       out += mapWrap(hD, mapSvg({ vb: vbStr(vd), n: nd, route: routeD, routeKey: D, k: dk, marks: marks(dk), stHit }));
       out += '<button type="button"' + ev({ click: set({ screen: 'result' }) }) + ' style="position: absolute; top: 20px; left: 20px; z-index: 5; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #3A4258; background: rgba(14,18,32,.92); color: #FFFFFF; font-size: 13px; cursor: pointer">↺ 되돌리기 <span style="color: #8F97AB">Esc</span></button>';
@@ -481,12 +527,12 @@
           '<div style="margin-top: 4px; font-size: 13px; color: #C4C9D6">이 역 마지막 열차 ' + CLOCK(MAP.stOff[pi]) + '</div>' +
           '<div style="margin-top: 10px; display: flex; gap: 8px"><button type="button"' + ev({ click: () => choose(pi) }) + ' style="flex: 1; height: 36px; border-radius: 18px; border: 0; background: #FFC23A; color: #14161C; font-size: 13px; font-weight: 700; cursor: pointer">여기로 목적지 정하기</button><button type="button"' + ev({ click: set({ popup: -1 }) }) + ' aria-label="닫기" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #3A4258; background: transparent; color: #FFFFFF; cursor: pointer">✕</button></div></div>';
       }
-      out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; width: 200px; height: 172px; border-radius: 10px; overflow: hidden; border: 1px solid #3A4258; background: #0A0D17"><svg viewBox="0 0 876 753" style="width: 100%; height: 100%; display: block" aria-hidden="true"><image href="' + IMG.ext + '" x="-560" y="-440" width="1900" height="1780" preserveAspectRatio="none" style="image-rendering: pixelated"></image>' +
-        nd.lines.map((l) => '<path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="4"></path>').join('') + '<path d="' + routeD + '" fill="none" stroke="#FFC23A" stroke-width="8"></path>' +
+      out += '<div class="mini" style="position: absolute; left: 20px; bottom: 20px; z-index: 5; width: 200px; height: 172px; border-radius: 10px; overflow: hidden; border: 1px solid #3A4258; background: #0A0D17">' + Mega.html + '<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="-70 48 859 713" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        '<path d="' + routeD + '" fill="none" stroke="#FFC23A" stroke-width="8"></path>' +
         '<rect x="' + vd.x.toFixed(1) + '" y="' + vd.y.toFixed(1) + '" width="' + vd.w.toFixed(1) + '" height="' + vd.h.toFixed(1) + '" fill="rgba(255,194,58,.12)" stroke="#FFC23A" stroke-width="5"></rect></svg></div>';
-      out += '<div style="position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 5; height: 34px; padding: 0 16px; display: flex; align-items: center; border-radius: 17px; background: rgba(14,18,32,.92); border: 1px solid #2B3348; font-size: 13px; color: #E6E8EF">확대 ' + Math.round(zd.z) + ' / 8 · ' + esc(ST[nearest(zd.cx, zd.cy)][0]) + '</div>';
-      out += '<div style="position: absolute; right: 20px; bottom: 20px; z-index: 5; display: grid; grid-template-columns: auto auto; gap: 6px 14px; padding: 12px 14px; border-radius: 10px; background: rgba(14,18,32,.92); border: 1px solid #2B3348; font-size: 12px; color: #C4C9D6"><span><span style="display: inline-block; width: 16px; height: 3px; background: #FFC23A; vertical-align: middle"></span> 내 노선</span><span><span style="display: inline-block; width: 8px; height: 8px; background: #D9DCE3"></span> 켜진 역</span><span><span style="display: inline-block; width: 8px; height: 8px; background: #3C4354"></span> 꺼진 역</span><span><span style="display: inline-block; width: 8px; height: 8px; border: 1.5px solid #FFFFFF; background: #D9DCE3"></span> 환승역</span></div>';
-      out += '<div style="position: absolute; left: 240px; bottom: 26px; z-index: 5; font-size: 11px; color: #8F97AB">역을 누르면 그 역 마지막 열차를 보여줘요 · 휠·드래그로 움직여요</div>';
+      out += '<div class="zoom-readout" style="position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 5; height: 34px; padding: 0 16px; display: flex; align-items: center; border-radius: 17px; background: rgba(14,18,32,.92); border: 1px solid #2B3348; font-size: 13px; color: #E6E8EF">확대 ' + Math.round(zd.z) + ' / ' + MAX_ZOOM + ' · ' + esc(ST[nearest(zd.cx, zd.cy)][0]) + '</div>';
+      out += '<div class="legend" style="position: absolute; right: 20px; bottom: 20px; z-index: 5; display: grid; grid-template-columns: auto auto; gap: 6px 14px; padding: 12px 14px; border-radius: 10px; background: rgba(14,18,32,.92); border: 1px solid #2B3348; font-size: 12px; color: #C4C9D6"><span><span style="display: inline-block; width: 16px; height: 3px; background: #FFC23A; vertical-align: middle"></span> 내 노선</span><span><span style="display: inline-block; width: 8px; height: 8px; background: white; border-radius: 50%"></span> 일반역</span><span><span style="display: inline-block; width: 8px; height: 8px; background: #FFC23A; border-radius: 50%"></span> 출발역</span><span><span style="display: inline-block; width: 8px; height: 8px; border: 1.5px solid #FFFFFF; background: #D9DCE3"></span> 환승역</span></div>';
+      out += '<div class="map-help" style="position: absolute; left: 240px; bottom: 26px; z-index: 5; font-size: 11px; color: #8F97AB">역을 누르면 그 역 마지막 열차를 보여줘요 · 휠·드래그로 움직여요</div>';
       out += '</section>';
     }
 
@@ -674,13 +720,33 @@
     const PL_ = ALL.filter((p) => pk === 'all' || p.kind === pk);
     const zf = s.zf || defZ('zf');
     const n = net(NOW, zf.z, { dimLines: true });
-    const k = mk(n);
-    const hF = mapHandlers('zf', 'slice', 1, 8);
-    const fs = (11 / Math.pow(zf.z, 0.75)).toFixed(1);
-    // 지도 표시: 네모 픽셀 + 번호. 이름은 목록에서 고른 곳만 (전엔 이름이 다 겹쳐 읽기 어려웠다)
+
+    const hF = mapHandlers('zf', 'slice', 1, MAX_ZOOM);
     const sel = s.pf == null ? -1 : s.pf;
-    const sq = 5 / k.k, nfs = (5.5 / k.k).toFixed(2);
-    const extra = PL_.map((p, i) => '<g><rect x="' + (p.x - sq).toFixed(2) + '" y="' + (p.y - sq).toFixed(2) + '" width="' + (2 * sq).toFixed(2) + '" height="' + (2 * sq).toFixed(2) + '" fill="' + KC[p.kind] + '" stroke="' + (i === sel ? '#FFFFFF' : '#0A0D17') + '" stroke-width="' + ((i === sel ? 2.4 : 1.2) / k.k).toFixed(2) + '"></rect><text x="' + p.x.toFixed(1) + '" y="' + (p.y + 2 / k.k).toFixed(2) + '" text-anchor="middle" font-size="' + nfs + '" fill="#0A0D17" font-weight="900">' + (i + 1) + '</text>' + (i === sel ? '<text x="' + (p.x + 10 / k.k).toFixed(1) + '" y="' + (p.y + 3 / k.k).toFixed(1) + '" font-size="' + fs + '" fill="#FFFFFF" font-weight="700" stroke="#0A0D17" stroke-width="0.3em" paint-order="stroke">' + esc(p.name) + '</text>' : '') + '</g>').join('');
+    // 장소가 같은 건물에 있어도 번호는 분리한다. 옮긴 번호는 실제 위치에 선으로 연결한다.
+    const pins = [], leaders = [];
+    const free = (x,y) => Math.max(Math.abs(x-HERE[0]),Math.abs(y-HERE[1]))*n.scale > 14 &&
+      pins.every(b => Math.max(Math.abs(b.x-x),Math.abs(b.y-y))*n.scale >= 18);
+    for (const p of PL_) {
+      let x = p.x, y = p.y;
+      if (!free(x,y)) {
+        search: for (let r = 6; r <= 120; r += 6) {
+          for (let a = 0; a < 16; a++) {
+            x = p.x + r*Math.cos(a*Math.PI/8)/n.scale;
+            y = p.y + r*Math.sin(a*Math.PI/8)/n.scale;
+            if (free(x,y)) break search;
+          }
+        }
+        leaders.push(`<path d="M${p.x} ${p.y}L${x} ${y}" stroke="${KC[p.kind]}" stroke-width="${1/n.scale}"/>`);
+      }
+      pins.push({x,y});
+    }
+    const extra = leaders.join('') + pins.map(({x,y},i) =>
+      `<g class="place-pin" transform="translate(${x} ${y}) scale(${1/n.scale})">
+        <rect x="-8" y="-8" width="16" height="16" fill="${KC[PL_[i].kind]}" stroke="${i===sel?'white':'#0A0D17'}" stroke-width="${i===sel?2:1}"/>
+        <text y="3.2" text-anchor="middle" font-size="9" fill="#0A0D17" font-weight="900">${i+1}</text>
+      </g>`).join('') + (pins[sel] ?
+      `<text x="${pins[sel].x}" y="${pins[sel].y-13/n.scale}" text-anchor="middle" font-size="${11/n.scale}" fill="white" font-weight="700" stroke="#0A0D17" stroke-width="0.3em" paint-order="stroke">${esc(PL_[sel].name)}</text>` : '');
     let o = '<section data-k="first" style="position: absolute; top: 84px; left: 0; right: 0; bottom: 0; display: flex" aria-label="첫차 기다리기">';
     o += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px; overflow-y: auto; background: #11151F; border-right: 1px solid #1C2232">';
     o += '<video data-k="dwvid" src="' + IMG.dw + '" poster="' + IMG.dwp + '" autoplay muted loop playsinline aria-label="눈 오는 새벽, 셔터를 내린 역 출구와 불 켜진 24시 가게 (도트 그림)" style="display: block; width: 100%; aspect-ratio: 166 / 60; margin-bottom: 18px; border-radius: 8px; border: 1px solid #262E44; image-rendering: pixelated; background: #0A0D17"></video>';
@@ -697,13 +763,13 @@
     }
     o += '<div style="margin-top: 22px; font-size: 16px; font-weight: 900">근처에서 기다릴 곳</div><div style="margin-top: 4px; font-size: 12px; color: #9AA2B6">' + esc(ON) + '역에서 가까운 순 · 걸어서 분당 70m로 계산</div>';
     o += '<div style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap">' + [['all', '전체']].concat(KINDS.map((k) => [k, k])).map(([k, l]) => { const c = k === 'all' ? ALL.length : ALL.filter((p) => p.kind === k).length; return '<button type="button"' + ev({ click: set({ pk: k, pf: null }) }) + ' aria-pressed="' + (pk === k) + '" style="height: 30px; padding: 0 12px; border-radius: 15px; font-size: 12px; font-family: inherit; white-space: nowrap; cursor: pointer; ' + (pk === k ? 'background: #FFC23A; color: #14161C; border: 1px solid #FFC23A; font-weight: 700' : 'background: transparent; color: #C9CEDA; border: 1px solid #3A4258') + '">' + (k !== 'all' ? '<span style="display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: ' + KC[k] + '"></span>' : '') + l + ' ' + c + '</button>'; }).join('') + '</div>';
-    o += '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px">' + PL_.map((p, i) => '<button type="button"' + ev({ click: set({ zf: { z: 6, cx: p.x, cy: p.y }, pf: i }) }) + ' aria-pressed="' + (i === sel) + '" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #151A2A; border: 1px solid ' + (i === sel ? '#FFFFFF' : '#262E44') + '; color: #FFFFFF; font-family: inherit; text-align: left; cursor: pointer"><span class="px" style="width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 4px; background: ' + KC[p.kind] + '; color: #0A0D17; font-size: 13px">' + (i + 1) + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(p.name) + '</span><span style="display: block; margin-top: 2px; font-size: 12px; color: #9AA2B6">' + esc(p.kind + (p.h ? ' · ' + p.h : ' · 영업시간 정보 없음')) + '</span></span><span style="text-align: right; font-size: 13px; white-space: nowrap"><b>' + (p.m >= 1000 ? (p.m / 1000).toFixed(1) + 'km' : p.m + 'm') + '</b><span style="display: block; font-size: 11px; color: #9AA2B6">걸어서 ' + Math.max(1, Math.round(p.m * 1.25 / 70)) + '분</span></span></button>').join('') + '</div>';
+    o += '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px">' + PL_.map((p, i) => '<button type="button"' + ev({ click: set({ zf: { z: Math.max(6, zf.z), cx: p.x, cy: p.y }, pf: i }) }) + ' aria-pressed="' + (i === sel) + '" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #151A2A; border: 1px solid ' + (i === sel ? '#FFFFFF' : '#262E44') + '; color: #FFFFFF; font-family: inherit; text-align: left; cursor: pointer"><span class="px" style="width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 4px; background: ' + KC[p.kind] + '; color: #0A0D17; font-size: 13px">' + (i + 1) + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(p.name) + '</span><span style="display: block; margin-top: 2px; font-size: 12px; color: #9AA2B6">' + esc(p.kind + (p.h ? ' · ' + p.h : ' · 영업시간 정보 없음')) + '</span></span><span style="text-align: right; font-size: 13px; white-space: nowrap"><b>' + (p.m >= 1000 ? (p.m / 1000).toFixed(1) + 'km' : p.m + 'm') + '</b><span style="display: block; font-size: 11px; color: #9AA2B6">걸어서 ' + Math.max(1, Math.round(p.m * 1.25 / 70)) + '분</span></span></button>').join('') + '</div>';
     const empty = KINDS.filter((k) => !ALL.some((p) => p.kind === k));
     if (!PL_.length) o += '<div style="padding: 18px 14px; border-radius: 12px; border: 1px dashed #3A4258; font-size: 13px; line-height: 1.5; color: #9AA2B6">' + esc(pk) + ' 가운데 밤새 연다고 확인된 곳이 1.5km 안에 없어요.</div>';
     else if (empty.length) o += '<p style="margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #9AA2B6">' + esc(empty.join('·')) + ' 가운데 밤새 연다고 확인된 곳이 1.5km 안에 없어요.</p>';
     o += '<p style="margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: #6E7891">장소: OpenStreetMap 기여자 (ODbL)' + (ALL.some((p) => p.src === 'team') ? ' · 기획팀 조사 (서울시 인허가·카카오맵, 24시간 영업 확인된 곳만, 12/14)' : '') + ' · 거리는 역에서 직선거리, 걷는 시간은 1.25배로 어림. 밤새 문을 여는지는 가기 전에 확인하세요.</p>';
     o += '<div style="margin-top: 16px; display: flex; gap: 10px"><button type="button"' + ev({ click: set({ screen: 'result' }) }) + ' style="flex: 1; height: 44px; border-radius: 22px; border: 1px solid #3A4258; background: #0E1220; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer">내 막차 보기</button><button type="button"' + ev({ click: set({ screen: 'room' }) }) + ' style="flex: 1; height: 44px; border-radius: 22px; border: 0; background: #FFC23A; color: #14161C; font-size: 14px; font-weight: 700; cursor: pointer">대합실에서 기다리기</button></div></aside>';
-    o += '<div style="position: relative; flex: 1; min-width: 0; background: #0A0D17">' + mapWrap(hF, mapSvg({ vb: vbStr(view(zf)), n, extra })) + '<div style="position: absolute; top: 20px; right: 20px; z-index: 5">' + zoomBtns(hF) + '</div>' +
+    o += '<div style="position: relative; flex: 1; min-width: 0; background: #0A0D17">' + mapWrap(hF, mapSvg({ vb: vbStr(view(zf)), n, extra, pins })) + '<div style="position: absolute; top: 20px; right: 20px; z-index: 5">' + zoomBtns(hF) + '</div>' +
       '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; gap: 14px; padding: 8px 14px; border-radius: 10px; background: rgba(12,16,28,.9); border: 1px solid #2B3348; font-size: 12px; color: #C4C9D6"><span><span style="display: inline-block; width: 9px; height: 9px; background: #FF8F7A"></span> 사우나·찜질방</span><span><span style="display: inline-block; width: 9px; height: 9px; background: #6FA8FF"></span> PC방</span><span><span style="display: inline-block; width: 9px; height: 9px; background: #7EE8A0"></span> 24시 카페</span><span><span style="display: inline-block; width: 9px; height: 9px; background: #FFC23A"></span> ' + esc(ON) + '</span></div></div>';
     return o + '</section>';
   }
@@ -794,7 +860,7 @@
     const zm = s.zm || defZ('zm');
     const n = net(NOW, zm.z, {});
     const k = mk(n);
-    const hM = mapHandlers('zm', 'slice', 1, 6);
+    const hM = mapHandlers('zm', 'slice', 1, MAX_ZOOM);
     let o = '<section data-k="room" style="position: absolute; top: 84px; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column" aria-label="대합실">';
     o += '<div style="position: relative; flex: 0 0 42%; min-height: 220px; background: #0A0D17; border-bottom: 1px solid #1C2232">' + mapWrap(hM, mapSvg({ vb: vbStr(view(zm)), mode: 'slice', n, route: routeD, routeKey: 'room' + S.dest, k, marks: marks(k) }));
     o += '<div style="position: absolute; left: 20px; top: 16px; z-index: 5; padding: 12px 16px; border-radius: 12px; background: rgba(12,16,28,.9); border: 1px solid #2B3348"><div style="display: flex; align-items: center; gap: 12px"><h2 class="px" style="margin: 0; font-size: 22px">' + ON + ' 대합실</h2><span style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 13px; background: rgba(59,224,122,.14); color: #7EE8A0; font-size: 12px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3BE07A"></span>지금 ' + (live ? Math.max(1, LV.people) : 23 + (s.mine.length > 1 ? 1 : 0)) + '명' + (live ? '' : ' ' + EX) + '</span></div><div style="margin-top: 6px; font-size: 12px; color: #9AA2B6">빛나는 노선이 지금(' + CLOCK(NOW) + ') 아직 다니는 길이에요. 노란 길이 내 막차.</div></div>';
@@ -894,6 +960,7 @@
 
   // ---------- 그리기 ----------
   let lastScreen = '', lastPhase = '', chatLen = 0;
+  window.addEventListener('resize', () => requestAnimationFrame(draw));
   function draw() {
     patch(root, build);
     // 목적지 창이 열리면 검색칸에 바로 입력

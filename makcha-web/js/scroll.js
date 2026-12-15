@@ -6,7 +6,7 @@
   const P = 4;                // 점 하나 = 화면 4px
   const MW = 876, MH = 753;   // 지도 좌표 크기 (data.js 기준)
   const ON = MAP.st[MAP.orig][0];                        // 출발역(지금 있는 곳) = 낙성대
-  const HD = [MAP.st[MAP.orig][1], MAP.st[MAP.orig][2]];
+  const HD = Rails.points[MAP.orig];
   const cv = document.getElementById('dots');
   const ctx = cv.getContext('2d', { willReadFrequently: false });
   document.documentElement.style.setProperty('--p', P + 'px');
@@ -21,12 +21,13 @@
     });
   }
   const SEGS = [];
-  MAP.lines.forEach((l) => l.s.forEach((g) => SEGS.push({ x1: g[0], y1: g[1], x2: g[2], y2: g[3], off: g[4], c: l.c, name: l.name })));
-  // 출발역을 지나는 시내버스 (막차는 추정). '달리는 노선' 숫자에는 지하철만 센다
+  MAP.lines.forEach(l => l.s.forEach(g => SEGS.push({
+    path: Rails.segments.get(g).path, off:g[4], c:l.c, name:l.name
+  })));
   (MAP.buses || []).forEach((b) => b.p.slice(1).forEach((q, i) => SEGS.push({ x1: b.p[i][0], y1: b.p[i][1], x2: q[0], y2: q[1], off: b.off, c: b.c, name: 'bus' })));
   const liveCount = (t) => { const s = {}; SEGS.forEach((g) => { if (g.off > t && g.name !== 'bus') s[g.name] = 1; }); return Object.keys(s).length; };
 
-  const city = new Image(); city.src = 'img/city-ext.png'; // 서울 밖(경기·인천)까지 넓힌 바닥 그림: 지도 좌표 (-560,-440)부터 1900×1780
+
 
   // ---------- 작은 도구 ----------
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -117,28 +118,42 @@
   }
 
   // ---------- 장면 3~5: 서울 지도와 노선 ----------
+  const filmCenter = MAP.proj(37.5764, 127.0148); // intro-px/main.js SEOUL
   function drawCity(alpha, mz, focus, t, time) {
     const base = Math.max(W / MW, H / MH);
-    const s = base * mz;
-    const fx = lerp(MW / 2, HD[0], focus), fy = lerp(MH / 2, HD[1], focus);
+    // Pixelcore 마지막 프레임은 16:9 영상 폭이 지도 876칸이다.
+    // 휴대폰의 위아래 여백까지 계산해 같은 크기에서 확대를 시작한다.
+    const filmScale = Math.min(W, H * 16 / 9) / MW;
+    const blend = pxMode === 'city' ? smooth(seg(mz, zoomAt(CITY_P), 1.15)) : 1;
+    const s = lerp(filmScale, base * mz, blend);
+    const fx = lerp(lerp(filmCenter[0], MW / 2, blend), HD[0], focus);
+    const fy = lerp(lerp(filmCenter[1], MH / 2, blend), HD[1], focus);
     const ox = W / 2 - fx * s, oy = H / 2 - fy * s;
     const X = (x) => ox + x * s, Y = (y) => oy + y * s;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.imageSmoothingEnabled = true;
-    if (city.complete && city.naturalWidth) ctx.drawImage(city, ox - 560 * s, oy - 440 * s, 1900 * s, 1780 * s);
+    Mega.draw(ctx, W, H, s, ox, oy);
     // 밤이 깊을수록 도시가 어두워진다
     ctx.fillStyle = 'rgba(5,7,13,' + (0.05 + 0.4 * (t / NOW)).toFixed(3) + ')';
     ctx.fillRect(0, 0, W, H);
     ctx.lineCap = 'round';
     const lw = Math.max(0.7, 1.5 * base * Math.min(mz, 1.6)); // 확대해도 선은 너무 굵어지지 않게
+    const trace = g => {
+      if (!g.path) {
+        ctx.moveTo(X(g.x1), Y(g.y1));
+        ctx.lineTo(X(g.x2), Y(g.y2));
+        return;
+      }
+      g.path.forEach(([x,y],i) => i ? ctx.lineTo(X(x),Y(y)) : ctx.moveTo(X(x),Y(y)));
+    };
     // 끝난 노선
     ctx.strokeStyle = '#1F2638'; ctx.lineWidth = Math.max(0.6, lw * 0.6);
-    ctx.beginPath(); SEGS.forEach((g) => { if (g.off <= t) { ctx.moveTo(X(g.x1), Y(g.y1)); ctx.lineTo(X(g.x2), Y(g.y2)); } }); ctx.stroke();
+    ctx.beginPath(); SEGS.forEach((g) => { if (g.off <= t) { trace(g); } }); ctx.stroke();
     // 달리는 노선: 넓은 빛 + 심
-    [[lw * 2.4, 0.22], [lw, 1]].forEach(([w, a]) => {
+    (Mega.original ? [[lw * 2.4, 0.22]] : [[lw * 2.4, 0.22], [lw, 1]]).forEach(([w, a]) => {
       ctx.lineWidth = w; ctx.globalAlpha = alpha * a;
-      SEGS.forEach((g) => { if (g.off > t) { ctx.strokeStyle = g.c; ctx.beginPath(); ctx.moveTo(X(g.x1), Y(g.y1)); ctx.lineTo(X(g.x2), Y(g.y2)); ctx.stroke(); } });
+      SEGS.forEach((g) => { if (g.off > t) { ctx.strokeStyle = g.c; ctx.beginPath(); trace(g); ctx.stroke(); } });
     });
     // 지금 있는 곳 표시: 숨 쉬는 고리
     ctx.globalAlpha = alpha;
@@ -200,7 +215,7 @@
 
   const altEl = document.getElementById('alt'), liveEl = document.getElementById('live'), clockEl = document.getElementById('clock'), hint = document.getElementById('hint');
   let t0 = null, leaving = false;
-  const go = () => { if (leaving) return; leaving = true; try { sessionStorage.setItem('makcha-intro', '1'); } catch (e) {} document.body.classList.add('leave'); setTimeout(() => { location.href = 'app.html'; }, 600); };
+  const go = () => { if (leaving) return; leaving = true; try { sessionStorage.setItem('makcha-intro', '1'); } catch (e) {} document.body.classList.add('leave'); setTimeout(() => { location.href = Mega.original ? 'app.html?map=B' : 'app.html'; }, 600); };
   // 건너뛰기는 오른쪽 위 '건너뛰기' 버튼이나 Esc 키로만 (창을 누르기만 해도 넘어가 버리던 문제)
   document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); go(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') go(); });
@@ -208,6 +223,7 @@
   // 여기서 서울 지도(p = 0.42)부터 낙성대까지 이어서 내려간다. 4초 안에 소식이 없으면(WebGL2 없음 등) 예전 지구로.
   const pxEl = document.getElementById('px');
   let pxMode = pxEl ? 'wait' : 'off', pxSeen = false, pxT = null;
+  if (Mega.original) document.querySelectorAll('a[href^="app.html"]').forEach(a => { a.search = '?map=B'; });
   const CITY_P = 0.42, REST = 5200;
   addEventListener('message', (e) => {
     if (!pxEl || e.source !== pxEl.contentWindow || !e.data) return;
