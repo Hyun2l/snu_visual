@@ -1,7 +1,7 @@
 // 서울 메가맵 보기: 레이어 01→07 을 타일 피라미드로 겹쳐 그린다. 빌드 없음.
 // 타일: tiles/<버전>/<레이어>/<단계>/<x>_<y>.webp (makcha-web/tools/megamap/tiles.py 가 만듦)
 (() => {
-  const VER = 'v1';
+  const VER = 'v2';
   const BASE = `tiles/${VER}/`;
   const cv = document.getElementById('map');
   const g = cv.getContext('2d');

@@ -1,6 +1,6 @@
 // 앱과 도입부가 같은 타일과 좌표 변환을 사용한다.
 const Mega = (() => {
-  const base = 'megamap/tiles/v1/';
+  const base = 'megamap/tiles/v2/';
   const original = new URLSearchParams(location.search).get('map') === 'B';
   const cache = new Map();
   let layers = [], size, matrix, frame;
