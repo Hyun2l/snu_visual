@@ -1,10 +1,10 @@
 /* 2안 · 스크롤 카메라 여행 (우주 → 지구 → 서울 → 홍대입구), 전부 촘촘한 도트로 */
-@font-face{font-family:'Galmuri11';src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2) format("woff2"),url(../fonts/Galmuri11-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:'Moneygraphy Pixel';src:url(../fonts/Moneygraphy-Pixel.otf) format("opentype");font-display:swap}
 :root{--y:#FFC23A;--ink:#05070D;--ease:cubic-bezier(.22,1,.36,1)}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--ink);color:#F4F1E8;font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.px{font-family:'Galmuri11',monospace;font-weight:700}
-.lcd{font-family:'VT323','Galmuri11',monospace;font-weight:400}
+*{box-sizing:border-box;font-synthesis:none}
+html,body{margin:0;background:var(--ink);color:#F4F1E8;font-family:'Moneygraphy Pixel',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.px{font-family:'Moneygraphy Pixel',monospace;font-weight:700}
+.lcd{font-family:'Moneygraphy Pixel',monospace;font-weight:400}
 .track{display:none}
 html,body{overflow:hidden}
 .stage{transition:opacity .6s ease}
