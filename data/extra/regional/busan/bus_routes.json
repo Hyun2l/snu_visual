@@ -1934,6 +1934,16 @@
    "src": "kakao"
   },
   {
+   "no": "88-1A",
+   "type": "일반",
+   "from": "동삼그린힐",
+   "to": "부산역",
+   "first": "05:00",
+   "last": "23:10",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
    "no": "A01",
    "type": "일반",
    "from": "오시리아역 정문",
@@ -2140,6 +2150,26 @@
    "to": "하단역",
    "first": "05:00",
    "last": "21:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "공항리무진1",
+   "type": "공항",
+   "from": "기장(반얀트리)",
+   "to": "김해공항",
+   "first": "04:50",
+   "last": "19:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "공항리무진2",
+   "type": "공항",
+   "from": "부전역",
+   "to": "김해공항",
+   "first": "06:00",
+   "last": "20:00",
    "headway_min": null,
    "src": "kakao"
   },
@@ -3272,6 +3302,66 @@
    "last": "22:20",
    "headway_min": null,
    "src": "kakao"
+  },
+  {
+   "no": "기장군9(용소)",
+   "type": "마을",
+   "from": "기장고(차고지)입구",
+   "to": "명례산단,대명",
+   "first": "05:42",
+   "last": "21:05",
+   "headway_min": "45~50",
+   "src": "gijang"
+  },
+  {
+   "no": "기장군9(월내)",
+   "type": "마을",
+   "from": "기장고(차고지)입구",
+   "to": "명례산단,대명",
+   "first": "05:42",
+   "last": "21:05",
+   "headway_min": "45~50",
+   "src": "gijang"
+  },
+  {
+   "no": "기장군2(상곡)",
+   "type": "마을",
+   "from": "기장고(차고지)입구",
+   "to": "학리, 상곡",
+   "first": "06:20",
+   "last": "21:20",
+   "headway_min": "60~80",
+   "src": "gijang"
+  },
+  {
+   "no": "기장군2(통합)",
+   "type": "마을",
+   "from": "기장고(차고지)입구",
+   "to": "학리, 상곡",
+   "first": "06:20",
+   "last": "21:20",
+   "headway_min": "60~80",
+   "src": "gijang"
+  },
+  {
+   "no": "기장군9(대명)",
+   "type": "마을",
+   "from": "기장고(차고지)입구",
+   "to": "명례산단,대명",
+   "first": "05:42",
+   "last": "21:05",
+   "headway_min": "45~50",
+   "src": "gijang"
+  },
+  {
+   "no": "기장군3(월내)",
+   "type": "마을",
+   "from": "기장고(차고지)입구",
+   "to": "월내, 서생",
+   "first": "05:45",
+   "last": "21:25",
+   "headway_min": "30~50",
+   "src": "gijang"
   },
   {
    "no": "3000",

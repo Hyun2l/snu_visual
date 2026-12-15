@@ -352,12 +352,12 @@ def busan_kakao_times(route_stops):
     """부산 BIMS 표에 없거나 막차가 빈 노선의 첫차·막차를 카카오맵 노선 화면에서 가져온다.
     부산 마을버스는 카카오 화면에 정류장 번호가 없어서, 정류장은 BIMS '노선별 정류소'를 그대로 쓰고
     카카오에서는 시각만 가져온다. 이름이 같은 노선이 여럿이면 정류장 이름이 가장 많이 겹치는 쪽을 고른다."""
-    path = RAW / "kakao_busan_routes_20261215.json"
-    if not path.exists():
-        return {}
-    d = json.load(open(path, encoding="utf-8"))
+    routes = {}
+    for name in ("kakao_busan_routes_20261215.json", "kakao_busan_extra_20261215.json"):
+        if (RAW / name).exists():
+            routes.update(json.load(open(RAW / name, encoding="utf-8"))["routes"])
     panels = []
-    for v in d["routes"].values():
+    for v in routes.values():
         for pnl in v.get("res", []):
             head = pnl["summary"].split(" / ")[0].strip()  # 예: '2 (심야)', '기장군1 (석산)'
             if re.sub(r"\s*\(.*$", "", head) != (pnl.get("kakao_no") or "").strip() or not pnl.get("last"):
@@ -383,6 +383,24 @@ def busan_kakao_times(route_stops):
     return out
 
 
+def gijang_maeul_times(route_stops):
+    """기장군 마을버스 운행 현황(data.go.kr 15053836, 2026-09-03)의 노선별 첫차·막차.
+    이 파일은 번호(기장2, 기장9 …) 단위라, BIMS 의 변형 이름('기장군9(용소)')은 같은 번호 줄의 시각을 쓴다."""
+    path = RAW / "busan_maeul_gijang.csv"
+    if not path.exists():
+        return {}
+    rows = {}
+    for r in csv.DictReader(open_text(path)):
+        rows.setdefault(r["노선번호"].strip(), r)
+    out = {}
+    for no in {st["no"] for st in route_stops if st["no"].startswith("기장군")}:
+        r = rows.get(re.sub(r"\(.*\)$", "", no).replace("기장군", "기장"))
+        if r and hhmm(r["막차"]):
+            out[no] = {"no": no, "type": "마을", "from": r["기점"], "to": r["종점"], "first": hhmm(r["첫차"]),
+                       "last": hhmm(r["막차"]), "headway_min": r["배차간격"], "src": "gijang"}
+    return out
+
+
 def build_busan(by_ars):
     routes = busan_routes()
     for r in routes:
@@ -395,6 +413,9 @@ def build_busan(by_ars):
             r["src"] = "bims"
     have = {r["no"] for r in routes if r["last"]}
     kb = {no: r for no, r in busan_kakao_times(stops).items() if no not in have}
+    for no, r in gijang_maeul_times(stops).items():
+        if no not in have and no not in kb:
+            kb[no] = r
     kb_near = route_level_near(stations, list(kb.values()), stops)
     k_routes, k_near = kakao_part(stations, ["kakao_station_scan_20261215.json"], "K", by_ars)
     y_routes, y_stops = yangsan()
