@@ -1,0 +1,12 @@
+html,body{margin:0;height:100%;background:#05070d;overflow:hidden;overscroll-behavior:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+.ui{position:fixed;right:12px;bottom:calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.ui button,.layers label{font:600 14px/1 system-ui,sans-serif;color:#ffe3a6;background:#090f20f0;border:1px solid #cca35b;border-radius:2px}
+.ui button{width:44px;height:44px;font-size:20px;cursor:pointer;padding:0}
+#zall{font-size:12px;white-space:nowrap}
+.ui button:focus-visible,.layers input:focus-visible+span{outline:2px solid #ffd267;outline-offset:2px}
+.layers{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100vw - 24px)}
+.layers label{display:flex;align-items:center;gap:4px;padding:6px 8px;font-size:12px;cursor:pointer;user-select:none}
+.layers input{accent-color:#ffd267;margin:0}
+.attr{position:fixed;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));margin:0;font:11px/1 system-ui,sans-serif;color:#aab;background:#05070dcc;padding:3px 5px}
