@@ -2,7 +2,7 @@
 // web/ 사이트와 같은 Supabase Edge Function "live-trains" 를 부른다 (서울시 실시간 API, 키는 서버에만).
 // 여기는 "불러와서 모아 두는 것"만 한다. 그리는 건 app.js 의 mapSvg (역 위치에 점).
 // 불러오지 못하면 window.MAKCHA_TRAINS 가 없거나 failed 라서 지도에는 아무것도 안 그린다.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../../web/config.js?v=20261208165955';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../../web/config.js?v=20261215225444';
 
 const POLL_MS = 60_000;   // 서버도 60초 캐시라 더 자주 불러도 같은 값
 const ALIAS = { '서울': '서울역', '뚝섬유원지': '자양', '성수지선': '성수' };   // 실시간 API 역 이름 → 지도 역 이름

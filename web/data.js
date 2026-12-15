@@ -106,7 +106,10 @@ function markFull(D) {
         r.reach = ((j - i) * st + k) % k;                 // 이 역에서 행선지까지 몇 정거장
         far[r.dir] = Math.max(far[r.dir] || 0, r.reach);
       }
-      for (const r of rows) if (r.reach !== undefined) r.full = r.reach === far[r.dir];
+      for (const r of rows) {
+        if (r.reach !== undefined) r.full = r.reach === far[r.dir];
+        else if (r.line === L.id[0]) r.branch = true;     // 순환선 역에서 지선으로 빠지는 열차 (신도림 00:51 까치산행)
+      }
     }
   }
 }
@@ -161,10 +164,11 @@ export const stationLast = (D, n) => (D.trains[n] && D.trains[n][0] ? D.trains[n
 export const lineOf = (D, n) => (D.trains[n] && D.trains[n][0] ? D.trains[n][0].line : Object.keys((D.ST[n] || {}).lines || {})[0] || "2");
 
 // 끝까지 가는 마지막 열차 (없으면 null). 내 역 카드의 큰 숫자는 이 열차 기준.
-export const fullLast = (D, n) => (D.trains[n] || []).find(r => r.full) || null;
+// 순환선 역은 지선 열차보다 본선 열차를 먼저 고른다 (신도림: 까치산행 00:51 이 아니라 성수행 00:21)
+export const fullLast = (D, n) => { const a = D.trains[n] || []; return a.find(r => r.full && !r.branch) || a.find(r => r.full) || null; };
 
 // 끝까지 가는 막차보다 늦게 떠나지만 중간에서 끝나는 열차들 (카드에 작게)
-export const partialAfter = (D, n, t) => (D.trains[n] || []).filter(r => !r.full && r.t > t);
+export const partialAfter = (D, n, t) => (D.trains[n] || []).filter(r => (!r.full || r.branch) && r.t > t);
 
 // 노선·방향마다 가장 늦은 열차 하나씩 (내 역 카드에 보여 줌)
 export function lastByDir(D, n) {

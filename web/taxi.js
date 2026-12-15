@@ -8,7 +8,7 @@
 // 넣지 않은 것(그래서 실제보다 조금 낮게 나옴): 시간요금(시속 15.72km 아래로 갈 때 30초당 100~140원),
 //   시계외 할증 20%(서울 밖으로 나갈 때), 호출료, 통행료.
 // 거리는 길찾기 API 없이 역 좌표 직선거리 × 1.3(도로 보정). 걷는 시간 계산과 같은 어림.
-import { meters } from "./geo.js?v=20261214095607";
+import { meters } from "./geo.js?v=20261215225444";
 
 const BASE_M = 1600, STEP_M = 131, ROAD = 1.3;
 const BANDS = {
@@ -29,11 +29,13 @@ export function meterFare(roadM, band) {
   const won = b.base + Math.ceil(Math.max(0, roadM - BASE_M) / STEP_M) * b.step;
   return Math.round(won / 100) * 100;
 }
+// 도로 거리(m)를 시각 t 에 타면 → { won, label }. makcha-web 도 이 함수를 빌려 쓴다 (요금표는 여기 한 곳에만)
+export function fareAt(roadM, t) { const band = taxiBand(t); return { won: meterFare(roadM, band), label: BANDS[band].label }; }
 // 역 a → 역 b 를 시각 t 에 타면: { km, won, dayWon, label }
 export function taxiBetween(D, a, b, t) {
   const A = D.ST[a], B = D.ST[b];
   if (!A || !B || a === b) return null;
-  const roadM = meters(A.lat, A.lon, B.lat, B.lon) * ROAD, band = taxiBand(t);
-  return { km: roadM / 1000, won: meterFare(roadM, band), dayWon: meterFare(roadM, "day"), label: BANDS[band].label };
+  const roadM = meters(A.lat, A.lon, B.lat, B.lon) * ROAD;
+  return { km: roadM / 1000, dayWon: meterFare(roadM, "day"), ...fareAt(roadM, t) };
 }
 export const won = v => v.toLocaleString("ko-KR") + "원";

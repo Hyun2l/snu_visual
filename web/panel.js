@@ -1,8 +1,8 @@
 // 오른쪽 내 역 카드, 아래 시간 레일, "열린 역" 곡선.
-import { S, $, fmt } from "./util.js?v=20261214095607";
-import { meters } from "./geo.js?v=20261214095607";
-import { taxiBetween, won } from "./taxi.js?v=20261214095607";
-import { busFor, firstTrain, fullLast, partialAfter, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=20261214095607";
+import { S, $, fmt } from "./util.js?v=20261215225444";
+import { meters } from "./geo.js?v=20261215225444";
+import { taxiBetween, won } from "./taxi.js?v=20261215225444";
+import { busFor, firstTrain, fullLast, partialAfter, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=20261215225444";
 
 const T0 = 1350, T1 = 1530;     // 22:30 ~ 01:30
 let curve = [];                 // 1분마다 열린 역 수
@@ -96,7 +96,7 @@ export function panel() {
   // 노선·방향마다: 끝까지 가는 막차 → 그보다 늦은 중간 종착 열차
   $("dirs").textContent = byDir(D, n).slice(0, 4).map(g => g.full ? `${g.full.dest}행 ${fmt(g.full.t)}` : `${g.part.dest}행 ${fmt(g.part.t)}(중간까지)`).join(" · ");
   const later = partialAfter(D, n, Math.max(ft, t)).slice(0, 3).reverse();
-  $("later").innerHTML = later.length ? `중간까지만 가는 더 늦은 열차: ${later.map(r => `<b>${r.dest}행 ${fmt(r.t)}</b>`).join(" · ")}` : "";
+  $("later").innerHTML = later.length ? `중간까지만 가는 더 늦은 열차: ${later.map(r => `<b>${r.dest}행${r.branch ? "(지선)" : ""} ${fmt(r.t)}</b>`).join(" · ")}` : "";
   if (left > 0) {
     const sec = Math.floor(left * 60);
     cd.textContent = left >= 60   // 1시간이 넘으면 "7시간 59분 남음", 그 안이면 "09:30 남음"
@@ -182,7 +182,7 @@ function byDir(D, n) {
   const g = {};
   for (const r of D.trains[n] || []) {           // 늦은 순으로 정렬돼 있음
     const k = r.line + "/" + r.dir, x = (g[k] ||= {});
-    if (r.full) x.full ||= r; else x.part ||= r;
+    if (r.full && !r.branch) x.full ||= r; else x.part ||= r;
   }
   return Object.values(g).sort((a, b) => ((b.full || b.part).t) - ((a.full || a.part).t));
 }
