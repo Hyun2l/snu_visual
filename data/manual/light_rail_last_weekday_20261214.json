@@ -1,0 +1,873 @@
+{
+ "checked": "2026-12-14",
+ "day": "평일",
+ "source": "운영사 공식 시간표: 용인에버라인 운행시간 페이지, 인천교통공사 2호선 첫차/막차 페이지 / GTX-A: 카카오맵 역별 시간표(운영사 공식 페이지를 찾지 못함), 운정중앙·서울역 첫차·막차는 2024-12 개통 보도와 일치 확인",
+ "note": "막차는 운행일 기준으로 적음(24:12 = 다음날 00:12). 종착역 줄의 막차는 도착 시각. last_min 은 운행일 00:00부터 센 분 (data-contract 와 같은 방식)",
+ "rows": [
+  {
+   "line": "용인에버라인",
+   "station": "기흥",
+   "direction": "전대·에버랜드행",
+   "first": "05:30",
+   "last": "23:30",
+   "last_min": 1410,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "강남대",
+   "direction": "기흥행",
+   "first": "05:37",
+   "last": "23:57",
+   "last_min": 1437,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "강남대",
+   "direction": "전대·에버랜드행",
+   "first": "05:31",
+   "last": "23:31",
+   "last_min": 1411,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "지석",
+   "direction": "기흥행",
+   "first": "05:35",
+   "last": "23:55",
+   "last_min": 1435,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "지석",
+   "direction": "전대·에버랜드행",
+   "first": "05:33",
+   "last": "23:33",
+   "last_min": 1413,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "어정",
+   "direction": "기흥행",
+   "first": "05:34",
+   "last": "23:53",
+   "last_min": 1433,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "어정",
+   "direction": "전대·에버랜드행",
+   "first": "05:35",
+   "last": "23:35",
+   "last_min": 1415,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "동백",
+   "direction": "기흥행",
+   "first": "05:32",
+   "last": "23:51",
+   "last_min": 1431,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "동백",
+   "direction": "전대·에버랜드행",
+   "first": "05:37",
+   "last": "23:37",
+   "last_min": 1417,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "초당",
+   "direction": "기흥행",
+   "first": "05:30",
+   "last": "23:49",
+   "last_min": 1429,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "초당",
+   "direction": "전대·에버랜드행",
+   "first": "05:30",
+   "last": "23:39",
+   "last_min": 1419,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "삼가",
+   "direction": "기흥행",
+   "first": "05:36",
+   "last": "23:45",
+   "last_min": 1425,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "삼가",
+   "direction": "전대·에버랜드행",
+   "first": "05:33",
+   "last": "23:42",
+   "last_min": 1422,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "시청·용인대",
+   "direction": "기흥행",
+   "first": "05:35",
+   "last": "23:44",
+   "last_min": 1424,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "시청·용인대",
+   "direction": "전대·에버랜드행",
+   "first": "05:35",
+   "last": "23:44",
+   "last_min": 1424,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "명지대",
+   "direction": "기흥행",
+   "first": "05:33",
+   "last": "23:42",
+   "last_min": 1422,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "명지대",
+   "direction": "전대·에버랜드행",
+   "first": "05:36",
+   "last": "23:46",
+   "last_min": 1426,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "김량장",
+   "direction": "기흥행",
+   "first": "05:31",
+   "last": "23:40",
+   "last_min": 1420,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "김량장",
+   "direction": "전대·에버랜드행",
+   "first": "05:38",
+   "last": "23:47",
+   "last_min": 1427,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "용인중앙시장",
+   "direction": "기흥행",
+   "first": "05:30",
+   "last": "23:39",
+   "last_min": 1419,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "용인중앙시장",
+   "direction": "전대·에버랜드행",
+   "first": "05:30",
+   "last": "23:49",
+   "last_min": 1429,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "고진",
+   "direction": "기흥행",
+   "first": "05:37",
+   "last": "23:37",
+   "last_min": 1417,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "고진",
+   "direction": "전대·에버랜드행",
+   "first": "05:31",
+   "last": "23:51",
+   "last_min": 1431,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "보평",
+   "direction": "기흥행",
+   "first": "05:35",
+   "last": "23:35",
+   "last_min": 1415,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "보평",
+   "direction": "전대·에버랜드행",
+   "first": "05:34",
+   "last": "23:53",
+   "last_min": 1433,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "둔전",
+   "direction": "기흥행",
+   "first": "05:33",
+   "last": "23:33",
+   "last_min": 1413,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "둔전",
+   "direction": "전대·에버랜드행",
+   "first": "05:35",
+   "last": "23:55",
+   "last_min": 1435,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "용인에버라인",
+   "station": "전대·에버랜드",
+   "direction": "기흥행",
+   "first": "05:30",
+   "last": "23:30",
+   "last_min": 1410,
+   "source": "https://www.ever-line.co.kr/page/?M2_IDX=28909"
+  },
+  {
+   "line": "인천2호선",
+   "station": "운연",
+   "direction": "검단오류 방면",
+   "first": "05:30",
+   "last": "24:12",
+   "last_min": 1452,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "인천대공원",
+   "direction": "검단오류 방면",
+   "first": "05:32",
+   "last": "24:14",
+   "last_min": 1454,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "남동구청",
+   "direction": "검단오류 방면",
+   "first": "05:34",
+   "last": "24:17",
+   "last_min": 1457,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "만수",
+   "direction": "검단오류 방면",
+   "first": "05:37",
+   "last": "24:19",
+   "last_min": 1459,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "모래내시장",
+   "direction": "검단오류 방면",
+   "first": "05:39",
+   "last": "24:21",
+   "last_min": 1461,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "석천사거리",
+   "direction": "검단오류 방면",
+   "first": "05:41",
+   "last": "24:23",
+   "last_min": 1463,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "인천시청",
+   "direction": "검단오류 방면",
+   "first": "05:30",
+   "last": "24:25",
+   "last_min": 1465,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "석바위시장",
+   "direction": "검단오류 방면",
+   "first": "05:31",
+   "last": "24:26",
+   "last_min": 1466,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "시민공원",
+   "direction": "검단오류 방면",
+   "first": "05:33",
+   "last": "24:28",
+   "last_min": 1468,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "주안",
+   "direction": "검단오류 방면",
+   "first": "05:30",
+   "last": "24:31",
+   "last_min": 1471,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "주안국가산단",
+   "direction": "검단오류 방면",
+   "first": "05:31",
+   "last": "24:32",
+   "last_min": 1472,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "가재울",
+   "direction": "검단오류 방면",
+   "first": "05:33",
+   "last": "24:34",
+   "last_min": 1474,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "인천가좌",
+   "direction": "검단오류 방면",
+   "first": "05:36",
+   "last": "24:37",
+   "last_min": 1477,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "서부여성회관",
+   "direction": "검단오류 방면",
+   "first": "05:30",
+   "last": "24:39",
+   "last_min": 1479,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "석남",
+   "direction": "검단오류 방면",
+   "first": "05:31",
+   "last": "24:40",
+   "last_min": 1480,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "가정중앙시장",
+   "direction": "검단오류 방면",
+   "first": "05:33",
+   "last": "24:42",
+   "last_min": 1482,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "가정",
+   "direction": "검단오류 방면",
+   "first": "05:35",
+   "last": "24:44",
+   "last_min": 1484,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "서해구청",
+   "direction": "검단오류 방면",
+   "first": "05:38",
+   "last": "24:47",
+   "last_min": 1487,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "아시아드경기장",
+   "direction": "검단오류 방면",
+   "first": "05:39",
+   "last": "24:48",
+   "last_min": 1488,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "검바위",
+   "direction": "검단오류 방면",
+   "first": "05:41",
+   "last": "24:50",
+   "last_min": 1490,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "검암",
+   "direction": "검단오류 방면",
+   "first": "05:30",
+   "last": "24:52",
+   "last_min": 1492,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "독정",
+   "direction": "검단오류 방면",
+   "first": "05:33",
+   "last": "24:55",
+   "last_min": 1495,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "완정",
+   "direction": "검단오류 방면",
+   "first": "05:34",
+   "last": "24:57",
+   "last_min": 1497,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "마전",
+   "direction": "검단오류 방면",
+   "first": "05:36",
+   "last": "24:59",
+   "last_min": 1499,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "검단사거리",
+   "direction": "검단오류 방면",
+   "first": "05:38",
+   "last": "25:01",
+   "last_min": 1501,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "왕길",
+   "direction": "검단오류 방면",
+   "first": "05:40",
+   "last": "25:03",
+   "last_min": 1503,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "검단오류",
+   "direction": "검단오류 방면",
+   "first": "05:42",
+   "last": "25:06",
+   "last_min": 1506,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "검단오류",
+   "direction": "운연 방면",
+   "first": "05:30",
+   "last": "24:12",
+   "last_min": 1452,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "왕길",
+   "direction": "운연 방면",
+   "first": "05:32",
+   "last": "24:14",
+   "last_min": 1454,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "검단사거리",
+   "direction": "운연 방면",
+   "first": "05:34",
+   "last": "24:17",
+   "last_min": 1457,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "마전",
+   "direction": "운연 방면",
+   "first": "05:36",
+   "last": "24:19",
+   "last_min": 1459,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "완정",
+   "direction": "운연 방면",
+   "first": "05:38",
+   "last": "24:21",
+   "last_min": 1461,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "독정",
+   "direction": "운연 방면",
+   "first": "05:40",
+   "last": "24:22",
+   "last_min": 1462,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "검암",
+   "direction": "운연 방면",
+   "first": "05:30",
+   "last": "24:25",
+   "last_min": 1465,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "검바위",
+   "direction": "운연 방면",
+   "first": "05:31",
+   "last": "24:27",
+   "last_min": 1467,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "아시아드경기장",
+   "direction": "운연 방면",
+   "first": "05:34",
+   "last": "24:29",
+   "last_min": 1469,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "서해구청",
+   "direction": "운연 방면",
+   "first": "05:30",
+   "last": "24:31",
+   "last_min": 1471,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "가정",
+   "direction": "운연 방면",
+   "first": "05:32",
+   "last": "24:34",
+   "last_min": 1474,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "가정중앙시장",
+   "direction": "운연 방면",
+   "first": "05:34",
+   "last": "24:36",
+   "last_min": 1476,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "석남",
+   "direction": "운연 방면",
+   "first": "05:36",
+   "last": "24:38",
+   "last_min": 1478,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "서부여성회관",
+   "direction": "운연 방면",
+   "first": "05:30",
+   "last": "24:39",
+   "last_min": 1479,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "인천가좌",
+   "direction": "운연 방면",
+   "first": "05:31",
+   "last": "24:41",
+   "last_min": 1481,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "가재울",
+   "direction": "운연 방면",
+   "first": "05:34",
+   "last": "24:44",
+   "last_min": 1484,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "주안국가산단",
+   "direction": "운연 방면",
+   "first": "05:36",
+   "last": "24:46",
+   "last_min": 1486,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "주안",
+   "direction": "운연 방면",
+   "first": "05:38",
+   "last": "24:48",
+   "last_min": 1488,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "시민공원",
+   "direction": "운연 방면",
+   "first": "05:40",
+   "last": "24:50",
+   "last_min": 1490,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "석바위시장",
+   "direction": "운연 방면",
+   "first": "05:42",
+   "last": "24:52",
+   "last_min": 1492,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "인천시청",
+   "direction": "운연 방면",
+   "first": "05:30",
+   "last": "24:53",
+   "last_min": 1493,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "석천사거리",
+   "direction": "운연 방면",
+   "first": "05:31",
+   "last": "24:55",
+   "last_min": 1495,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "모래내시장",
+   "direction": "운연 방면",
+   "first": "05:33",
+   "last": "24:57",
+   "last_min": 1497,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "만수",
+   "direction": "운연 방면",
+   "first": "05:35",
+   "last": "24:58",
+   "last_min": 1498,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "남동구청",
+   "direction": "운연 방면",
+   "first": "05:37",
+   "last": "25:01",
+   "last_min": 1501,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "인천대공원",
+   "direction": "운연 방면",
+   "first": "05:40",
+   "last": "25:03",
+   "last_min": 1503,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "인천2호선",
+   "station": "운연",
+   "direction": "운연 방면",
+   "first": "05:41",
+   "last": "25:06",
+   "last_min": 1506,
+   "source": "https://www.ictr.or.kr/main/railway/guidance/timetable2_se.jsp"
+  },
+  {
+   "line": "GTX-A",
+   "station": "운정중앙",
+   "direction": "서울역 방면",
+   "first": "05:30",
+   "last": "24:38",
+   "last_min": 1478,
+   "source": "https://news.tf.co.kr/read/economy/2165447.htm"
+  },
+  {
+   "line": "GTX-A",
+   "station": "킨텍스",
+   "direction": "서울역 방면",
+   "first": "",
+   "last": "24:42",
+   "last_min": 1482,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  },
+  {
+   "line": "GTX-A",
+   "station": "대곡",
+   "direction": "서울역 방면",
+   "first": "",
+   "last": "24:47",
+   "last_min": 1487,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  },
+  {
+   "line": "GTX-A",
+   "station": "연신내",
+   "direction": "서울역 방면",
+   "first": "",
+   "last": "24:54",
+   "last_min": 1494,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  },
+  {
+   "line": "GTX-A",
+   "station": "서울역",
+   "direction": "운정중앙 방면",
+   "first": "05:30",
+   "last": "24:38",
+   "last_min": 1478,
+   "source": "https://news.tf.co.kr/read/economy/2165447.htm"
+  },
+  {
+   "line": "GTX-A",
+   "station": "연신내",
+   "direction": "운정중앙 방면",
+   "first": "",
+   "last": "24:44",
+   "last_min": 1484,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  },
+  {
+   "line": "GTX-A",
+   "station": "대곡",
+   "direction": "운정중앙 방면",
+   "first": "",
+   "last": "24:50",
+   "last_min": 1490,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  },
+  {
+   "line": "GTX-A",
+   "station": "킨텍스",
+   "direction": "운정중앙 방면",
+   "first": "",
+   "last": "24:55",
+   "last_min": 1495,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  },
+  {
+   "line": "GTX-A",
+   "station": "수서",
+   "direction": "동탄 방면",
+   "first": "",
+   "last": "24:39",
+   "last_min": 1479,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  },
+  {
+   "line": "GTX-A",
+   "station": "성남",
+   "direction": "동탄 방면",
+   "first": "",
+   "last": "24:46",
+   "last_min": 1486,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  },
+  {
+   "line": "GTX-A",
+   "station": "구성",
+   "direction": "동탄 방면",
+   "first": "",
+   "last": "24:53",
+   "last_min": 1493,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  },
+  {
+   "line": "GTX-A",
+   "station": "동탄",
+   "direction": "수서 방면",
+   "first": "",
+   "last": "24:27",
+   "last_min": 1467,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  },
+  {
+   "line": "GTX-A",
+   "station": "구성",
+   "direction": "수서 방면",
+   "first": "",
+   "last": "24:34",
+   "last_min": 1474,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  },
+  {
+   "line": "GTX-A",
+   "station": "성남",
+   "direction": "수서 방면",
+   "first": "",
+   "last": "24:41",
+   "last_min": 1481,
+   "source": "https://map.kakao.com (역별 GTX-A 시간표, 평일)"
+  }
+ ],
+ "gtx_a_note": "2026-12-14 기준 GTX-A는 운정중앙~서울역, 수서~동탄 두 구간으로 따로 운행(서울역~수서 미연결, 삼성역 무정차 방식으로 연결 추진 중). 첫차는 확인한 두 역만 적음. 종착역 줄은 없음(출발 막차만)"
+}

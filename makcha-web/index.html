@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>막차 대합실</title>
+<meta name="claude:search" content="서울 지하철 막차를 보여 주는 도트 픽셀 웹 앱. 우주에서 서울의 출발역까지 자동으로 내려온 뒤, 밤 9시부터 노선이 하나씩 꺼지는 지도와 도착역까지의 막차 시각, 놓쳤을 때의 N버스·택시·첫차 대안을 보여 준다. 어두운 밤 배경에 노란 LED 글씨, 승강장 대합실 그림과 채팅이 있는 데이터 시각화 프로젝트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/scroll.css?v=64">
+</head>
+<body>
+  
+  <div class="stage">
+    <iframe id="px" src="intro-px/index.html?embed" title="우주에서 한국과 서울로 내려가는 도트 지구" tabindex="-1"></iframe>
+    <canvas id="dots" aria-label="우주에서 지금 있는 곳(낙성대)까지 내려가는 도트 지도" role="img"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="top">
+      <a class="logo" href="index.html"><span class="mark px">막</span><span class="px">막차 대합실</span></a>
+      <span class="tag">자동으로 내려가요</span>
+      <a class="skip" href="app.html">건너뛰기 →</a>
+    </header>
+
+    <aside class="rail" aria-hidden="true">
+      <div class="rail-bar"><i id="railFill"></i></div>
+      <ol id="railDots"></ol>
+    </aside>
+
+    <section class="cap" aria-live="polite">
+      <div id="capK" class="kicker"></div>
+      <h1 id="capT" class="title"></h1>
+      <p id="capS" class="sub"></p>
+      <div id="cta" class="cta" hidden>
+        <a class="btn y" href="app.html#pick">내 막차 찾기 →</a>
+        <a class="btn" href="app.html">꺼지는 서울 보기</a>
+      </div>
+    </section>
+
+    <div class="hud">
+      <div class="hud-row"><span>고도</span><b id="alt" class="lcd">36,000 km</b></div>
+      <div class="hud-row"><span>달리는 노선</span><b id="live" class="lcd">-</b></div>
+      <div id="clock" class="clock lcd">00:30</div>
+    </div>
+
+    <div id="hint" class="hint" aria-hidden="true">Esc 또는 오른쪽 위 건너뛰기 <span>›</span></div>
+  </div>
+
+  <script src="js/data.js?v=64"></script>
+  <script src="js/rail.js?v=64"></script>
+  <script src="js/geo.js?v=64"></script>
+  <script src="js/scroll.js?v=64"></script>
+</body>
+</html>
