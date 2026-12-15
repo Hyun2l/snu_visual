@@ -133,7 +133,7 @@
     ctx.lineCap = 'round';
     const lw = Math.max(0.7, 1.5 * base * Math.min(mz, 1.6)); // 확대해도 선은 너무 굵어지지 않게
     // 끝난 노선
-    ctx.strokeStyle = '#1F2638'; ctx.lineWidth = Math.max(0.6, lw * 0.6);
+    ctx.strokeStyle = '#232327'; ctx.lineWidth = Math.max(0.6, lw * 0.6);
     ctx.beginPath(); SEGS.forEach((g) => { if (g.off <= t) { ctx.moveTo(X(g.x1), Y(g.y1)); ctx.lineTo(X(g.x2), Y(g.y2)); } }); ctx.stroke();
     // 달리는 노선: 넓은 빛 + 심
     [[lw * 2.4, 0.22], [lw, 1]].forEach(([w, a]) => {
@@ -143,7 +143,7 @@
     // 지금 있는 곳 표시: 숨 쉬는 고리
     ctx.globalAlpha = alpha;
     const pr = (time / 1400) % 1;
-    ctx.strokeStyle = 'rgba(255,194,58,' + (1 - pr).toFixed(2) + ')'; ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(243,241,231,' + (1 - pr).toFixed(2) + ')'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(X(HD[0]), Y(HD[1]), 2 + pr * 10, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(Math.round(X(HD[0])) - 1, Math.round(Y(HD[1])) - 1, 3, 3);
     ctx.restore();
@@ -161,7 +161,7 @@
     const w = ctx.measureText(ON).width + fs * 1.2;
     ctx.fillStyle = 'rgba(5,7,13,.75)'; ctx.fillRect(W / 2 - w / 2, y - fs * 0.85, w, fs * 1.7);
     ctx.fillStyle = '#3BA54A'; ctx.fillRect(W / 2 - w / 2, y + fs * 0.85 - 2, w, 2);
-    ctx.fillStyle = '#FFC23A'; ctx.fillText(ON, W / 2, y);
+    ctx.fillStyle = '#F3F1E7'; ctx.fillText(ON, W / 2, y);
     ctx.restore();
   }
 
@@ -230,7 +230,7 @@
     }
     const t = clockAt(p);
     const cityA = smooth(seg(p, 0.3, 0.42));
-    if (cityA < 1) drawEarth(seg(p, 0, 0.42), time); else { ctx.fillStyle = '#05070D'; ctx.fillRect(0, 0, W, H); }
+    if (cityA < 1) drawEarth(seg(p, 0, 0.42), time); else { ctx.fillStyle = '#111214'; ctx.fillRect(0, 0, W, H); }
     if (cityA > 0) drawCity(cityA, zoomAt(p), focusAt(p), t, time);
     drawSign(smooth(seg(p, 0.8, 0.9)));
 
