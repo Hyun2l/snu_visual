@@ -1,5 +1,5 @@
 /* 막차 대합실 · 화면 스타일 */
-/* 글꼴은 프리텐다드 하나. 코드에 적힌 굵기보다 한 단계 얇은 파일을 연결한다 (본문 400 은 작은 글자가 읽히도록 그대로) */
+/* 집 아이콘 외에는 프리텐다드. 코드에 적힌 굵기보다 한 단계 얇은 파일을 연결한다 (본문 400 은 작은 글자가 읽히도록 그대로) */
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.otf) format("opentype");font-weight:100 500;font-display:swap}
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.otf) format("opentype");font-weight:600;font-display:swap}
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:700 900;font-display:swap}
@@ -162,3 +162,10 @@ section[data-k]{animation:softIn .35s ease-out both}
 .menub.ic{width:34px;padding:0!important;justify-content:center}.menub.ic i{width:16px}
 /* 내 막차: 휴대폰에서는 지도를 위(화면 40%), 패널을 아래로 쌓는다. 옆으로 두면 380px 패널이 화면을 다 차지해 지도 버튼이 패널 위에 뜬다 */
 @media (max-width:620px){.rpanel{flex-direction:column}.rmap{order:-1;flex:none!important;height:40vh}.rside{width:auto!important;flex:1 1 auto!important;min-height:0;padding:18px 16px 24px!important;border-right:0!important;border-top:1px solid var(--bg-2)}}
+
+@font-face{font-family:MonaHome;src:url(../fonts/Mona12Emoji.otf) format("opentype");unicode-range:U+1F3E0;font-display:swap}
+.home-icon{font:normal 24px/1 MonaHome;vertical-align:middle;font-variant-emoji:text}
+.last-time{display:flex;align-items:baseline;gap:12px;margin:16px 0 10px;color:var(--fg)}
+.last-time .lcd{font-size:clamp(56px,18vw,72px);line-height:1}
+.last-time.missed .lcd{color:var(--bad)}
+.departure-state{font-size:14px;font-weight:700;white-space:nowrap}
