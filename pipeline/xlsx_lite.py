@@ -1,4 +1,4 @@
-"""외부 라이브러리 없이 .xlsx 첫 시트를 행 목록으로 읽는다 (xlsx = xml 묶음 zip).
+"""외부 라이브러리 없이 .xlsx 시트(기본 첫 시트)를 행 목록으로 읽는다 (xlsx = xml 묶음 zip).
 값만 읽고 수식·매크로는 실행하지 않는다."""
 import re
 import zipfile
@@ -14,13 +14,15 @@ def _col(ref):
     return n - 1
 
 
-def read_rows(path):
+def read_rows(path, sheet_index=0):
     with zipfile.ZipFile(path) as z:
         shared = []
         if "xl/sharedStrings.xml" in z.namelist():
             for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall("m:si", NS):
                 shared.append("".join(t.text or "" for t in si.iter("{%s}t" % NS["m"])))
-        sheet = sorted(n for n in z.namelist() if n.startswith("xl/worksheets/sheet"))[0]
+        sheets = sorted((n for n in z.namelist() if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n)),
+                        key=lambda n: int(re.search(r"\d+", n).group()))
+        sheet = sheets[sheet_index]
         with z.open(sheet) as f:
             for _, el in ET.iterparse(f):
                 if el.tag != "{%s}row" % NS["m"]:

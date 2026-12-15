@@ -1,0 +1,3348 @@
+{
+ "made": "2026-12-15",
+ "radius_m": 300,
+ "source": "카카오맵 버스 노선 화면(정류장 번호) + 국토교통부 전국 버스정류장 위치정보 20261109",
+ "note": "walk_m 은 직선거리. first/last 는 노선 기점 출발 기준이라 이 정류장 통과 시각은 더 늦을 수 있다.",
+ "stations": [
+  {
+   "station": "갈마",
+   "routes": [
+    {
+     "no": "102",
+     "type": "일반",
+     "stop_id": "DJB8005518",
+     "stop_name": "갈마역",
+     "walk_m": 48,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "104",
+     "type": "일반",
+     "stop_id": "DJB8001061",
+     "stop_name": "갈마역",
+     "walk_m": 169,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "106",
+     "type": "일반",
+     "stop_id": "DJB8001061",
+     "stop_name": "갈마역",
+     "walk_m": 169,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "911",
+     "type": "일반",
+     "stop_id": "DJB8001061",
+     "stop_name": "갈마역",
+     "walk_m": 169,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "315",
+     "type": "일반",
+     "stop_id": "DJB8001288",
+     "stop_name": "누리아파트후문",
+     "walk_m": 228,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "514",
+     "type": "일반",
+     "stop_id": "DJB8001288",
+     "stop_name": "누리아파트후문",
+     "walk_m": 228,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "916",
+     "type": "일반",
+     "stop_id": "DJB8001288",
+     "stop_name": "누리아파트후문",
+     "walk_m": 228,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "108",
+     "type": "일반",
+     "stop_id": "DJB8001287",
+     "stop_name": "누리아파트",
+     "walk_m": 247,
+     "first": "05:35",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "706",
+     "type": "일반",
+     "stop_id": "DJB8001287",
+     "stop_name": "누리아파트",
+     "walk_m": 247,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "갑천",
+   "routes": [
+    {
+     "no": "911",
+     "type": "일반",
+     "stop_id": "DJB8005520",
+     "stop_name": "갑천역",
+     "walk_m": 25,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8002382",
+     "stop_name": "월평삼거리",
+     "walk_m": 242,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "103",
+     "type": "일반",
+     "stop_id": "DJB8002382",
+     "stop_name": "월평삼거리",
+     "walk_m": 242,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "105",
+     "type": "일반",
+     "stop_id": "DJB8002382",
+     "stop_name": "월평삼거리",
+     "walk_m": 242,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "107",
+     "type": "일반",
+     "stop_id": "DJB8002382",
+     "stop_name": "월평삼거리",
+     "walk_m": 242,
+     "first": "05:40",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "116",
+     "type": "일반",
+     "stop_id": "DJB8002382",
+     "stop_name": "월평삼거리",
+     "walk_m": 242,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "119",
+     "type": "일반",
+     "stop_id": "DJB8002382",
+     "stop_name": "월평삼거리",
+     "walk_m": 242,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "213",
+     "type": "일반",
+     "stop_id": "DJB8002382",
+     "stop_name": "월평삼거리",
+     "walk_m": 242,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "312",
+     "type": "일반",
+     "stop_id": "DJB8002382",
+     "stop_name": "월평삼거리",
+     "walk_m": 242,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "급행3",
+     "type": "급행",
+     "stop_id": "DJB8002382",
+     "stop_name": "월평삼거리",
+     "walk_m": 242,
+     "first": "05:30",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "123",
+     "type": "일반",
+     "stop_id": "DJB8007648",
+     "stop_name": "갑천근린공원",
+     "walk_m": 296,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "구암",
+   "routes": [
+    {
+     "no": "103",
+     "type": "일반",
+     "stop_id": "DJB8007565",
+     "stop_name": "구암동기점지",
+     "walk_m": 60,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "211",
+     "type": "일반",
+     "stop_id": "DJB8007565",
+     "stop_name": "구암동기점지",
+     "walk_m": 60,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "212",
+     "type": "일반",
+     "stop_id": "DJB8007565",
+     "stop_name": "구암동기점지",
+     "walk_m": 60,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "601",
+     "type": "일반",
+     "stop_id": "DJB8007565",
+     "stop_name": "구암동기점지",
+     "walk_m": 60,
+     "first": "05:45",
+     "last": "22:45",
+     "src": "kakao"
+    },
+    {
+     "no": "708",
+     "type": "일반",
+     "stop_id": "DJB8007565",
+     "stop_name": "구암동기점지",
+     "walk_m": 60,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "312",
+     "type": "일반",
+     "stop_id": "DJB8001169",
+     "stop_name": "유성복합터미널",
+     "walk_m": 97,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "704",
+     "type": "일반",
+     "stop_id": "DJB8001169",
+     "stop_name": "유성복합터미널",
+     "walk_m": 97,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "102",
+     "type": "일반",
+     "stop_id": "DJB8007540",
+     "stop_name": "구암역",
+     "walk_m": 142,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "107",
+     "type": "일반",
+     "stop_id": "DJB8007540",
+     "stop_name": "구암역",
+     "walk_m": 142,
+     "first": "05:40",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "113",
+     "type": "일반",
+     "stop_id": "DJB8007540",
+     "stop_name": "구암역",
+     "walk_m": 142,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "116",
+     "type": "일반",
+     "stop_id": "DJB8007540",
+     "stop_name": "구암역",
+     "walk_m": 142,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "121",
+     "type": "일반",
+     "stop_id": "DJB8007540",
+     "stop_name": "구암역",
+     "walk_m": 142,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "123",
+     "type": "일반",
+     "stop_id": "DJB8007540",
+     "stop_name": "구암역",
+     "walk_m": 142,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "노은",
+   "routes": [
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8001272",
+     "stop_name": "노은역",
+     "walk_m": 5,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "114",
+     "type": "일반",
+     "stop_id": "DJB8001272",
+     "stop_name": "노은역",
+     "walk_m": 5,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "116",
+     "type": "일반",
+     "stop_id": "DJB8001272",
+     "stop_name": "노은역",
+     "walk_m": 5,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "117",
+     "type": "일반",
+     "stop_id": "DJB8001272",
+     "stop_name": "노은역",
+     "walk_m": 5,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "121",
+     "type": "일반",
+     "stop_id": "DJB8001272",
+     "stop_name": "노은역",
+     "walk_m": 5,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "대동",
+   "routes": [
+    {
+     "no": "102",
+     "type": "일반",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "103",
+     "type": "일반",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "20",
+     "type": "외곽",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "06:15",
+     "last": "22:20",
+     "src": "kakao"
+    },
+    {
+     "no": "30",
+     "type": "외곽",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "06:50",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "311",
+     "type": "일반",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "317",
+     "type": "일반",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:50",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "512",
+     "type": "일반",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "603",
+     "type": "일반",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:35",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "605",
+     "type": "일반",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "608",
+     "type": "일반",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:35",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "611",
+     "type": "일반",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "616",
+     "type": "일반",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "711",
+     "type": "일반",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "급행1",
+     "type": "급행",
+     "stop_id": "DJB8001348",
+     "stop_name": "대동역3번출구",
+     "walk_m": 113,
+     "first": "05:25",
+     "last": "22:35",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "대전",
+   "routes": [
+    {
+     "no": "606",
+     "type": "일반",
+     "stop_id": "DJB8001417",
+     "stop_name": "대전역",
+     "walk_m": 77,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "611",
+     "type": "일반",
+     "stop_id": "DJB8001417",
+     "stop_name": "대전역",
+     "walk_m": 77,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "614",
+     "type": "일반",
+     "stop_id": "DJB8001417",
+     "stop_name": "대전역",
+     "walk_m": 77,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "622",
+     "type": "일반",
+     "stop_id": "DJB8001417",
+     "stop_name": "대전역",
+     "walk_m": 77,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "107",
+     "type": "일반",
+     "stop_id": "DJB8001415",
+     "stop_name": "대전역네거리",
+     "walk_m": 128,
+     "first": "05:40",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "2002",
+     "type": "좌석",
+     "stop_id": "DJB8001415",
+     "stop_name": "대전역네거리",
+     "walk_m": 128,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "201",
+     "type": "일반",
+     "stop_id": "DJB8001415",
+     "stop_name": "대전역네거리",
+     "walk_m": 128,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "202",
+     "type": "일반",
+     "stop_id": "DJB8001415",
+     "stop_name": "대전역네거리",
+     "walk_m": 128,
+     "first": "05:40",
+     "last": "22:19",
+     "src": "kakao"
+    },
+    {
+     "no": "급행2",
+     "type": "급행",
+     "stop_id": "DJB8001415",
+     "stop_name": "대전역네거리",
+     "walk_m": 128,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "103",
+     "type": "일반",
+     "stop_id": "DJB8001414",
+     "stop_name": "대전역",
+     "walk_m": 135,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "20",
+     "type": "외곽",
+     "stop_id": "DJB8001414",
+     "stop_name": "대전역",
+     "walk_m": 135,
+     "first": "06:15",
+     "last": "22:20",
+     "src": "kakao"
+    },
+    {
+     "no": "311",
+     "type": "일반",
+     "stop_id": "DJB8001414",
+     "stop_name": "대전역",
+     "walk_m": 135,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "313",
+     "type": "일반",
+     "stop_id": "DJB8001414",
+     "stop_name": "대전역",
+     "walk_m": 135,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "511",
+     "type": "일반",
+     "stop_id": "DJB8001414",
+     "stop_name": "대전역",
+     "walk_m": 135,
+     "first": "05:40",
+     "last": "22:50",
+     "src": "kakao"
+    },
+    {
+     "no": "514",
+     "type": "일반",
+     "stop_id": "DJB8001414",
+     "stop_name": "대전역",
+     "walk_m": 135,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "314",
+     "type": "일반",
+     "stop_id": "DJB8001418",
+     "stop_name": "대전역",
+     "walk_m": 138,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "512",
+     "type": "일반",
+     "stop_id": "DJB8001418",
+     "stop_name": "대전역",
+     "walk_m": 138,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "613",
+     "type": "일반",
+     "stop_id": "DJB8001418",
+     "stop_name": "대전역",
+     "walk_m": 138,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "616",
+     "type": "일반",
+     "stop_id": "DJB8001418",
+     "stop_name": "대전역",
+     "walk_m": 138,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "707",
+     "type": "일반",
+     "stop_id": "DJB8001418",
+     "stop_name": "대전역",
+     "walk_m": 138,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "711",
+     "type": "일반",
+     "stop_id": "DJB8001418",
+     "stop_name": "대전역",
+     "walk_m": 138,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "802",
+     "type": "일반",
+     "stop_id": "DJB8001418",
+     "stop_name": "대전역",
+     "walk_m": 138,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "급행4",
+     "type": "급행",
+     "stop_id": "DJB8001418",
+     "stop_name": "대전역",
+     "walk_m": 138,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "102",
+     "type": "일반",
+     "stop_id": "DJB8003054",
+     "stop_name": "대전역/역전시장",
+     "walk_m": 164,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "317",
+     "type": "일반",
+     "stop_id": "DJB8003054",
+     "stop_name": "대전역/역전시장",
+     "walk_m": 164,
+     "first": "05:50",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "B1",
+     "type": "광역",
+     "stop_id": "DJB8007412",
+     "stop_name": "대전역",
+     "walk_m": 169,
+     "first": "05:30",
+     "last": "23:40",
+     "src": "kakao"
+    },
+    {
+     "no": "501",
+     "type": "일반",
+     "stop_id": "DJB8001419",
+     "stop_name": "대전역",
+     "walk_m": 179,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8001413",
+     "stop_name": "대전역",
+     "walk_m": 221,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "603",
+     "type": "일반",
+     "stop_id": "DJB8001413",
+     "stop_name": "대전역",
+     "walk_m": 221,
+     "first": "05:35",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "608",
+     "type": "일반",
+     "stop_id": "DJB8001413",
+     "stop_name": "대전역",
+     "walk_m": 221,
+     "first": "05:35",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "612",
+     "type": "일반",
+     "stop_id": "DJB8001413",
+     "stop_name": "대전역",
+     "walk_m": 221,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "701",
+     "type": "일반",
+     "stop_id": "DJB8001413",
+     "stop_name": "대전역",
+     "walk_m": 221,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "급행1",
+     "type": "급행",
+     "stop_id": "DJB8001413",
+     "stop_name": "대전역",
+     "walk_m": 221,
+     "first": "05:25",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "605",
+     "type": "일반",
+     "stop_id": "DJB8001421",
+     "stop_name": "대전역/중앙시장",
+     "walk_m": 227,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "62",
+     "type": "외곽",
+     "stop_id": "DJB8001421",
+     "stop_name": "대전역/중앙시장",
+     "walk_m": 227,
+     "first": "06:00",
+     "last": "21:10",
+     "src": "kakao"
+    },
+    {
+     "no": "30",
+     "type": "외곽",
+     "stop_id": "DJB8001527",
+     "stop_name": "목척교",
+     "walk_m": 232,
+     "first": "06:50",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "33-1",
+     "type": "외곽",
+     "stop_id": "DJB8001412",
+     "stop_name": "대전역/역전시장",
+     "walk_m": 234,
+     "first": "06:10",
+     "last": "18:15",
+     "src": "kakao"
+    },
+    {
+     "no": "33-2",
+     "type": "외곽",
+     "stop_id": "DJB8001412",
+     "stop_name": "대전역/역전시장",
+     "walk_m": 234,
+     "first": "11:15",
+     "last": "20:35",
+     "src": "kakao"
+    },
+    {
+     "no": "52",
+     "type": "외곽",
+     "stop_id": "DJB8001412",
+     "stop_name": "대전역/역전시장",
+     "walk_m": 234,
+     "first": "05:50",
+     "last": "21:00",
+     "src": "kakao"
+    },
+    {
+     "no": "60",
+     "type": "외곽",
+     "stop_id": "DJB8001412",
+     "stop_name": "대전역/역전시장",
+     "walk_m": 234,
+     "first": "05:50",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "607",
+     "type": "일반",
+     "stop_id": "DJB8001412",
+     "stop_name": "대전역/역전시장",
+     "walk_m": 234,
+     "first": "05:40",
+     "last": "22:25",
+     "src": "kakao"
+    },
+    {
+     "no": "63",
+     "type": "외곽",
+     "stop_id": "DJB8001412",
+     "stop_name": "대전역/역전시장",
+     "walk_m": 234,
+     "first": "06:30",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "615",
+     "type": "일반",
+     "stop_id": "DJB8001529",
+     "stop_name": "목척교",
+     "walk_m": 252,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "반석",
+   "routes": [
+    {
+     "no": "123",
+     "type": "일반",
+     "stop_id": "SJB186005278",
+     "stop_name": "반석역",
+     "walk_m": 41,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "M1",
+     "type": "광역",
+     "stop_id": "SJB186005278",
+     "stop_name": "반석역",
+     "walk_m": 41,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8001681",
+     "stop_name": "반석역",
+     "walk_m": 56,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "116",
+     "type": "일반",
+     "stop_id": "DJB8001681",
+     "stop_name": "반석역",
+     "walk_m": 56,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "A5",
+     "type": "광역",
+     "stop_id": "DJB8001681",
+     "stop_name": "반석역",
+     "walk_m": 56,
+     "first": "09:50",
+     "last": "14:30",
+     "src": "kakao"
+    },
+    {
+     "no": "M1",
+     "type": "광역",
+     "stop_id": "DJB8007677",
+     "stop_name": "반석역",
+     "walk_m": 74,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "114",
+     "type": "일반",
+     "stop_id": "DJB8005857",
+     "stop_name": "반석초등학교",
+     "walk_m": 266,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "119",
+     "type": "일반",
+     "stop_id": "DJB8005857",
+     "stop_name": "반석초등학교",
+     "walk_m": 266,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "서대전네거리",
+   "routes": [
+    {
+     "no": "119",
+     "type": "일반",
+     "stop_id": "DJB8001930",
+     "stop_name": "서대전네거리역1번출구",
+     "walk_m": 169,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "30",
+     "type": "외곽",
+     "stop_id": "DJB8001930",
+     "stop_name": "서대전네거리역1번출구",
+     "walk_m": 169,
+     "first": "06:50",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "315",
+     "type": "일반",
+     "stop_id": "DJB8001930",
+     "stop_name": "서대전네거리역1번출구",
+     "walk_m": 169,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "20",
+     "type": "외곽",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "06:15",
+     "last": "22:20",
+     "src": "kakao"
+    },
+    {
+     "no": "2002",
+     "type": "좌석",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "201",
+     "type": "일반",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "202",
+     "type": "일반",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "05:40",
+     "last": "22:19",
+     "src": "kakao"
+    },
+    {
+     "no": "311",
+     "type": "일반",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "314",
+     "type": "일반",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "33-1",
+     "type": "외곽",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "06:10",
+     "last": "18:15",
+     "src": "kakao"
+    },
+    {
+     "no": "33-2",
+     "type": "외곽",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "11:15",
+     "last": "20:35",
+     "src": "kakao"
+    },
+    {
+     "no": "513",
+     "type": "일반",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "608",
+     "type": "일반",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "05:35",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "612",
+     "type": "일반",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "613",
+     "type": "일반",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "618",
+     "type": "일반",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "급행1",
+     "type": "급행",
+     "stop_id": "DJB8001929",
+     "stop_name": "서대전네거리역3번출구",
+     "walk_m": 186,
+     "first": "05:25",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8002734",
+     "stop_name": "대전충남병무청",
+     "walk_m": 202,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "103",
+     "type": "일반",
+     "stop_id": "DJB8002734",
+     "stop_name": "대전충남병무청",
+     "walk_m": 202,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "614",
+     "type": "일반",
+     "stop_id": "DJB8002734",
+     "stop_name": "대전충남병무청",
+     "walk_m": 202,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "622",
+     "type": "일반",
+     "stop_id": "DJB8002734",
+     "stop_name": "대전충남병무청",
+     "walk_m": 202,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "시청",
+   "routes": [
+    {
+     "no": "106",
+     "type": "일반",
+     "stop_id": "DJB8002969",
+     "stop_name": "시청역",
+     "walk_m": 131,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "213",
+     "type": "일반",
+     "stop_id": "DJB8002969",
+     "stop_name": "시청역",
+     "walk_m": 131,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "316",
+     "type": "일반",
+     "stop_id": "DJB8002969",
+     "stop_name": "시청역",
+     "walk_m": 131,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "617",
+     "type": "일반",
+     "stop_id": "DJB8002969",
+     "stop_name": "시청역",
+     "walk_m": 131,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "703",
+     "type": "일반",
+     "stop_id": "DJB8002969",
+     "stop_name": "시청역",
+     "walk_m": 131,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "707",
+     "type": "일반",
+     "stop_id": "DJB8002969",
+     "stop_name": "시청역",
+     "walk_m": 131,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "918",
+     "type": "일반",
+     "stop_id": "DJB8002969",
+     "stop_name": "시청역",
+     "walk_m": 131,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "104",
+     "type": "일반",
+     "stop_id": "SJB186005227",
+     "stop_name": "대전광역시청",
+     "walk_m": 154,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "911",
+     "type": "일반",
+     "stop_id": "SJB186005227",
+     "stop_name": "대전광역시청",
+     "walk_m": 154,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "M1",
+     "type": "광역",
+     "stop_id": "SJB186005227",
+     "stop_name": "대전광역시청",
+     "walk_m": 154,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "1001",
+     "type": "광역",
+     "stop_id": "SJB185003249",
+     "stop_name": "시청환승지",
+     "walk_m": 216,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "203",
+     "type": "일반",
+     "stop_id": "SJB185003249",
+     "stop_name": "시청환승지",
+     "walk_m": 216,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "216",
+     "type": "일반",
+     "stop_id": "SJB185003249",
+     "stop_name": "시청환승지",
+     "walk_m": 216,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "705",
+     "type": "일반",
+     "stop_id": "SJB185003249",
+     "stop_name": "시청환승지",
+     "walk_m": 216,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "M1",
+     "type": "광역",
+     "stop_id": "SJB185003249",
+     "stop_name": "시청환승지",
+     "walk_m": 216,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "신흥",
+   "routes": [
+    {
+     "no": "313",
+     "type": "일반",
+     "stop_id": "DJB8002153",
+     "stop_name": "신흥역",
+     "walk_m": 44,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "514",
+     "type": "일반",
+     "stop_id": "DJB8002153",
+     "stop_name": "신흥역",
+     "walk_m": 44,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "60",
+     "type": "외곽",
+     "stop_id": "DJB8002153",
+     "stop_name": "신흥역",
+     "walk_m": 44,
+     "first": "05:50",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "604",
+     "type": "일반",
+     "stop_id": "DJB8002153",
+     "stop_name": "신흥역",
+     "walk_m": 44,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "606",
+     "type": "일반",
+     "stop_id": "DJB8002153",
+     "stop_name": "신흥역",
+     "walk_m": 44,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "607",
+     "type": "일반",
+     "stop_id": "DJB8002153",
+     "stop_name": "신흥역",
+     "walk_m": 44,
+     "first": "05:40",
+     "last": "22:25",
+     "src": "kakao"
+    },
+    {
+     "no": "612",
+     "type": "일반",
+     "stop_id": "DJB8002153",
+     "stop_name": "신흥역",
+     "walk_m": 44,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "62",
+     "type": "외곽",
+     "stop_id": "DJB8002153",
+     "stop_name": "신흥역",
+     "walk_m": 44,
+     "first": "06:00",
+     "last": "21:10",
+     "src": "kakao"
+    },
+    {
+     "no": "63",
+     "type": "외곽",
+     "stop_id": "DJB8002153",
+     "stop_name": "신흥역",
+     "walk_m": 44,
+     "first": "06:30",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "66",
+     "type": "외곽",
+     "stop_id": "DJB8002153",
+     "stop_name": "신흥역",
+     "walk_m": 44,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "오룡",
+   "routes": [
+    {
+     "no": "103",
+     "type": "일반",
+     "stop_id": "DJB8001541",
+     "stop_name": "오룡역2번출구",
+     "walk_m": 91,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "317",
+     "type": "일반",
+     "stop_id": "DJB8001541",
+     "stop_name": "오룡역2번출구",
+     "walk_m": 91,
+     "first": "05:50",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "601",
+     "type": "일반",
+     "stop_id": "DJB8001541",
+     "stop_name": "오룡역2번출구",
+     "walk_m": 91,
+     "first": "05:45",
+     "last": "22:45",
+     "src": "kakao"
+    },
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8002229",
+     "stop_name": "오룡역4번출구",
+     "walk_m": 103,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "618",
+     "type": "일반",
+     "stop_id": "DJB8002229",
+     "stop_name": "오룡역4번출구",
+     "walk_m": 103,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "614",
+     "type": "일반",
+     "stop_id": "DJB8002228",
+     "stop_name": "오룡역3번출구",
+     "walk_m": 109,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "315",
+     "type": "일반",
+     "stop_id": "DJB8002227",
+     "stop_name": "오룡역1번출구",
+     "walk_m": 172,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "107",
+     "type": "일반",
+     "stop_id": "DJB8002231",
+     "stop_name": "오룡역7번출구",
+     "walk_m": 182,
+     "first": "05:40",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "604",
+     "type": "일반",
+     "stop_id": "DJB8002231",
+     "stop_name": "오룡역7번출구",
+     "walk_m": 182,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "603",
+     "type": "일반",
+     "stop_id": "DJB8002784",
+     "stop_name": "오류초등학교입구",
+     "walk_m": 239,
+     "first": "05:35",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "612",
+     "type": "일반",
+     "stop_id": "DJB8002780",
+     "stop_name": "오류네거리",
+     "walk_m": 264,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "622",
+     "type": "일반",
+     "stop_id": "DJB8002781",
+     "stop_name": "오류네거리",
+     "walk_m": 267,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "용문",
+   "routes": [
+    {
+     "no": "211",
+     "type": "일반",
+     "stop_id": "DJB8002276",
+     "stop_name": "용문역3번출구",
+     "walk_m": 83,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "316",
+     "type": "일반",
+     "stop_id": "DJB8002276",
+     "stop_name": "용문역3번출구",
+     "walk_m": 83,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "703",
+     "type": "일반",
+     "stop_id": "DJB8002276",
+     "stop_name": "용문역3번출구",
+     "walk_m": 83,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "916",
+     "type": "일반",
+     "stop_id": "DJB8002276",
+     "stop_name": "용문역3번출구",
+     "walk_m": 83,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8002280",
+     "stop_name": "용문역8번출구",
+     "walk_m": 125,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "107",
+     "type": "일반",
+     "stop_id": "DJB8002280",
+     "stop_name": "용문역8번출구",
+     "walk_m": 125,
+     "first": "05:40",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "315",
+     "type": "일반",
+     "stop_id": "DJB8002280",
+     "stop_name": "용문역8번출구",
+     "walk_m": 125,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "318",
+     "type": "일반",
+     "stop_id": "DJB8002280",
+     "stop_name": "용문역8번출구",
+     "walk_m": 125,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "602",
+     "type": "일반",
+     "stop_id": "DJB8002279",
+     "stop_name": "용문역5번출구",
+     "walk_m": 125,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "604",
+     "type": "일반",
+     "stop_id": "DJB8002280",
+     "stop_name": "용문역8번출구",
+     "walk_m": 125,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "618",
+     "type": "일반",
+     "stop_id": "DJB8002280",
+     "stop_name": "용문역8번출구",
+     "walk_m": 125,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "월드컵경기장",
+   "routes": [
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8002375",
+     "stop_name": "월드컵경기장역",
+     "walk_m": 152,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "114",
+     "type": "일반",
+     "stop_id": "DJB8002375",
+     "stop_name": "월드컵경기장역",
+     "walk_m": 152,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "116",
+     "type": "일반",
+     "stop_id": "DJB8002375",
+     "stop_name": "월드컵경기장역",
+     "walk_m": 152,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "117",
+     "type": "일반",
+     "stop_id": "DJB8002375",
+     "stop_name": "월드컵경기장역",
+     "walk_m": 152,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "121",
+     "type": "일반",
+     "stop_id": "DJB8002375",
+     "stop_name": "월드컵경기장역",
+     "walk_m": 152,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "월평",
+   "routes": [
+    {
+     "no": "102",
+     "type": "일반",
+     "stop_id": "DJB8005999",
+     "stop_name": "진달래아파트",
+     "walk_m": 164,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "113",
+     "type": "일반",
+     "stop_id": "DJB8005999",
+     "stop_name": "진달래아파트",
+     "walk_m": 164,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "106",
+     "type": "일반",
+     "stop_id": "DJB8002378",
+     "stop_name": "월평역",
+     "walk_m": 182,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "108",
+     "type": "일반",
+     "stop_id": "DJB8002378",
+     "stop_name": "월평역",
+     "walk_m": 182,
+     "first": "05:35",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "706",
+     "type": "일반",
+     "stop_id": "DJB8002378",
+     "stop_name": "월평역",
+     "walk_m": 182,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "911",
+     "type": "일반",
+     "stop_id": "DJB8002538",
+     "stop_name": "전원아파트",
+     "walk_m": 199,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "유성온천",
+   "routes": [
+    {
+     "no": "103",
+     "type": "일반",
+     "stop_id": "DJB8002408",
+     "stop_name": "유성온천역3번출구",
+     "walk_m": 64,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "11",
+     "type": "외곽",
+     "stop_id": "DJB8002408",
+     "stop_name": "유성온천역3번출구",
+     "walk_m": 64,
+     "first": "07:15",
+     "last": "20:40",
+     "src": "kakao"
+    },
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "102",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "105",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "106",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "113",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "114",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "115",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "117",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "119",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "121",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "123",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "48",
+     "type": "좌석",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "06:30",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "704",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "706",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "708",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "911",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "912",
+     "type": "일반",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "M1",
+     "type": "광역",
+     "stop_id": "DJB8002412",
+     "stop_name": "유성온천역7번출구",
+     "walk_m": 123,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "107",
+     "type": "일반",
+     "stop_id": "DJB8002409",
+     "stop_name": "유성온천역4번출구",
+     "walk_m": 164,
+     "first": "05:40",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "116",
+     "type": "일반",
+     "stop_id": "DJB8002409",
+     "stop_name": "유성온천역4번출구",
+     "walk_m": 164,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "312",
+     "type": "일반",
+     "stop_id": "DJB8002409",
+     "stop_name": "유성온천역4번출구",
+     "walk_m": 164,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "정부청사",
+   "routes": [
+    {
+     "no": "102",
+     "type": "일반",
+     "stop_id": "DJB8002559",
+     "stop_name": "정부청사역",
+     "walk_m": 42,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "203",
+     "type": "일반",
+     "stop_id": "DJB8002559",
+     "stop_name": "정부청사역",
+     "walk_m": 42,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "216",
+     "type": "일반",
+     "stop_id": "DJB8002559",
+     "stop_name": "정부청사역",
+     "walk_m": 42,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "605",
+     "type": "일반",
+     "stop_id": "DJB8002559",
+     "stop_name": "정부청사역",
+     "walk_m": 42,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "618",
+     "type": "일반",
+     "stop_id": "DJB8002559",
+     "stop_name": "정부청사역",
+     "walk_m": 42,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "211",
+     "type": "일반",
+     "stop_id": "SJB186005231",
+     "stop_name": "정부청사역",
+     "walk_m": 80,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "M1",
+     "type": "광역",
+     "stop_id": "SJB186005231",
+     "stop_name": "정부청사역",
+     "walk_m": 80,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "1001",
+     "type": "광역",
+     "stop_id": "SJB185003229",
+     "stop_name": "둔산경찰서",
+     "walk_m": 154,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "301",
+     "type": "일반",
+     "stop_id": "SJB185003229",
+     "stop_name": "둔산경찰서",
+     "walk_m": 154,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "318",
+     "type": "일반",
+     "stop_id": "SJB185003229",
+     "stop_name": "둔산경찰서",
+     "walk_m": 154,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "604",
+     "type": "일반",
+     "stop_id": "SJB185003229",
+     "stop_name": "둔산경찰서",
+     "walk_m": 154,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "705",
+     "type": "일반",
+     "stop_id": "SJB185003229",
+     "stop_name": "둔산경찰서",
+     "walk_m": 154,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "707",
+     "type": "일반",
+     "stop_id": "SJB185003229",
+     "stop_name": "둔산경찰서",
+     "walk_m": 154,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "급행3",
+     "type": "급행",
+     "stop_id": "SJB185003229",
+     "stop_name": "둔산경찰서",
+     "walk_m": 154,
+     "first": "05:30",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "116",
+     "type": "일반",
+     "stop_id": "SJB187001499",
+     "stop_name": "통계센터",
+     "walk_m": 219,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "706",
+     "type": "일반",
+     "stop_id": "SJB187001499",
+     "stop_name": "통계센터",
+     "walk_m": 219,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "108",
+     "type": "일반",
+     "stop_id": "DJB8002554",
+     "stop_name": "정부대전청사남문",
+     "walk_m": 228,
+     "first": "05:35",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "918",
+     "type": "일반",
+     "stop_id": "DJB8002554",
+     "stop_name": "정부대전청사남문",
+     "walk_m": 228,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "M1",
+     "type": "광역",
+     "stop_id": "DJB8005583",
+     "stop_name": "정부청사광장",
+     "walk_m": 229,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "514",
+     "type": "일반",
+     "stop_id": "DJB8002466",
+     "stop_name": "이마트",
+     "walk_m": 292,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "916",
+     "type": "일반",
+     "stop_id": "DJB8002466",
+     "stop_name": "이마트",
+     "walk_m": 292,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "중구청",
+   "routes": [
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8002605",
+     "stop_name": "중구청역",
+     "walk_m": 105,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "103",
+     "type": "일반",
+     "stop_id": "DJB8002605",
+     "stop_name": "중구청역",
+     "walk_m": 105,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "201",
+     "type": "일반",
+     "stop_id": "DJB8002605",
+     "stop_name": "중구청역",
+     "walk_m": 105,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "30",
+     "type": "외곽",
+     "stop_id": "DJB8002605",
+     "stop_name": "중구청역",
+     "walk_m": 105,
+     "first": "06:50",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "311",
+     "type": "일반",
+     "stop_id": "DJB8002001",
+     "stop_name": "성모병원",
+     "walk_m": 105,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "314",
+     "type": "일반",
+     "stop_id": "DJB8002605",
+     "stop_name": "중구청역",
+     "walk_m": 105,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "33-1",
+     "type": "외곽",
+     "stop_id": "DJB8002001",
+     "stop_name": "성모병원",
+     "walk_m": 105,
+     "first": "06:10",
+     "last": "18:15",
+     "src": "kakao"
+    },
+    {
+     "no": "33-2",
+     "type": "외곽",
+     "stop_id": "DJB8002001",
+     "stop_name": "성모병원",
+     "walk_m": 105,
+     "first": "11:15",
+     "last": "20:35",
+     "src": "kakao"
+    },
+    {
+     "no": "513",
+     "type": "일반",
+     "stop_id": "DJB8002001",
+     "stop_name": "성모병원",
+     "walk_m": 105,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "608",
+     "type": "일반",
+     "stop_id": "DJB8002605",
+     "stop_name": "중구청역",
+     "walk_m": 105,
+     "first": "05:35",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "612",
+     "type": "일반",
+     "stop_id": "DJB8002001",
+     "stop_name": "성모병원",
+     "walk_m": 105,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "613",
+     "type": "일반",
+     "stop_id": "DJB8002605",
+     "stop_name": "중구청역",
+     "walk_m": 105,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "614",
+     "type": "일반",
+     "stop_id": "DJB8002605",
+     "stop_name": "중구청역",
+     "walk_m": 105,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "20",
+     "type": "외곽",
+     "stop_id": "DJB8007042",
+     "stop_name": "중구청역",
+     "walk_m": 132,
+     "first": "06:15",
+     "last": "22:20",
+     "src": "kakao"
+    },
+    {
+     "no": "2002",
+     "type": "좌석",
+     "stop_id": "DJB8007042",
+     "stop_name": "중구청역",
+     "walk_m": 132,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "202",
+     "type": "일반",
+     "stop_id": "DJB8007042",
+     "stop_name": "중구청역",
+     "walk_m": 132,
+     "first": "05:40",
+     "last": "22:19",
+     "src": "kakao"
+    },
+    {
+     "no": "622",
+     "type": "일반",
+     "stop_id": "DJB8007042",
+     "stop_name": "중구청역",
+     "walk_m": 132,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "급행1",
+     "type": "급행",
+     "stop_id": "DJB8007042",
+     "stop_name": "중구청역",
+     "walk_m": 132,
+     "first": "05:25",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "108",
+     "type": "일반",
+     "stop_id": "DJB8002602",
+     "stop_name": "중구청",
+     "walk_m": 249,
+     "first": "05:35",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "313",
+     "type": "일반",
+     "stop_id": "DJB8002602",
+     "stop_name": "중구청",
+     "walk_m": 249,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "317",
+     "type": "일반",
+     "stop_id": "DJB8002602",
+     "stop_name": "중구청",
+     "walk_m": 249,
+     "first": "05:50",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "615",
+     "type": "일반",
+     "stop_id": "DJB8002602",
+     "stop_name": "중구청",
+     "walk_m": 249,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "620",
+     "type": "일반",
+     "stop_id": "DJB8002602",
+     "stop_name": "중구청",
+     "walk_m": 249,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "701",
+     "type": "일반",
+     "stop_id": "DJB8002888",
+     "stop_name": "대고오거리",
+     "walk_m": 259,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "중앙로",
+   "routes": [
+    {
+     "no": "107",
+     "type": "일반",
+     "stop_id": "DJB8002630",
+     "stop_name": "중앙로역9번출구",
+     "walk_m": 76,
+     "first": "05:40",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "314",
+     "type": "일반",
+     "stop_id": "DJB8002630",
+     "stop_name": "중앙로역9번출구",
+     "walk_m": 76,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "514",
+     "type": "일반",
+     "stop_id": "DJB8002630",
+     "stop_name": "중앙로역9번출구",
+     "walk_m": 76,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "103",
+     "type": "일반",
+     "stop_id": "DJB8002627",
+     "stop_name": "중앙로역1번출구",
+     "walk_m": 82,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "2002",
+     "type": "좌석",
+     "stop_id": "DJB8002627",
+     "stop_name": "중앙로역1번출구",
+     "walk_m": 82,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "311",
+     "type": "일반",
+     "stop_id": "DJB8002627",
+     "stop_name": "중앙로역1번출구",
+     "walk_m": 82,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "313",
+     "type": "일반",
+     "stop_id": "DJB8002627",
+     "stop_name": "중앙로역1번출구",
+     "walk_m": 82,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "612",
+     "type": "일반",
+     "stop_id": "DJB8002627",
+     "stop_name": "중앙로역1번출구",
+     "walk_m": 82,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "615",
+     "type": "일반",
+     "stop_id": "DJB8002627",
+     "stop_name": "중앙로역1번출구",
+     "walk_m": 82,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "20",
+     "type": "외곽",
+     "stop_id": "DJB8002629",
+     "stop_name": "중앙로역4번출구",
+     "walk_m": 95,
+     "first": "06:15",
+     "last": "22:20",
+     "src": "kakao"
+    },
+    {
+     "no": "201",
+     "type": "일반",
+     "stop_id": "DJB8002629",
+     "stop_name": "중앙로역4번출구",
+     "walk_m": 95,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "202",
+     "type": "일반",
+     "stop_id": "DJB8002629",
+     "stop_name": "중앙로역4번출구",
+     "walk_m": 95,
+     "first": "05:40",
+     "last": "22:19",
+     "src": "kakao"
+    },
+    {
+     "no": "317",
+     "type": "일반",
+     "stop_id": "DJB8002629",
+     "stop_name": "중앙로역4번출구",
+     "walk_m": 95,
+     "first": "05:50",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "608",
+     "type": "일반",
+     "stop_id": "DJB8002629",
+     "stop_name": "중앙로역4번출구",
+     "walk_m": 95,
+     "first": "05:35",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "622",
+     "type": "일반",
+     "stop_id": "DJB8002629",
+     "stop_name": "중앙로역4번출구",
+     "walk_m": 95,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "급행1",
+     "type": "급행",
+     "stop_id": "DJB8002629",
+     "stop_name": "중앙로역4번출구",
+     "walk_m": 95,
+     "first": "05:25",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "620",
+     "type": "일반",
+     "stop_id": "DJB8002631",
+     "stop_name": "중앙로역6번출구",
+     "walk_m": 100,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "701",
+     "type": "일반",
+     "stop_id": "DJB8002631",
+     "stop_name": "중앙로역6번출구",
+     "walk_m": 100,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "511",
+     "type": "일반",
+     "stop_id": "DJB8002454",
+     "stop_name": "으능정이거리",
+     "walk_m": 137,
+     "first": "05:40",
+     "last": "22:50",
+     "src": "kakao"
+    },
+    {
+     "no": "603",
+     "type": "일반",
+     "stop_id": "DJB8002454",
+     "stop_name": "으능정이거리",
+     "walk_m": 137,
+     "first": "05:35",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8002330",
+     "stop_name": "중앙로역6번출구",
+     "walk_m": 145,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "급행2",
+     "type": "급행",
+     "stop_id": "DJB8002437",
+     "stop_name": "으능정이거리",
+     "walk_m": 151,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "급행4",
+     "type": "급행",
+     "stop_id": "DJB8002437",
+     "stop_name": "으능정이거리",
+     "walk_m": 151,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "604",
+     "type": "일반",
+     "stop_id": "DJB8002633",
+     "stop_name": "중앙로역8번출구",
+     "walk_m": 166,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "613",
+     "type": "일반",
+     "stop_id": "DJB8002628",
+     "stop_name": "중앙로역4번출구",
+     "walk_m": 183,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "31",
+     "type": "외곽",
+     "stop_id": "DJB8001464",
+     "stop_name": "대흥동성당",
+     "walk_m": 195,
+     "first": "06:00",
+     "last": "20:20",
+     "src": "kakao"
+    },
+    {
+     "no": "711",
+     "type": "일반",
+     "stop_id": "DJB8001464",
+     "stop_name": "대흥동성당",
+     "walk_m": 195,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "802",
+     "type": "일반",
+     "stop_id": "DJB8001464",
+     "stop_name": "대흥동성당",
+     "walk_m": 195,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "30",
+     "type": "외곽",
+     "stop_id": "DJB8001875",
+     "stop_name": "선화동우체국",
+     "walk_m": 205,
+     "first": "06:50",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "614",
+     "type": "일반",
+     "stop_id": "DJB8001875",
+     "stop_name": "선화동우체국",
+     "walk_m": 205,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "지족",
+   "routes": [
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8002662",
+     "stop_name": "지족역",
+     "walk_m": 86,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "119",
+     "type": "일반",
+     "stop_id": "DJB8002662",
+     "stop_name": "지족역",
+     "walk_m": 86,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "116",
+     "type": "일반",
+     "stop_id": "DJB8002660",
+     "stop_name": "지족역",
+     "walk_m": 111,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "A5",
+     "type": "광역",
+     "stop_id": "DJB8002660",
+     "stop_name": "지족역",
+     "walk_m": 111,
+     "first": "09:50",
+     "last": "14:30",
+     "src": "kakao"
+    },
+    {
+     "no": "117",
+     "type": "일반",
+     "stop_id": "DJB8006002",
+     "stop_name": "노은도서관",
+     "walk_m": 197,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "121",
+     "type": "일반",
+     "stop_id": "DJB8006002",
+     "stop_name": "노은도서관",
+     "walk_m": 197,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "탄방",
+   "routes": [
+    {
+     "no": "104",
+     "type": "일반",
+     "stop_id": "DJB8005593",
+     "stop_name": "탄방역1번출구",
+     "walk_m": 34,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "105",
+     "type": "일반",
+     "stop_id": "DJB8002760",
+     "stop_name": "탄방역.대전고용센터",
+     "walk_m": 155,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "706",
+     "type": "일반",
+     "stop_id": "DJB8002760",
+     "stop_name": "탄방역.대전고용센터",
+     "walk_m": 155,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "618",
+     "type": "일반",
+     "stop_id": "DJB8001075",
+     "stop_name": "국민연금서대전지사",
+     "walk_m": 241,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "101",
+     "type": "일반",
+     "stop_id": "DJB8001074",
+     "stop_name": "개나리아파트",
+     "walk_m": 266,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "107",
+     "type": "일반",
+     "stop_id": "DJB8001074",
+     "stop_name": "개나리아파트",
+     "walk_m": 266,
+     "first": "05:40",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "211",
+     "type": "일반",
+     "stop_id": "DJB8001074",
+     "stop_name": "개나리아파트",
+     "walk_m": 266,
+     "first": "05:45",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "315",
+     "type": "일반",
+     "stop_id": "DJB8001074",
+     "stop_name": "개나리아파트",
+     "walk_m": 266,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "316",
+     "type": "일반",
+     "stop_id": "DJB8001074",
+     "stop_name": "개나리아파트",
+     "walk_m": 266,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "318",
+     "type": "일반",
+     "stop_id": "DJB8001074",
+     "stop_name": "개나리아파트",
+     "walk_m": 266,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "604",
+     "type": "일반",
+     "stop_id": "DJB8001074",
+     "stop_name": "개나리아파트",
+     "walk_m": 266,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "703",
+     "type": "일반",
+     "stop_id": "DJB8001074",
+     "stop_name": "개나리아파트",
+     "walk_m": 266,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "911",
+     "type": "일반",
+     "stop_id": "DJB8005558",
+     "stop_name": "샤크존",
+     "walk_m": 290,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "판암",
+   "routes": [
+    {
+     "no": "66",
+     "type": "외곽",
+     "stop_id": "DJB8007415",
+     "stop_name": "판암역종점",
+     "walk_m": 30,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "313",
+     "type": "일반",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "60",
+     "type": "외곽",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "05:50",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "603",
+     "type": "일반",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "05:35",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "604",
+     "type": "일반",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "606",
+     "type": "일반",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "607",
+     "type": "일반",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "05:40",
+     "last": "22:25",
+     "src": "kakao"
+    },
+    {
+     "no": "608",
+     "type": "일반",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "05:35",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "611",
+     "type": "일반",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "618",
+     "type": "일반",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "05:50",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "619",
+     "type": "일반",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "05:40",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "62",
+     "type": "외곽",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "06:00",
+     "last": "21:10",
+     "src": "kakao"
+    },
+    {
+     "no": "63",
+     "type": "외곽",
+     "stop_id": "DJB8002823",
+     "stop_name": "판암역",
+     "walk_m": 93,
+     "first": "06:30",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "612",
+     "type": "일반",
+     "stop_id": "DJB8002816",
+     "stop_name": "판암역네거리",
+     "walk_m": 163,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "514",
+     "type": "일반",
+     "stop_id": "BEB183000045",
+     "stop_name": "판암역네거리",
+     "walk_m": 209,
+     "first": "05:40",
+     "last": "22:30",
+     "src": "kakao"
+    }
+   ]
+  },
+  {
+   "station": "현충원",
+   "routes": [
+    {
+     "no": "102",
+     "type": "일반",
+     "stop_id": "DJB8002973",
+     "stop_name": "현충원역1번출구",
+     "walk_m": 40,
+     "first": "05:40",
+     "last": "22:35",
+     "src": "kakao"
+    },
+    {
+     "no": "104",
+     "type": "일반",
+     "stop_id": "DJB8002973",
+     "stop_name": "현충원역1번출구",
+     "walk_m": 40,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "107",
+     "type": "일반",
+     "stop_id": "DJB8002973",
+     "stop_name": "현충원역1번출구",
+     "walk_m": 40,
+     "first": "05:40",
+     "last": "22:10",
+     "src": "kakao"
+    },
+    {
+     "no": "11",
+     "type": "외곽",
+     "stop_id": "DJB8002973",
+     "stop_name": "현충원역1번출구",
+     "walk_m": 40,
+     "first": "07:15",
+     "last": "20:40",
+     "src": "kakao"
+    },
+    {
+     "no": "113",
+     "type": "일반",
+     "stop_id": "DJB8002973",
+     "stop_name": "현충원역1번출구",
+     "walk_m": 40,
+     "first": "05:45",
+     "last": "22:40",
+     "src": "kakao"
+    },
+    {
+     "no": "121",
+     "type": "일반",
+     "stop_id": "DJB8002973",
+     "stop_name": "현충원역1번출구",
+     "walk_m": 40,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "212",
+     "type": "일반",
+     "stop_id": "DJB8002973",
+     "stop_name": "현충원역1번출구",
+     "walk_m": 40,
+     "first": "05:45",
+     "last": "22:30",
+     "src": "kakao"
+    },
+    {
+     "no": "48",
+     "type": "좌석",
+     "stop_id": "DJB8002973",
+     "stop_name": "현충원역1번출구",
+     "walk_m": 40,
+     "first": "06:30",
+     "last": "22:40",
+     "src": "kakao"
+    }
+   ]
+  }
+ ]
+}

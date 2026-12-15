@@ -1,0 +1,3237 @@
+{
+ "made": "2026-12-15",
+ "source": "광주 버스운행정보(bus.jeonnam-gwangju.go.kr) 노선검색 노선상세 2026-12-15",
+ "note": "노선 단위 첫차·막차(기점 출발 기준). 역 300m 안을 지나는 노선만 모았다. kind_code 는 사이트의 LINE_KIND 숫자 그대로다(뜻은 사이트가 밝히지 않아 이름을 붙이지 않았다). from/to 는 사이트의 두 방향 이름(DIR_DOWN_NAME/DIR_UP_NAME).",
+ "routes": [
+  {
+   "no": "01",
+   "line_id": "2",
+   "kind_code": 2,
+   "from": "세하동",
+   "to": "무등산국립공원",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "16~22"
+  },
+  {
+   "no": "05",
+   "line_id": "46",
+   "kind_code": 2,
+   "from": "첨단공영차고지",
+   "to": "덕남",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "18~30"
+  },
+  {
+   "no": "06",
+   "line_id": "63",
+   "kind_code": 2,
+   "from": "장등동",
+   "to": "하칠석.고싸움전수관",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "25~29"
+  },
+  {
+   "no": "07",
+   "line_id": "70",
+   "kind_code": 2,
+   "from": "송암공단(세영운수)",
+   "to": "살레시오고.교통문화연수원",
+   "first": "05:40",
+   "last": "22:40",
+   "headway_min": "7~11"
+  },
+  {
+   "no": "08",
+   "line_id": "75",
+   "kind_code": 3,
+   "from": "송암공단(세영운수)",
+   "to": "살레시오고.교통문화연수원",
+   "first": "05:40",
+   "last": "22:45",
+   "headway_min": "25~40"
+  },
+  {
+   "no": "09",
+   "line_id": "89",
+   "kind_code": 2,
+   "from": "첨단공영차고지",
+   "to": "무등산국립공원(증심사)",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "10~20"
+  },
+  {
+   "no": "1001",
+   "line_id": "239",
+   "kind_code": 8,
+   "from": "장등동",
+   "to": "한국에너지공과대학교",
+   "first": "05:40",
+   "last": "22:10",
+   "headway_min": "20~35"
+  },
+  {
+   "no": "1001(출근)",
+   "line_id": "240",
+   "kind_code": 8,
+   "from": "장등동",
+   "to": "한국에너지공과대학교",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "1002",
+   "line_id": "241",
+   "kind_code": 8,
+   "from": "첨단공영차고지",
+   "to": "한국에너지공과대학교",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "20~30"
+  },
+  {
+   "no": "1003",
+   "line_id": "242",
+   "kind_code": 1,
+   "from": "세하동",
+   "to": "화순전남대병원",
+   "first": "05:40",
+   "last": "22:10",
+   "headway_min": "20~30"
+  },
+  {
+   "no": "11",
+   "line_id": "107",
+   "kind_code": 2,
+   "from": "세하동",
+   "to": "주남",
+   "first": "05:40",
+   "last": "22:15",
+   "headway_min": "20~33"
+  },
+  {
+   "no": "1187",
+   "line_id": "243",
+   "kind_code": 3,
+   "from": "덕흥동",
+   "to": "무등산국립공원(원효사)",
+   "first": "06:20",
+   "last": "21:40",
+   "headway_min": "33~39"
+  },
+  {
+   "no": "12",
+   "line_id": "110",
+   "kind_code": 2,
+   "from": "하남고등학교",
+   "to": "주남",
+   "first": "05:40",
+   "last": "22:10",
+   "headway_min": "15~25"
+  },
+  {
+   "no": "13",
+   "line_id": "124",
+   "kind_code": 3,
+   "from": "송암공단(을로운수)",
+   "to": "동림푸른마을",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "20~33"
+  },
+  {
+   "no": "15",
+   "line_id": "128",
+   "kind_code": 2,
+   "from": "주남",
+   "to": "태령",
+   "first": "05:40",
+   "last": "22:50",
+   "headway_min": "15~25"
+  },
+  {
+   "no": "16",
+   "line_id": "134",
+   "kind_code": 2,
+   "from": "국립광주과학관",
+   "to": "매월동",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "14~20"
+  },
+  {
+   "no": "17",
+   "line_id": "135",
+   "kind_code": 2,
+   "from": "장등동",
+   "to": "서광주역",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "12~15"
+  },
+  {
+   "no": "170",
+   "line_id": "226",
+   "kind_code": 3,
+   "from": "무등산국립공원(증심사)",
+   "to": "도래마을",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "50~85"
+  },
+  {
+   "no": "177",
+   "line_id": "227",
+   "kind_code": 3,
+   "from": "도곡온천단지",
+   "to": "천교",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "40~70"
+  },
+  {
+   "no": "19",
+   "line_id": "137",
+   "kind_code": 2,
+   "from": "평동3산단종점",
+   "to": "장등동",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "14~18"
+  },
+  {
+   "no": "196",
+   "line_id": "232",
+   "kind_code": 3,
+   "from": "진곡산단",
+   "to": "정렬사",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "22~120"
+  },
+  {
+   "no": "196-1",
+   "line_id": "233",
+   "kind_code": 3,
+   "from": "진곡산단",
+   "to": "정렬사",
+   "first": "06:20",
+   "last": "21:38",
+   "headway_min": "35~96"
+  },
+  {
+   "no": "196-2",
+   "line_id": "234",
+   "kind_code": 3,
+   "from": "진곡산단",
+   "to": "정렬사",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "40~120"
+  },
+  {
+   "no": "197",
+   "line_id": "235",
+   "kind_code": 3,
+   "from": "도산동",
+   "to": "삼서면사무소",
+   "first": "06:10",
+   "last": "21:10",
+   "headway_min": "75~120"
+  },
+  {
+   "no": "20",
+   "line_id": "138",
+   "kind_code": 3,
+   "from": "첨단삼성전자",
+   "to": "월드컵경기장",
+   "first": "06:10",
+   "last": "22:10",
+   "headway_min": "25~35"
+  },
+  {
+   "no": "20-1",
+   "line_id": "139",
+   "kind_code": 3,
+   "from": "첨단삼성전자",
+   "to": "월드컵경기장",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "30~35"
+  },
+  {
+   "no": "22",
+   "line_id": "140",
+   "kind_code": 2,
+   "from": "첨단삼성전자",
+   "to": "덕남마을입구",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "10~20"
+  },
+  {
+   "no": "228",
+   "line_id": "236",
+   "kind_code": 3,
+   "from": "동림삼익아파트(북)",
+   "to": "도웅리1구",
+   "first": "06:00",
+   "last": "21:40",
+   "headway_min": "25~40"
+  },
+  {
+   "no": "25",
+   "line_id": "143",
+   "kind_code": 2,
+   "from": "주남",
+   "to": "남부대학교국제수영장",
+   "first": "05:40",
+   "last": "22:40",
+   "headway_min": "20~30"
+  },
+  {
+   "no": "26",
+   "line_id": "144",
+   "kind_code": 2,
+   "from": "매월동",
+   "to": "용전",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "10~15"
+  },
+  {
+   "no": "28",
+   "line_id": "146",
+   "kind_code": 2,
+   "from": "매월동",
+   "to": "살레시오고",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "11~15"
+  },
+  {
+   "no": "29",
+   "line_id": "147",
+   "kind_code": 2,
+   "from": "도산동",
+   "to": "살레시오고",
+   "first": "05:40",
+   "last": "22:40",
+   "headway_min": "8~15"
+  },
+  {
+   "no": "30",
+   "line_id": "148",
+   "kind_code": 2,
+   "from": "국립광주과학관",
+   "to": "조선대해오름관",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "16~23"
+  },
+  {
+   "no": "31",
+   "line_id": "149",
+   "kind_code": 3,
+   "from": "송암공단(을로운수)",
+   "to": "광주종합버스터미널",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "15~40"
+  },
+  {
+   "no": "33",
+   "line_id": "150",
+   "kind_code": 2,
+   "from": "도산동",
+   "to": "살레시오고",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "18~23"
+  },
+  {
+   "no": "34",
+   "line_id": "151",
+   "kind_code": 2,
+   "from": "국립광주과학관",
+   "to": "조선대해오름관",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "20~30"
+  },
+  {
+   "no": "35",
+   "line_id": "152",
+   "kind_code": 3,
+   "from": "장등동",
+   "to": "용산지구모아엘가에듀파크",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "20~25"
+  },
+  {
+   "no": "36",
+   "line_id": "153",
+   "kind_code": 2,
+   "from": "장등동",
+   "to": "서광주역",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "10~19"
+  },
+  {
+   "no": "37",
+   "line_id": "154",
+   "kind_code": 2,
+   "from": "송산유원지",
+   "to": "월남동",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "12~16"
+  },
+  {
+   "no": "38",
+   "line_id": "155",
+   "kind_code": 2,
+   "from": "송산유원지",
+   "to": "살레시오고",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "16~22"
+  },
+  {
+   "no": "39",
+   "line_id": "156",
+   "kind_code": 2,
+   "from": "장등동",
+   "to": "서광주역",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "20~30"
+  },
+  {
+   "no": "41",
+   "line_id": "158",
+   "kind_code": 3,
+   "from": "세하동",
+   "to": "광주여대.시립유니버시아드",
+   "first": "06:00",
+   "last": "22:10",
+   "headway_min": "25~40"
+  },
+  {
+   "no": "419",
+   "line_id": "237",
+   "kind_code": 3,
+   "from": "살레시오고",
+   "to": "충장로5가입구",
+   "first": "06:00",
+   "last": "22:10",
+   "headway_min": "20~30"
+  },
+  {
+   "no": "45",
+   "line_id": "160",
+   "kind_code": 2,
+   "from": "평동3산단종점",
+   "to": "조선대해오름관",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "14~16"
+  },
+  {
+   "no": "46",
+   "line_id": "161",
+   "kind_code": 2,
+   "from": "앰코코리아",
+   "to": "서광주역",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "15~25"
+  },
+  {
+   "no": "47",
+   "line_id": "162",
+   "kind_code": 2,
+   "from": "장등동",
+   "to": "덕남마을입구",
+   "first": "05:40",
+   "last": "22:16",
+   "headway_min": "15~36"
+  },
+  {
+   "no": "47-1",
+   "line_id": "163",
+   "kind_code": 2,
+   "from": "장등동",
+   "to": "덕남마을입구",
+   "first": "05:55",
+   "last": "22:30",
+   "headway_min": "18~35"
+  },
+  {
+   "no": "48",
+   "line_id": "164",
+   "kind_code": 3,
+   "from": "첨단공영차고지",
+   "to": "천교",
+   "first": "06:00",
+   "last": "22:10",
+   "headway_min": "22~30"
+  },
+  {
+   "no": "49",
+   "line_id": "165",
+   "kind_code": 3,
+   "from": "첨단공영차고지",
+   "to": "천교",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "25~35"
+  },
+  {
+   "no": "50",
+   "line_id": "166",
+   "kind_code": 3,
+   "from": "주남",
+   "to": "덕흥동",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "18~25"
+  },
+  {
+   "no": "51",
+   "line_id": "167",
+   "kind_code": 2,
+   "from": "첨단공영차고지",
+   "to": "용산지구모아엘가에듀파크",
+   "first": "05:40",
+   "last": "22:10",
+   "headway_min": "9~15"
+  },
+  {
+   "no": "518",
+   "line_id": "238",
+   "kind_code": 3,
+   "from": "효령노인복지타운",
+   "to": "상무지구",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "35~50"
+  },
+  {
+   "no": "54",
+   "line_id": "170",
+   "kind_code": 2,
+   "from": "대한적십자사",
+   "to": "무등산국립공원(증심사)",
+   "first": "05:40",
+   "last": "22:40",
+   "headway_min": "6~9"
+  },
+  {
+   "no": "55",
+   "line_id": "171",
+   "kind_code": 3,
+   "from": "장등동",
+   "to": "덕남마을입구",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "20~35"
+  },
+  {
+   "no": "56",
+   "line_id": "172",
+   "kind_code": 3,
+   "from": "무등산국립공원(증심사)",
+   "to": "천교",
+   "first": "06:00",
+   "last": "22:10",
+   "headway_min": "20~30"
+  },
+  {
+   "no": "57",
+   "line_id": "173",
+   "kind_code": 3,
+   "from": "살레시오고",
+   "to": "양동시장역(천변)",
+   "first": "06:00",
+   "last": "22:10",
+   "headway_min": "12~20"
+  },
+  {
+   "no": "58",
+   "line_id": "174",
+   "kind_code": 2,
+   "from": "주남",
+   "to": "운암산코오롱하늘채",
+   "first": "05:40",
+   "last": "22:50",
+   "headway_min": "12~18"
+  },
+  {
+   "no": "59",
+   "line_id": "175",
+   "kind_code": 3,
+   "from": "송암공단(세영운수)",
+   "to": "조선대병원",
+   "first": "06:00",
+   "last": "22:30",
+   "headway_min": "25~30"
+  },
+  {
+   "no": "61",
+   "line_id": "177",
+   "kind_code": 3,
+   "from": "하칠석.고싸움전수관",
+   "to": "선교지구종점",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "20~50"
+  },
+  {
+   "no": "62",
+   "line_id": "178",
+   "kind_code": 3,
+   "from": "세하동",
+   "to": "도산동",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "30~45"
+  },
+  {
+   "no": "63",
+   "line_id": "179",
+   "kind_code": 3,
+   "from": "승촌",
+   "to": "대한적십자사",
+   "first": "06:10",
+   "last": "22:00",
+   "headway_min": "50~85"
+  },
+  {
+   "no": "64",
+   "line_id": "180",
+   "kind_code": 3,
+   "from": "송암공단(을로운수)",
+   "to": "비엔날레전시관",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "25~30"
+  },
+  {
+   "no": "66",
+   "line_id": "181",
+   "kind_code": 3,
+   "from": "내남",
+   "to": "이동",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "20~45"
+  },
+  {
+   "no": "68",
+   "line_id": "182",
+   "kind_code": 3,
+   "from": "송암공단(을로운수)",
+   "to": "하남고등학교",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "16~25"
+  },
+  {
+   "no": "69",
+   "line_id": "183",
+   "kind_code": 3,
+   "from": "승촌",
+   "to": "양동시장역(천변)",
+   "first": "06:00",
+   "last": "21:50",
+   "headway_min": "160~185"
+  },
+  {
+   "no": "70-1",
+   "line_id": "185",
+   "kind_code": 3,
+   "from": "승촌",
+   "to": "양동시장역(천변)",
+   "first": "06:20",
+   "last": "21:50",
+   "headway_min": "75~115"
+  },
+  {
+   "no": "72",
+   "line_id": "188",
+   "kind_code": 3,
+   "from": "송암공단(세영운수)",
+   "to": "비엔날레전시관",
+   "first": "06:00",
+   "last": "22:50",
+   "headway_min": "22~30"
+  },
+  {
+   "no": "73",
+   "line_id": "189",
+   "kind_code": 3,
+   "from": "평동3산단종점",
+   "to": "도동",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "22~26"
+  },
+  {
+   "no": "74",
+   "line_id": "190",
+   "kind_code": 3,
+   "from": "송암공단(을로운수)",
+   "to": "조선대병원",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "15~30"
+  },
+  {
+   "no": "75",
+   "line_id": "191",
+   "kind_code": 3,
+   "from": "평동3산단종점",
+   "to": "노대",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "20~36"
+  },
+  {
+   "no": "76",
+   "line_id": "192",
+   "kind_code": 3,
+   "from": "송암공단(세영운수)",
+   "to": "산수동종점",
+   "first": "06:00",
+   "last": "22:30",
+   "headway_min": "20~30"
+  },
+  {
+   "no": "77",
+   "line_id": "193",
+   "kind_code": 3,
+   "from": "도동",
+   "to": "천교",
+   "first": "06:10",
+   "last": "22:00",
+   "headway_min": "45~90"
+  },
+  {
+   "no": "80",
+   "line_id": "198",
+   "kind_code": 2,
+   "from": "송암공단(세영운수)",
+   "to": "장등동",
+   "first": "05:40",
+   "last": "22:40",
+   "headway_min": "17~18"
+  },
+  {
+   "no": "81",
+   "line_id": "199",
+   "kind_code": 3,
+   "from": "장등마을",
+   "to": "양동시장역(천변)",
+   "first": "06:00",
+   "last": "22:10",
+   "headway_min": "25~35"
+  },
+  {
+   "no": "82",
+   "line_id": "200",
+   "kind_code": 3,
+   "from": "국립광주과학관",
+   "to": "서광주역",
+   "first": "06:00",
+   "last": "22:10",
+   "headway_min": "20~30"
+  },
+  {
+   "no": "84",
+   "line_id": "202",
+   "kind_code": 3,
+   "from": "송강정종점",
+   "to": "양동시장역(천변)",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "18~30"
+  },
+  {
+   "no": "87",
+   "line_id": "205",
+   "kind_code": 3,
+   "from": "청풍수련장",
+   "to": "양동시장역(천변)",
+   "first": "06:00",
+   "last": "22:50",
+   "headway_min": "20~35"
+  },
+  {
+   "no": "88",
+   "line_id": "206",
+   "kind_code": 3,
+   "from": "장등동",
+   "to": "양동시장역(천변)",
+   "first": "06:00",
+   "last": "21:05",
+   "headway_min": "25~40"
+  },
+  {
+   "no": "89",
+   "line_id": "207",
+   "kind_code": 3,
+   "from": "오룡",
+   "to": "양동시장역(천변)",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "65~85"
+  },
+  {
+   "no": "90",
+   "line_id": "208",
+   "kind_code": 3,
+   "from": "평동3산단종점",
+   "to": "원사호마을",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "38~42"
+  },
+  {
+   "no": "92",
+   "line_id": "214",
+   "kind_code": 3,
+   "from": "도산동",
+   "to": "도산동",
+   "first": "06:10",
+   "last": "21:30",
+   "headway_min": "50~100"
+  },
+  {
+   "no": "92(왕동경유.동림순환)",
+   "line_id": "215",
+   "kind_code": 3,
+   "from": "도산동",
+   "to": "도산동",
+   "first": "06:10",
+   "last": "21:30",
+   "headway_min": "50~100"
+  },
+  {
+   "no": "93",
+   "line_id": "216",
+   "kind_code": 3,
+   "from": "요기동",
+   "to": "용봉마을",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "48~120"
+  },
+  {
+   "no": "93-1",
+   "line_id": "217",
+   "kind_code": 3,
+   "from": "요기동",
+   "to": "용봉마을",
+   "first": "06:52",
+   "last": "21:00",
+   "headway_min": "204~224"
+  },
+  {
+   "no": "94",
+   "line_id": "218",
+   "kind_code": 3,
+   "from": "도산동",
+   "to": "첨단공영차고지",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "24~42"
+  },
+  {
+   "no": "95",
+   "line_id": "219",
+   "kind_code": 3,
+   "from": "세하동",
+   "to": "봉정마을",
+   "first": "06:00",
+   "last": "22:05",
+   "headway_min": "50~95"
+  },
+  {
+   "no": "96",
+   "line_id": "220",
+   "kind_code": 3,
+   "from": "도산동",
+   "to": "빛그린근린공원",
+   "first": "06:45",
+   "last": "20:55",
+   "headway_min": "15~105"
+  },
+  {
+   "no": "96-1",
+   "line_id": "221",
+   "kind_code": 3,
+   "from": "도산동",
+   "to": "빛그린근린공원",
+   "first": "06:00",
+   "last": "21:10",
+   "headway_min": "15~105"
+  },
+  {
+   "no": "97",
+   "line_id": "222",
+   "kind_code": 3,
+   "from": "도산동",
+   "to": "빛그린근린공원",
+   "first": "06:10",
+   "last": "21:20",
+   "headway_min": "45~110"
+  },
+  {
+   "no": "98",
+   "line_id": "244",
+   "kind_code": 2,
+   "from": "도산동",
+   "to": "무등산국립공원(증심사)",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "20~28"
+  },
+  {
+   "no": "98-1",
+   "line_id": "225",
+   "kind_code": 2,
+   "from": "도산동",
+   "to": "무등산국립공원(증심사)",
+   "first": "05:40",
+   "last": "22:20",
+   "headway_min": "20~28"
+  },
+  {
+   "no": "급행05",
+   "line_id": "53",
+   "kind_code": 1,
+   "from": "첨단공영차고지",
+   "to": "덕남",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "30~40"
+  },
+  {
+   "no": "급행06",
+   "line_id": "67",
+   "kind_code": 1,
+   "from": "장등동",
+   "to": "매월동(동)",
+   "first": "05:40",
+   "last": "22:30",
+   "headway_min": "33~38"
+  },
+  {
+   "no": "나주160",
+   "line_id": "542",
+   "kind_code": 6,
+   "from": "석기네",
+   "to": "문흥종점",
+   "first": "05:20",
+   "last": "22:14",
+   "headway_min": null
+  },
+  {
+   "no": "나주161",
+   "line_id": "567",
+   "kind_code": 6,
+   "from": "석기내",
+   "to": "광주공항",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "나주600",
+   "line_id": "561",
+   "kind_code": 6,
+   "from": "나주터미널",
+   "to": "송정파출소(북)",
+   "first": "06:30",
+   "last": "19:45",
+   "headway_min": null
+  },
+  {
+   "no": "나주601",
+   "line_id": "562",
+   "kind_code": 6,
+   "from": "나주터미널",
+   "to": "송정파출소(북)",
+   "first": "06:00",
+   "last": "19:15",
+   "headway_min": null
+  },
+  {
+   "no": "나주602",
+   "line_id": "521",
+   "kind_code": 6,
+   "from": "평동역(동)",
+   "to": "나주터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "나주997",
+   "line_id": "563",
+   "kind_code": 6,
+   "from": "영산포터미널",
+   "to": "전남대동문",
+   "first": "06:00",
+   "last": "21:40",
+   "headway_min": null
+  },
+  {
+   "no": "나주998",
+   "line_id": "564",
+   "kind_code": 6,
+   "from": "영산포터미널",
+   "to": "전남대동문",
+   "first": "06:20",
+   "last": "21:55",
+   "headway_min": null
+  },
+  {
+   "no": "나주999",
+   "line_id": "565",
+   "kind_code": 6,
+   "from": "영산포터미널",
+   "to": "전남대동문",
+   "first": "05:40",
+   "last": "21:25",
+   "headway_min": null
+  },
+  {
+   "no": "마을700",
+   "line_id": "203",
+   "kind_code": 4,
+   "from": "평동우체국",
+   "to": "건국동파출소",
+   "first": "05:30",
+   "last": "22:00",
+   "headway_min": "14~30"
+  },
+  {
+   "no": "마을715",
+   "line_id": "209",
+   "kind_code": 4,
+   "from": "대촌한일베라체",
+   "to": "예술의거리입구",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "60~90"
+  },
+  {
+   "no": "마을720",
+   "line_id": "195",
+   "kind_code": 4,
+   "from": "응암",
+   "to": "하남2지구",
+   "first": "05:20",
+   "last": "22:02",
+   "headway_min": "7~30"
+  },
+  {
+   "no": "마을760",
+   "line_id": "201",
+   "kind_code": 4,
+   "from": "양동시장역(천변)",
+   "to": "풍암sk뷰",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": "18~25"
+  },
+  {
+   "no": "함평500",
+   "line_id": "790",
+   "kind_code": 6,
+   "from": "함평터미널",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "791",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "함평터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "792",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "함평터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "793",
+   "kind_code": 6,
+   "from": "복용\t",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "794",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "용천사",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "795",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "상무대",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "796",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "양재리",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "797",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "영광",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "798",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "월계리",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "799",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "함평터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "800",
+   "kind_code": 6,
+   "from": "문장터미널",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "801",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "함평터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "802",
+   "kind_code": 6,
+   "from": "월계리",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "803",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "월계리",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "804",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "소무",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "805",
+   "kind_code": 6,
+   "from": "함평터미널",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "806",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "함평터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "807",
+   "kind_code": 6,
+   "from": "함평터미널",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "808",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "복용\t",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "809",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "용천사\t",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "810",
+   "kind_code": 6,
+   "from": "상무대",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "811",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "양재리\t",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "812",
+   "kind_code": 6,
+   "from": "영광",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": "05:00",
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "813",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "월계리",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "814",
+   "kind_code": 6,
+   "from": "함평터미널",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "815",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "문장터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "816",
+   "kind_code": 6,
+   "from": "함평터미널",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "817",
+   "kind_code": 6,
+   "from": "월계리\t",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "818",
+   "kind_code": 6,
+   "from": "월계리\t",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "819",
+   "kind_code": 6,
+   "from": "소무",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "820",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "함평터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "821",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "북성리",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "822",
+   "kind_code": 6,
+   "from": "사기마을",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "823",
+   "kind_code": 6,
+   "from": "양재리",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "824",
+   "kind_code": 6,
+   "from": "함평터미널",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "825",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "함평터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "826",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "상무대",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "827",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "함평터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "828",
+   "kind_code": 6,
+   "from": "함평터미널",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "829",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "영광\t",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "830",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "함평터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "831",
+   "kind_code": 6,
+   "from": "함평터미널",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "832",
+   "kind_code": 6,
+   "from": "상무대",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "833",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "함평터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "834",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "함평터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "함평500",
+   "line_id": "835",
+   "kind_code": 6,
+   "from": "함평터미널",
+   "to": "광주종합버스터미널",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순1111",
+   "line_id": "619",
+   "kind_code": 6,
+   "from": "광주종합버스터미널",
+   "to": "대광아파트",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순200",
+   "line_id": "779",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "도웅리",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순200",
+   "line_id": "780",
+   "kind_code": 6,
+   "from": "도웅리",
+   "to": "덕흥동",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순200",
+   "line_id": "986",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "천암",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순200",
+   "line_id": "988",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "천암",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순200",
+   "line_id": "989",
+   "kind_code": 6,
+   "from": "천암",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순200",
+   "line_id": "990",
+   "kind_code": 6,
+   "from": "천암",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순200",
+   "line_id": "991",
+   "kind_code": 6,
+   "from": "신덕",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순200-1",
+   "line_id": "609",
+   "kind_code": 6,
+   "from": "광주",
+   "to": "만인리",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순200-1",
+   "line_id": "618",
+   "kind_code": 6,
+   "from": "만인리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순216",
+   "line_id": "606",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "미곡리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순216",
+   "line_id": "615",
+   "kind_code": 6,
+   "from": "미곡리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순216",
+   "line_id": "785",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "미곡리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순216",
+   "line_id": "786",
+   "kind_code": 6,
+   "from": "미곡리",
+   "to": "덕흥동",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순217",
+   "line_id": "771",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "사평",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순217",
+   "line_id": "772",
+   "kind_code": 6,
+   "from": "사평",
+   "to": "덕흥동",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순217",
+   "line_id": "837",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "유마사",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "838",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "사평",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "839",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "내리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "840",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "절산",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "841",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "검산",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "842",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "동산",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "843",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "다산",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "844",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "가수리3구",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "845",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "주암",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "846",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "유천리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "847",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "주암",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "848",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "용암",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "849",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "북면",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "850",
+   "kind_code": 6,
+   "from": "북면",
+   "to": "덕흥동",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순217",
+   "line_id": "851",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "와천",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "852",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "송단(평지)",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "853",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "제일중",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "854",
+   "kind_code": 6,
+   "from": "유마사",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "855",
+   "kind_code": 6,
+   "from": "사평",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "856",
+   "kind_code": 6,
+   "from": "내리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "857",
+   "kind_code": 6,
+   "from": "절산",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "858",
+   "kind_code": 6,
+   "from": "검산",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "859",
+   "kind_code": 6,
+   "from": "동산",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "860",
+   "kind_code": 6,
+   "from": "다산",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "861",
+   "kind_code": 6,
+   "from": "가수리3구",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "862",
+   "kind_code": 6,
+   "from": "주암",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "863",
+   "kind_code": 6,
+   "from": "유천리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "864",
+   "kind_code": 6,
+   "from": "주암",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "865",
+   "kind_code": 6,
+   "from": "용암",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "866",
+   "kind_code": 6,
+   "from": "북면",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "867",
+   "kind_code": 6,
+   "from": "북면",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "868",
+   "kind_code": 6,
+   "from": "와천",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217",
+   "line_id": "869",
+   "kind_code": 6,
+   "from": "송단",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "773",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "구암",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "774",
+   "kind_code": 6,
+   "from": "구암",
+   "to": "덕흥동",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "872",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "야사",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "873",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "주암",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "874",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "노치",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "875",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "야사",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "876",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "야사",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "877",
+   "kind_code": 6,
+   "from": "광주",
+   "to": "덕흥동",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "878",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "야사",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "879",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "다곡",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "880",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "가수3",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "881",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "갑동",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "882",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "야사",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "883",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "동복",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "884",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "호동",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "887",
+   "kind_code": 6,
+   "from": "야사",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "888",
+   "kind_code": 6,
+   "from": "주암(종점)",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "889",
+   "kind_code": 6,
+   "from": "노치",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "890",
+   "kind_code": 6,
+   "from": "야사",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "891",
+   "kind_code": 6,
+   "from": "야사",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "892",
+   "kind_code": 6,
+   "from": "다곡",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "893",
+   "kind_code": 6,
+   "from": "갑동",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "894",
+   "kind_code": 6,
+   "from": "유천리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순217-1",
+   "line_id": "895",
+   "kind_code": 6,
+   "from": "호동",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "775",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "능주",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순218",
+   "line_id": "776",
+   "kind_code": 6,
+   "from": "능주",
+   "to": "덕흥동",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순218",
+   "line_id": "899",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "중장터",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "900",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "중장터",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "901",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "중장터",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "902",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "중장터",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "903",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "행산",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "904",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "행산",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "905",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "우치리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "906",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "대초리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "907",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "대초리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "908",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "덕곡리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "909",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "덕곡리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "910",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "오음2",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "911",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "오음2",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "912",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "오음3",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "913",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "오음3",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "914",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "우봉리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "915",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "대신리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "916",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "변천리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "917",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "용곡",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "918",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "등광리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "919",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "등광리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "920",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "등광리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "921",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "양곡",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "924",
+   "kind_code": 6,
+   "from": "중장터",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "925",
+   "kind_code": 6,
+   "from": "중장터",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "926",
+   "kind_code": 6,
+   "from": "중장터",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "927",
+   "kind_code": 6,
+   "from": "중장터",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "928",
+   "kind_code": 6,
+   "from": "중장터",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "929",
+   "kind_code": 6,
+   "from": "행산",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "930",
+   "kind_code": 6,
+   "from": "행산",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "931",
+   "kind_code": 6,
+   "from": "우치리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "932",
+   "kind_code": 6,
+   "from": "우치리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "933",
+   "kind_code": 6,
+   "from": "대초리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "934",
+   "kind_code": 6,
+   "from": "대초리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "935",
+   "kind_code": 6,
+   "from": "대초리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "936",
+   "kind_code": 6,
+   "from": "덕곡리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "937",
+   "kind_code": 6,
+   "from": "덕곡리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "938",
+   "kind_code": 6,
+   "from": "오음2",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "939",
+   "kind_code": 6,
+   "from": "오음3",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "940",
+   "kind_code": 6,
+   "from": "오음3",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "941",
+   "kind_code": 6,
+   "from": "우봉리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "942",
+   "kind_code": 6,
+   "from": "대신리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "943",
+   "kind_code": 6,
+   "from": "변천리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "944",
+   "kind_code": 6,
+   "from": "등광리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "945",
+   "kind_code": 6,
+   "from": "등광리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "946",
+   "kind_code": 6,
+   "from": "등광리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "947",
+   "kind_code": 6,
+   "from": "양곡",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "948",
+   "kind_code": 6,
+   "from": "신덕",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "949",
+   "kind_code": 6,
+   "from": "용곡",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218",
+   "line_id": "950",
+   "kind_code": 6,
+   "from": "춘양",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "777",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "이양",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "778",
+   "kind_code": 6,
+   "from": "이양",
+   "to": "덕흥동",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "951",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "청풍",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "952",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "한지리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "953",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "증리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "954",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "곰치",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "955",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "옥리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "956",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "한지리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "957",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "쌍봉사",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "958",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "백운리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "959",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "연화리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "960",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "초방리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "961",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "초방리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "962",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "어리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "963",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "어리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "964",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "어리",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "965",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "쌍봉사",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "966",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "쌍봉사",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "967",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "곰치",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "969",
+   "kind_code": 6,
+   "from": "청풍",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "970",
+   "kind_code": 6,
+   "from": "한지리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "971",
+   "kind_code": 6,
+   "from": "증리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "972",
+   "kind_code": 6,
+   "from": "곰치",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "973",
+   "kind_code": 6,
+   "from": "옥리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "974",
+   "kind_code": 6,
+   "from": "한지리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "975",
+   "kind_code": 6,
+   "from": "쌍봉사",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "976",
+   "kind_code": 6,
+   "from": "백운리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "977",
+   "kind_code": 6,
+   "from": "백운리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "978",
+   "kind_code": 6,
+   "from": "연화리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "979",
+   "kind_code": 6,
+   "from": "초방리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "980",
+   "kind_code": 6,
+   "from": "어리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "981",
+   "kind_code": 6,
+   "from": "어리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "982",
+   "kind_code": 6,
+   "from": "쌍봉사",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "983",
+   "kind_code": 6,
+   "from": "증리",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순218-1",
+   "line_id": "984",
+   "kind_code": 6,
+   "from": "곰치",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순318",
+   "line_id": "781",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "도곡온천",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순318",
+   "line_id": "782",
+   "kind_code": 6,
+   "from": "도곡온천",
+   "to": "덕흥동",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순318",
+   "line_id": "993",
+   "kind_code": 6,
+   "from": "광주",
+   "to": "고인돌주차장",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순318",
+   "line_id": "994",
+   "kind_code": 6,
+   "from": "광주",
+   "to": "도곡",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순318",
+   "line_id": "996",
+   "kind_code": 6,
+   "from": "고인돌주차장",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순318",
+   "line_id": "997",
+   "kind_code": 6,
+   "from": "도곡",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순318-1",
+   "line_id": "600",
+   "kind_code": 6,
+   "from": "광주",
+   "to": "중장터",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순318-1",
+   "line_id": "601",
+   "kind_code": 6,
+   "from": "광주",
+   "to": "중장터",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순318-1",
+   "line_id": "602",
+   "kind_code": 6,
+   "from": "중장터",
+   "to": "광주",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  },
+  {
+   "no": "화순318-1",
+   "line_id": "783",
+   "kind_code": 6,
+   "from": "덕흥동",
+   "to": "천암",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순318-1",
+   "line_id": "784",
+   "kind_code": 6,
+   "from": "천암",
+   "to": "덕흥동",
+   "first": null,
+   "last": null,
+   "headway_min": null
+  },
+  {
+   "no": "화순318-1",
+   "line_id": "999",
+   "kind_code": 6,
+   "from": "광주",
+   "to": "중장터",
+   "first": null,
+   "last": null,
+   "headway_min": "0"
+  }
+ ]
+}
