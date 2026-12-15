@@ -414,7 +414,7 @@
           '<div style="display: flex; justify-content: space-between" class="kicker"><span>(00) 불러오는 중</span><span>서울 · 평일 · 지하철 ' + NLINE + '개 노선</span><span>2026.12.22</span></div>' +
           '<div class="grid5">' + ['막', '차', '대', '합', '실'].map((c, i) => '<div class="cell"><span class="px rise-up led" style="animation-delay: ' + (0.08 * i).toFixed(2) + 's">' + c + '</span><i>' + String(i + 1).padStart(2, '0') + '</i></div>').join('') + '</div>' +
           '<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px"><div style="max-width: 420px; font-size: 15px; line-height: 1.6; color: var(--fg-2)">밤 9시부터 지금까지, 서울의 노선이 하나씩 꺼지는 것을 봅니다. 그리고 당신의 막차를 찾습니다.</div>' +
-          '<div style="text-align: right"><div class="lcd led" style="font-size: clamp(64px, 9vw, 140px); line-height: .8; color: var(--y)">21:00</div><div style="margin-top: 14px; width: 260px; height: 2px; margin-left: auto; background: var(--bg-3)"><div style="width: ' + (s.loadT * 100).toFixed(0) + '%; height: 100%; background: var(--y)"></div></div></div></div></div>';
+          '<div style="text-align: right"><div class="lcd led" style="font-size: clamp(52px, 7vw, 108px); line-height: .8; color: var(--y)">21:00</div><div style="margin-top: 14px; width: 260px; height: 2px; margin-left: auto; background: var(--bg-3)"><div style="width: ' + (s.loadT * 100).toFixed(0) + '%; height: 100%; background: var(--y)"></div></div></div></div></div>';
       }
       if (inIntro) {
         const stepIdx = s.phase === 'reveal' ? 3 : tH < 50 ? 0 : tH < 110 ? 1 : 2;
@@ -433,7 +433,7 @@
         if (s.paused && s.phase === 'replay') out += '<div style="position: absolute; left: 50%; top: 64px; transform: translateX(-50%); z-index: 15; height: 30px; padding: 0 14px; display: flex; align-items: center; border-radius: 15px; background: rgba(20,24,38,.9); font-size: 12px; pointer-events: none">❚❚ 멈춤 · 손을 떼면 이어서 가요</div>';
         out += '<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 13; padding: 0 40px 36px; background: linear-gradient(0deg, rgba(5,7,13,.6), transparent); display: flex; align-items: flex-end; gap: 24px; pointer-events: none">' +
           '<div style="flex: 1"></div>' + // 멘트 없이 지도와 시계만 (요청: 꺼지는 서울 멘트 없애기)
-          '<div class="lcd led" style="font-size: clamp(96px, 13vw, 210px); line-height: .78; color: var(--y); text-shadow: 0 0 30px rgba(255,194,58,.35)">' + CLOCK(tH) + '</div></div>';
+          '<div class="lcd led" style="font-size: clamp(80px, 10vw, 164px); line-height: .78; color: var(--y); text-shadow: 0 0 30px rgba(255,194,58,.35)">' + CLOCK(tH) + '</div></div>';
       }
       if (!inIntro) {
         // 확대 버튼과 위 안내
@@ -643,7 +643,7 @@
     let o = '<div style="display: flex; align-items: center; height: 40px; padding: 0 8px 0 16px; border-radius: 20px; background: var(--bg-1); border: 1px solid var(--line)"><span style="font-size: 14px; font-weight: 700">' + ON + ' → ' + esc(dName) + '</span><button type="button"' + ev({ click: openPick }) + ' style="margin-left: auto; height: 30px; padding: 0 10px; border: 0; background: transparent; color: var(--info); font-size: 12px; cursor: pointer">바꾸기</button></div>';
     o += '<video data-k="ltvid" src="' + IMG.lt + '" poster="' + IMG.ltp + '" autoplay muted loop playsinline aria-label="낙성대 승강장에서 2호선 막차가 떠나는 도트 그림" style="display: block; width: 100%; aspect-ratio: 166 / 60; margin-top: 16px; border-radius: 8px; border: 1px solid var(--line); image-rendering: pixelated; background: var(--ink)"></video>';
     o += '<div class="kicker" style="margin-top: 18px">(03) 오늘 내 막차 ' + (has && P.src === 'KRIC' ? '(KRIC 공개 시간표 평일 기준)' : has && P.s.every((g) => /^[1-8][ab]?$/.test(g[0])) ? '(팀 자료 1~8호선 막차 기준)' : has ? EX : '') + '</div>';
-    o += '<div class="lcd led" style="margin-top: 4px; font-size: 104px; line-height: .95; color: var(--y); text-shadow: 0 0 18px rgba(255,194,58,.35)">' + (has ? P.ls : '--:--') + '</div>';
+    o += '<div class="lcd led" style="margin-top: 4px; font-size: 72px; line-height: 1; color: var(--y); text-shadow: 0 0 18px rgba(255,194,58,.35)">' + (has ? P.ls : '--:--') + '</div>';
     o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45">' + esc(has ? '' + ON + '에서 ' + P.ls + '에 타야 ' + dName + '까지 갈 수 있어요.' : dName + '까지 바로 가는 지하철 경로를 아직 못 만들었어요. N버스와 택시를 확인해 보세요.') + '</p>';
     if (has) o += rem > 0 ? '<span style="display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 700; color: var(--ok); background: rgba(59,224,122,.14)">탑승까지 ' + mmss + ' 남음</span>' : '<span style="display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 700; color: var(--bad); background: rgba(255,90,95,.14)">지금 ' + CLOCK(NOW) + ' · 이미 떠났어요</span>';
     if (has) {
@@ -652,7 +652,7 @@
       steps.push({ time: P.as, seg: '', kind: 'end', text: dName + ' 도착', chip: '' });
       const dot = (st) => st.kind === 'xfer' ? 'background: var(--bg-1); box-shadow: inset 0 0 0 3px var(--fg)' : st.kind === 'end' ? 'background: var(--ok); box-shadow: 0 0 10px rgba(126,232,160,.5)' : 'background: ' + st.seg + '; box-shadow: 0 0 10px ' + st.seg;
       o += '<div style="margin-top: 22px; font-size: 13px; color: var(--fg-3)">가는 길 · 열차와 환승역</div><div style="position: relative; margin-top: 10px; padding-left: 4px">' +
-        steps.map((st) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px">' + (st.seg ? '<span aria-hidden="true" style="position: absolute; left: 4px; top: 50%; height: 100%; width: 6px; background: ' + st.seg + '"></span>' : '') + '<span aria-hidden="true" style="position: relative; width: 14px; height: 14px; flex: none; ' + dot(st) + '"></span><span class="lcd" style="font-size: 24px; width: 60px; flex: none' + (st.kind === 'start' ? '; color: var(--y)' : '') + '">' + st.time + '</span><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--fg-soft)">' + esc(st.text) + '</span><span style="flex: none">' + st.chip + '</span></div>').join('') + '</div>';
+        steps.map((st) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px">' + (st.seg ? '<span aria-hidden="true" style="position: absolute; left: 4px; top: 50%; height: 100%; width: 6px; background: ' + st.seg + '"></span>' : '') + '<span aria-hidden="true" style="position: relative; width: 14px; height: 14px; flex: none; ' + dot(st) + '"></span><span class="lcd" style="font-size: 20px; width: 72px; flex: none' + (st.kind === 'start' ? '; color: var(--y)' : '') + '">' + st.time + '</span><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--fg-soft)">' + esc(st.text) + '</span><span style="flex: none">' + st.chip + '</span></div>').join('') + '</div>';
     }
     if (has && gap > 0) o += '<div style="margin-top: 18px; font-size: 13px; color: var(--fg-2)">' + esc(dName) + '역 막차 ' + CLOCK(destLast) + '보다 <b style="color: #FF6B6B">' + gap + '분 먼저 끊겨요</b></div><div style="margin-top: 8px; height: 6px; border-radius: 3px; background: var(--line)"><div style="width: ' + Math.max(10, Math.min(95, (1 - gap / 90) * 100)).toFixed(0) + '%; height: 100%; border-radius: 3px; background: #FF7A6B"></div></div>';
     // 막차 끊기면? 갈 수 있는 방법을 바로 아래에
@@ -727,7 +727,7 @@
     o += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px; overflow-y: auto; background: var(--bg-1); border-right: 1px solid var(--bg-2)">';
     o += '<video data-k="dwvid" src="' + IMG.dw + '" poster="' + IMG.dwp + '" autoplay muted loop playsinline aria-label="눈 오는 새벽, 셔터를 내린 역 출구와 불 켜진 24시 가게 (도트 그림)" style="display: block; width: 100%; aspect-ratio: 166 / 60; margin-bottom: 18px; border-radius: 8px; border: 1px solid var(--line); image-rendering: pixelated; background: var(--ink)"></video>';
     o += '<div class="kicker">(04-1) 첫차 기다리기</div>';
-    o += '<div class="lcd led" style="margin-top: 6px; font-size: 92px; line-height: .95; color: var(--y)">' + (F ? CLOCK(F.t) : '05:30') + '</div>';
+    o += '<div class="lcd led" style="margin-top: 6px; font-size: 64px; line-height: 1; color: var(--y)">' + (F ? CLOCK(F.t) : '05:30') + '</div>';
     o += '<p style="margin: 8px 0 0; font-size: 16px; font-weight: 700; line-height: 1.45">' + esc(ON + ' 첫차' + (F ? ' · ' + LN(F.l) + ' ' + F.to + '행' : '')) + '</p>';
     o += '<p style="margin: 4px 0 0; font-size: 13px; color: var(--fg-3)">' + esc((F ? '지금부터 ' + dur(waitM) + ' 기다려요 · ' : '') + dName + ' 도착 약 ' + CLOCK((F ? F.t : 510) + ride)) + ' · KRIC 평일 시간표</p>';
     // 기다리는 시간: 10분에 한 칸. 지금 칸은 노랑, 정시마다 조금 밝게

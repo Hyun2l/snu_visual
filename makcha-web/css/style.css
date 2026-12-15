@@ -1,16 +1,20 @@
 /* 막차 대합실 · 화면 스타일 */
-@font-face{font-family:'Moneygraphy Pixel';src:url(../fonts/Moneygraphy-Pixel.otf) format("opentype");font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.otf) format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:600;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Bold.otf) format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:'Martian Mono';src:url(../fonts/martian-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:'Martian Mono';src:url(../fonts/martian-mono-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 /* 색 역할: 새벽 승강장 남색 바탕(ink→bg-3), 선(line), 글자(fg→fg-4, 바탕 대비 4.5:1 이상), 전광판 호박색 하나(y)와 상태색(ok/bad/info) */
 :root{--ink:#0A0D17;--bg-1:#0F1320;--bg-2:#171C2C;--bg-3:#1F2538;--line:#2B3348;--line-2:#3A4258;--fg:#FFFFFF;--fg-soft:#E6E8EF;--fg-2:#C4C9D6;--fg-3:#9AA2B6;--fg-4:#7A84A0;--y:#FFC23A;--on-y:#14161C;--ok:#7EE8A0;--bad:#FF8A7A;--info:#6FA8FF;--ease:cubic-bezier(.77,0,.18,1)}
-html,body{margin:0;height:100%;background:var(--ink);font-family:'Moneygraphy Pixel',sans-serif}
+html,body{margin:0;height:100%;background:var(--ink);font-family:'Pretendard',sans-serif}
 *{box-sizing:border-box;font-synthesis:none}
 ::selection{background:var(--y);color:var(--on-y)}
 input{caret-color:var(--y)}
-#app{position:relative;width:100%;height:100vh;min-height:680px;overflow:hidden;background:var(--ink);font-family:'Moneygraphy Pixel',sans-serif;color:var(--fg)}
-.px{font-family:'Moneygraphy Pixel',monospace;font-weight:700}
-.lcd{font-family:'Moneygraphy Pixel',monospace;letter-spacing:2px}
+#app{position:relative;width:100%;height:100vh;min-height:680px;overflow:hidden;background:var(--ink);font-family:'Pretendard',sans-serif;color:var(--fg)}
+.px{font-family:'Pretendard',sans-serif;font-weight:700}
+.lcd{font-family:'Martian Mono','Pretendard',monospace;font-weight:700;letter-spacing:-.02em}
 .ex{display:inline-block;padding:1px 5px;border-radius:3px;background:var(--y);color:var(--on-y);font-weight:700;font-size:10px;line-height:1.4;vertical-align:middle}
-button{font-family:'Moneygraphy Pixel',sans-serif;transition:transform .1s ease,filter .15s ease,background .15s ease}
+button{font-family:'Pretendard',sans-serif;transition:transform .1s ease,filter .15s ease,background .15s ease}
 button:active{transform:scale(.96)}
 button:hover{filter:brightness(1.12)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--y);outline-offset:2px}

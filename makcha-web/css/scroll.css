@@ -1,10 +1,14 @@
 /* 2안 · 스크롤 카메라 여행 (우주 → 지구 → 서울 → 홍대입구), 전부 촘촘한 도트로 */
-@font-face{font-family:'Moneygraphy Pixel';src:url(../fonts/Moneygraphy-Pixel.otf) format("opentype");font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.otf) format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:600;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Bold.otf) format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:'Martian Mono';src:url(../fonts/martian-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:'Martian Mono';src:url(../fonts/martian-mono-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{--y:#FFC23A;--ink:#05070D;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;font-synthesis:none}
-html,body{margin:0;background:var(--ink);color:#F4F1E8;font-family:'Moneygraphy Pixel',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.px{font-family:'Moneygraphy Pixel',monospace;font-weight:700}
-.lcd{font-family:'Moneygraphy Pixel',monospace;font-weight:400}
+html,body{margin:0;background:var(--ink);color:#F4F1E8;font-family:'Pretendard',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.px{font-family:'Pretendard',sans-serif;font-weight:700}
+.lcd{font-family:'Martian Mono','Pretendard',monospace;font-weight:700;letter-spacing:-.02em}
 .track{display:none}
 html,body{overflow:hidden}
 .stage{transition:opacity .6s ease}
@@ -50,7 +54,7 @@ body.leave .stage{opacity:0}
 .hud{position:absolute;right:32px;bottom:40px;z-index:3;text-align:right}
 .hud-row{display:flex;justify-content:flex-end;align-items:baseline;gap:12px;font-size:12px;font-weight:700;color:#8F97AB}
 .hud-row b{font-size:24px;color:#fff;min-width:150px}
-.clock{margin-top:6px;font-size:clamp(72px,9vw,150px);line-height:.8;color:var(--y);
+.clock{margin-top:6px;font-size:clamp(60px,7.4vw,124px);line-height:.8;color:var(--y);
   -webkit-mask:radial-gradient(circle,#000 70%,transparent 76%) 0 0/3px 3px;mask:radial-gradient(circle,#000 70%,transparent 76%) 0 0/3px 3px;
   filter:drop-shadow(0 0 12px rgba(255,194,58,.55))}
 

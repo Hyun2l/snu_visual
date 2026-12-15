@@ -155,7 +155,7 @@
     ctx.save();
     ctx.globalAlpha = a;
     const fs = Math.round(Math.min(H * 0.16, W * 0.09));
-    ctx.font = fs + "px 'Moneygraphy Pixel', monospace";
+    ctx.font = '700 ' + fs + "px 'Pretendard', sans-serif";
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const y = H * 0.27;
     const w = ctx.measureText(ON).width + fs * 1.2;
@@ -242,5 +242,5 @@
     
     requestAnimationFrame(frame);
   }
-  (document.fonts ? document.fonts.load("20px 'Moneygraphy Pixel'") : Promise.resolve()).finally(() => requestAnimationFrame(frame));
+  (document.fonts ? document.fonts.load("700 20px 'Pretendard'") : Promise.resolve()).finally(() => requestAnimationFrame(frame));
 })();
