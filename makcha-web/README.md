@@ -1,8 +1,8 @@
 # 막차 대합실 · 웹 (일반 HTML/CSS/JS)
 
-> **팀원용 빠른 안내** (2026-12-14, 장준혁)
+> **팀원용 빠른 안내** (2026-12-16, 장준혁)
 >
-> - **보기만 할 때**: 이 폴더에서 `python3 -m http.server 8765` → 브라우저에서 http://localhost:8765 . 또는 `tools/make_share.sh` 로 만든 압축 파일을 풀고 `index.html` 더블클릭.
+> - **미리보기**는 아래 [실행](#실행)을 따라 주세요. 메가맵 타일을 읽으려면 웹 서버가 필요해요.
 > - **흐름**: 우주 → 지구(한국·중국·일본) → 서울 → 낙성대(`index.html`, 자동) → 꺼지는 서울(서울 중심부) → 어디까지 가세요?(낙성대로 이동) → 내 막차 → 막차 끊기면? → 첫차 기다리기 → 대합실 (`app.html`)
 > - **고치는 곳**: 화면·글자 `js/app.js`, 색·모양 `css/style.css`, 첫 화면 `js/scroll.js`. 고친 뒤 `app.html`·`index.html` 의 `?v=숫자` 를 하나 올려 주세요(브라우저가 옛 파일을 안 쓰게).
 > - **지도 자료 다시 만들기**: `python3 tools/geo/build.py` (원본은 `data/raw/`, 커밋하지 않음. 받는 곳은 아래 '자료'). 저장소 안에서 돌리면 기획팀의 `data/extra/nakseongdae_wait_places.csv` 를 바로 읽어요.
@@ -19,14 +19,21 @@
 
 ## 실행
 
-이 폴더에서 아무 정적 서버로 열면 된다.
+저장소 최상위 폴더에서 실행해 주세요. 이 폴더의 상위에 있는 `web/`도 채팅과 실시간 열차에 필요해요.
 
 ```bash
-python3 -m http.server 8765
+python3 -m http.server 8771 --bind 127.0.0.1
 ```
 
-브라우저에서 http://localhost:8765 . GitHub Pages에 이 폴더를 그대로 올려도 된다.
-(파일을 더블클릭해서 `file://`로 열면 브라우저에 따라 글꼴이 안 뜰 수 있다.)
+[도입부](http://localhost:8771/makcha-web/) · [내 막차](http://localhost:8771/makcha-web/app.html#result) · [첫차 기다리기](http://localhost:8771/makcha-web/app.html#first) · [대합실](http://localhost:8771/makcha-web/app.html#room)
+
+## 메가맵 사용법
+
+- 저장소에 타일과 선로 좌표가 들어 있어 pen.dev 원본 없이 실행할 수 있어요. HTML을 더블클릭하면 타일 목록을 읽지 못할 수 있어요.
+- `js/mega.js`가 `megamap/tiles/v1/`과 `js/tracks.js`를 같은 좌표에 맞춰요. 역명은 11px, 장소 번호판은 16px로 유지하고 최대 24배까지 확대할 수 있어요.
+- 낙성대→사당→노원 시연 경로는 23개 구간 모두 원본 선로를 따라가요. 원본과 연결하지 못한 구간은 역 사이를 직선으로 잇습니다.
+- 지도 원본이나 역 순서가 바뀌면 Node.js와 Python 3이 설치된 환경에서 `makcha-web` 폴더로 이동한 뒤 `python3 tools/megamap/tracks.py "/원본/메가맵.pen"`으로 표시 좌표를 다시 만들어요. 타일은 별도로 같은 원본에서 내보내 주세요.
+
 
 ## 구성
 
