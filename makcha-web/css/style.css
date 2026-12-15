@@ -216,3 +216,17 @@ section[data-k]{animation:softIn .35s ease-out both}
 /* 지도에서 고르기 안내: 나타나는 애니메이션(.rise)이 translateX(-50%)를 덮으므로 양끝을 잡고 auto 여백으로 가운데 맞춤. 휴대폰에서는 위쪽 버튼과 겹치지 않게 '어디까지 가세요?' 버튼 바로 위로 */
 .pickhint{left:16px!important;right:16px;width:max-content;max-width:calc(100% - 32px);margin:0 auto;transform:none!important}
 @media (max-width:760px){.pickhint{top:auto!important;bottom:220px;white-space:normal!important;text-align:center}}
+
+/* 맨 위 승강장 접근 띠 (막차 띠 자리, 높이 28px 그대로) */
+.aband{height:28px;display:flex;align-items:center;gap:14px;padding:0 28px;background:var(--bg-1);border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
+.aband-t{flex:none;color:var(--fg-3)}
+.aband-track{position:relative;flex:1;min-width:0;height:28px}
+.aband-track>i{position:absolute;top:13px;height:2px}
+.aband-st,.aband-tr{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.aband-st{padding:0 6px;background:var(--bg-1);color:var(--fg-3)}
+.aband-st.me{color:var(--fg);font-weight:700}
+.aband-st.me::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--c);vertical-align:1px}
+.aband-tr{height:16px;padding:0 5px;display:inline-flex;align-items:center;border-radius:3px;color:var(--ink);font-size:10px;font-weight:800;transition:left 1.6s cubic-bezier(.22,1,.36,1);z-index:1}
+.aband-n{flex:none;color:var(--fg-4)}
+.aband-b{flex:none;height:20px;padding:0 10px;border-radius:10px;border:1px solid var(--fg);background:transparent;color:var(--fg);font-size:11px;font-weight:700;cursor:pointer}
+@media (max-width:620px){.aband{padding:0 12px;gap:8px}.aband-t{display:none}.aband-st:nth-of-type(2),.aband-st:nth-of-type(4){display:none}}
