@@ -1,0 +1,2933 @@
+{
+ "made": "2026-12-15",
+ "radius_m": 300,
+ "source": "광주 버스운행정보 노선별 정류소 좌표 + 노선상세 첫차·막차 2026-12-15",
+ "note": "walk_m 은 직선거리. first/last 는 노선 기점 출발 기준이라 이 정류장 통과 시각은 더 늦을 수 있다.",
+ "stations": [
+  {
+   "station": "공항",
+   "routes": [
+    {
+     "no": "1001",
+     "kind_code": 8,
+     "stop_id": "47",
+     "stop_name": "공항역4번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "47",
+     "stop_name": "공항역4번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "20",
+     "kind_code": 3,
+     "stop_id": "47",
+     "stop_name": "공항역4번출구",
+     "walk_m": 92,
+     "first": "06:10",
+     "last": "22:10"
+    },
+    {
+     "no": "20-1",
+     "kind_code": 3,
+     "stop_id": "47",
+     "stop_name": "공항역4번출구",
+     "walk_m": 92,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "38",
+     "kind_code": 2,
+     "stop_id": "47",
+     "stop_name": "공항역4번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "45",
+     "kind_code": 2,
+     "stop_id": "47",
+     "stop_name": "공항역4번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "73",
+     "kind_code": 3,
+     "stop_id": "47",
+     "stop_name": "공항역4번출구",
+     "walk_m": 92,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "75",
+     "kind_code": 3,
+     "stop_id": "47",
+     "stop_name": "공항역4번출구",
+     "walk_m": 92,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "47",
+     "stop_name": "공항역4번출구",
+     "walk_m": 92,
+     "first": "05:20",
+     "last": "22:14"
+    },
+    {
+     "no": "함평500",
+     "kind_code": 6,
+     "stop_id": "47",
+     "stop_name": "공항역4번출구",
+     "walk_m": 92,
+     "first": null,
+     "last": "05:00"
+    }
+   ]
+  },
+  {
+   "station": "광주송정역",
+   "routes": [
+    {
+     "no": "1001",
+     "kind_code": 8,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "1002",
+     "kind_code": 8,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "197",
+     "kind_code": 3,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:10",
+     "last": "21:10"
+    },
+    {
+     "no": "29",
+     "kind_code": 2,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "33",
+     "kind_code": 2,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "62",
+     "kind_code": 3,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "75",
+     "kind_code": 3,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "90",
+     "kind_code": 3,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "92",
+     "kind_code": 3,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:10",
+     "last": "21:30"
+    },
+    {
+     "no": "92(왕동경유.동림순환)",
+     "kind_code": 3,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:10",
+     "last": "21:30"
+    },
+    {
+     "no": "94",
+     "kind_code": 3,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "95",
+     "kind_code": 3,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:00",
+     "last": "22:05"
+    },
+    {
+     "no": "96",
+     "kind_code": 3,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:45",
+     "last": "20:55"
+    },
+    {
+     "no": "96-1",
+     "kind_code": 3,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:00",
+     "last": "21:10"
+    },
+    {
+     "no": "97",
+     "kind_code": 3,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:10",
+     "last": "21:20"
+    },
+    {
+     "no": "98",
+     "kind_code": 2,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "98-1",
+     "kind_code": 2,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "05:20",
+     "last": "22:14"
+    },
+    {
+     "no": "나주600",
+     "kind_code": 6,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:30",
+     "last": "19:45"
+    },
+    {
+     "no": "나주601",
+     "kind_code": 6,
+     "stop_id": "811",
+     "stop_name": "광주송정역5번출구",
+     "walk_m": 78,
+     "first": "06:00",
+     "last": "19:15"
+    },
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "817",
+     "stop_name": "광주송정역1번출구",
+     "walk_m": 103,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "196",
+     "kind_code": 3,
+     "stop_id": "817",
+     "stop_name": "광주송정역1번출구",
+     "walk_m": 103,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "196-1",
+     "kind_code": 3,
+     "stop_id": "817",
+     "stop_name": "광주송정역1번출구",
+     "walk_m": 103,
+     "first": "06:20",
+     "last": "21:38"
+    },
+    {
+     "no": "196-2",
+     "kind_code": 3,
+     "stop_id": "817",
+     "stop_name": "광주송정역1번출구",
+     "walk_m": 103,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "73",
+     "kind_code": 3,
+     "stop_id": "817",
+     "stop_name": "광주송정역1번출구",
+     "walk_m": 103,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "93",
+     "kind_code": 3,
+     "stop_id": "817",
+     "stop_name": "광주송정역1번출구",
+     "walk_m": 103,
+     "first": "06:00",
+     "last": "22:00"
+    }
+   ]
+  },
+  {
+   "station": "금남로4가",
+   "routes": [
+    {
+     "no": "05",
+     "kind_code": 2,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "06",
+     "kind_code": 2,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "07",
+     "kind_code": 2,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "09",
+     "kind_code": 2,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "1187",
+     "kind_code": 3,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "06:20",
+     "last": "21:40"
+    },
+    {
+     "no": "30",
+     "kind_code": 2,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "34",
+     "kind_code": 2,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "36",
+     "kind_code": 2,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "419",
+     "kind_code": 3,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "51",
+     "kind_code": 2,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "518",
+     "kind_code": 3,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "61",
+     "kind_code": 3,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "81",
+     "kind_code": 3,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "급행05",
+     "kind_code": 1,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "급행06",
+     "kind_code": 1,
+     "stop_id": "152",
+     "stop_name": "금남로4가역2번출구",
+     "walk_m": 91,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "08",
+     "kind_code": 3,
+     "stop_id": "976",
+     "stop_name": "예술의거리입구",
+     "walk_m": 170,
+     "first": "05:40",
+     "last": "22:45"
+    },
+    {
+     "no": "39",
+     "kind_code": 2,
+     "stop_id": "976",
+     "stop_name": "예술의거리입구",
+     "walk_m": 170,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "74",
+     "kind_code": 3,
+     "stop_id": "976",
+     "stop_name": "예술의거리입구",
+     "walk_m": 170,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "88",
+     "kind_code": 3,
+     "stop_id": "976",
+     "stop_name": "예술의거리입구",
+     "walk_m": 170,
+     "first": "06:00",
+     "last": "21:05"
+    },
+    {
+     "no": "1003",
+     "kind_code": 1,
+     "stop_id": "977",
+     "stop_name": "예술의거리입구",
+     "walk_m": 230,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "228",
+     "kind_code": 3,
+     "stop_id": "977",
+     "stop_name": "예술의거리입구",
+     "walk_m": 230,
+     "first": "06:00",
+     "last": "21:40"
+    },
+    {
+     "no": "76",
+     "kind_code": 3,
+     "stop_id": "977",
+     "stop_name": "예술의거리입구",
+     "walk_m": 230,
+     "first": "06:00",
+     "last": "22:30"
+    },
+    {
+     "no": "98",
+     "kind_code": 2,
+     "stop_id": "977",
+     "stop_name": "예술의거리입구",
+     "walk_m": 230,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "98-1",
+     "kind_code": 2,
+     "stop_id": "977",
+     "stop_name": "예술의거리입구",
+     "walk_m": 230,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "마을715",
+     "kind_code": 4,
+     "stop_id": "977",
+     "stop_name": "예술의거리입구",
+     "walk_m": 230,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "11",
+     "kind_code": 2,
+     "stop_id": "1377",
+     "stop_name": "5.18민주화운동기록관",
+     "walk_m": 239,
+     "first": "05:40",
+     "last": "22:15"
+    },
+    {
+     "no": "12",
+     "kind_code": 2,
+     "stop_id": "1377",
+     "stop_name": "5.18민주화운동기록관",
+     "walk_m": 239,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "55",
+     "kind_code": 3,
+     "stop_id": "1377",
+     "stop_name": "5.18민주화운동기록관",
+     "walk_m": 239,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "59",
+     "kind_code": 3,
+     "stop_id": "1377",
+     "stop_name": "5.18민주화운동기록관",
+     "walk_m": 239,
+     "first": "06:00",
+     "last": "22:30"
+    }
+   ]
+  },
+  {
+   "station": "금남로5가",
+   "routes": [
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "431",
+     "stop_name": "롯데백화점",
+     "walk_m": 87,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "48",
+     "kind_code": 3,
+     "stop_id": "431",
+     "stop_name": "롯데백화점",
+     "walk_m": 87,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "49",
+     "kind_code": 3,
+     "stop_id": "431",
+     "stop_name": "롯데백화점",
+     "walk_m": 87,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "70-1",
+     "kind_code": 3,
+     "stop_id": "431",
+     "stop_name": "롯데백화점",
+     "walk_m": 87,
+     "first": "06:20",
+     "last": "21:50"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "431",
+     "stop_name": "롯데백화점",
+     "walk_m": 87,
+     "first": "05:20",
+     "last": "22:14"
+    },
+    {
+     "no": "마을715",
+     "kind_code": 4,
+     "stop_id": "431",
+     "stop_name": "롯데백화점",
+     "walk_m": 87,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "05",
+     "kind_code": 2,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "06",
+     "kind_code": 2,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "07",
+     "kind_code": 2,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "09",
+     "kind_code": 2,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "1187",
+     "kind_code": 3,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "06:20",
+     "last": "21:40"
+    },
+    {
+     "no": "30",
+     "kind_code": 2,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "34",
+     "kind_code": 2,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "36",
+     "kind_code": 2,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "51",
+     "kind_code": 2,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "518",
+     "kind_code": 3,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "61",
+     "kind_code": 3,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "81",
+     "kind_code": 3,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "급행05",
+     "kind_code": 1,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "급행06",
+     "kind_code": 1,
+     "stop_id": "153",
+     "stop_name": "금남로5가역1번출구",
+     "walk_m": 108,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "37",
+     "kind_code": 2,
+     "stop_id": "296",
+     "stop_name": "대인광장(서)",
+     "walk_m": 285,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "58",
+     "kind_code": 2,
+     "stop_id": "296",
+     "stop_name": "대인광장(서)",
+     "walk_m": 285,
+     "first": "05:40",
+     "last": "22:50"
+    }
+   ]
+  },
+  {
+   "station": "김대중컨벤션센터",
+   "routes": [
+    {
+     "no": "1001",
+     "kind_code": 8,
+     "stop_id": "3608",
+     "stop_name": "김대중컨벤션센터역5번출구",
+     "walk_m": 99,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "11",
+     "kind_code": 2,
+     "stop_id": "3608",
+     "stop_name": "김대중컨벤션센터역5번출구",
+     "walk_m": 99,
+     "first": "05:40",
+     "last": "22:15"
+    },
+    {
+     "no": "38",
+     "kind_code": 2,
+     "stop_id": "3608",
+     "stop_name": "김대중컨벤션센터역5번출구",
+     "walk_m": 99,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "62",
+     "kind_code": 3,
+     "stop_id": "3608",
+     "stop_name": "김대중컨벤션센터역5번출구",
+     "walk_m": 99,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "63",
+     "kind_code": 3,
+     "stop_id": "3608",
+     "stop_name": "김대중컨벤션센터역5번출구",
+     "walk_m": 99,
+     "first": "06:10",
+     "last": "22:00"
+    },
+    {
+     "no": "69",
+     "kind_code": 3,
+     "stop_id": "3608",
+     "stop_name": "김대중컨벤션센터역5번출구",
+     "walk_m": 99,
+     "first": "06:00",
+     "last": "21:50"
+    },
+    {
+     "no": "01",
+     "kind_code": 2,
+     "stop_id": "440",
+     "stop_name": "김대중컨벤션센터역2번출구",
+     "walk_m": 115,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "1003",
+     "kind_code": 1,
+     "stop_id": "440",
+     "stop_name": "김대중컨벤션센터역2번출구",
+     "walk_m": 115,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "440",
+     "stop_name": "김대중컨벤션센터역2번출구",
+     "walk_m": 115,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "20",
+     "kind_code": 3,
+     "stop_id": "440",
+     "stop_name": "김대중컨벤션센터역2번출구",
+     "walk_m": 115,
+     "first": "06:10",
+     "last": "22:10"
+    },
+    {
+     "no": "20-1",
+     "kind_code": 3,
+     "stop_id": "440",
+     "stop_name": "김대중컨벤션센터역2번출구",
+     "walk_m": 115,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "73",
+     "kind_code": 3,
+     "stop_id": "440",
+     "stop_name": "김대중컨벤션센터역2번출구",
+     "walk_m": 115,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "440",
+     "stop_name": "김대중컨벤션센터역2번출구",
+     "walk_m": 115,
+     "first": "05:20",
+     "last": "22:14"
+    },
+    {
+     "no": "함평500",
+     "kind_code": 6,
+     "stop_id": "440",
+     "stop_name": "김대중컨벤션센터역2번출구",
+     "walk_m": 115,
+     "first": null,
+     "last": "05:00"
+    }
+   ]
+  },
+  {
+   "station": "남광주",
+   "routes": [
+    {
+     "no": "01",
+     "kind_code": 2,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "09",
+     "kind_code": 2,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "1003",
+     "kind_code": 1,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "11",
+     "kind_code": 2,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:15"
+    },
+    {
+     "no": "15",
+     "kind_code": 2,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:50"
+    },
+    {
+     "no": "170",
+     "kind_code": 3,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "228",
+     "kind_code": 3,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "06:00",
+     "last": "21:40"
+    },
+    {
+     "no": "25",
+     "kind_code": 2,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "34",
+     "kind_code": 2,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "37",
+     "kind_code": 2,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "50",
+     "kind_code": 3,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "54",
+     "kind_code": 2,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "61",
+     "kind_code": 3,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "66",
+     "kind_code": 3,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "98",
+     "kind_code": 2,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "98-1",
+     "kind_code": 2,
+     "stop_id": "202",
+     "stop_name": "남광주역1번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "05",
+     "kind_code": 2,
+     "stop_id": "213",
+     "stop_name": "남광주역",
+     "walk_m": 126,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "12",
+     "kind_code": 2,
+     "stop_id": "213",
+     "stop_name": "남광주역",
+     "walk_m": 126,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "17",
+     "kind_code": 2,
+     "stop_id": "213",
+     "stop_name": "남광주역",
+     "walk_m": 126,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "28",
+     "kind_code": 2,
+     "stop_id": "213",
+     "stop_name": "남광주역",
+     "walk_m": 126,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "35",
+     "kind_code": 3,
+     "stop_id": "213",
+     "stop_name": "남광주역",
+     "walk_m": 126,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "45",
+     "kind_code": 2,
+     "stop_id": "213",
+     "stop_name": "남광주역",
+     "walk_m": 126,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "51",
+     "kind_code": 2,
+     "stop_id": "213",
+     "stop_name": "남광주역",
+     "walk_m": 126,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "58",
+     "kind_code": 2,
+     "stop_id": "213",
+     "stop_name": "남광주역",
+     "walk_m": 126,
+     "first": "05:40",
+     "last": "22:50"
+    },
+    {
+     "no": "76",
+     "kind_code": 3,
+     "stop_id": "213",
+     "stop_name": "남광주역",
+     "walk_m": 126,
+     "first": "06:00",
+     "last": "22:30"
+    },
+    {
+     "no": "80",
+     "kind_code": 2,
+     "stop_id": "213",
+     "stop_name": "남광주역",
+     "walk_m": 126,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "급행05",
+     "kind_code": 1,
+     "stop_id": "213",
+     "stop_name": "남광주역",
+     "walk_m": 126,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "59",
+     "kind_code": 3,
+     "stop_id": "1192",
+     "stop_name": "전남대병원.남광주시장",
+     "walk_m": 256,
+     "first": "06:00",
+     "last": "22:30"
+    },
+    {
+     "no": "나주997",
+     "kind_code": 6,
+     "stop_id": "1192",
+     "stop_name": "전남대병원.남광주시장",
+     "walk_m": 256,
+     "first": "06:00",
+     "last": "21:40"
+    },
+    {
+     "no": "나주998",
+     "kind_code": 6,
+     "stop_id": "1192",
+     "stop_name": "전남대병원.남광주시장",
+     "walk_m": 256,
+     "first": "06:20",
+     "last": "21:55"
+    },
+    {
+     "no": "나주999",
+     "kind_code": 6,
+     "stop_id": "1192",
+     "stop_name": "전남대병원.남광주시장",
+     "walk_m": 256,
+     "first": "05:40",
+     "last": "21:25"
+    },
+    {
+     "no": "74",
+     "kind_code": 3,
+     "stop_id": "4491",
+     "stop_name": "조선대병원입구",
+     "walk_m": 275,
+     "first": "06:00",
+     "last": "22:00"
+    }
+   ]
+  },
+  {
+   "station": "녹동",
+   "routes": []
+  },
+  {
+   "station": "농성",
+   "routes": [
+    {
+     "no": "1187",
+     "kind_code": 3,
+     "stop_id": "1557",
+     "stop_name": "화정중흥파크",
+     "walk_m": 188,
+     "first": "06:20",
+     "last": "21:40"
+    },
+    {
+     "no": "12",
+     "kind_code": 2,
+     "stop_id": "1557",
+     "stop_name": "화정중흥파크",
+     "walk_m": 188,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "25",
+     "kind_code": 2,
+     "stop_id": "1557",
+     "stop_name": "화정중흥파크",
+     "walk_m": 188,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "36",
+     "kind_code": 2,
+     "stop_id": "1557",
+     "stop_name": "화정중흥파크",
+     "walk_m": 188,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "37",
+     "kind_code": 2,
+     "stop_id": "1557",
+     "stop_name": "화정중흥파크",
+     "walk_m": 188,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "68",
+     "kind_code": 3,
+     "stop_id": "1557",
+     "stop_name": "화정중흥파크",
+     "walk_m": 188,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "717",
+     "stop_name": "농성SK뷰",
+     "walk_m": 243,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "717",
+     "stop_name": "농성SK뷰",
+     "walk_m": 243,
+     "first": "05:20",
+     "last": "22:14"
+    }
+   ]
+  },
+  {
+   "station": "도산",
+   "routes": [
+    {
+     "no": "1001",
+     "kind_code": 8,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "1002",
+     "kind_code": 8,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "197",
+     "kind_code": 3,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "06:10",
+     "last": "21:10"
+    },
+    {
+     "no": "29",
+     "kind_code": 2,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "33",
+     "kind_code": 2,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "62",
+     "kind_code": 3,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "75",
+     "kind_code": 3,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "90",
+     "kind_code": 3,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "92",
+     "kind_code": 3,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "06:10",
+     "last": "21:30"
+    },
+    {
+     "no": "92(왕동경유.동림순환)",
+     "kind_code": 3,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "06:10",
+     "last": "21:30"
+    },
+    {
+     "no": "94",
+     "kind_code": 3,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "97",
+     "kind_code": 3,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "06:10",
+     "last": "21:20"
+    },
+    {
+     "no": "98",
+     "kind_code": 2,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "98-1",
+     "kind_code": 2,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "329",
+     "stop_name": "도산역2번출구",
+     "walk_m": 104,
+     "first": "05:20",
+     "last": "22:14"
+    }
+   ]
+  },
+  {
+   "station": "돌고개",
+   "routes": [
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "344",
+     "stop_name": "돌고개역4번출구",
+     "walk_m": 64,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "34",
+     "kind_code": 2,
+     "stop_id": "344",
+     "stop_name": "돌고개역4번출구",
+     "walk_m": 64,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "36",
+     "kind_code": 2,
+     "stop_id": "344",
+     "stop_name": "돌고개역4번출구",
+     "walk_m": 64,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "37",
+     "kind_code": 2,
+     "stop_id": "344",
+     "stop_name": "돌고개역4번출구",
+     "walk_m": 64,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "56",
+     "kind_code": 3,
+     "stop_id": "344",
+     "stop_name": "돌고개역4번출구",
+     "walk_m": 64,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "57",
+     "kind_code": 3,
+     "stop_id": "344",
+     "stop_name": "돌고개역4번출구",
+     "walk_m": 64,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "59",
+     "kind_code": 3,
+     "stop_id": "344",
+     "stop_name": "돌고개역4번출구",
+     "walk_m": 64,
+     "first": "06:00",
+     "last": "22:30"
+    },
+    {
+     "no": "61",
+     "kind_code": 3,
+     "stop_id": "344",
+     "stop_name": "돌고개역4번출구",
+     "walk_m": 64,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "72",
+     "kind_code": 3,
+     "stop_id": "344",
+     "stop_name": "돌고개역4번출구",
+     "walk_m": 64,
+     "first": "06:00",
+     "last": "22:50"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "344",
+     "stop_name": "돌고개역4번출구",
+     "walk_m": 64,
+     "first": "05:20",
+     "last": "22:14"
+    },
+    {
+     "no": "마을760",
+     "kind_code": 4,
+     "stop_id": "344",
+     "stop_name": "돌고개역4번출구",
+     "walk_m": 64,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "68",
+     "kind_code": 3,
+     "stop_id": "745",
+     "stop_name": "돌고개역3번출구",
+     "walk_m": 96,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "74",
+     "kind_code": 3,
+     "stop_id": "745",
+     "stop_name": "돌고개역3번출구",
+     "walk_m": 96,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "177",
+     "kind_code": 3,
+     "stop_id": "345",
+     "stop_name": "돌고개역1번출구",
+     "walk_m": 137,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "77",
+     "kind_code": 3,
+     "stop_id": "345",
+     "stop_name": "돌고개역1번출구",
+     "walk_m": 137,
+     "first": "06:10",
+     "last": "22:00"
+    },
+    {
+     "no": "39",
+     "kind_code": 2,
+     "stop_id": "763",
+     "stop_name": "서광주전화국",
+     "walk_m": 175,
+     "first": "05:40",
+     "last": "22:20"
+    }
+   ]
+  },
+  {
+   "station": "문화전당",
+   "routes": [
+    {
+     "no": "05",
+     "kind_code": 2,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "09",
+     "kind_code": 2,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "1003",
+     "kind_code": 1,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "11",
+     "kind_code": 2,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "05:40",
+     "last": "22:15"
+    },
+    {
+     "no": "12",
+     "kind_code": 2,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "228",
+     "kind_code": 3,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "06:00",
+     "last": "21:40"
+    },
+    {
+     "no": "30",
+     "kind_code": 2,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "36",
+     "kind_code": 2,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "51",
+     "kind_code": 2,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "518",
+     "kind_code": 3,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "55",
+     "kind_code": 3,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "59",
+     "kind_code": 3,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "06:00",
+     "last": "22:30"
+    },
+    {
+     "no": "61",
+     "kind_code": 3,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "76",
+     "kind_code": 3,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "06:00",
+     "last": "22:30"
+    },
+    {
+     "no": "98",
+     "kind_code": 2,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "98-1",
+     "kind_code": 2,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "급행05",
+     "kind_code": 1,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "마을715",
+     "kind_code": 4,
+     "stop_id": "3908",
+     "stop_name": "문화전당역",
+     "walk_m": 107,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "34",
+     "kind_code": 2,
+     "stop_id": "352",
+     "stop_name": "동구청",
+     "walk_m": 181,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "37",
+     "kind_code": 2,
+     "stop_id": "352",
+     "stop_name": "동구청",
+     "walk_m": 181,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "54",
+     "kind_code": 2,
+     "stop_id": "352",
+     "stop_name": "동구청",
+     "walk_m": 181,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "58",
+     "kind_code": 2,
+     "stop_id": "356",
+     "stop_name": "동구청",
+     "walk_m": 181,
+     "first": "05:40",
+     "last": "22:50"
+    }
+   ]
+  },
+  {
+   "station": "상무",
+   "routes": [
+    {
+     "no": "39",
+     "kind_code": 2,
+     "stop_id": "4020",
+     "stop_name": "상무역5번출구",
+     "walk_m": 66,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "46",
+     "kind_code": 2,
+     "stop_id": "4020",
+     "stop_name": "상무역5번출구",
+     "walk_m": 66,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "73",
+     "kind_code": 3,
+     "stop_id": "4020",
+     "stop_name": "상무역5번출구",
+     "walk_m": 66,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "22",
+     "kind_code": 2,
+     "stop_id": "4288",
+     "stop_name": "상무역(남)",
+     "walk_m": 71,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "64",
+     "kind_code": 3,
+     "stop_id": "4288",
+     "stop_name": "상무역(남)",
+     "walk_m": 71,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "82",
+     "kind_code": 3,
+     "stop_id": "4288",
+     "stop_name": "상무역(남)",
+     "walk_m": 71,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "730",
+     "stop_name": "상무역3번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "20",
+     "kind_code": 3,
+     "stop_id": "730",
+     "stop_name": "상무역3번출구",
+     "walk_m": 92,
+     "first": "06:10",
+     "last": "22:10"
+    },
+    {
+     "no": "20-1",
+     "kind_code": 3,
+     "stop_id": "730",
+     "stop_name": "상무역3번출구",
+     "walk_m": 92,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "730",
+     "stop_name": "상무역3번출구",
+     "walk_m": 92,
+     "first": "05:20",
+     "last": "22:14"
+    },
+    {
+     "no": "함평500",
+     "kind_code": 6,
+     "stop_id": "729",
+     "stop_name": "상무역2번출구",
+     "walk_m": 132,
+     "first": null,
+     "last": "05:00"
+    },
+    {
+     "no": "16",
+     "kind_code": 2,
+     "stop_id": "334",
+     "stop_name": "상무역4번출구",
+     "walk_m": 169,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "11",
+     "kind_code": 2,
+     "stop_id": "719",
+     "stop_name": "상무역1번출구",
+     "walk_m": 198,
+     "first": "05:40",
+     "last": "22:15"
+    },
+    {
+     "no": "1001",
+     "kind_code": 8,
+     "stop_id": "2876",
+     "stop_name": "농협운천지점",
+     "walk_m": 199,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "518",
+     "kind_code": 3,
+     "stop_id": "2877",
+     "stop_name": "농협운천지점",
+     "walk_m": 225,
+     "first": "06:00",
+     "last": "22:00"
+    }
+   ]
+  },
+  {
+   "station": "소태",
+   "routes": [
+    {
+     "no": "1003",
+     "kind_code": 1,
+     "stop_id": "510",
+     "stop_name": "소태역4번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "11",
+     "kind_code": 2,
+     "stop_id": "510",
+     "stop_name": "소태역4번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:15"
+    },
+    {
+     "no": "12",
+     "kind_code": 2,
+     "stop_id": "510",
+     "stop_name": "소태역4번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "15",
+     "kind_code": 2,
+     "stop_id": "510",
+     "stop_name": "소태역4번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:50"
+    },
+    {
+     "no": "228",
+     "kind_code": 3,
+     "stop_id": "510",
+     "stop_name": "소태역4번출구",
+     "walk_m": 104,
+     "first": "06:00",
+     "last": "21:40"
+    },
+    {
+     "no": "25",
+     "kind_code": 2,
+     "stop_id": "510",
+     "stop_name": "소태역4번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "37",
+     "kind_code": 2,
+     "stop_id": "510",
+     "stop_name": "소태역4번출구",
+     "walk_m": 104,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "50",
+     "kind_code": 3,
+     "stop_id": "510",
+     "stop_name": "소태역4번출구",
+     "walk_m": 104,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "56",
+     "kind_code": 3,
+     "stop_id": "510",
+     "stop_name": "소태역4번출구",
+     "walk_m": 104,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "61",
+     "kind_code": 3,
+     "stop_id": "510",
+     "stop_name": "소태역4번출구",
+     "walk_m": 104,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "66",
+     "kind_code": 3,
+     "stop_id": "510",
+     "stop_name": "소태역4번출구",
+     "walk_m": 104,
+     "first": "06:00",
+     "last": "22:00"
+    }
+   ]
+  },
+  {
+   "station": "송정공원",
+   "routes": [
+    {
+     "no": "1001",
+     "kind_code": 8,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "1002",
+     "kind_code": 8,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "196",
+     "kind_code": 3,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "196-1",
+     "kind_code": 3,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "06:20",
+     "last": "21:38"
+    },
+    {
+     "no": "196-2",
+     "kind_code": 3,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "29",
+     "kind_code": 2,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "33",
+     "kind_code": 2,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "38",
+     "kind_code": 2,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "73",
+     "kind_code": 3,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "75",
+     "kind_code": 3,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "98",
+     "kind_code": 2,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "98-1",
+     "kind_code": 2,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "05:20",
+     "last": "22:14"
+    },
+    {
+     "no": "나주600",
+     "kind_code": 6,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "06:30",
+     "last": "19:45"
+    },
+    {
+     "no": "나주601",
+     "kind_code": 6,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "06:00",
+     "last": "19:15"
+    },
+    {
+     "no": "마을720",
+     "kind_code": 4,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": "05:20",
+     "last": "22:02"
+    },
+    {
+     "no": "함평500",
+     "kind_code": 6,
+     "stop_id": "809",
+     "stop_name": "송정공원역2번출구",
+     "walk_m": 46,
+     "first": null,
+     "last": "05:00"
+    }
+   ]
+  },
+  {
+   "station": "쌍촌",
+   "routes": [
+    {
+     "no": "13",
+     "kind_code": 3,
+     "stop_id": "920",
+     "stop_name": "쌍촌역3번출구",
+     "walk_m": 97,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "16",
+     "kind_code": 2,
+     "stop_id": "920",
+     "stop_name": "쌍촌역3번출구",
+     "walk_m": 97,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "920",
+     "stop_name": "쌍촌역3번출구",
+     "walk_m": 97,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "72",
+     "kind_code": 3,
+     "stop_id": "920",
+     "stop_name": "쌍촌역3번출구",
+     "walk_m": 97,
+     "first": "06:00",
+     "last": "22:50"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "920",
+     "stop_name": "쌍촌역3번출구",
+     "walk_m": 97,
+     "first": "05:20",
+     "last": "22:14"
+    },
+    {
+     "no": "36",
+     "kind_code": 2,
+     "stop_id": "721",
+     "stop_name": "상무1동행정복지센터",
+     "walk_m": 101,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "47",
+     "kind_code": 2,
+     "stop_id": "721",
+     "stop_name": "상무1동행정복지센터",
+     "walk_m": 101,
+     "first": "05:40",
+     "last": "22:16"
+    },
+    {
+     "no": "47-1",
+     "kind_code": 2,
+     "stop_id": "721",
+     "stop_name": "상무1동행정복지센터",
+     "walk_m": 101,
+     "first": "05:55",
+     "last": "22:30"
+    },
+    {
+     "no": "함평500",
+     "kind_code": 6,
+     "stop_id": "922",
+     "stop_name": "쌍촌역2번출구",
+     "walk_m": 142,
+     "first": null,
+     "last": "05:00"
+    }
+   ]
+  },
+  {
+   "station": "양동시장",
+   "routes": [
+    {
+     "no": "177",
+     "kind_code": 3,
+     "stop_id": "936",
+     "stop_name": "양동시장역(북)",
+     "walk_m": 9,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "59",
+     "kind_code": 3,
+     "stop_id": "936",
+     "stop_name": "양동시장역(북)",
+     "walk_m": 9,
+     "first": "06:00",
+     "last": "22:30"
+    },
+    {
+     "no": "61",
+     "kind_code": 3,
+     "stop_id": "936",
+     "stop_name": "양동시장역(북)",
+     "walk_m": 9,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "77",
+     "kind_code": 3,
+     "stop_id": "936",
+     "stop_name": "양동시장역(북)",
+     "walk_m": 9,
+     "first": "06:10",
+     "last": "22:00"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "936",
+     "stop_name": "양동시장역(북)",
+     "walk_m": 9,
+     "first": "05:20",
+     "last": "22:14"
+    },
+    {
+     "no": "마을760",
+     "kind_code": 4,
+     "stop_id": "936",
+     "stop_name": "양동시장역(북)",
+     "walk_m": 9,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "934",
+     "stop_name": "양동시장역(남)",
+     "walk_m": 77,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "34",
+     "kind_code": 2,
+     "stop_id": "934",
+     "stop_name": "양동시장역(남)",
+     "walk_m": 77,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "36",
+     "kind_code": 2,
+     "stop_id": "934",
+     "stop_name": "양동시장역(남)",
+     "walk_m": 77,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "37",
+     "kind_code": 2,
+     "stop_id": "934",
+     "stop_name": "양동시장역(남)",
+     "walk_m": 77,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "57",
+     "kind_code": 3,
+     "stop_id": "934",
+     "stop_name": "양동시장역(남)",
+     "walk_m": 77,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "72",
+     "kind_code": 3,
+     "stop_id": "934",
+     "stop_name": "양동시장역(남)",
+     "walk_m": 77,
+     "first": "06:00",
+     "last": "22:50"
+    },
+    {
+     "no": "69",
+     "kind_code": 3,
+     "stop_id": "3283",
+     "stop_name": "양동시장역(천변)",
+     "walk_m": 112,
+     "first": "06:00",
+     "last": "21:50"
+    },
+    {
+     "no": "84",
+     "kind_code": 3,
+     "stop_id": "3283",
+     "stop_name": "양동시장역(천변)",
+     "walk_m": 112,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "89",
+     "kind_code": 3,
+     "stop_id": "3283",
+     "stop_name": "양동시장역(천변)",
+     "walk_m": 112,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "70-1",
+     "kind_code": 3,
+     "stop_id": "2775",
+     "stop_name": "양동시장역(천변)",
+     "walk_m": 214,
+     "first": "06:20",
+     "last": "21:50"
+    },
+    {
+     "no": "81",
+     "kind_code": 3,
+     "stop_id": "2775",
+     "stop_name": "양동시장역(천변)",
+     "walk_m": 214,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "87",
+     "kind_code": 3,
+     "stop_id": "2775",
+     "stop_name": "양동시장역(천변)",
+     "walk_m": 214,
+     "first": "06:00",
+     "last": "22:50"
+    },
+    {
+     "no": "88",
+     "kind_code": 3,
+     "stop_id": "2775",
+     "stop_name": "양동시장역(천변)",
+     "walk_m": 214,
+     "first": "06:00",
+     "last": "21:05"
+    },
+    {
+     "no": "56",
+     "kind_code": 3,
+     "stop_id": "46",
+     "stop_name": "월산행복주택아파트",
+     "walk_m": 215,
+     "first": "06:00",
+     "last": "22:10"
+    }
+   ]
+  },
+  {
+   "station": "운천",
+   "routes": [
+    {
+     "no": "13",
+     "kind_code": 3,
+     "stop_id": "1067",
+     "stop_name": "운천역2번출구",
+     "walk_m": 86,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "16",
+     "kind_code": 2,
+     "stop_id": "1067",
+     "stop_name": "운천역2번출구",
+     "walk_m": 86,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "1067",
+     "stop_name": "운천역2번출구",
+     "walk_m": 86,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "72",
+     "kind_code": 3,
+     "stop_id": "1067",
+     "stop_name": "운천역2번출구",
+     "walk_m": 86,
+     "first": "06:00",
+     "last": "22:50"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "1067",
+     "stop_name": "운천역2번출구",
+     "walk_m": 86,
+     "first": "05:20",
+     "last": "22:14"
+    },
+    {
+     "no": "마을760",
+     "kind_code": 4,
+     "stop_id": "1067",
+     "stop_name": "운천역2번출구",
+     "walk_m": 86,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "함평500",
+     "kind_code": 6,
+     "stop_id": "1067",
+     "stop_name": "운천역2번출구",
+     "walk_m": 86,
+     "first": null,
+     "last": "05:00"
+    },
+    {
+     "no": "11",
+     "kind_code": 2,
+     "stop_id": "1069",
+     "stop_name": "운천저수지",
+     "walk_m": 285,
+     "first": "05:40",
+     "last": "22:15"
+    },
+    {
+     "no": "20",
+     "kind_code": 3,
+     "stop_id": "1069",
+     "stop_name": "운천저수지",
+     "walk_m": 285,
+     "first": "06:10",
+     "last": "22:10"
+    },
+    {
+     "no": "20-1",
+     "kind_code": 3,
+     "stop_id": "1069",
+     "stop_name": "운천저수지",
+     "walk_m": 285,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "41",
+     "kind_code": 3,
+     "stop_id": "1069",
+     "stop_name": "운천저수지",
+     "walk_m": 285,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "45",
+     "kind_code": 2,
+     "stop_id": "1069",
+     "stop_name": "운천저수지",
+     "walk_m": 285,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "46",
+     "kind_code": 2,
+     "stop_id": "1069",
+     "stop_name": "운천저수지",
+     "walk_m": 285,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "50",
+     "kind_code": 3,
+     "stop_id": "1069",
+     "stop_name": "운천저수지",
+     "walk_m": 285,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "73",
+     "kind_code": 3,
+     "stop_id": "1069",
+     "stop_name": "운천저수지",
+     "walk_m": 285,
+     "first": "06:00",
+     "last": "22:00"
+    }
+   ]
+  },
+  {
+   "station": "평동",
+   "routes": [
+    {
+     "no": "96",
+     "kind_code": 3,
+     "stop_id": "1399",
+     "stop_name": "평동역(동)",
+     "walk_m": 74,
+     "first": "06:45",
+     "last": "20:55"
+    },
+    {
+     "no": "96-1",
+     "kind_code": 3,
+     "stop_id": "1399",
+     "stop_name": "평동역(동)",
+     "walk_m": 74,
+     "first": "06:00",
+     "last": "21:10"
+    },
+    {
+     "no": "나주600",
+     "kind_code": 6,
+     "stop_id": "1399",
+     "stop_name": "평동역(동)",
+     "walk_m": 74,
+     "first": "06:30",
+     "last": "19:45"
+    },
+    {
+     "no": "나주601",
+     "kind_code": 6,
+     "stop_id": "1399",
+     "stop_name": "평동역(동)",
+     "walk_m": 74,
+     "first": "06:00",
+     "last": "19:15"
+    },
+    {
+     "no": "마을700",
+     "kind_code": 4,
+     "stop_id": "1399",
+     "stop_name": "평동역(동)",
+     "walk_m": 74,
+     "first": "05:30",
+     "last": "22:00"
+    },
+    {
+     "no": "93",
+     "kind_code": 3,
+     "stop_id": "3747",
+     "stop_name": "평동역(북)",
+     "walk_m": 138,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "93-1",
+     "kind_code": 3,
+     "stop_id": "3747",
+     "stop_name": "평동역(북)",
+     "walk_m": 138,
+     "first": "06:52",
+     "last": "21:00"
+    },
+    {
+     "no": "95",
+     "kind_code": 3,
+     "stop_id": "3747",
+     "stop_name": "평동역(북)",
+     "walk_m": 138,
+     "first": "06:00",
+     "last": "22:05"
+    }
+   ]
+  },
+  {
+   "station": "학동증심사입구",
+   "routes": [
+    {
+     "no": "01",
+     "kind_code": 2,
+     "stop_id": "3195",
+     "stop_name": "학동증심사입구역1번출구",
+     "walk_m": 161,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "09",
+     "kind_code": 2,
+     "stop_id": "3195",
+     "stop_name": "학동증심사입구역1번출구",
+     "walk_m": 161,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "170",
+     "kind_code": 3,
+     "stop_id": "3195",
+     "stop_name": "학동증심사입구역1번출구",
+     "walk_m": 161,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "34",
+     "kind_code": 2,
+     "stop_id": "3195",
+     "stop_name": "학동증심사입구역1번출구",
+     "walk_m": 161,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "37",
+     "kind_code": 2,
+     "stop_id": "3195",
+     "stop_name": "학동증심사입구역1번출구",
+     "walk_m": 161,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "54",
+     "kind_code": 2,
+     "stop_id": "3195",
+     "stop_name": "학동증심사입구역1번출구",
+     "walk_m": 161,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "98",
+     "kind_code": 2,
+     "stop_id": "3195",
+     "stop_name": "학동증심사입구역1번출구",
+     "walk_m": 161,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "98-1",
+     "kind_code": 2,
+     "stop_id": "3195",
+     "stop_name": "학동증심사입구역1번출구",
+     "walk_m": 161,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "1003",
+     "kind_code": 1,
+     "stop_id": "1428",
+     "stop_name": "학동증심사입구역3번출구",
+     "walk_m": 185,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "11",
+     "kind_code": 2,
+     "stop_id": "1428",
+     "stop_name": "학동증심사입구역3번출구",
+     "walk_m": 185,
+     "first": "05:40",
+     "last": "22:15"
+    },
+    {
+     "no": "15",
+     "kind_code": 2,
+     "stop_id": "1428",
+     "stop_name": "학동증심사입구역3번출구",
+     "walk_m": 185,
+     "first": "05:40",
+     "last": "22:50"
+    },
+    {
+     "no": "228",
+     "kind_code": 3,
+     "stop_id": "1428",
+     "stop_name": "학동증심사입구역3번출구",
+     "walk_m": 185,
+     "first": "06:00",
+     "last": "21:40"
+    },
+    {
+     "no": "25",
+     "kind_code": 2,
+     "stop_id": "1428",
+     "stop_name": "학동증심사입구역3번출구",
+     "walk_m": 185,
+     "first": "05:40",
+     "last": "22:40"
+    },
+    {
+     "no": "50",
+     "kind_code": 3,
+     "stop_id": "1428",
+     "stop_name": "학동증심사입구역3번출구",
+     "walk_m": 185,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "61",
+     "kind_code": 3,
+     "stop_id": "1428",
+     "stop_name": "학동증심사입구역3번출구",
+     "walk_m": 185,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "12",
+     "kind_code": 2,
+     "stop_id": "1475",
+     "stop_name": "방림교",
+     "walk_m": 278,
+     "first": "05:40",
+     "last": "22:10"
+    },
+    {
+     "no": "66",
+     "kind_code": 3,
+     "stop_id": "1475",
+     "stop_name": "방림교",
+     "walk_m": 278,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "56",
+     "kind_code": 3,
+     "stop_id": "702",
+     "stop_name": "삼익세라믹",
+     "walk_m": 283,
+     "first": "06:00",
+     "last": "22:10"
+    }
+   ]
+  },
+  {
+   "station": "화정",
+   "routes": [
+    {
+     "no": "19",
+     "kind_code": 2,
+     "stop_id": "1545",
+     "stop_name": "화정역4번출구",
+     "walk_m": 92,
+     "first": "05:40",
+     "last": "22:20"
+    },
+    {
+     "no": "나주160",
+     "kind_code": 6,
+     "stop_id": "1545",
+     "stop_name": "화정역4번출구",
+     "walk_m": 92,
+     "first": "05:20",
+     "last": "22:14"
+    },
+    {
+     "no": "26",
+     "kind_code": 2,
+     "stop_id": "1487",
+     "stop_name": "화정현대아파트",
+     "walk_m": 199,
+     "first": "05:40",
+     "last": "22:30"
+    },
+    {
+     "no": "31",
+     "kind_code": 3,
+     "stop_id": "1487",
+     "stop_name": "화정현대아파트",
+     "walk_m": 199,
+     "first": "06:00",
+     "last": "22:00"
+    },
+    {
+     "no": "56",
+     "kind_code": 3,
+     "stop_id": "1487",
+     "stop_name": "화정현대아파트",
+     "walk_m": 199,
+     "first": "06:00",
+     "last": "22:10"
+    },
+    {
+     "no": "함평500",
+     "kind_code": 6,
+     "stop_id": "1487",
+     "stop_name": "화정현대아파트",
+     "walk_m": 199,
+     "first": null,
+     "last": "05:00"
+    }
+   ]
+  }
+ ]
+}
