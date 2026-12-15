@@ -1050,12 +1050,25 @@
     if (has) {
       // 노선도처럼: 점 사이 선을 그 구간 노선 색으로, 점은 네모 픽셀(환승역은 흰 테두리)
       // 환승: 앞 열차가 닿는 시각과 갈아탈 열차가 떠나는 시각(열차 시각끼리)을 보여 주고, 그 사이 여유를 적는다
-      const xferNote = (i) => { const a = P.s[i - 1], g = P.s[i]; if (a[9] == null || g[8] == null) return ''; return ' (' + CLOCK(a[9]) + ' 도착 → ' + g[4] + ' 출발, 여유 ' + Math.round(g[8] - a[9]) + '분 · 환승 기준 ' + XF[g[1]] + '분)'; };
-      const steps = P.s.map((g, i) => ({ time: g[4], seg: LC(g[0]), kind: i === 0 ? 'start' : 'xfer', text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + '에서 갈아타기' + xferNote(i)) + ' · ' + g[3] + '행 · ' + g[6] + '정거장', chip: chipHtml(chip(g[0])) }));
+      // 환승: 앞 열차가 닿는 시각과 갈아탈 열차가 떠나는 시각을 문장으로 풀어 쓴다 (줄임말 없이)
+      //   "2호선이 00:00에 도착하고, 4호선이 00:12에 떠나요." / "갈아탈 시간이 12분 있어요. 걸어서 5분이면 충분해요."
+      //   갈아탈 시간이 걷는 시간 + 1분 이하로 빠듯하면 "서둘러 주세요" 로 경고한다
+      const ro = (w) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; const j = c >= 0 && c < 11172 ? c % 28 : 0; return w + (j === 0 || j === 8 ? '로' : '으로'); };   // 받침 없거나 ㄹ 받침이면 '로'
+      const ga = (w) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? '이' : '가'); };
+      const xferNote = (i) => {
+        const a = P.s[i - 1], g = P.s[i]; if (a[9] == null || g[8] == null) return null;
+        const gap = Math.round(g[8] - a[9]), need = XF[g[1]], tight = gap <= need + 1;
+        return [
+          ga(LN(a[0])) + ' ' + CLOCK(a[9]) + '에 도착하고, ' + ga(LN(g[0])) + ' ' + g[4] + '에 떠나요.',
+          '갈아탈 시간이 ' + gap + '분 있어요. ' + (tight ? '걸어서 ' + need + '분 걸리니 서둘러 주세요.' : '걸어서 ' + need + '분이면 충분해요.'),
+          tight,
+        ];
+      };
+      const steps = P.s.map((g, i) => ({ time: g[4], seg: LC(g[0]), kind: i === 0 ? 'start' : 'xfer', text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + '에서 ' + ro(LN(g[0])) + ' 갈아타요') + ' · ' + g[3] + '행 · ' + g[6] + '정거장', note: i === 0 ? null : xferNote(i), chip: chipHtml(chip(g[0])) }));
       steps.push({ time: P.as, seg: '', kind: 'end', text: dName + ' 도착', chip: '' });
       const dot = (st) => st.kind === 'xfer' ? 'background: #11151F; box-shadow: inset 0 0 0 3px #FFFFFF' : st.kind === 'end' ? 'background: #7EE8A0; box-shadow: 0 0 10px rgba(126,232,160,.5)' : 'background: ' + st.seg + '; box-shadow: 0 0 10px ' + st.seg;
       o += '<div style="margin-top: 22px; font-size: 13px; color: #9AA2B6">가는 길 · 열차와 환승역</div><div style="position: relative; margin-top: 10px; padding-left: 4px">' +
-        steps.map((st) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px">' + (st.seg ? '<span aria-hidden="true" style="position: absolute; left: 4px; top: 50%; height: 100%; width: 6px; background: ' + st.seg + '"></span>' : '') + '<span aria-hidden="true" style="position: relative; width: 14px; height: 14px; flex: none; ' + dot(st) + '"></span><span class="num" style="font-size: 24px; width: 76px; flex: none' + (st.kind === 'start' ? '; color: #FFC23A' : '') + '">' + st.time + '</span><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: #D3D7E2">' + esc(st.text) + '</span><span style="flex: none">' + st.chip + '</span></div>').join('') + '</div>';
+        steps.map((st) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px">' + (st.seg ? '<span aria-hidden="true" style="position: absolute; left: 4px; top: 50%; height: 100%; width: 6px; background: ' + st.seg + '"></span>' : '') + '<span aria-hidden="true" style="position: relative; width: 14px; height: 14px; flex: none; ' + dot(st) + '"></span><span class="num" style="font-size: 24px; width: 76px; flex: none' + (st.kind === 'start' ? '; color: #FFC23A' : '') + '">' + st.time + '</span><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: #D3D7E2; padding: ' + (st.note ? '6px 0' : '0') + '">' + (st.note ? '<b style="font-weight: 700">' + esc(st.text) + '</b><span style="display: block; margin-top: 3px; font-size: 12px; color: #B4BACB">' + esc(st.note[0]) + '</span><span style="display: block; font-size: 12px; color: ' + (st.note[2] ? '#FF8A7A' : '#7EE8A0') + '">' + esc(st.note[1]) + '</span>' : esc(st.text)) + '</span><span style="flex: none">' + st.chip + '</span></div>').join('') + '</div>';
     }
     if (has && gap > 0) o += '<div style="margin-top: 18px; font-size: 13px; color: #C4C9D6">' + esc(dName) + '역 막차 ' + CLOCK(destLast) + '보다 <b style="color: #FF6B6B">' + gap + '분 먼저 끊겨요</b></div><div style="margin-top: 8px; height: 6px; border-radius: 3px; background: #2A3146"><div style="width: ' + Math.max(10, Math.min(95, (1 - gap / 90) * 100)).toFixed(0) + '%; height: 100%; border-radius: 3px; background: #FF7A6B"></div></div>';
     o += nearHtml(D, P, has, choose);
