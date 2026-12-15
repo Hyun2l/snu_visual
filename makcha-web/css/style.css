@@ -178,3 +178,7 @@ section[data-k]{animation:softIn .35s ease-out both}
   .legend { right:10px!important; padding:10px!important }
   .map-help { display:none }
 }
+@media (max-width:760px) {
+  .detail-open { width:40px; padding:0!important; font-size:20px!important }
+  .detail-label { display:none }
+}

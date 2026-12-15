@@ -32,7 +32,7 @@ const Mega = (() => {
     const [u,v] = MAP.proj(lat0, lon0 + lon_span);
     const [p,q] = MAP.proj(lat0 - lat_span, lon0);
     matrix = new DOMMatrix([(u-x)/m.width, (v-y)/m.width, (p-x)/m.height, (q-y)/m.height, x, y]);
-    layers = m.layers.filter(l => l.show && (original || !['02','05'].includes(l.id)));
+    layers = m.layers.filter(l => l.show && (original || l.id !== '05'));
     for (const l of layers) {
       l.empty = l.levels.map(level => new Set(level.empty));
       tile(l, 0, 0, 0);
