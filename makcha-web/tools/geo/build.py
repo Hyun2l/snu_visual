@@ -178,6 +178,8 @@ LL = {}
 trips = {}                            # 열차키 → [(역, 시각)], 종착역 이름, 노선id
 for ti, (L, lid, no, kind, seq) in enumerate(trains):
     prefs = LINES[L][1]; prev = None; stops = []
+    ts_ = [t for _, t in seq if t is not None]
+    flat = len(ts_) > 1 and min(ts_) == max(ts_)   # 모든 역 시각이 같은 열차(빈 시각이 00:00 으로 들어감)는 경로 계산에서 뺀다
     for raw, t in seq:
         f = find(raw, prefs, prev, L in KORAIL)
         if not f: unmatched[(L, str(raw))] += 1; stops.append(None); continue
@@ -190,7 +192,7 @@ for ti, (L, lid, no, kind, seq) in enumerate(trains):
         k = (lid,) + tuple(sorted((a[0], b[0])))
         if kind != "급행": geom_edges.add(k)
         if a[1] is not None: seg_off[k] = max(seg_off[k], a[1])
-        if a[1] is not None and b[1] is not None and 0 <= a[1] <= 330 and b[1] >= a[1]:
+        if not flat and a[1] is not None and b[1] is not None and 0 <= a[1] <= 330 and b[1] >= a[1]:
             conns.append((a[0], b[0], a[1], b[1], ti, lid))
     good = [s for s in stops if s and s[1] is not None]
     for i, t in good:
@@ -270,7 +272,15 @@ for s in st_list:
 print("새 역", len(st_list), "노선별 구간", {k: len(v) for k, v in lines_out.items()})
 
 # ---------- 7) 홍대입구에서 각 역까지 '가장 늦게 출발해도 닿는' 경로 (역방향 CSA) ----------
-XFER = 4
+# 갈아타는 데 드는 분 (js/app.js 의 XF 와 같음): 서울교통공사 환승 거리를 분당 60m 로 걷고 3분 여유, 올림, 최소 5분.
+# 자료 없는 역은 7분. 한 역에 환승 통로가 여럿이면 가장 긴 것.
+XFER_MIN, XFER_WALK, XFER_PAD, XFER_DEF = 5, 60, 3, 7
+xfer_m = {}
+for r in list(csv.reader(open(ROOT / "data/extra/seoulmetro_transfer_walk_20260831.csv", encoding="utf-8")))[1:]:
+    xfer_m[r[2]] = max(xfer_m.get(r[2], 0), float(r[4]))
+def XFER(i):
+    n = ST0[i][0] if i < N0 else st_list[i - N0][0]
+    return XFER_DEF if n not in xfer_m else max(XFER_MIN, math.ceil(xfer_m[n] / XFER_WALK + XFER_PAD))
 conns.sort(key=lambda c: -c[2])
 names = lambda i: ST0[i][0] if i < N0 else st_list[i - N0][0]
 def clock(t): m = int(round(t)) + 1260; return "%02d:%02d" % ((m // 60) % 24, m % 60)
@@ -284,7 +294,7 @@ for D in range(NST):
     Lt = {D: 1e9}; board = {}; exit_ = {}
     for c in conns:
         u, v, td, ta, tr, lid = c
-        if tr in exit_ or Lt.get(v, -1e9) >= ta + (0 if v == D else XFER):
+        if tr in exit_ or Lt.get(v, -1e9) >= ta + (0 if v == D else XFER(v)):
             if tr not in exit_: exit_[tr] = v
             if td > Lt.get(u, -1e9): Lt[u] = td; board[u] = c
     if ORIG not in board: continue
@@ -294,7 +304,9 @@ for D in range(NST):
         u, v, td, ta, tr, lid = board[cur]
         stops, _ = trips[tr]
         ids = [s[0] for s in stops]
-        a = ids.index(cur); b = ids.index(exit_[tr], a + 1) if exit_[tr] in ids[a + 1:] else len(ids) - 1
+        a = ids.index(cur)
+        # 이 열차가 도착역을 지나가면 거기서 바로 내린다 (지나쳤다 되돌아오지 않게). 아니면 갈아탈 역
+        b = ids.index(D, a + 1) if D in ids[a + 1:] else ids.index(exit_[tr], a + 1) if exit_[tr] in ids[a + 1:] else len(ids) - 1
         path = ids[a:b + 1]
         legs.append([lid, cur, ids[b], names(ids[-1]), clock(td), 0, len(path) - 1, path, stops[b][1]])
         cur = ids[b]
