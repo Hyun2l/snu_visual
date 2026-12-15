@@ -13,7 +13,7 @@
   const ON = ST[ORIG][0]; // 출발역(현재 위치) 이름 = 낙성대
   const NLINE = new Set(MAP.lines.map((l) => l.name)).size; // 지도에 있는 지하철 노선 수
   const HERE = [ST[ORIG][1], ST[ORIG][2]];
-  const IMG = { city: 'img/city-hd.png', ext: 'img/city-ext.png', // ext: 서울 밖(경기·인천)까지 넓힌 바닥 그림
+  const IMG = {
     h1: 'img/head1.png', h2: 'img/head2.png', s1: 'img/sprite1.png', s2: 'img/sprite2.png', r2: 'img/room2.png', r1: 'img/room1.png', pf: 'img/platform.mp4', pfp: 'img/platform.png', lg: 'img/lounge.mp4', lgp: 'img/lounge.png', lt: 'img/lasttrain.mp4', ltp: 'img/lasttrain.png', dw: 'img/dawn.mp4', dwp: 'img/dawn.png', t1: 'img/sprite1-t.png', t2: 'img/sprite2-t.png' }; // t: 배경을 뺀 걷는 캐릭터용
   const EX = '<span class="ex">예시</span>';
   // 1~8호선 밖 노선 막차: KRIC 공개 파일(js/rail.js). 노선 전체 모양과 새 역은 js/geo.js가 이미 MAP에 합쳐 둠
@@ -287,24 +287,36 @@
     '<button type="button" class="zb"' + ev({ click: h.loc }) + ' aria-label="내 위치로" style="margin-top: 8px">◎</button></div>';
 
   // 지도 한 장 (모든 화면이 같이 씀)
+  // 출발·환승·도착 안내를 먼저 두고, 그 위에 겹치는 일반 역명은 생략한다.
+  function stationLabels(labels, marks = []) {
+    const reserved = marks.map(m => {
+      const width = m.label.length * m.fs;
+      const left = m.lx - (m.anchor === 'middle' ? width / 2 : 0);
+      return { left, right: left + width, top: m.ly - m.fs, bottom: m.ly + m.fs * .3 };
+    });
+    return labels.filter(t => !reserved.some(r =>
+      +t.x < r.right && +t.x + t.name.length * t.fs > r.left &&
+      +t.y - t.fs < r.bottom && +t.y + .3 * t.fs > r.top));
+  }
+
   function mapSvg(o) {
     const n = o.n;
-    let s = '<svg viewBox="' + o.vb + '" preserveAspectRatio="xMidYMid ' + (o.mode || 'slice') + '" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block" role="img" aria-label="서울 지하철·버스 지도">';
-    s += '<rect x="-3000" y="-3000" width="7000" height="7000" fill="#0A0D17"></rect>';
-    // 고해상도 도트 지도: 멀리서는 부드럽게 줄이고, 가까이 당기면 점 하나하나가 또렷하게
+    let s = Mega.html + '<svg viewBox="' + o.vb + '" preserveAspectRatio="xMidYMid ' + (o.mode || 'slice') + '" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block" role="img" aria-label="서울 지하철·버스 지도">';
     const vbW = +String(o.vb).split(' ')[2] || 876;
-    s += '<rect x="-700" y="-600" width="2300" height="2100" fill="url(#dotbg)"></rect>';
-    s += '<image href="' + IMG.ext + '" x="-560" y="-440" width="1900" height="1780" preserveAspectRatio="none" style="image-rendering: ' + (vbW < 520 ? 'pixelated' : 'auto') + '"></image>';
     if (o.dim != null) s += '<rect x="-3000" y="-3000" width="7000" height="7000" fill="#03050B" opacity="' + o.dim + '"></rect>';
     if (o.warm != null) s += '<rect x="-3000" y="-600" width="7000" height="1800" fill="url(#warm)" opacity="' + o.warm + '"></rect>';
     s += '<g>' + n.bus.map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('');
     // N버스는 타야 할 노선(hl)일 때만 실선으로
     s += n.nb.filter((b) => b.hl).map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('') + '</g>';
-    s += n.lines.map((l) => '<g opacity="' + l.op + '"><path d="' + l.dark + '" fill="none" stroke="' + l.c + '" stroke-width="' + l.dw + '" stroke-linecap="round" opacity=".45"></path><path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="' + l.w + '" stroke-linecap="square" stroke-linejoin="round" filter="url(#glow)"></path></g>').join('');
+    if (Mega.original) {
+      // 원본 노선 위에는 운행이 끝난 구간의 어둠과 운행 중인 구간의 빛만 얹는다.
+      s += n.lines.map(l => '<g fill="none" opacity="' + l.op + '"><path d="' + l.dark + '" stroke="#080D19" stroke-width="' + l.dw + '" opacity=".78"></path><path d="' + l.lit + '" stroke="' + l.c + '" stroke-width="' + l.w + '" opacity=".65" filter="url(#halo)"></path></g>').join('');
+    } else s += n.lines.map((l) => '<g opacity="' + l.op + '"><path d="' + l.dark + '" fill="none" stroke="' + l.c + '" stroke-width="' + l.dw + '" stroke-linecap="round" opacity=".45"></path><path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="' + l.w + '" stroke-linecap="square" stroke-linejoin="round" filter="url(#glow)"></path></g>').join('');
     if (o.rev) {
-      s += '<g data-k="rev"><circle class="ring" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="20" fill="none" stroke="#FFC23A" stroke-width="2" vector-effect="non-scaling-stroke"></circle><g filter="url(#glow)">';
+      s += '<g data-k="rev"><circle class="ring" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="20" fill="none" stroke="#FFC23A" stroke-width="2" vector-effect="non-scaling-stroke"></circle><g filter="url(#' + (Mega.original ? 'halo' : 'glow') + ')">';
       s += MAP.rev.map((r) => '<path class="spread" pathLength="1" d="' + r.d + '" fill="none" stroke="' + r.c + '" stroke-width="' + r.w + '" stroke-linecap="square" style="animation-delay: ' + r.del + 's; animation-duration: ' + r.dur + 's"></path>').join('') + '</g>';
-      s += MAP.stPop.map((d, i) => (d >= 0 ? '<rect class="pop" x="' + (ST[i][1] - 2.6).toFixed(1) + '" y="' + (ST[i][2] - 2.6).toFixed(1) + '" width="5.2" height="5.2" fill="#E8EAF0" style="animation-delay: ' + d + 's"></rect>' : '')).join('') + '</g>';
+      if (!Mega.original) s += MAP.stPop.map((d, i) => (d >= 0 ? '<rect class="pop" x="' + (ST[i][1] - 2.6).toFixed(1) + '" y="' + (ST[i][2] - 2.6).toFixed(1) + '" width="5.2" height="5.2" fill="#E8EAF0" style="animation-delay: ' + d + 's"></rect>' : '')).join('');
+      s += '</g>';
     }
     if (o.route != null) {
       const k = o.k;
@@ -317,8 +329,8 @@
     if (o.ring) s += '<circle class="pulse" cx="' + o.ring[0] + '" cy="' + o.ring[1] + '" r="6" fill="none" stroke="#FF7A6B" stroke-width="2"></circle>';
     s += '<circle class="pulse" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="' + n.hereR + '" fill="#FFC23A" opacity="0.45"></circle>';
     s += '<rect x="' + (HERE[0] - 3.5) + '" y="' + (HERE[1] - 3.5) + '" width="7" height="7" fill="#FFC23A" stroke="#FFFFFF" stroke-width="1.2"></rect>';
-    s += n.st.map((p) => '<rect x="' + p.x + '" y="' + p.y + '" width="' + p.s + '" height="' + p.s + '" fill="' + p.c + '" stroke="' + p.bc + '" stroke-width="' + p.bw + '"></rect>').join('');
-    s += n.labels.map((t) => '<text x="' + t.x + '" y="' + t.y + '" font-size="' + t.fs + '" fill="#C4C9D6" stroke="#0A0D17" stroke-width="0.25em" paint-order="stroke" class="px">' + esc(t.name) + '</text>').join('');
+    if (!Mega.original) s += n.st.map((p) => '<rect x="' + p.x + '" y="' + p.y + '" width="' + p.s + '" height="' + p.s + '" fill="' + p.c + '" stroke="' + p.bc + '" stroke-width="' + p.bw + '"></rect>').join('');
+    if (!Mega.original) s += stationLabels(n.labels, o.marks).map((t) => '<text x="' + t.x + '" y="' + t.y + '" font-size="' + t.fs + '" fill="#C4C9D6" stroke="#0A0D17" stroke-width="0.25em" paint-order="stroke" class="px">' + esc(t.name) + '</text>').join('');
     s += liveTrainsSvg(vbW);
     if (o.hHit) s += o.hHit.map((h) => '<path d="' + h.d + '" fill="none" stroke="transparent" stroke-width="' + h.w + '"' + ev({ mouseenter: h.enter, mouseleave: h.leave }) + ' style="cursor: pointer"></path>').join('');
     if (o.stHit) s += o.stHit.map((h) => '<circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.r + '" fill="#FFC23A" fill-opacity="0.001" class="sthit"' + ev({ click: h.pick }) + ' style="cursor: pointer"><title>' + esc(h.name) + '</title></circle>').join('');
@@ -481,12 +493,12 @@
           '<div style="margin-top: 4px; font-size: 13px; color: #C4C9D6">이 역 마지막 열차 ' + CLOCK(MAP.stOff[pi]) + '</div>' +
           '<div style="margin-top: 10px; display: flex; gap: 8px"><button type="button"' + ev({ click: () => choose(pi) }) + ' style="flex: 1; height: 36px; border-radius: 18px; border: 0; background: #FFC23A; color: #14161C; font-size: 13px; font-weight: 700; cursor: pointer">여기로 목적지 정하기</button><button type="button"' + ev({ click: set({ popup: -1 }) }) + ' aria-label="닫기" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #3A4258; background: transparent; color: #FFFFFF; cursor: pointer">✕</button></div></div>';
       }
-      out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; width: 200px; height: 172px; border-radius: 10px; overflow: hidden; border: 1px solid #3A4258; background: #0A0D17"><svg viewBox="0 0 876 753" style="width: 100%; height: 100%; display: block" aria-hidden="true"><image href="' + IMG.ext + '" x="-560" y="-440" width="1900" height="1780" preserveAspectRatio="none" style="image-rendering: pixelated"></image>' +
-        nd.lines.map((l) => '<path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="4"></path>').join('') + '<path d="' + routeD + '" fill="none" stroke="#FFC23A" stroke-width="8"></path>' +
+      out += '<div class="mini" style="position: absolute; left: 20px; bottom: 20px; z-index: 5; width: 200px; height: 172px; border-radius: 10px; overflow: hidden; border: 1px solid #3A4258; background: #0A0D17">' + Mega.html + '<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 876 753" aria-hidden="true">' +
+        (Mega.original ? [] : nd.lines).map((l) => '<path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="4"></path>').join('') + '<path d="' + routeD + '" fill="none" stroke="#FFC23A" stroke-width="8"></path>' +
         '<rect x="' + vd.x.toFixed(1) + '" y="' + vd.y.toFixed(1) + '" width="' + vd.w.toFixed(1) + '" height="' + vd.h.toFixed(1) + '" fill="rgba(255,194,58,.12)" stroke="#FFC23A" stroke-width="5"></rect></svg></div>';
-      out += '<div style="position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 5; height: 34px; padding: 0 16px; display: flex; align-items: center; border-radius: 17px; background: rgba(14,18,32,.92); border: 1px solid #2B3348; font-size: 13px; color: #E6E8EF">확대 ' + Math.round(zd.z) + ' / 8 · ' + esc(ST[nearest(zd.cx, zd.cy)][0]) + '</div>';
-      out += '<div style="position: absolute; right: 20px; bottom: 20px; z-index: 5; display: grid; grid-template-columns: auto auto; gap: 6px 14px; padding: 12px 14px; border-radius: 10px; background: rgba(14,18,32,.92); border: 1px solid #2B3348; font-size: 12px; color: #C4C9D6"><span><span style="display: inline-block; width: 16px; height: 3px; background: #FFC23A; vertical-align: middle"></span> 내 노선</span><span><span style="display: inline-block; width: 8px; height: 8px; background: #D9DCE3"></span> 켜진 역</span><span><span style="display: inline-block; width: 8px; height: 8px; background: #3C4354"></span> 꺼진 역</span><span><span style="display: inline-block; width: 8px; height: 8px; border: 1.5px solid #FFFFFF; background: #D9DCE3"></span> 환승역</span></div>';
-      out += '<div style="position: absolute; left: 240px; bottom: 26px; z-index: 5; font-size: 11px; color: #8F97AB">역을 누르면 그 역 마지막 열차를 보여줘요 · 휠·드래그로 움직여요</div>';
+      out += '<div class="zoom-readout" style="position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 5; height: 34px; padding: 0 16px; display: flex; align-items: center; border-radius: 17px; background: rgba(14,18,32,.92); border: 1px solid #2B3348; font-size: 13px; color: #E6E8EF">확대 ' + Math.round(zd.z) + ' / 8 · ' + esc(ST[nearest(zd.cx, zd.cy)][0]) + '</div>';
+      out += '<div class="legend" style="position: absolute; right: 20px; bottom: 20px; z-index: 5; display: grid; grid-template-columns: auto auto; gap: 6px 14px; padding: 12px 14px; border-radius: 10px; background: rgba(14,18,32,.92); border: 1px solid #2B3348; font-size: 12px; color: #C4C9D6"><span><span style="display: inline-block; width: 16px; height: 3px; background: #FFC23A; vertical-align: middle"></span> 내 노선</span><span><span style="display: inline-block; width: 8px; height: 8px; background: #D9DCE3"></span> 켜진 역</span><span><span style="display: inline-block; width: 8px; height: 8px; background: #3C4354"></span> 꺼진 역</span><span><span style="display: inline-block; width: 8px; height: 8px; border: 1.5px solid #FFFFFF; background: #D9DCE3"></span> 환승역</span></div>';
+      out += '<div class="map-help" style="position: absolute; left: 240px; bottom: 26px; z-index: 5; font-size: 11px; color: #8F97AB">역을 누르면 그 역 마지막 열차를 보여줘요 · 휠·드래그로 움직여요</div>';
       out += '</section>';
     }
 
