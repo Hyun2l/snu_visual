@@ -157,3 +157,5 @@ section[data-k]{animation:softIn .35s ease-out both}
 @media (max-width:620px){.topbar{padding:0 14px!important;gap:10px!important}.logo-t,.snd{display:none!important}.topr{gap:8px!important}.pillb,.menub{padding:0 12px}}
 .navb,.pillb,.menub{white-space:nowrap;flex:none}
 .pill-route{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* 지도 아래 시간 막대: 휴대폰에서는 두 줄 (위: 재생·시계·지금으로, 아래: 막대). 노선 수 글자는 숨긴다 */
+@media (max-width:620px){.hbar{left:12px!important;right:12px!important;bottom:12px!important;flex-wrap:wrap;gap:10px!important;padding:10px 12px!important}.hbar-track{order:3;flex:1 1 100%!important}.hbar-cnt{display:none}.hbar-mode{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbar-clk{width:auto!important;margin-left:auto;font-size:28px!important}.hcta{bottom:150px!important;gap:8px!important}.hcta button{height:44px!important;padding:0 16px!important;font-size:14px!important;white-space:nowrap}}
