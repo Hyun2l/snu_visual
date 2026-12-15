@@ -1,7 +1,7 @@
 {
  "made": "2026-12-15",
- "source": "부산 BIMS 노선 운행정보 엑셀 (표 기준일 2023-02-01, 2026-12-15 받음)",
- "note": "노선 단위 첫차·막차(기점 출발 기준). 정류장별 도착 시각이 아니다. 표 기준일이 2023-02-01 이라 그 뒤 바뀐 노선은 다를 수 있다. 마을버스는 이 표에 없어 뺐다.",
+ "source": "bims: 부산 BIMS 노선 운행정보 엑셀(표 기준일 2023-02-01) / yangsan: 양산시 노선별 정차 정류장·기종점 출발시간(data.go.kr 15160339·15160355) / kakao: 카카오맵 버스 노선 화면(2026-12-15)",
+ "note": "노선 단위 첫차·막차(기점 출발 기준). 정류장별 도착 시각이 아니다. src 로 출처를 구별한다. kakao 는 부산 표에 없거나 막차가 빈 노선·마을버스(정류장은 BIMS 노선별 정류소), 김해·울산 노선(정류장은 카카오 정류장 번호)을 채운 것이다.",
  "routes": [
   {
    "no": "2",
@@ -10,7 +10,8 @@
    "to": "부산역",
    "first": "05:00",
    "last": "22:15",
-   "headway_min": 7
+   "headway_min": 7,
+   "src": "bims"
   },
   {
    "no": "3",
@@ -19,7 +20,8 @@
    "to": "신호주거 단지",
    "first": "05:00",
    "last": "21:50",
-   "headway_min": 11
+   "headway_min": 11,
+   "src": "bims"
   },
   {
    "no": "5-1",
@@ -28,7 +30,8 @@
    "to": "국제여객터미널",
    "first": "04:50",
    "last": "22:20",
-   "headway_min": 13
+   "headway_min": 13,
+   "src": "bims"
   },
   {
    "no": "6",
@@ -37,7 +40,8 @@
    "to": "괴정",
    "first": "04:50",
    "last": "22:45",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "7",
@@ -46,7 +50,8 @@
    "to": "수산가공선진화단지",
    "first": "05:00",
    "last": "22:37",
-   "headway_min": 12
+   "headway_min": 12,
+   "src": "bims"
   },
   {
    "no": "8",
@@ -55,7 +60,8 @@
    "to": "서부 터미널",
    "first": "04:48",
    "last": "22:13",
-   "headway_min": 6
+   "headway_min": 6,
+   "src": "bims"
   },
   {
    "no": "9",
@@ -64,7 +70,8 @@
    "to": "수산가공선진화단지",
    "first": "04:50",
    "last": "22:35",
-   "headway_min": 13
+   "headway_min": 13,
+   "src": "bims"
   },
   {
    "no": "10",
@@ -73,7 +80,8 @@
    "to": "감만현대아파트사거리",
    "first": "04:30",
    "last": "22:15",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "11",
@@ -82,7 +90,8 @@
    "to": "영선동",
    "first": "05:00",
    "last": "22:00",
-   "headway_min": 7
+   "headway_min": 7,
+   "src": "bims"
   },
   {
    "no": "15",
@@ -91,7 +100,8 @@
    "to": "충무동",
    "first": "05:00",
    "last": "22:05",
-   "headway_min": 4
+   "headway_min": 4,
+   "src": "bims"
   },
   {
    "no": "16",
@@ -100,7 +110,8 @@
    "to": "구덕 운동장",
    "first": "04:45",
    "last": "22:30",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "17",
@@ -109,7 +120,8 @@
    "to": "국제백양 아파트",
    "first": "04:25",
    "last": "22:30",
-   "headway_min": 7
+   "headway_min": 7,
+   "src": "bims"
   },
   {
    "no": "20",
@@ -118,7 +130,8 @@
    "to": "서면",
    "first": "05:00",
    "last": "22:25",
-   "headway_min": 6
+   "headway_min": 6,
+   "src": "bims"
   },
   {
    "no": "22",
@@ -127,7 +140,8 @@
    "to": "수정동",
    "first": "05:00",
    "last": "22:35",
-   "headway_min": 11
+   "headway_min": 11,
+   "src": "bims"
   },
   {
    "no": "23",
@@ -136,7 +150,8 @@
    "to": "가야119  안전센터",
    "first": "04:30",
    "last": "22:45",
-   "headway_min": 4
+   "headway_min": 4,
+   "src": "bims"
   },
   {
    "no": "24",
@@ -145,7 +160,8 @@
    "to": "서면",
    "first": "05:00",
    "last": "23:00",
-   "headway_min": 4
+   "headway_min": 4,
+   "src": "bims"
   },
   {
    "no": "26",
@@ -154,7 +170,8 @@
    "to": "송도혜성 아파트",
    "first": "04:40",
    "last": "22:40",
-   "headway_min": 7
+   "headway_min": 7,
+   "src": "bims"
   },
   {
    "no": "27",
@@ -163,7 +180,8 @@
    "to": "충무동",
    "first": "04:40",
    "last": "22:35",
-   "headway_min": 6
+   "headway_min": 6,
+   "src": "bims"
   },
   {
    "no": "29",
@@ -172,7 +190,8 @@
    "to": "안창마을",
    "first": "04:50",
    "last": "21:20",
-   "headway_min": 7
+   "headway_min": 7,
+   "src": "bims"
   },
   {
    "no": "30",
@@ -181,7 +200,8 @@
    "to": "수산가공 선진화단지",
    "first": "04:35",
    "last": "23:10",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "31",
@@ -190,7 +210,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "33",
@@ -199,7 +220,8 @@
    "to": "만덕",
    "first": "04:25",
    "last": "22:05",
-   "headway_min": 7
+   "headway_min": 7,
+   "src": "bims"
   },
   {
    "no": "33-1",
@@ -208,7 +230,8 @@
    "to": "서부터미널",
    "first": "05:00",
    "last": "22:05",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "36",
@@ -217,7 +240,8 @@
    "to": "거제역",
    "first": "05:00",
    "last": "21:40",
-   "headway_min": 16
+   "headway_min": 16,
+   "src": "bims"
   },
   {
    "no": "37",
@@ -226,7 +250,8 @@
    "to": "고원3차 아파트",
    "first": "05:00",
    "last": "22:20",
-   "headway_min": 17
+   "headway_min": 17,
+   "src": "bims"
   },
   {
    "no": "38",
@@ -235,7 +260,8 @@
    "to": "중앙공원관리사무소",
    "first": "04:40",
    "last": "21:50",
-   "headway_min": 19
+   "headway_min": 19,
+   "src": "bims"
   },
   {
    "no": "39",
@@ -244,7 +270,8 @@
    "to": "용호동 남구국민 체육센터",
    "first": "05:00",
    "last": "22:05",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "40",
@@ -253,7 +280,8 @@
    "to": "구덕 운동장",
    "first": "04:40",
    "last": "21:50",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "41",
@@ -262,7 +290,8 @@
    "to": "충무동",
    "first": "05:00",
    "last": "22:45",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "42",
@@ -271,7 +300,8 @@
    "to": "국제여객터미널",
    "first": "05:10",
    "last": "22:30",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "43",
@@ -280,7 +310,8 @@
    "to": "중앙공원 관리사무소",
    "first": "04:50",
    "last": "22:20",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "44",
@@ -289,7 +320,8 @@
    "to": "당감4동",
    "first": "04:50",
    "last": "22:28",
-   "headway_min": 6
+   "headway_min": 6,
+   "src": "bims"
   },
   {
    "no": "46",
@@ -298,7 +330,8 @@
    "to": "동래중학교",
    "first": "04:55",
    "last": "22:50",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "49",
@@ -307,7 +340,8 @@
    "to": "광안리 해수욕장",
    "first": "05:00",
    "last": "22:15",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "50",
@@ -316,7 +350,8 @@
    "to": "법원 검찰청",
    "first": "04:50",
    "last": "22:00",
-   "headway_min": 16
+   "headway_min": 16,
+   "src": "bims"
   },
   {
    "no": "51",
@@ -325,7 +360,8 @@
    "to": "감만2동",
    "first": "04:50",
    "last": "21:20",
-   "headway_min": 6
+   "headway_min": 6,
+   "src": "bims"
   },
   {
    "no": "52",
@@ -334,7 +370,8 @@
    "to": "수정4동",
    "first": "05:00",
    "last": "22:20",
-   "headway_min": 6
+   "headway_min": 6,
+   "src": "bims"
   },
   {
    "no": "54",
@@ -343,7 +380,8 @@
    "to": "전포동",
    "first": "04:50",
    "last": "22:30",
-   "headway_min": 6
+   "headway_min": 6,
+   "src": "bims"
   },
   {
    "no": "55",
@@ -352,7 +390,8 @@
    "to": "하단",
    "first": "05:30",
    "last": "21:30",
-   "headway_min": 35
+   "headway_min": 35,
+   "src": "bims"
   },
   {
    "no": "57",
@@ -361,7 +400,8 @@
    "to": "진시장",
    "first": "04:25",
    "last": "22:30",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "58",
@@ -370,7 +410,8 @@
    "to": "하단역",
    "first": "04:50",
    "last": "22:00",
-   "headway_min": 30
+   "headway_min": 30,
+   "src": "bims"
   },
   {
    "no": "58-1",
@@ -379,7 +420,8 @@
    "to": "하단",
    "first": "04:30",
    "last": "22:20",
-   "headway_min": 30
+   "headway_min": 30,
+   "src": "bims"
   },
   {
    "no": "58-2",
@@ -388,7 +430,8 @@
    "to": "사하구청",
    "first": "04:50",
    "last": "22:20",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "59",
@@ -397,7 +440,8 @@
    "to": "부산역",
    "first": "04:40",
    "last": "22:20",
-   "headway_min": 13
+   "headway_min": 13,
+   "src": "bims"
   },
   {
    "no": "61",
@@ -406,7 +450,8 @@
    "to": "서부 터미널",
    "first": "05:00",
    "last": "22:06",
-   "headway_min": 7
+   "headway_min": 7,
+   "src": "bims"
   },
   {
    "no": "62",
@@ -415,7 +460,8 @@
    "to": "신라 대학교",
    "first": "05:00",
    "last": "22:24",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "63",
@@ -424,7 +470,8 @@
    "to": "부산진구청",
    "first": "04:30",
    "last": "22:10",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "66",
@@ -433,7 +480,8 @@
    "to": "당감주공",
    "first": "04:56",
    "last": "21:55",
-   "headway_min": 22
+   "headway_min": 22,
+   "src": "bims"
   },
   {
    "no": "67",
@@ -442,7 +490,8 @@
    "to": "남태평양 호텔",
    "first": "05:00",
    "last": "22:25",
-   "headway_min": 4
+   "headway_min": 4,
+   "src": "bims"
   },
   {
    "no": "68",
@@ -451,7 +500,8 @@
    "to": "하단",
    "first": "04:45",
    "last": "22:30",
-   "headway_min": 3
+   "headway_min": 3,
+   "src": "bims"
   },
   {
    "no": "70",
@@ -460,7 +510,8 @@
    "to": "중앙공원 관리사무소",
    "first": "05:00",
    "last": "22:20",
-   "headway_min": 14
+   "headway_min": 14,
+   "src": "bims"
   },
   {
    "no": "71",
@@ -469,7 +520,8 @@
    "to": "수산가공선진화단지",
    "first": "04:55",
    "last": "22:43",
-   "headway_min": 10
+   "headway_min": 10,
+   "src": "bims"
   },
   {
    "no": "73",
@@ -478,7 +530,8 @@
    "to": "반송",
    "first": "07:00",
    "last": "09:00",
-   "headway_min": 75
+   "headway_min": 75,
+   "src": "bims"
   },
   {
    "no": "77",
@@ -487,7 +540,8 @@
    "to": "부산대학",
    "first": "04:55",
    "last": "22:40",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "80",
@@ -496,7 +550,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "81",
@@ -505,7 +560,8 @@
    "to": "서대신동",
    "first": "04:40",
    "last": "22:40",
-   "headway_min": 4
+   "headway_min": 4,
+   "src": "bims"
   },
   {
    "no": "82",
@@ -514,7 +570,8 @@
    "to": "전포화신 APT",
    "first": "04:55",
    "last": "22:40",
-   "headway_min": 6
+   "headway_min": 6,
+   "src": "bims"
   },
   {
    "no": "83",
@@ -523,7 +580,8 @@
    "to": "부전시장",
    "first": "05:00",
    "last": "22:50",
-   "headway_min": 7
+   "headway_min": 7,
+   "src": "bims"
   },
   {
    "no": "83-1",
@@ -532,7 +590,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "85",
@@ -541,7 +600,8 @@
    "to": "전포역",
    "first": "04:50",
    "last": "22:50",
-   "headway_min": 13
+   "headway_min": 13,
+   "src": "bims"
   },
   {
    "no": "86",
@@ -550,7 +610,8 @@
    "to": "충무동",
    "first": "04:50",
    "last": "22:20",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "87",
@@ -559,7 +620,8 @@
    "to": "아미2동",
    "first": "04:50",
    "last": "22:20",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "88",
@@ -568,7 +630,8 @@
    "to": "당감주공",
    "first": "04:46",
    "last": "21:50",
-   "headway_min": 22
+   "headway_min": 22,
+   "src": "bims"
   },
   {
    "no": "88-1",
@@ -577,7 +640,8 @@
    "to": "부산역",
    "first": "05:00",
    "last": "23:10",
-   "headway_min": 7
+   "headway_min": 7,
+   "src": "bims"
   },
   {
    "no": "90",
@@ -586,7 +650,8 @@
    "to": "범어사",
    "first": "07:50",
    "last": "20:00",
-   "headway_min": 14
+   "headway_min": 14,
+   "src": "bims"
   },
   {
    "no": "96",
@@ -595,7 +660,8 @@
    "to": "송도헤성A",
    "first": "05:00",
    "last": "22:30",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "96-1",
@@ -604,7 +670,8 @@
    "to": "서구청",
    "first": "05:00",
    "last": "22:00",
-   "headway_min": 30
+   "headway_min": 30,
+   "src": "bims"
   },
   {
    "no": "99",
@@ -613,7 +680,8 @@
    "to": "진시장",
    "first": "05:00",
    "last": "22:40",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "100",
@@ -622,7 +690,8 @@
    "to": "장전역",
    "first": "04:50",
    "last": "21:50",
-   "headway_min": 14
+   "headway_min": 14,
+   "src": "bims"
   },
   {
    "no": "100-1",
@@ -631,7 +700,8 @@
    "to": "부산대",
    "first": "05:00",
    "last": "22:10",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "101",
@@ -640,7 +710,8 @@
    "to": "감만현대아파트사거리",
    "first": "04:45",
    "last": "22:15",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "103",
@@ -649,7 +720,8 @@
    "to": "장림",
    "first": "05:00",
    "last": "22:30",
-   "headway_min": 10
+   "headway_min": 10,
+   "src": "bims"
   },
   {
    "no": "105",
@@ -658,7 +730,8 @@
    "to": "정관",
    "first": "05:00",
    "last": "22:00",
-   "headway_min": 14
+   "headway_min": 14,
+   "src": "bims"
   },
   {
    "no": "107",
@@ -667,7 +740,8 @@
    "to": "센텀시티역",
    "first": "05:00",
    "last": "22:25",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "108",
@@ -676,7 +750,8 @@
    "to": "엄궁아파트단지",
    "first": "05:00",
    "last": "22:20",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "110",
@@ -685,7 +760,8 @@
    "to": "장전역",
    "first": "04:55",
    "last": "22:50",
-   "headway_min": 11
+   "headway_min": 11,
+   "src": "bims"
   },
   {
    "no": "110-1",
@@ -694,7 +770,8 @@
    "to": "부산대",
    "first": "05:00",
    "last": "23:00",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "111",
@@ -703,7 +780,8 @@
    "to": "진시장",
    "first": "05:00",
    "last": "22:10",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "111-1",
@@ -712,7 +790,8 @@
    "to": "금곡동",
    "first": "05:00",
    "last": "22:00",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "113",
@@ -721,7 +800,8 @@
    "to": "신평",
    "first": "04:45",
    "last": "22:19",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "115",
@@ -730,7 +810,8 @@
    "to": "왕자맨션",
    "first": "05:20",
    "last": "22:40",
-   "headway_min": 22
+   "headway_min": 22,
+   "src": "bims"
   },
   {
    "no": "115-1",
@@ -739,7 +820,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "121",
@@ -748,7 +830,8 @@
    "to": "부산대",
    "first": "05:00",
    "last": "22:15",
-   "headway_min": 25
+   "headway_min": 25,
+   "src": "bims"
   },
   {
    "no": "123",
@@ -757,7 +840,8 @@
    "to": "서구청",
    "first": "04:20",
    "last": "21:40",
-   "headway_min": 10
+   "headway_min": 10,
+   "src": "bims"
   },
   {
    "no": "124",
@@ -766,7 +850,8 @@
    "to": "서면",
    "first": "04:45",
    "last": "22:00",
-   "headway_min": 18
+   "headway_min": 18,
+   "src": "bims"
   },
   {
    "no": "125",
@@ -775,7 +860,8 @@
    "to": "구포시장",
    "first": "06:00",
    "last": "21:20",
-   "headway_min": 35
+   "headway_min": 35,
+   "src": "bims"
   },
   {
    "no": "126",
@@ -784,7 +870,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "127",
@@ -793,7 +880,8 @@
    "to": "덕천R",
    "first": "04:40",
    "last": "22:30",
-   "headway_min": 12
+   "headway_min": 12,
+   "src": "bims"
   },
   {
    "no": "128-1",
@@ -802,7 +890,8 @@
    "to": "신라대",
    "first": "04:40",
    "last": "21:50",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "129-1",
@@ -811,7 +900,8 @@
    "to": "신라대",
    "first": "05:00",
    "last": "22:00",
-   "headway_min": 6
+   "headway_min": 6,
+   "src": "bims"
   },
   {
    "no": "131",
@@ -820,7 +910,8 @@
    "to": "용호동오륙도SK뷰",
    "first": "04:20",
    "last": "21:00",
-   "headway_min": 14
+   "headway_min": 14,
+   "src": "bims"
   },
   {
    "no": "133",
@@ -829,7 +920,8 @@
    "to": "신만덕",
    "first": "04:40",
    "last": "23:00",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "134",
@@ -838,7 +930,8 @@
    "to": "남부민동",
    "first": "04:50",
    "last": "22:30",
-   "headway_min": 7
+   "headway_min": 7,
+   "src": "bims"
   },
   {
    "no": "138",
@@ -847,7 +940,8 @@
    "to": "용당동",
    "first": "04:30",
    "last": "22:15",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "138-1",
@@ -856,7 +950,8 @@
    "to": "용당",
    "first": "04:30",
    "last": "22:15",
-   "headway_min": 12
+   "headway_min": 12,
+   "src": "bims"
   },
   {
    "no": "139",
@@ -865,7 +960,8 @@
    "to": "올림픽교차로 환승센터",
    "first": "05:00",
    "last": "21:50",
-   "headway_min": 24
+   "headway_min": 24,
+   "src": "bims"
   },
   {
    "no": "141",
@@ -874,7 +970,8 @@
    "to": "선암사",
    "first": "05:00",
    "last": "22:00",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "144",
@@ -883,7 +980,8 @@
    "to": "부산대학",
    "first": "05:30",
    "last": "22:40",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "148",
@@ -892,7 +990,8 @@
    "to": "모라 주공A",
    "first": "04:55",
    "last": "21:40",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "148-1",
@@ -901,7 +1000,8 @@
    "to": "부산 대학교",
    "first": "04:40",
    "last": "21:55",
-   "headway_min": 14
+   "headway_min": 14,
+   "src": "bims"
   },
   {
    "no": "155",
@@ -910,7 +1010,8 @@
    "to": "용당동",
    "first": "04:50",
    "last": "22:10",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "160",
@@ -919,7 +1020,8 @@
    "to": "동성고교",
    "first": "04:50",
    "last": "22:20",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "161",
@@ -928,7 +1030,8 @@
    "to": "서부 터미널",
    "first": "05:00",
    "last": "22:06",
-   "headway_min": 7
+   "headway_min": 7,
+   "src": "bims"
   },
   {
    "no": "167",
@@ -937,7 +1040,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "168",
@@ -946,7 +1050,8 @@
    "to": "신호주거 단지",
    "first": "04:45",
    "last": "21:00",
-   "headway_min": 13
+   "headway_min": 13,
+   "src": "bims"
   },
   {
    "no": "169",
@@ -955,7 +1060,8 @@
    "to": "신만덕",
    "first": "04:45",
    "last": "22:30",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "169-1",
@@ -964,7 +1070,8 @@
    "to": "태양탕 시립도서관",
    "first": "04:55",
    "last": "22:55",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "179",
@@ -973,7 +1080,8 @@
    "to": "국제백양",
    "first": "04:55",
    "last": "23:05",
-   "headway_min": 5
+   "headway_min": 5,
+   "src": "bims"
   },
   {
    "no": "180",
@@ -982,7 +1090,8 @@
    "to": "고원3차 아파트",
    "first": null,
    "last": null,
-   "headway_min": 40
+   "headway_min": 40,
+   "src": "bims"
   },
   {
    "no": "181",
@@ -991,7 +1100,8 @@
    "to": "센텀파크",
    "first": "05:00",
    "last": "21:50",
-   "headway_min": 15
+   "headway_min": 15,
+   "src": "bims"
   },
   {
    "no": "182",
@@ -1000,7 +1110,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "183",
@@ -1009,7 +1120,8 @@
    "to": "부산대",
    "first": "05:00",
    "last": "22:20",
-   "headway_min": 14
+   "headway_min": 14,
+   "src": "bims"
   },
   {
    "no": "184",
@@ -1018,7 +1130,8 @@
    "to": "반여농산물시장",
    "first": "05:00",
    "last": "22:25",
-   "headway_min": 40
+   "headway_min": 40,
+   "src": "bims"
   },
   {
    "no": "185",
@@ -1027,7 +1140,8 @@
    "to": "장산역",
    "first": "05:00",
    "last": "22:00",
-   "headway_min": 23
+   "headway_min": 23,
+   "src": "bims"
   },
   {
    "no": "186",
@@ -1036,7 +1150,8 @@
    "to": "서부터미널",
    "first": "04:55",
    "last": "21:40",
-   "headway_min": 17
+   "headway_min": 17,
+   "src": "bims"
   },
   {
    "no": "187",
@@ -1045,7 +1160,8 @@
    "to": "대룡마을",
    "first": "05:00",
    "last": "22:00",
-   "headway_min": 30
+   "headway_min": 30,
+   "src": "bims"
   },
   {
    "no": "188",
@@ -1054,7 +1170,8 @@
    "to": "반송",
    "first": "04:30",
    "last": "22:00",
-   "headway_min": 25
+   "headway_min": 25,
+   "src": "bims"
   },
   {
    "no": "189",
@@ -1063,7 +1180,8 @@
    "to": "연산초등학교",
    "first": "05:10",
    "last": "22:20",
-   "headway_min": 6
+   "headway_min": 6,
+   "src": "bims"
   },
   {
    "no": "189-1",
@@ -1072,7 +1190,8 @@
    "to": "연산역",
    "first": "05:00",
    "last": "22:40",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "190",
@@ -1081,7 +1200,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "200",
@@ -1090,7 +1210,8 @@
    "to": "구포시장",
    "first": "04:40",
    "last": "21:50",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "210",
@@ -1099,7 +1220,8 @@
    "to": "민락 e편한세상",
    "first": "04:45",
    "last": "22:15",
-   "headway_min": 10
+   "headway_min": 10,
+   "src": "bims"
   },
   {
    "no": "221",
@@ -1108,7 +1230,8 @@
    "to": "하단 지하철",
    "first": "06:00",
    "last": "21:30",
-   "headway_min": 45
+   "headway_min": 45,
+   "src": "bims"
   },
   {
    "no": "300",
@@ -1117,7 +1240,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "301",
@@ -1126,7 +1250,8 @@
    "to": "브니엘고",
    "first": "05:00",
    "last": "22:30",
-   "headway_min": 35
+   "headway_min": 35,
+   "src": "bims"
   },
   {
    "no": "302",
@@ -1135,7 +1260,8 @@
    "to": "정관",
    "first": "05:00",
    "last": "22:30",
-   "headway_min": 40
+   "headway_min": 40,
+   "src": "bims"
   },
   {
    "no": "307",
@@ -1144,7 +1270,8 @@
    "to": "공항",
    "first": "05:00",
    "last": "21:35",
-   "headway_min": 15
+   "headway_min": 15,
+   "src": "bims"
   },
   {
    "no": "338",
@@ -1153,7 +1280,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "506",
@@ -1162,7 +1290,8 @@
    "to": "시민공원",
    "first": "05:20",
    "last": "22:40",
-   "headway_min": 10
+   "headway_min": 10,
+   "src": "bims"
   },
   {
    "no": "508",
@@ -1171,7 +1300,8 @@
    "to": "중앙공원 민주공원",
    "first": "05:00",
    "last": "23:16",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "520",
@@ -1180,7 +1310,8 @@
    "to": "한성기린",
    "first": "05:00",
    "last": "20:50",
-   "headway_min": 60
+   "headway_min": 60,
+   "src": "bims"
   },
   {
    "no": "583",
@@ -1189,7 +1320,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "1000",
@@ -1198,7 +1330,8 @@
    "to": "서면",
    "first": "05:00",
    "last": "22:15",
-   "headway_min": 10
+   "headway_min": 10,
+   "src": "bims"
   },
   {
    "no": "1001",
@@ -1207,7 +1340,8 @@
    "to": "하단",
    "first": "04:30",
    "last": "22:00",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "1002",
@@ -1216,7 +1350,8 @@
    "to": "해운대문화 복합센터",
    "first": "04:50",
    "last": "22:00",
-   "headway_min": 16
+   "headway_min": 16,
+   "src": "bims"
   },
   {
    "no": "1003",
@@ -1225,7 +1360,8 @@
    "to": "대학병원",
    "first": "04:20",
    "last": "22:20",
-   "headway_min": 8
+   "headway_min": 8,
+   "src": "bims"
   },
   {
    "no": "1004",
@@ -1234,7 +1370,8 @@
    "to": "국제여객 터미널",
    "first": "04:50",
    "last": "21:40",
-   "headway_min": 11
+   "headway_min": 11,
+   "src": "bims"
   },
   {
    "no": "1005",
@@ -1243,7 +1380,8 @@
    "to": "국회부산 도서관",
    "first": "06:00",
    "last": "20:20",
-   "headway_min": 20
+   "headway_min": 20,
+   "src": "bims"
   },
   {
    "no": "1006",
@@ -1252,7 +1390,8 @@
    "to": "동해선 신해운대역",
    "first": "05:00",
    "last": "22:00",
-   "headway_min": 32
+   "headway_min": 32,
+   "src": "bims"
   },
   {
    "no": "1008",
@@ -1261,7 +1400,8 @@
    "to": "동래지하철역",
    "first": "05:20",
    "last": "22:00",
-   "headway_min": 14
+   "headway_min": 14,
+   "src": "bims"
   },
   {
    "no": "1009",
@@ -1270,7 +1410,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "1010",
@@ -1279,7 +1420,8 @@
    "to": "서면",
    "first": "04:50",
    "last": "21:40",
-   "headway_min": 9
+   "headway_min": 9,
+   "src": "bims"
   },
   {
    "no": "1011",
@@ -1288,7 +1430,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "2000",
@@ -1297,7 +1440,8 @@
    "to": "",
    "first": null,
    "last": null,
-   "headway_min": null
+   "headway_min": null,
+   "src": "bims"
   },
   {
    "no": "141(심야)",
@@ -1306,7 +1450,8 @@
    "to": "당감동",
    "first": "23:00",
    "last": "23:40",
-   "headway_min": 20
+   "headway_min": 20,
+   "src": "bims"
   },
   {
    "no": "182(심야)",
@@ -1315,7 +1460,8 @@
    "to": "정관",
    "first": "22:45",
    "last": "22:45",
-   "headway_min": 0
+   "headway_min": 0,
+   "src": "bims"
   },
   {
    "no": "183(심야)",
@@ -1324,7 +1470,8 @@
    "to": "부산대",
    "first": "22:55",
    "last": "23:35",
-   "headway_min": 40
+   "headway_min": 40,
+   "src": "bims"
   },
   {
    "no": "1000(심야)",
@@ -1333,7 +1480,8 @@
    "to": "서면",
    "first": "22:45",
    "last": "24:00",
-   "headway_min": 37
+   "headway_min": 37,
+   "src": "bims"
   },
   {
    "no": "1001(심야)",
@@ -1342,7 +1490,8 @@
    "to": "하단",
    "first": "22:20",
    "last": "23:00",
-   "headway_min": 20
+   "headway_min": 20,
+   "src": "bims"
   },
   {
    "no": "1002(심야)",
@@ -1351,7 +1500,8 @@
    "to": "서면 한전앞",
    "first": "22:30",
    "last": "23:00",
-   "headway_min": 15
+   "headway_min": 15,
+   "src": "bims"
   },
   {
    "no": "1003(심야)",
@@ -1360,7 +1510,8 @@
    "to": "대학병원",
    "first": "22:40",
    "last": "23:45",
-   "headway_min": 20
+   "headway_min": 20,
+   "src": "bims"
   },
   {
    "no": "1004(심야)",
@@ -1369,7 +1520,8 @@
    "to": "서구청",
    "first": "22:50",
    "last": "23:50",
-   "headway_min": 30
+   "headway_min": 30,
+   "src": "bims"
   },
   {
    "no": "15(심야)",
@@ -1378,7 +1530,8 @@
    "to": "남포역",
    "first": "22:35",
    "last": "22:56",
-   "headway_min": 21
+   "headway_min": 21,
+   "src": "bims"
   },
   {
    "no": "30(심야)",
@@ -1387,7 +1540,8 @@
    "to": "수산가공 선진화단지",
    "first": "23:25",
    "last": "23:40",
-   "headway_min": 15
+   "headway_min": 15,
+   "src": "bims"
   },
   {
    "no": "58-1(심야)",
@@ -1396,7 +1550,8 @@
    "to": "하단역",
    "first": "23:50",
    "last": "23:50",
-   "headway_min": 0
+   "headway_min": 0,
+   "src": "bims"
   },
   {
    "no": "508(심야)",
@@ -1405,7 +1560,8 @@
    "to": "중앙공원 민주공원",
    "first": "23:40",
    "last": "23:40",
-   "headway_min": 0
+   "headway_min": 0,
+   "src": "bims"
   },
   {
    "no": "1008(심야)",
@@ -1414,7 +1570,8 @@
    "to": "동래역",
    "first": "23:00",
    "last": "23:00",
-   "headway_min": 0
+   "headway_min": 0,
+   "src": "bims"
   },
   {
    "no": "1010(심야)",
@@ -1423,7 +1580,8 @@
    "to": "서면",
    "first": "22:30",
    "last": "23:10",
-   "headway_min": 40
+   "headway_min": 40,
+   "src": "bims"
   },
   {
    "no": "51(심야)",
@@ -1432,7 +1590,8 @@
    "to": "감만2동",
    "first": "21:40",
    "last": "22:00",
-   "headway_min": 20
+   "headway_min": 20,
+   "src": "bims"
   },
   {
    "no": "58-2(심야)",
@@ -1441,7 +1600,5955 @@
    "to": "사하구청",
    "first": "23:00",
    "last": "23:00",
-   "headway_min": 0
+   "headway_min": 0,
+   "src": "bims"
+  },
+  {
+   "no": "106",
+   "type": "일반",
+   "from": "정관",
+   "to": "서면",
+   "first": "04:50",
+   "last": "21:40",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "109",
+   "type": "일반",
+   "from": "강서공영차고지",
+   "to": "구포역",
+   "first": "05:00",
+   "last": "20:45",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "115-1",
+   "type": "일반",
+   "from": "반송",
+   "to": "해운대구청",
+   "first": "04:40",
+   "last": "22:10",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "122",
+   "type": "일반",
+   "from": "김해삼계동",
+   "to": "하단역",
+   "first": "05:00",
+   "last": "21:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "126",
+   "type": "일반",
+   "from": "금곡동",
+   "to": "충무동",
+   "first": "04:30",
+   "last": "22:25",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "126-1",
+   "type": "일반",
+   "from": "숙등역",
+   "to": "하단역",
+   "first": "05:30",
+   "last": "21:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "133-1",
+   "type": "일반",
+   "from": "연제공용차고지",
+   "to": "연제공용차고지",
+   "first": "04:40",
+   "last": "22:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "138-1(아침)",
+   "type": "일반",
+   "from": "장림",
+   "to": "용당동",
+   "first": "04:50",
+   "last": "04:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "167",
+   "type": "일반",
+   "from": "개금아파트",
+   "to": "동아대병원",
+   "first": "05:00",
+   "last": "22:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "171",
+   "type": "일반",
+   "from": "강서공영차고지",
+   "to": "부산역",
+   "first": "05:00",
+   "last": "20:40",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "172",
+   "type": "일반",
+   "from": "강서공영차고지",
+   "to": "부산항국제여객터미널",
+   "first": "05:00",
+   "last": "20:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "180",
+   "type": "일반",
+   "from": "청강리공영차고지",
+   "to": "고원3차아파트",
+   "first": "05:00",
+   "last": "22:15",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "182",
+   "type": "일반",
+   "from": "청강리공영차고지",
+   "to": "정관(모전초등학교)",
+   "first": "05:00",
+   "last": "21:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "190",
+   "type": "일반",
+   "from": "한국해양대",
+   "to": "남부민동",
+   "first": "04:55",
+   "last": "21:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "2(심야)",
+   "type": "일반",
+   "from": "다대포",
+   "to": "부산역",
+   "first": "22:50",
+   "last": "24:10",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "2000",
+   "type": "급행",
+   "from": "하단역",
+   "to": "고현(거제)",
+   "first": "06:00",
+   "last": "22:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "203",
+   "type": "좌석",
+   "from": "죽전마을",
+   "to": "온천장역",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "300",
+   "type": "일반",
+   "from": "금정공영차고지",
+   "to": "구포시장",
+   "first": "05:00",
+   "last": "22:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "3001",
+   "type": "급행",
+   "from": "다대포",
+   "to": "벡스코역.올림픽교차로환승센터",
+   "first": "05:00",
+   "last": "20:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "3002",
+   "type": "급행",
+   "from": "강서공영차고지",
+   "to": "서면",
+   "first": "05:00",
+   "last": "21:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "3003",
+   "type": "급행",
+   "from": "태종대",
+   "to": "김해공항",
+   "first": "05:00",
+   "last": "21:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "3005",
+   "type": "급행",
+   "from": "강서공영차고지",
+   "to": "코레일사상역",
+   "first": "05:00",
+   "last": "20:10",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "3006",
+   "type": "급행",
+   "from": "청강리공영차고지",
+   "to": "경제자유구역청",
+   "first": "05:00",
+   "last": "21:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "3007",
+   "type": "급행",
+   "from": "강서공영차고지",
+   "to": "지사과학단지",
+   "first": "05:00",
+   "last": "20:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "3008",
+   "type": "급행",
+   "from": "기장국민체육센터",
+   "to": "동래역",
+   "first": "05:20",
+   "last": "22:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "31",
+   "type": "일반",
+   "from": "송정",
+   "to": "모라주공",
+   "first": "04:40",
+   "last": "21:35",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "338",
+   "type": "일반",
+   "from": "다대포",
+   "to": "모라주공",
+   "first": "05:00",
+   "last": "21:45",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "38-1",
+   "type": "일반",
+   "from": "조선통신사역사관",
+   "to": "부산역",
+   "first": "06:30",
+   "last": "09:25",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "583",
+   "type": "일반",
+   "from": "용당동",
+   "to": "범일동",
+   "first": "05:15",
+   "last": "22:35",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "73(아침)",
+   "type": "일반",
+   "from": "정관",
+   "to": "롯데백화점동래점",
+   "first": "07:00",
+   "last": "09:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "80",
+   "type": "일반",
+   "from": "금정공영차고지",
+   "to": "부산진시장",
+   "first": "04:50",
+   "last": "22:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "83-1",
+   "type": "일반",
+   "from": "민락동",
+   "to": "사직동",
+   "first": "05:00",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "88(A)",
+   "type": "일반",
+   "from": "태종대",
+   "to": "당감주공",
+   "first": "04:46",
+   "last": "21:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "A01",
+   "type": "일반",
+   "from": "오시리아역 정문",
+   "to": "국립부산과학관",
+   "first": "09:45",
+   "last": "17:15",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "A02",
+   "type": "일반",
+   "from": "오시시아역",
+   "to": "아난티입구",
+   "first": "09:50",
+   "last": "17:05",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "A03",
+   "type": "일반",
+   "from": "해운대역",
+   "to": "동래역",
+   "first": "23:30",
+   "last": "01:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구11",
+   "type": "마을",
+   "from": "신평마을회관",
+   "to": "구포시장",
+   "first": "05:30",
+   "last": "20:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구12",
+   "type": "마을",
+   "from": "매일정기",
+   "to": "하단역",
+   "first": "06:00",
+   "last": "21:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구12-1",
+   "type": "마을",
+   "from": "지사문화회관",
+   "to": "하단역",
+   "first": "05:45",
+   "last": "22:06",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구13",
+   "type": "마을",
+   "from": "덕천교차로",
+   "to": "하단역",
+   "first": "05:40",
+   "last": "21:55",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구15",
+   "type": "마을",
+   "from": "강서구청역",
+   "to": "하단역",
+   "first": "06:15",
+   "last": "21:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구15-1",
+   "type": "마을",
+   "from": "디에트르더퍼스트",
+   "to": "하단역",
+   "first": "06:20",
+   "last": "22:15",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구19",
+   "type": "마을",
+   "from": "강서구청역",
+   "to": "모라주공3.4단지",
+   "first": "06:10",
+   "last": "21:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구2",
+   "type": "마을",
+   "from": "부원역",
+   "to": "강서구청역",
+   "first": "06:20",
+   "last": "21:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구20",
+   "type": "마을",
+   "from": "선창",
+   "to": "하단역",
+   "first": "05:45",
+   "last": "21:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구21",
+   "type": "마을",
+   "from": "명지환승센터",
+   "to": "하단역",
+   "first": "06:10",
+   "last": "21:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구22",
+   "type": "마을",
+   "from": "명지환승센터",
+   "to": "평강농협",
+   "first": "06:00",
+   "last": "20:40",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구5",
+   "type": "마을",
+   "from": "평강하리",
+   "to": "구포시장",
+   "first": "06:00",
+   "last": "21:40",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구6",
+   "type": "마을",
+   "from": "대흥마을",
+   "to": "구포시장",
+   "first": "06:30",
+   "last": "20:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구6-1",
+   "type": "마을",
+   "from": "신호부영5차아파트",
+   "to": "불암역",
+   "first": "05:30",
+   "last": "20:06",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구7",
+   "type": "마을",
+   "from": "둔치도",
+   "to": "하단역",
+   "first": "06:00",
+   "last": "20:10",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구7-1",
+   "type": "마을",
+   "from": "지사문화회관",
+   "to": "구포시장",
+   "first": "05:30",
+   "last": "20:31",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구7-2",
+   "type": "마을",
+   "from": "지사산단",
+   "to": "구포시장",
+   "first": "05:40",
+   "last": "22:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "강서구9-1",
+   "type": "마을",
+   "from": "용원",
+   "to": "하단역",
+   "first": "05:00",
+   "last": "21:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "금정구1",
+   "type": "마을",
+   "from": "산성공해마을",
+   "to": "구포시장",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "금정구2-1",
+   "type": "마을",
+   "from": "범어사역",
+   "to": "중리.공덕초등학교",
+   "first": "06:25",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "금정구2-2",
+   "type": "마을",
+   "from": "범어사역",
+   "to": "임기",
+   "first": "06:15",
+   "last": "23:05",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "금정구3",
+   "type": "마을",
+   "from": "부산외대건학관",
+   "to": "부산외대건학관",
+   "first": "07:00",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "금정구3-1",
+   "type": "마을",
+   "from": "선동상현마을",
+   "to": "구서역",
+   "first": "06:45",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "금정구3-2",
+   "type": "마을",
+   "from": "구서역2번출구",
+   "to": "부산외대건학관",
+   "first": "06:45",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "금정구5",
+   "type": "마을",
+   "from": "장전역4번출구",
+   "to": "오륜본동마을",
+   "first": "06:20",
+   "last": "22:42",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "금정구5-1",
+   "type": "마을",
+   "from": "부산대역",
+   "to": "부산가톨릭대학교",
+   "first": "06:45",
+   "last": "21:55",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "금정구6",
+   "type": "마을",
+   "from": "신동아아파트",
+   "to": "온천장역",
+   "first": "05:45",
+   "last": "22:45",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "금정구7",
+   "type": "마을",
+   "from": "부산대역",
+   "to": "부산대학교",
+   "first": "05:57",
+   "last": "20:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군1(석산)",
+   "type": "마을",
+   "from": "이진블루1차.태영아파트",
+   "to": "석산마을회관",
+   "first": "06:30",
+   "last": "19:28",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군10(신명)",
+   "type": "마을",
+   "from": "동해선기장역.기장중학교",
+   "to": "신명마을",
+   "first": "06:30",
+   "last": "19:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군11",
+   "type": "마을",
+   "from": "기장고입구",
+   "to": "반송보경사",
+   "first": "05:15",
+   "last": "21:22",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군2",
+   "type": "마을",
+   "from": "기장",
+   "to": "학리",
+   "first": "06:00",
+   "last": "21:45",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군2(학리)",
+   "type": "마을",
+   "from": "기장",
+   "to": "학리",
+   "first": "06:00",
+   "last": "21:45",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군2-3",
+   "type": "마을",
+   "from": "범어사역",
+   "to": "철마",
+   "first": "07:00",
+   "last": "20:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군3",
+   "type": "마을",
+   "from": "기장",
+   "to": "서생",
+   "first": "05:45",
+   "last": "21:25",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군3(서생)",
+   "type": "마을",
+   "from": "기장",
+   "to": "서생",
+   "first": "05:45",
+   "last": "21:25",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군57",
+   "type": "마을",
+   "from": "동해선좌천역",
+   "to": "월평",
+   "first": "06:25",
+   "last": "20:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군6",
+   "type": "마을",
+   "from": "문화그린아파트",
+   "to": "월전",
+   "first": "06:20",
+   "last": "21:10",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군8",
+   "type": "마을",
+   "from": "기장",
+   "to": "정관(모전초등학교)",
+   "first": "05:20",
+   "last": "20:35",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군8-1(내덕)",
+   "type": "마을",
+   "from": "기장",
+   "to": "내덕",
+   "first": "06:10",
+   "last": "20:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "기장군9(용소왕복)",
+   "type": "마을",
+   "from": "기장",
+   "to": "장안",
+   "first": "05:25",
+   "last": "21:05",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "남구1",
+   "type": "마을",
+   "from": "부산예술대학",
+   "to": "청구아파트",
+   "first": "05:35",
+   "last": "23:10",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "남구2",
+   "type": "마을",
+   "from": "오륙도선착장",
+   "to": "구.외국어대",
+   "first": "05:30",
+   "last": "22:57",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "남구3",
+   "type": "마을",
+   "from": "못골시장",
+   "to": "범일역",
+   "first": "06:00",
+   "last": "23:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "남구5",
+   "type": "마을",
+   "from": "남구종합사회복지관",
+   "to": "자유시장",
+   "first": "06:00",
+   "last": "22:40",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "남구6",
+   "type": "마을",
+   "from": "유창그린아파트",
+   "to": "못골사거리",
+   "first": "06:00",
+   "last": "23:40",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "남구8",
+   "type": "마을",
+   "from": "용호동벽산아파트",
+   "to": "수영구청.금호어울림",
+   "first": "05:50",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "남구9",
+   "type": "마을",
+   "from": "용호동경동아파트",
+   "to": "마마빌라",
+   "first": "05:50",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동구1",
+   "type": "마을",
+   "from": "안창마을",
+   "to": "범내골역",
+   "first": "05:40",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동구1-1",
+   "type": "마을",
+   "from": "안창마을",
+   "to": "남해지방해양경찰청",
+   "first": "05:20",
+   "last": "23:15",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동구2",
+   "type": "마을",
+   "from": "수정아파트",
+   "to": "동구청.우체국",
+   "first": "06:00",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동래구1",
+   "type": "마을",
+   "from": "롯데백화점(동래점)",
+   "to": "세웅병원",
+   "first": "06:30",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동래구1-1",
+   "type": "마을",
+   "from": "온천장역",
+   "to": "동래구청",
+   "first": "06:30",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동래구2",
+   "type": "마을",
+   "from": "남일중학교",
+   "to": "동래역",
+   "first": "06:30",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동래구3",
+   "type": "마을",
+   "from": "금정마을",
+   "to": "동래구청",
+   "first": "06:15",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동래구5",
+   "type": "마을",
+   "from": "달북마을",
+   "to": "동래역",
+   "first": "06:00",
+   "last": "22:35",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동래구6",
+   "type": "마을",
+   "from": "센텀트루엘아파트",
+   "to": "동래역",
+   "first": "06:30",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동래구6-1",
+   "type": "마을",
+   "from": "센텀롯데캐슬2차아파트",
+   "to": "동래역",
+   "first": "06:30",
+   "last": "22:33",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동래구7",
+   "type": "마을",
+   "from": "롯데백화점(동래점)",
+   "to": "센텀SK뷰아파트",
+   "first": "06:40",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "동래구8",
+   "type": "마을",
+   "from": "사직여자중학교",
+   "to": "동래역",
+   "first": "06:05",
+   "last": "22:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구10",
+   "type": "마을",
+   "from": "부산백병원",
+   "to": "개금삼거리",
+   "first": "07:00",
+   "last": "18:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구10-1",
+   "type": "마을",
+   "from": "동남여객",
+   "to": "구학초등학교",
+   "first": "06:00",
+   "last": "21:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구11",
+   "type": "마을",
+   "from": "이마트연제점",
+   "to": "부전시장",
+   "first": "06:00",
+   "last": "22:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구12",
+   "type": "마을",
+   "from": "부산여자대학교",
+   "to": "서면역",
+   "first": "06:00",
+   "last": "23:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구13",
+   "type": "마을",
+   "from": "청구화인아파트",
+   "to": "부전시장",
+   "first": "05:57",
+   "last": "22:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구15",
+   "type": "마을",
+   "from": "원당골(대우아파트)",
+   "to": "롯데호텔백화점.서면역",
+   "first": "06:00",
+   "last": "22:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구17",
+   "type": "마을",
+   "from": "초읍대진아파트",
+   "to": "동래역2번출구",
+   "first": "06:00",
+   "last": "23:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구2",
+   "type": "마을",
+   "from": "부전역",
+   "to": "대산아파트",
+   "first": "06:00",
+   "last": "23:06",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구6",
+   "type": "마을",
+   "from": "동의대본관",
+   "to": "가야1치안센터",
+   "first": "07:00",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구6-1",
+   "type": "마을",
+   "from": "동의대본관",
+   "to": "동의대역",
+   "first": "07:00",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구7",
+   "type": "마을",
+   "from": "동의과학대학교",
+   "to": "양정역",
+   "first": "07:00",
+   "last": "17:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구8",
+   "type": "마을",
+   "from": "동의의료원",
+   "to": "양정역",
+   "first": "06:00",
+   "last": "21:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "부산진구9",
+   "type": "마을",
+   "from": "동의대본관",
+   "to": "신주례LG아파트",
+   "first": "06:00",
+   "last": "22:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "북구1-1",
+   "type": "마을",
+   "from": "만덕고등학교",
+   "to": "덕천교차로",
+   "first": "05:30",
+   "last": "23:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "북구2",
+   "type": "마을",
+   "from": "구포시장",
+   "to": "만덕동일아파트",
+   "first": "06:00",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "북구3",
+   "type": "마을",
+   "from": "금곡동",
+   "to": "구포시장",
+   "first": "05:30",
+   "last": "22:55",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "북구6",
+   "type": "마을",
+   "from": "북구청",
+   "to": "부산과학기술대학교",
+   "first": "05:50",
+   "last": "23:05",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "북구7",
+   "type": "마을",
+   "from": "화명유림아파트",
+   "to": "구포시장",
+   "first": "06:00",
+   "last": "22:55",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "북구8",
+   "type": "마을",
+   "from": "만덕한신아파트",
+   "to": "만덕역",
+   "first": "06:30",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "북구8-1",
+   "type": "마을",
+   "from": "구포시장",
+   "to": "그린코아아파트",
+   "first": "06:00",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "북구8-2",
+   "type": "마을",
+   "from": "만덕역",
+   "to": "그린코아아파트",
+   "first": "06:00",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "북구9",
+   "type": "마을",
+   "from": "만덕고등학교",
+   "to": "만덕역",
+   "first": "06:00",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구1-1",
+   "type": "마을",
+   "from": "괘법르네시떼역.르네시떼",
+   "to": "모라벽산아파트",
+   "first": "06:00",
+   "last": "22:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구2",
+   "type": "마을",
+   "from": "주례역",
+   "to": "주례여자고등학교",
+   "first": "06:30",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구2-1",
+   "type": "마을",
+   "from": "주례역",
+   "to": "주례청구아파트",
+   "first": "06:20",
+   "last": "23:05",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구2-2",
+   "type": "마을",
+   "from": "주례역",
+   "to": "신주례LG아파트",
+   "first": "06:35",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구3",
+   "type": "마을",
+   "from": "현대무지개아파트",
+   "to": "주례벽산아파트",
+   "first": "06:00",
+   "last": "23:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구3-1",
+   "type": "마을",
+   "from": "현대무지개아파트",
+   "to": "동양아파트",
+   "first": "06:00",
+   "last": "22:15",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구5",
+   "type": "마을",
+   "from": "동서대학교",
+   "to": "냉정역",
+   "first": "06:30",
+   "last": "22:10",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구5-1",
+   "type": "마을",
+   "from": "냉정역",
+   "to": "동서대학교",
+   "first": "06:30",
+   "last": "22:10",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구5-2",
+   "type": "마을",
+   "from": "주례사거리",
+   "to": "냉정역",
+   "first": "06:30",
+   "last": "22:10",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구6",
+   "type": "마을",
+   "from": "좋은삼선병원",
+   "to": "부경대용당캠퍼스",
+   "first": "05:00",
+   "last": "21:40",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구7",
+   "type": "마을",
+   "from": "괘법르네시떼역.르네시떼",
+   "to": "모라주공아파트",
+   "first": "06:10",
+   "last": "21:33",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사상구8-1",
+   "type": "마을",
+   "from": "개금현대.반도보라아파트",
+   "to": "개금삼거리.개금골목시장",
+   "first": "06:00",
+   "last": "21:40",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구1",
+   "type": "마을",
+   "from": "괴정초등학교",
+   "to": "감천문화마을.부산교육역사관",
+   "first": "06:10",
+   "last": "23:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구1-1",
+   "type": "마을",
+   "from": "정원사 참누리아파트",
+   "to": "서구청",
+   "first": "06:10",
+   "last": "23:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구10",
+   "type": "마을",
+   "from": "하단역",
+   "to": "공대2호관",
+   "first": "07:00",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구14",
+   "type": "마을",
+   "from": "구평방파제",
+   "to": "까치고개",
+   "first": "05:30",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구15",
+   "type": "마을",
+   "from": "다대롯데캐슬몰운대A",
+   "to": "괴정초등학교",
+   "first": "05:20",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구2",
+   "type": "마을",
+   "from": "동원베네스트아파트",
+   "to": "사하역",
+   "first": "06:20",
+   "last": "23:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구2-1",
+   "type": "마을",
+   "from": "동원베네스트아파트",
+   "to": "당리역",
+   "first": "06:35",
+   "last": "23:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구2-2",
+   "type": "마을",
+   "from": "괴정역",
+   "to": "괴정자유3차아파트",
+   "first": "10:00",
+   "last": "23:15",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구3",
+   "type": "마을",
+   "from": "구평자유아파트",
+   "to": "천우슈퍼",
+   "first": "06:00",
+   "last": "22:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구3-1",
+   "type": "마을",
+   "from": "다대롯데캐슬몰운대A",
+   "to": "신평역",
+   "first": "06:00",
+   "last": "21:25",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구3-2",
+   "type": "마을",
+   "from": "경동메르빌아파트",
+   "to": "협성르네상스아파트",
+   "first": "06:20",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구5",
+   "type": "마을",
+   "from": "다대롯데캐슬몰운대A",
+   "to": "괴정초등학교",
+   "first": "05:40",
+   "last": "22:40",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구6",
+   "type": "마을",
+   "from": "다대코오롱아파트",
+   "to": "신평역",
+   "first": "05:20",
+   "last": "22:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구8",
+   "type": "마을",
+   "from": "다대코오롱아파트",
+   "to": "괴정초등학교",
+   "first": "05:05",
+   "last": "22:45",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "사하구9",
+   "type": "마을",
+   "from": "장림동원로얄듀크아파트",
+   "to": "신평한신아파트",
+   "first": "06:10",
+   "last": "23:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "서구1",
+   "type": "마을",
+   "from": "구덕꽃마을",
+   "to": "동대신역",
+   "first": "06:00",
+   "last": "22:50",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "서구2",
+   "type": "마을",
+   "from": "감천문화마을.부산교육역사관",
+   "to": "충무동교차로",
+   "first": "05:40",
+   "last": "23:12",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "서구2-2",
+   "type": "마을",
+   "from": "대한수산",
+   "to": "부산역",
+   "first": "06:00",
+   "last": "22:02",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "서구3",
+   "type": "마을",
+   "from": "구덕운동장",
+   "to": "충무동교차로",
+   "first": "06:00",
+   "last": "23:07",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "서구3-1",
+   "type": "마을",
+   "from": "구덕운동장",
+   "to": "충무동교차로",
+   "first": "06:00",
+   "last": "23:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "서구5",
+   "type": "마을",
+   "from": "동아대학교(구덕캠퍼스)",
+   "to": "동대신역",
+   "first": "07:00",
+   "last": "22:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "수영구2",
+   "type": "마을",
+   "from": "수영강변e편한세상3차",
+   "to": "남천자이.코오롱하늘채",
+   "first": "05:50",
+   "last": "22:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "수영구2-1",
+   "type": "마을",
+   "from": "홈플러스",
+   "to": "민락수변공원",
+   "first": "06:30",
+   "last": "21:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "연제구1",
+   "type": "마을",
+   "from": "물만골",
+   "to": "부산시청",
+   "first": "06:00",
+   "last": "23:15",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "연제구2",
+   "type": "마을",
+   "from": "마하사",
+   "to": "대진그린타워",
+   "first": "06:00",
+   "last": "23:15",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "연제구3",
+   "type": "마을",
+   "from": "유림아시아드아파트",
+   "to": "부산시청",
+   "first": "06:10",
+   "last": "22:40",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "연제구6",
+   "type": "마을",
+   "from": "망미삼성아파트",
+   "to": "부산시청",
+   "first": "06:10",
+   "last": "23:10",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "연제구7",
+   "type": "마을",
+   "from": "엘지아파트",
+   "to": "부산시청",
+   "first": "06:00",
+   "last": "23:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "영도구5",
+   "type": "마을",
+   "from": "동삼그린힐아파트",
+   "to": "연안부두",
+   "first": "06:00",
+   "last": "23:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "중구1",
+   "type": "마을",
+   "from": "충무동교차로",
+   "to": "부평시장",
+   "first": "06:00",
+   "last": "23:33",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "해운대구1",
+   "type": "마을",
+   "from": "센텀글로리아아파트",
+   "to": "동해선재송역",
+   "first": "07:35",
+   "last": "16:55",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "해운대구10",
+   "type": "마을",
+   "from": "청사포",
+   "to": "해운대역",
+   "first": "06:30",
+   "last": "22:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "해운대구2",
+   "type": "마을",
+   "from": "청사포",
+   "to": "해운대역",
+   "first": "06:30",
+   "last": "22:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "해운대구3",
+   "type": "마을",
+   "from": "센텀글로리아아파트",
+   "to": "수영교차로",
+   "first": "06:20",
+   "last": "22:00",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "해운대구3-1",
+   "type": "마을",
+   "from": "센텀글로리아아파트",
+   "to": "센텀시티역",
+   "first": "06:10",
+   "last": "22:30",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "해운대구3-2",
+   "type": "마을",
+   "from": "센텀시티역",
+   "to": "센텀피오레a",
+   "first": "06:15",
+   "last": "21:55",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "해운대구7",
+   "type": "마을",
+   "from": "청사포",
+   "to": "해운대구청어귀삼거리",
+   "first": "06:00",
+   "last": "22:20",
+   "headway_min": null,
+   "src": "kakao"
+  },
+  {
+   "no": "3000",
+   "type": "양산 시내",
+   "first": "05:20",
+   "last": "21:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "38",
+   "type": "양산 시내",
+   "first": "06:40",
+   "last": "19:30",
+   "src": "yangsan"
+  },
+  {
+   "no": "85",
+   "type": "양산 시내",
+   "first": "08:20",
+   "last": "18:20",
+   "src": "yangsan"
+  },
+  {
+   "no": "113",
+   "type": "양산 시내",
+   "first": "06:50",
+   "last": "19:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진20",
+   "type": "양산 시내",
+   "first": "07:40",
+   "last": "20:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진20-서창고경유",
+   "type": "양산 시내",
+   "first": "07:30",
+   "last": "07:30",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진20-롯데마트미경유",
+   "type": "양산 시내",
+   "first": "08:05",
+   "last": "08:05",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진11",
+   "type": "양산 시내",
+   "first": "06:30",
+   "last": "22:30",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진20-휴먼시아발",
+   "type": "양산 시내",
+   "first": "07:48",
+   "last": "07:48",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅상1-1",
+   "type": "양산 시내",
+   "first": "08:15",
+   "last": "19:15",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅상1-1-웅상고경유",
+   "type": "양산 시내",
+   "first": "07:15",
+   "last": "07:15",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅상2-북부마을행",
+   "type": "양산 시내",
+   "first": "07:35",
+   "last": "07:35",
+   "src": "yangsan"
+  },
+  {
+   "no": "58",
+   "type": "양산 시내",
+   "first": "05:20",
+   "last": "21:30",
+   "src": "yangsan"
+  },
+  {
+   "no": "59",
+   "type": "양산 시내",
+   "first": "06:35",
+   "last": "20:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "법서1-1-산지마을",
+   "type": "양산 시내",
+   "first": "08:55",
+   "last": "15:55",
+   "src": "yangsan"
+  },
+  {
+   "no": "법서1-1-개곡경유범어사행",
+   "type": "양산 시내",
+   "first": "07:35",
+   "last": "07:35",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형5-어곡산단",
+   "type": "양산 시내",
+   "first": "07:15",
+   "last": "07:45",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형6-석계산단",
+   "type": "양산 시내",
+   "first": "07:10",
+   "last": "08:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "01월 23일",
+   "type": "양산 시내",
+   "first": "05:25",
+   "last": "21:25",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅상2-웅상고경유",
+   "type": "양산 시내",
+   "first": "07:13",
+   "last": "07:13",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅상4-웅상고경유",
+   "type": "양산 시내",
+   "first": "07:43",
+   "last": "08:43",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진10-북부마을",
+   "type": "양산 시내",
+   "first": "21:00",
+   "last": "21:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "50",
+   "type": "양산 시내",
+   "first": "04:50",
+   "last": "22:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "23심야2",
+   "type": "양산 시내",
+   "first": "00:15",
+   "last": "00:15",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형5-하북",
+   "type": "양산 시내",
+   "first": "09:00",
+   "last": "16:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형4-소주산단-출근",
+   "type": "양산 시내",
+   "first": "07:30",
+   "last": "08:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형4-소주산단-퇴근",
+   "type": "양산 시내",
+   "first": "17:40",
+   "last": "18:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진7-그린공단매곡행경유",
+   "type": "양산 시내",
+   "first": "08:05",
+   "last": "08:05",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진7-두산위브",
+   "type": "양산 시내",
+   "first": "19:25",
+   "last": "22:05",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅상5-1-웅상고등교",
+   "type": "양산 시내",
+   "first": "07:34",
+   "last": "07:34",
+   "src": "yangsan"
+  },
+  {
+   "no": "87",
+   "type": "양산 시내",
+   "first": "07:35",
+   "last": "21:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "24",
+   "type": "양산 시내",
+   "first": "06:00",
+   "last": "21:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "01월 24일",
+   "type": "양산 시내",
+   "first": "05:45",
+   "last": "21:45",
+   "src": "yangsan"
+  },
+  {
+   "no": "25",
+   "type": "양산 시내",
+   "first": "05:30",
+   "last": "21:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "01월 25일",
+   "type": "양산 시내",
+   "first": "06:15",
+   "last": "20:20",
+   "src": "yangsan"
+  },
+  {
+   "no": "1002",
+   "type": "양산 시내",
+   "first": "05:00",
+   "last": "22:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "1100",
+   "type": "양산 시내",
+   "first": "07:05",
+   "last": "20:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진15",
+   "type": "양산 시내",
+   "first": "07:30",
+   "last": "19:30",
+   "src": "yangsan"
+  },
+  {
+   "no": "1300",
+   "type": "양산 시내",
+   "first": "05:00",
+   "last": "22:16",
+   "src": "yangsan"
+  },
+  {
+   "no": "양산2",
+   "type": "양산 시내",
+   "first": "06:10",
+   "last": "21:20",
+   "src": "yangsan"
+  },
+  {
+   "no": "법서1",
+   "type": "양산 시내",
+   "first": "06:30",
+   "last": "20:30",
+   "src": "yangsan"
+  },
+  {
+   "no": "법서1-동원과학기술대발",
+   "type": "양산 시내",
+   "first": "14:15",
+   "last": "16:45",
+   "src": "yangsan"
+  },
+  {
+   "no": "법서14",
+   "type": "양산 시내",
+   "first": "08:00",
+   "last": "19:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "법서14-영산대경유웅상중고행",
+   "type": "양산 시내",
+   "first": "07:10",
+   "last": "07:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "법서17",
+   "type": "양산 시내",
+   "first": "09:05",
+   "last": "18:05",
+   "src": "yangsan"
+  },
+  {
+   "no": "법서17-서창중경유",
+   "type": "양산 시내",
+   "first": "16:05",
+   "last": "17:05",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형4 용당_당촌",
+   "type": "양산 시내",
+   "first": "09:00",
+   "last": "16:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형3",
+   "type": "양산 시내",
+   "first": "07:10",
+   "last": "19:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형3-출근",
+   "type": "양산 시내",
+   "first": "07:40",
+   "last": "08:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형3-퇴근",
+   "type": "양산 시내",
+   "first": "17:40",
+   "last": "18:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "1000",
+   "type": "양산 시내",
+   "first": "07:00",
+   "last": "18:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "2",
+   "type": "양산 시내",
+   "first": "07:10",
+   "last": "19:35",
+   "src": "yangsan"
+  },
+  {
+   "no": "23",
+   "type": "양산 시내",
+   "first": "05:05",
+   "last": "22:50",
+   "src": "yangsan"
+  },
+  {
+   "no": "1200",
+   "type": "양산 시내",
+   "first": "05:10",
+   "last": "22:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "12",
+   "type": "양산 시내",
+   "first": "05:20",
+   "last": "21:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "12심야",
+   "type": "양산 시내",
+   "first": "22:40",
+   "last": "00:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "56",
+   "type": "양산 시내",
+   "first": "05:50",
+   "last": "15:50",
+   "src": "yangsan"
+  },
+  {
+   "no": "8증산순환",
+   "type": "양산 시내",
+   "first": "22:35",
+   "last": "22:55",
+   "src": "yangsan"
+  },
+  {
+   "no": "57",
+   "type": "양산 시내",
+   "first": "05:55",
+   "last": "20:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "순환20",
+   "type": "양산 시내",
+   "first": "06:45",
+   "last": "21:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "순환20-1",
+   "type": "양산 시내",
+   "first": "06:10",
+   "last": "20:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "60",
+   "type": "양산 시내",
+   "first": "05:50",
+   "last": "22:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진7",
+   "type": "양산 시내",
+   "first": "07:00",
+   "last": "21:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형2",
+   "type": "양산 시내",
+   "first": "08:30",
+   "last": "00:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진7-웅상고경유",
+   "type": "양산 시내",
+   "first": "07:15",
+   "last": "08:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "13",
+   "type": "양산 시내",
+   "first": "06:20",
+   "last": "21:20",
+   "src": "yangsan"
+  },
+  {
+   "no": "3100",
+   "type": "양산 시내",
+   "first": "07:10",
+   "last": "20:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "1154",
+   "type": "양산 시내",
+   "first": "04:50",
+   "last": "22:30",
+   "src": "yangsan"
+  },
+  {
+   "no": "1214-신복로터리발",
+   "type": "양산 시내",
+   "first": "05:00",
+   "last": "06:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "2100",
+   "type": "양산 시내",
+   "first": "05:20",
+   "last": "22:32",
+   "src": "yangsan"
+  },
+  {
+   "no": "5000",
+   "type": "양산 시내",
+   "first": "07:35",
+   "last": "18:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형4 남재-당촌",
+   "type": "양산 시내",
+   "first": "10:40",
+   "last": "14:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "16",
+   "type": "양산 시내",
+   "first": "05:40",
+   "last": "21:30",
+   "src": "yangsan"
+  },
+  {
+   "no": "32",
+   "type": "양산 시내",
+   "first": "06:20",
+   "last": "22:05",
+   "src": "yangsan"
+  },
+  {
+   "no": "Jan-32",
+   "type": "양산 시내",
+   "first": "05:55",
+   "last": "21:55",
+   "src": "yangsan"
+  },
+  {
+   "no": "33",
+   "type": "양산 시내",
+   "first": "06:00",
+   "last": "19:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "128",
+   "type": "양산 시내",
+   "first": "06:58",
+   "last": "22:15",
+   "src": "yangsan"
+  },
+  {
+   "no": "128-1",
+   "type": "양산 시내",
+   "first": "05:40",
+   "last": "21:55",
+   "src": "yangsan"
+  },
+  {
+   "no": "8",
+   "type": "양산 시내",
+   "first": "05:00",
+   "last": "22:32",
+   "src": "yangsan"
+  },
+  {
+   "no": "137",
+   "type": "양산 시내",
+   "first": "07:35",
+   "last": "18:55",
+   "src": "yangsan"
+  },
+  {
+   "no": "37",
+   "type": "양산 시내",
+   "first": "05:00",
+   "last": "22:30",
+   "src": "yangsan"
+  },
+  {
+   "no": "302",
+   "type": "양산 시내",
+   "first": "05:00",
+   "last": "22:30",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅상1-1-덕계시장발",
+   "type": "양산 시내",
+   "first": "08:45",
+   "last": "19:45",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅상1-1-덕계시장발웅상고경유",
+   "type": "양산 시내",
+   "first": "07:45",
+   "last": "07:45",
+   "src": "yangsan"
+  },
+  {
+   "no": "414",
+   "type": "양산 시내",
+   "first": "05:40",
+   "last": "22:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "12월 01일",
+   "type": "양산 시내",
+   "first": "05:40",
+   "last": "21:20",
+   "src": "yangsan"
+  },
+  {
+   "no": "12-1심야",
+   "type": "양산 시내",
+   "first": "23:10",
+   "last": "00:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "01월 16일",
+   "type": "양산 시내",
+   "first": "06:00",
+   "last": "21:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "17",
+   "type": "양산 시내",
+   "first": "06:37",
+   "last": "18:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "01월 17일",
+   "type": "양산 시내",
+   "first": "08:10",
+   "last": "20:10",
+   "src": "yangsan"
+  },
+  {
+   "no": "순환40",
+   "type": "양산 시내",
+   "first": "07:30",
+   "last": "20:20",
+   "src": "yangsan"
+  },
+  {
+   "no": "순환40-1",
+   "type": "양산 시내",
+   "first": "07:40",
+   "last": "19:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "Jan-56",
+   "type": "양산 시내",
+   "first": "07:00",
+   "last": "17:50",
+   "src": "yangsan"
+  },
+  {
+   "no": "132",
+   "type": "양산 시내",
+   "first": "06:30",
+   "last": "18:30",
+   "src": "yangsan"
+  },
+  {
+   "no": "2300",
+   "type": "양산 시내",
+   "first": "05:30",
+   "last": "22:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진25",
+   "type": "양산 시내",
+   "first": "08:05",
+   "last": "20:35",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진25-서창고후문경유",
+   "type": "양산 시내",
+   "first": "07:05",
+   "last": "08:05",
+   "src": "yangsan"
+  },
+  {
+   "no": "1500",
+   "type": "양산 시내",
+   "first": "05:10",
+   "last": "22:35",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형6-상북",
+   "type": "양산 시내",
+   "first": "09:00",
+   "last": "16:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진8",
+   "type": "양산 시내",
+   "first": "07:00",
+   "last": "20:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진8-매표소발로즈힐행",
+   "type": "양산 시내",
+   "first": "07:05",
+   "last": "19:05",
+   "src": "yangsan"
+  },
+  {
+   "no": "웅진8-웅상고경유로즈힐행",
+   "type": "양산 시내",
+   "first": "08:05",
+   "last": "08:05",
+   "src": "yangsan"
+  },
+  {
+   "no": "61",
+   "type": "양산 시내",
+   "first": "06:50",
+   "last": "20:50",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형1",
+   "type": "양산 시내",
+   "first": "09:00",
+   "last": "00:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형7-어영마을",
+   "type": "양산 시내",
+   "first": "07:20",
+   "last": "17:20",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형7-천태사",
+   "type": "양산 시내",
+   "first": "10:00",
+   "last": "17:50",
+   "src": "yangsan"
+  },
+  {
+   "no": "도시형8",
+   "type": "양산 시내",
+   "first": "07:10",
+   "last": "19:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "21",
+   "type": "양산 시내",
+   "first": "05:10",
+   "last": "22:15",
+   "src": "yangsan"
+  },
+  {
+   "no": "1214",
+   "type": "양산 시내",
+   "first": "04:30",
+   "last": "20:50",
+   "src": "yangsan"
+  },
+  {
+   "no": "11",
+   "type": "양산 시내",
+   "first": "06:07",
+   "last": "20:37",
+   "src": "yangsan"
+  },
+  {
+   "no": "26",
+   "type": "양산 시내",
+   "first": "06:20",
+   "last": "21:15",
+   "src": "yangsan"
+  },
+  {
+   "no": "법서1-1",
+   "type": "양산 시내",
+   "first": "07:30",
+   "last": "21:00",
+   "src": "yangsan"
+  },
+  {
+   "no": "10",
+   "type": "양산 시내",
+   "first": "06:05",
+   "last": "20:20",
+   "src": "yangsan"
+  },
+  {
+   "no": "52",
+   "type": "양산 시내",
+   "first": "06:30",
+   "last": "20:40",
+   "src": "yangsan"
+  },
+  {
+   "no": "138",
+   "type": "양산 시내",
+   "first": "05:45",
+   "last": "20:25",
+   "src": "yangsan"
+  },
+  {
+   "no": "5-1",
+   "type": "",
+   "first": "05:00",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "1-1",
+   "type": "",
+   "first": "05:09",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "72",
+   "type": "",
+   "first": "05:50",
+   "last": "21:50",
+   "src": "kakao"
+  },
+  {
+   "no": "72A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "8-1",
+   "type": "",
+   "first": "05:20",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "911",
+   "type": "",
+   "first": "05:00",
+   "last": "21:52",
+   "src": "kakao"
+  },
+  {
+   "no": "122",
+   "type": "",
+   "first": "05:00",
+   "last": "21:30",
+   "src": "kakao"
+  },
+  {
+   "no": "58",
+   "type": "",
+   "first": "05:00",
+   "last": "20:10",
+   "src": "kakao"
+  },
+  {
+   "no": "58A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "59",
+   "type": "",
+   "first": "05:10",
+   "last": "20:40",
+   "src": "kakao"
+  },
+  {
+   "no": "59A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "9",
+   "type": "",
+   "first": "05:30",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "140A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "56",
+   "type": "",
+   "first": "05:15",
+   "last": "21:50",
+   "src": "kakao"
+  },
+  {
+   "no": "14-1",
+   "type": "",
+   "first": "05:00",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "14-1A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "140",
+   "type": "",
+   "first": "04:30",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "58-1",
+   "type": "",
+   "first": "05:55",
+   "last": "20:30",
+   "src": "kakao"
+  },
+  {
+   "no": "60",
+   "type": "",
+   "first": "05:20",
+   "last": "21:50",
+   "src": "kakao"
+  },
+  {
+   "no": "61",
+   "type": "",
+   "first": "05:40",
+   "last": "21:00",
+   "src": "kakao"
+  },
+  {
+   "no": "2",
+   "type": "",
+   "first": "05:30",
+   "last": "22:15",
+   "src": "kakao"
+  },
+  {
+   "no": "2-1",
+   "type": "",
+   "first": "05:40",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "7",
+   "type": "",
+   "first": "04:50",
+   "last": "22:35",
+   "src": "kakao"
+  },
+  {
+   "no": "4",
+   "type": "",
+   "first": "07:20",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "4A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "6",
+   "type": "",
+   "first": "06:00",
+   "last": "21:50",
+   "src": "kakao"
+  },
+  {
+   "no": "82",
+   "type": "",
+   "first": "08:00",
+   "last": "21:10",
+   "src": "kakao"
+  },
+  {
+   "no": "82A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "상동공영2",
+   "type": "",
+   "first": "08:10",
+   "last": "21:00",
+   "src": "kakao"
+  },
+  {
+   "no": "3",
+   "type": "",
+   "first": "06:10",
+   "last": "21:20",
+   "src": "kakao"
+  },
+  {
+   "no": "3A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "3B",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "상동공영1",
+   "type": "",
+   "first": "08:10",
+   "last": "20:20",
+   "src": "kakao"
+  },
+  {
+   "no": "21",
+   "type": "",
+   "first": "05:00",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "21-1C",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "30",
+   "type": "",
+   "first": "05:55",
+   "last": "13:20",
+   "src": "kakao"
+  },
+  {
+   "no": "8",
+   "type": "",
+   "first": "05:00",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "97",
+   "type": "",
+   "first": "05:00",
+   "last": "21:50",
+   "src": "kakao"
+  },
+  {
+   "no": "97B",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "98",
+   "type": "",
+   "first": "05:20",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "21-1A",
+   "type": "",
+   "first": "05:20",
+   "last": "12:48",
+   "src": "kakao"
+  },
+  {
+   "no": "21-1B",
+   "type": "",
+   "first": "20:30",
+   "last": "21:58",
+   "src": "kakao"
+  },
+  {
+   "no": "3-1",
+   "type": "",
+   "first": "05:00",
+   "last": "22:10",
+   "src": "kakao"
+  },
+  {
+   "no": "30-1",
+   "type": "",
+   "first": "06:30",
+   "last": "22:10",
+   "src": "kakao"
+  },
+  {
+   "no": "30-1A (막차)",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "31",
+   "type": "",
+   "first": "06:30",
+   "last": "21:20",
+   "src": "kakao"
+  },
+  {
+   "no": "35",
+   "type": "",
+   "first": "07:00",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "35A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "44",
+   "type": "",
+   "first": "05:30",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "44A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "대동공영",
+   "type": "",
+   "first": "06:00",
+   "last": "20:50",
+   "src": "kakao"
+  },
+  {
+   "no": "도시형2",
+   "type": "",
+   "first": "08:00",
+   "last": "16:00",
+   "src": "kakao"
+  },
+  {
+   "no": "97A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "98B",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "21-1D (막차)",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "300",
+   "type": "",
+   "first": "07:10",
+   "last": "20:30",
+   "src": "kakao"
+  },
+  {
+   "no": "300A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "59-1",
+   "type": "",
+   "first": "05:50",
+   "last": "20:20",
+   "src": "kakao"
+  },
+  {
+   "no": "59-1A",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "215 (덕하공영차고지(기점)-농소공영차고지)",
+   "type": "",
+   "first": "05:10",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "남구06",
+   "type": "",
+   "first": "06:30",
+   "last": "20:55",
+   "src": "kakao"
+  },
+  {
+   "no": "남구06 (지원1)",
+   "type": "",
+   "first": "20:25",
+   "last": "21:30",
+   "src": "kakao"
+  },
+  {
+   "no": "126 (덕하공영차고지(기점)-꽃바위)",
+   "type": "",
+   "first": "05:20",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "514",
+   "type": "",
+   "first": "08:10",
+   "last": "21:40",
+   "src": "kakao"
+  },
+  {
+   "no": "514 (지원1)",
+   "type": "",
+   "first": "05:10",
+   "last": "06:10",
+   "src": "kakao"
+  },
+  {
+   "no": "126 (꽃바위(기점)-덕하공영차고지(종점))",
+   "type": "",
+   "first": "05:20",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "215 (농소공영차고지-덕하공영차고지(종점))",
+   "type": "",
+   "first": "05:20",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "남구06 (지원2)",
+   "type": "",
+   "first": "06:30",
+   "last": "10:10",
+   "src": "kakao"
+  },
+  {
+   "no": "514 (지원2)",
+   "type": "",
+   "first": "06:20",
+   "last": "07:25",
+   "src": "kakao"
+  },
+  {
+   "no": "1",
+   "type": "",
+   "first": "06:00",
+   "last": "19:00",
+   "src": "kakao"
+  },
+  {
+   "no": "137",
+   "type": "",
+   "first": "05:00",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "66",
+   "type": "",
+   "first": "06:30",
+   "last": "21:00",
+   "src": "kakao"
+  },
+  {
+   "no": "69",
+   "type": "",
+   "first": "07:00",
+   "last": "19:50",
+   "src": "kakao"
+  },
+  {
+   "no": "87-5",
+   "type": "",
+   "first": "19:00",
+   "last": "19:00",
+   "src": "kakao"
+  },
+  {
+   "no": "88-1",
+   "type": "",
+   "first": "06:00",
+   "last": "20:00",
+   "src": "kakao"
+  },
+  {
+   "no": "33",
+   "type": "",
+   "first": "04:30",
+   "last": "23:15",
+   "src": "kakao"
+  },
+  {
+   "no": "35",
+   "type": "",
+   "first": "06:20",
+   "last": "18:50",
+   "src": "kakao"
+  },
+  {
+   "no": "6",
+   "type": "",
+   "first": "06:20",
+   "last": "20:00",
+   "src": "kakao"
+  },
+  {
+   "no": "31",
+   "type": "",
+   "first": "06:10",
+   "last": "19:50",
+   "src": "kakao"
+  },
+  {
+   "no": "35-1",
+   "type": "",
+   "first": "09:00",
+   "last": "09:00",
+   "src": "kakao"
+  },
+  {
+   "no": "6-1",
+   "type": "",
+   "first": "07:00",
+   "last": "19:00",
+   "src": "kakao"
+  },
+  {
+   "no": "68",
+   "type": "",
+   "first": "07:10",
+   "last": "20:10",
+   "src": "kakao"
+  },
+  {
+   "no": "울주81",
+   "type": "",
+   "first": "06:40",
+   "last": "18:30",
+   "src": "kakao"
+  },
+  {
+   "no": "울주82 (월내-남창역)",
+   "type": "",
+   "first": "06:45",
+   "last": "18:40",
+   "src": "kakao"
+  },
+  {
+   "no": "415 (율리공영차고지-진하공영주차장)",
+   "type": "",
+   "first": "05:00",
+   "last": "21:40",
+   "src": "kakao"
+  },
+  {
+   "no": "515 (덕하공영차고지(기점)-고리스포츠문화센터(종점))",
+   "type": "",
+   "first": "05:30",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "715 (명촌차고지-진하공영주차장)",
+   "type": "",
+   "first": "05:00",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "735 (명촌차고지-화산보건진료소)",
+   "type": "",
+   "first": "05:40",
+   "last": "22:45",
+   "src": "kakao"
+  },
+  {
+   "no": "울주54 (일요일,공휴일미운행)",
+   "type": "",
+   "first": "06:53",
+   "last": "19:23",
+   "src": "kakao"
+  },
+  {
+   "no": "1715 (명촌차고지(기점)-고리스포츠문화센터(종점))",
+   "type": "",
+   "first": "05:00",
+   "last": "22:50",
+   "src": "kakao"
+  },
+  {
+   "no": "울주06",
+   "type": "",
+   "first": "06:35",
+   "last": "20:00",
+   "src": "kakao"
+  },
+  {
+   "no": "울주06 (지원1)",
+   "type": "",
+   "first": "07:35",
+   "last": "08:25",
+   "src": "kakao"
+  },
+  {
+   "no": "울주51 (지원1)(중고산-남창)",
+   "type": "",
+   "first": "07:30",
+   "last": "19:25",
+   "src": "kakao"
+  },
+  {
+   "no": "울주51 (지원3)(동원아파트앞-남창)",
+   "type": "",
+   "first": "08:40",
+   "last": "08:40",
+   "src": "kakao"
+  },
+  {
+   "no": "울주51 (지원4)",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "울주53",
+   "type": "",
+   "first": "09:00",
+   "last": "19:00",
+   "src": "kakao"
+  },
+  {
+   "no": "울주53 (지원1)",
+   "type": "",
+   "first": "07:00",
+   "last": "07:00",
+   "src": "kakao"
+  },
+  {
+   "no": "415 (진하공영주차장-율리공영차고지종점)",
+   "type": "",
+   "first": "05:30",
+   "last": "21:30",
+   "src": "kakao"
+  },
+  {
+   "no": "735 (서생역앞-명촌차고지)",
+   "type": "",
+   "first": "05:25",
+   "last": "22:25",
+   "src": "kakao"
+  },
+  {
+   "no": "1715 (고리스포츠문화센터(기점)-명촌차고지(종점))",
+   "type": "",
+   "first": "05:00",
+   "last": "22:50",
+   "src": "kakao"
+  },
+  {
+   "no": "515 (고리스포츠문화센터(기점)-덕하공영차고지(종점))",
+   "type": "",
+   "first": "05:40",
+   "last": "22:15",
+   "src": "kakao"
+  },
+  {
+   "no": "715 (진하공영주차장-명촌차고지(종점))",
+   "type": "",
+   "first": "05:20",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "울주51 (지원1)(온양우체국-내고산)",
+   "type": "",
+   "first": "07:20",
+   "last": "19:20",
+   "src": "kakao"
+  },
+  {
+   "no": "울주51 (지원3)(온양우체국-동백아파트앞)",
+   "type": "",
+   "first": "08:25",
+   "last": "08:25",
+   "src": "kakao"
+  },
+  {
+   "no": "울주51 (대운산-온양우체국)",
+   "type": "",
+   "first": "11:00",
+   "last": "19:00",
+   "src": "kakao"
+  },
+  {
+   "no": "울주51 (지원2)(대운산-온양우체국)",
+   "type": "",
+   "first": "06:40",
+   "last": "18:00",
+   "src": "kakao"
+  },
+  {
+   "no": "울주52 (우주아파트-강양)",
+   "type": "",
+   "first": "08:50",
+   "last": "19:50",
+   "src": "kakao"
+  },
+  {
+   "no": "울주52 (지원2)",
+   "type": "",
+   "first": "07:55",
+   "last": "07:55",
+   "src": "kakao"
+  },
+  {
+   "no": "울주52 (지원3)",
+   "type": "",
+   "first": "07:20",
+   "last": "07:20",
+   "src": "kakao"
+  },
+  {
+   "no": "울주81 (지원1)",
+   "type": "",
+   "first": "08:00",
+   "last": "13:30",
+   "src": "kakao"
+  },
+  {
+   "no": "울주81 (지원2)",
+   "type": "",
+   "first": "09:15",
+   "last": "16:20",
+   "src": "kakao"
+  },
+  {
+   "no": "93-12",
+   "type": "",
+   "first": "07:30",
+   "last": "17:50",
+   "src": "kakao"
+  },
+  {
+   "no": "051A",
+   "type": "",
+   "first": "05:30",
+   "last": "23:40",
+   "src": "kakao"
+  },
+  {
+   "no": "058A (임진각)",
+   "type": "",
+   "first": "05:30",
+   "last": "23:00",
+   "src": "kakao"
+  },
+  {
+   "no": "052",
+   "type": "",
+   "first": "05:20",
+   "last": "23:30",
+   "src": "kakao"
+  },
+  {
+   "no": "058A",
+   "type": "",
+   "first": "05:30",
+   "last": "23:00",
+   "src": "kakao"
+  },
+  {
+   "no": "울주05",
+   "type": "",
+   "first": "19:30",
+   "last": "19:30",
+   "src": "kakao"
+  },
+  {
+   "no": "울주05 (지원1)",
+   "type": "",
+   "first": "10:30",
+   "last": "17:55",
+   "src": "kakao"
+  },
+  {
+   "no": "울주05 (지원2)",
+   "type": "",
+   "first": "12:15",
+   "last": "12:15",
+   "src": "kakao"
+  },
+  {
+   "no": "울주05 (지원3)",
+   "type": "",
+   "first": "15:50",
+   "last": "15:50",
+   "src": "kakao"
+  },
+  {
+   "no": "울주05 (지원4)",
+   "type": "",
+   "first": "06:40",
+   "last": "06:40",
+   "src": "kakao"
+  },
+  {
+   "no": "울주05 (지원5)",
+   "type": "",
+   "first": "08:40",
+   "last": "08:40",
+   "src": "kakao"
+  },
+  {
+   "no": "울주05 (지원6)",
+   "type": "",
+   "first": "20:55",
+   "last": "20:55",
+   "src": "kakao"
+  },
+  {
+   "no": "울주07",
+   "type": "",
+   "first": "06:40",
+   "last": "20:00",
+   "src": "kakao"
+  },
+  {
+   "no": "115 (꽃바위(기점)-덕하공영차고지(종점))",
+   "type": "",
+   "first": "05:00",
+   "last": "23:00",
+   "src": "kakao"
+  },
+  {
+   "no": "225 (농소공영차고지-덕하공영차고지(종점))",
+   "type": "",
+   "first": "05:00",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "513 (삼남신화(기점)-덕하공영차고지(종점))",
+   "type": "",
+   "first": "05:00",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "533 (반용종점-덕하공영차고지(종점))",
+   "type": "",
+   "first": "06:20",
+   "last": "23:00",
+   "src": "kakao"
+  },
+  {
+   "no": "울주11 (개운포역-망양역)",
+   "type": "",
+   "first": "06:00",
+   "last": "22:10",
+   "src": "kakao"
+  },
+  {
+   "no": "533 (지원1)(반용종점-덕하공영차고지(종점))",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "754 (명촌차고지(기점)-한솔그린빌)",
+   "type": "",
+   "first": "06:00",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "115 (덕하공영차고지(기점)-꽃바위)",
+   "type": "",
+   "first": "05:00",
+   "last": "23:00",
+   "src": "kakao"
+  },
+  {
+   "no": "울주11 (망양역-개운포역(종점))",
+   "type": "",
+   "first": "06:10",
+   "last": "22:05",
+   "src": "kakao"
+  },
+  {
+   "no": "225 (덕하공영차고지(기점)-농소공영차고지)",
+   "type": "",
+   "first": "05:30",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "513 (덕하공영차고지(기점)-삼남신화(종점))",
+   "type": "",
+   "first": "05:20",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "533 (지원1)(덕하공영차고지(기점)-반용종점)",
+   "type": "",
+   "first": "17:40",
+   "last": "17:40",
+   "src": "kakao"
+  },
+  {
+   "no": "754 (한솔그린빌-명촌차고지(종점))",
+   "type": "",
+   "first": "06:10",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "518",
+   "type": "",
+   "first": "07:00",
+   "last": "22:10",
+   "src": "kakao"
+  },
+  {
+   "no": "725 (명촌차고지(기점)-덕하공영차고지(종점))",
+   "type": "",
+   "first": "06:50",
+   "last": "22:50",
+   "src": "kakao"
+  },
+  {
+   "no": "518 (지원1)",
+   "type": "",
+   "first": "05:00",
+   "last": "05:15",
+   "src": "kakao"
+  },
+  {
+   "no": "518 (지원2)",
+   "type": "",
+   "first": "05:00",
+   "last": "17:00",
+   "src": "kakao"
+  },
+  {
+   "no": "518 (지원3)",
+   "type": "",
+   "first": "06:10",
+   "last": "18:40",
+   "src": "kakao"
+  },
+  {
+   "no": "518 (지원4)",
+   "type": "",
+   "first": "16:00",
+   "last": "16:45",
+   "src": "kakao"
+  },
+  {
+   "no": "725 (지원1)(명촌차고지(기점)-덕하공영차고지(종점))",
+   "type": "",
+   "first": "05:20",
+   "last": "18:00",
+   "src": "kakao"
+  },
+  {
+   "no": "울주82 (남창역(기점)-월내)",
+   "type": "",
+   "first": "08:40",
+   "last": "17:40",
+   "src": "kakao"
+  },
+  {
+   "no": "울주10 (진하공영주차장-서생역앞)",
+   "type": "",
+   "first": "06:00",
+   "last": "21:20",
+   "src": "kakao"
+  },
+  {
+   "no": "울주10 (지원1)(진하공영주차장-서생역앞)",
+   "type": "",
+   "first": "09:00",
+   "last": "16:20",
+   "src": "kakao"
+  },
+  {
+   "no": "울주10 (서생역앞-진하공영주차장)",
+   "type": "",
+   "first": "07:00",
+   "last": "20:15",
+   "src": "kakao"
+  },
+  {
+   "no": "울주10 (지원1)(서생역앞-진하공영주차장)",
+   "type": "",
+   "first": "09:35",
+   "last": "15:35",
+   "src": "kakao"
+  },
+  {
+   "no": "93",
+   "type": "",
+   "first": "06:00",
+   "last": "21:00",
+   "src": "kakao"
+  },
+  {
+   "no": "순환121",
+   "type": "",
+   "first": "05:50",
+   "last": "21:30",
+   "src": "kakao"
+  },
+  {
+   "no": "716",
+   "type": "",
+   "first": "09:50",
+   "last": "21:30",
+   "src": "kakao"
+  },
+  {
+   "no": "1713 (석남사-태화강역(종점))",
+   "type": "",
+   "first": "05:00",
+   "last": "22:10",
+   "src": "kakao"
+  },
+  {
+   "no": "1723 (통도사-태화강역(종점))",
+   "type": "",
+   "first": "05:10",
+   "last": "22:25",
+   "src": "kakao"
+  },
+  {
+   "no": "1733 (양우내안애-태화강역(종점))",
+   "type": "",
+   "first": "05:30",
+   "last": "22:10",
+   "src": "kakao"
+  },
+  {
+   "no": "9001",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "9002",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "중구04 (농수산물유통센터정문-농수산물유통센터정문)",
+   "type": "",
+   "first": "06:10",
+   "last": "20:00",
+   "src": "kakao"
+  },
+  {
+   "no": "124",
+   "type": "",
+   "first": "05:28",
+   "last": "21:13",
+   "src": "kakao"
+  },
+  {
+   "no": "134 (율리공영차고지-꽃바위(종점))",
+   "type": "",
+   "first": "05:10",
+   "last": "23:15",
+   "src": "kakao"
+  },
+  {
+   "no": "217 (농소공영차고지-명촌차고지(종점))",
+   "type": "",
+   "first": "05:30",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "417 (율리공영차고지-명촌차고지)",
+   "type": "",
+   "first": "05:30",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "482",
+   "type": "",
+   "first": "05:20",
+   "last": "20:30",
+   "src": "kakao"
+  },
+  {
+   "no": "711 (명촌차고지(기점)-꽃바위(종점))",
+   "type": "",
+   "first": "05:20",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "712 (달천회관앞(기점)-명촌차고지(종점))",
+   "type": "",
+   "first": "05:40",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "713 (울산과학기술원-명촌차고지)",
+   "type": "",
+   "first": "05:00",
+   "last": "22:45",
+   "src": "kakao"
+  },
+  {
+   "no": "714 (지원1)(와지-명촌차고지)",
+   "type": "",
+   "first": "06:30",
+   "last": "22:25",
+   "src": "kakao"
+  },
+  {
+   "no": "714 (춘해보건대학교-명촌차고지)",
+   "type": "",
+   "first": "05:40",
+   "last": "21:40",
+   "src": "kakao"
+  },
+  {
+   "no": "718 (성안종점-명촌차고지)",
+   "type": "",
+   "first": "05:20",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "721 (꽃바위-명촌차고지(종점))",
+   "type": "",
+   "first": "05:00",
+   "last": "22:35",
+   "src": "kakao"
+  },
+  {
+   "no": "723 (대신,녹동-명촌차고지(종점))",
+   "type": "",
+   "first": "06:50",
+   "last": "23:10",
+   "src": "kakao"
+  },
+  {
+   "no": "725 (덕하공영차고지(기점)-명촌차고지(종점))",
+   "type": "",
+   "first": "06:30",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "728",
+   "type": "",
+   "first": "06:40",
+   "last": "20:40",
+   "src": "kakao"
+  },
+  {
+   "no": "731",
+   "type": "",
+   "first": "05:10",
+   "last": "20:10",
+   "src": "kakao"
+  },
+  {
+   "no": "732 (달천회관앞-명촌차고지)",
+   "type": "",
+   "first": "05:40",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "734 (쌍용하나빌리지-명촌차고지)",
+   "type": "",
+   "first": "05:20",
+   "last": "22:35",
+   "src": "kakao"
+  },
+  {
+   "no": "741 (꽃바위-명촌차고지(종점))",
+   "type": "",
+   "first": "05:20",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "742 (월성원자력홍보관-명촌차고지)",
+   "type": "",
+   "first": "06:00",
+   "last": "22:50",
+   "src": "kakao"
+  },
+  {
+   "no": "743 (울산과학기술원(기점)-명촌차고지(종점))",
+   "type": "",
+   "first": "05:30",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "752",
+   "type": "",
+   "first": "05:00",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "753 (울산과학기술원(기점)-명촌차고지(종점))",
+   "type": "",
+   "first": "05:00",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "763",
+   "type": "",
+   "first": "06:00",
+   "last": "17:30",
+   "src": "kakao"
+  },
+  {
+   "no": "773",
+   "type": "",
+   "first": "05:55",
+   "last": "19:40",
+   "src": "kakao"
+  },
+  {
+   "no": "순환31",
+   "type": "",
+   "first": "05:30",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "5001 (울산역-꽃바위(종점))",
+   "type": "",
+   "first": "05:20",
+   "last": "00:00",
+   "src": "kakao"
+  },
+  {
+   "no": "1134 (율리공영차고지-꽃바위(종점))",
+   "type": "",
+   "first": "04:50",
+   "last": "23:30",
+   "src": "kakao"
+  },
+  {
+   "no": "1154 (노포동역(기점)명촌차고지(종점))",
+   "type": "",
+   "first": "06:35",
+   "last": "23:50",
+   "src": "kakao"
+  },
+  {
+   "no": "1411 (율리공영차고지-대왕암공원)",
+   "type": "",
+   "first": "05:25",
+   "last": "23:00",
+   "src": "kakao"
+  },
+  {
+   "no": "1462 (율리공영차고지-농소공영차고지)",
+   "type": "",
+   "first": "05:10",
+   "last": "22:45",
+   "src": "kakao"
+  },
+  {
+   "no": "중구04 (현대백화점정문-농수산물유통센터정문)",
+   "type": "",
+   "first": "21:10",
+   "last": "21:35",
+   "src": "kakao"
+  },
+  {
+   "no": "124 (지원1)",
+   "type": "",
+   "first": "05:10",
+   "last": "21:30",
+   "src": "kakao"
+  },
+  {
+   "no": "482 (지원2)",
+   "type": "",
+   "first": "05:20",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "492 (율리공영차고지-모화(종점))",
+   "type": "",
+   "first": "07:30",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "713 (지원)",
+   "type": "",
+   "first": "05:00",
+   "last": "05:00",
+   "src": "kakao"
+  },
+  {
+   "no": "716 (지원1)",
+   "type": "",
+   "first": "06:40",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "716 (지원2)",
+   "type": "",
+   "first": "07:20",
+   "last": "08:00",
+   "src": "kakao"
+  },
+  {
+   "no": "723 (지원1)(대신,녹동-명촌차고지(종점))",
+   "type": "",
+   "first": "06:10",
+   "last": "08:50",
+   "src": "kakao"
+  },
+  {
+   "no": "725 (지원1)(덕하공영차고지(기점)-명촌차고지(종점))",
+   "type": "",
+   "first": "04:50",
+   "last": "18:10",
+   "src": "kakao"
+  },
+  {
+   "no": "725 (지원2)",
+   "type": "",
+   "first": "04:40",
+   "last": "05:40",
+   "src": "kakao"
+  },
+  {
+   "no": "728 (지원2)",
+   "type": "",
+   "first": "06:10",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "731 (지원2)",
+   "type": "",
+   "first": "05:10",
+   "last": "22:50",
+   "src": "kakao"
+  },
+  {
+   "no": "744 (산현-명촌차고지(종점))",
+   "type": "",
+   "first": "06:20",
+   "last": "22:25",
+   "src": "kakao"
+  },
+  {
+   "no": "752 (지원1)",
+   "type": "",
+   "first": "05:40",
+   "last": "16:50",
+   "src": "kakao"
+  },
+  {
+   "no": "763 (지원2)",
+   "type": "",
+   "first": "05:40",
+   "last": "21:50",
+   "src": "kakao"
+  },
+  {
+   "no": "773 (지원2)",
+   "type": "",
+   "first": "05:45",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "134 (꽃바위-율리공영차고지종점)",
+   "type": "",
+   "first": "05:10",
+   "last": "23:15",
+   "src": "kakao"
+  },
+  {
+   "no": "492 (모화-율리공영차고지종점)",
+   "type": "",
+   "first": "05:20",
+   "last": "20:20",
+   "src": "kakao"
+  },
+  {
+   "no": "711 (꽃바위-명촌차고지(종점))",
+   "type": "",
+   "first": "05:00",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "순환32",
+   "type": "",
+   "first": "05:30",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "5001 (꽃바위(기점)-울산역(종점))",
+   "type": "",
+   "first": "04:00",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "1134 (꽃바위-율리공영차고지종점)",
+   "type": "",
+   "first": "05:10",
+   "last": "23:30",
+   "src": "kakao"
+  },
+  {
+   "no": "1411 (대왕암공원-율리공영차고지종점)",
+   "type": "",
+   "first": "05:30",
+   "last": "23:00",
+   "src": "kakao"
+  },
+  {
+   "no": "1462 (농소공영차고지-율리공영차고지종점)",
+   "type": "",
+   "first": "05:10",
+   "last": "22:45",
+   "src": "kakao"
+  },
+  {
+   "no": "124 (지원2)",
+   "type": "",
+   "first": "06:30",
+   "last": "22:50",
+   "src": "kakao"
+  },
+  {
+   "no": "217 (명촌차고지-농소공영차고지)",
+   "type": "",
+   "first": "05:20",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "417 (명촌차고지-율리공영차고지종점)",
+   "type": "",
+   "first": "05:40",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "482 (지원1)",
+   "type": "",
+   "first": "21:00",
+   "last": "22:35",
+   "src": "kakao"
+  },
+  {
+   "no": "712 (명촌차고지(기점)-달천회관앞(종점))",
+   "type": "",
+   "first": "05:20",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "713 (명촌차고지-울산과학기술원)",
+   "type": "",
+   "first": "05:00",
+   "last": "22:55",
+   "src": "kakao"
+  },
+  {
+   "no": "714 (명촌차고지-춘해보건대학교)",
+   "type": "",
+   "first": "05:40",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "714 (지원1)(명촌차고지-와지)",
+   "type": "",
+   "first": "06:10",
+   "last": "21:10",
+   "src": "kakao"
+  },
+  {
+   "no": "718 (명촌차고지-성안종점)",
+   "type": "",
+   "first": "05:20",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "721 (명촌차고지(기점)-꽃바위(종점))",
+   "type": "",
+   "first": "05:10",
+   "last": "22:35",
+   "src": "kakao"
+  },
+  {
+   "no": "723 (명촌차고지(기점)-대신,녹동)",
+   "type": "",
+   "first": "05:00",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "723 (지원1)(명촌차고지(기점)-대신,녹동)",
+   "type": "",
+   "first": "13:20",
+   "last": "20:10",
+   "src": "kakao"
+  },
+  {
+   "no": "728 (지원1)",
+   "type": "",
+   "first": "06:10",
+   "last": "22:25",
+   "src": "kakao"
+  },
+  {
+   "no": "731 (지원1)",
+   "type": "",
+   "first": "21:10",
+   "last": "22:50",
+   "src": "kakao"
+  },
+  {
+   "no": "732 (명촌차고지-달천회관앞)",
+   "type": "",
+   "first": "05:00",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "734 (명촌차고지-쌍용하나빌리지)",
+   "type": "",
+   "first": "05:20",
+   "last": "22:35",
+   "src": "kakao"
+  },
+  {
+   "no": "741 (명촌차고지(기점)-꽃바위(종점))",
+   "type": "",
+   "first": "05:20",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "742 (명촌차고지-월성원자력홍보관)",
+   "type": "",
+   "first": "05:50",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "743 (명촌차고지(기점)-울산과학기술원(종점))",
+   "type": "",
+   "first": "05:20",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "744 (명촌차고지(기점)-산현)",
+   "type": "",
+   "first": "05:50",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "753 (명촌차고지(기점)-울산과학기술원(종점))",
+   "type": "",
+   "first": "05:00",
+   "last": "22:35",
+   "src": "kakao"
+  },
+  {
+   "no": "763 (지원1)",
+   "type": "",
+   "first": "19:30",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "773 (지원1)",
+   "type": "",
+   "first": "20:50",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "1154 (명촌차고지(기점)-노포동역(종점))",
+   "type": "",
+   "first": "04:50",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "1713 (태화강역(2번 정류소)-석남사)",
+   "type": "",
+   "first": "06:20",
+   "last": "23:25",
+   "src": "kakao"
+  },
+  {
+   "no": "1723 (태화강역(2번 정류소)-신평버스터미널)",
+   "type": "",
+   "first": "06:35",
+   "last": "23:45",
+   "src": "kakao"
+  },
+  {
+   "no": "1733 (태화강역(2번 정류소)-양우내안애)",
+   "type": "",
+   "first": "06:45",
+   "last": "23:30",
+   "src": "kakao"
+  },
+  {
+   "no": "53 (김천시외버스터미널(종점)-구미종합터미널앞)",
+   "type": "",
+   "first": "08:30",
+   "last": "22:05",
+   "src": "kakao"
+  },
+  {
+   "no": "53 (제석리경유)(김천시외버스터미널(종점)-구미종합터미널앞)",
+   "type": "",
+   "first": "09:40",
+   "last": "17:05",
+   "src": "kakao"
+  },
+  {
+   "no": "5000 (김천시외버스터미널(종점)-구미종합터미널앞)",
+   "type": "",
+   "first": "06:15",
+   "last": "20:50",
+   "src": "kakao"
+  },
+  {
+   "no": "5100 (김천시외버스터미널(종점)-황상종점)",
+   "type": "",
+   "first": "07:30",
+   "last": "20:00",
+   "src": "kakao"
+  },
+  {
+   "no": "555-1 (김천시외버스터미널(종점)-구미종합터미널앞)",
+   "type": "",
+   "first": "07:00",
+   "last": "17:30",
+   "src": "kakao"
+  },
+  {
+   "no": "10 (구미역-왜관남부)",
+   "type": "",
+   "first": "06:30",
+   "last": "21:45",
+   "src": "kakao"
+  },
+  {
+   "no": "101-1 (구미역-비산초등건너)",
+   "type": "",
+   "first": "07:30",
+   "last": "18:50",
+   "src": "kakao"
+  },
+  {
+   "no": "11 (공단미경유)(구미역-왜관남부)",
+   "type": "",
+   "first": "06:05",
+   "last": "06:15",
+   "src": "kakao"
+  },
+  {
+   "no": "11 (구미역-왜관남부)",
+   "type": "",
+   "first": "07:40",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "11 (현대아파트경유)(구미역-왜관남부)",
+   "type": "",
+   "first": "09:49",
+   "last": "09:49",
+   "src": "kakao"
+  },
+  {
+   "no": "12 (구미역-효성해링턴건너)",
+   "type": "",
+   "first": "06:05",
+   "last": "20:05",
+   "src": "kakao"
+  },
+  {
+   "no": "13 (차고지행-구미역)",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "140 (구미역-구미역(중앙시장))",
+   "type": "",
+   "first": "06:05",
+   "last": "23:18",
+   "src": "kakao"
+  },
+  {
+   "no": "140-1",
+   "type": "",
+   "first": "08:17",
+   "last": "08:17",
+   "src": "kakao"
+  },
+  {
+   "no": "140-6",
+   "type": "",
+   "first": "06:27",
+   "last": "06:27",
+   "src": "kakao"
+  },
+  {
+   "no": "141",
+   "type": "",
+   "first": "09:00",
+   "last": "15:55",
+   "src": "kakao"
+  },
+  {
+   "no": "161 (구미역-오태1동)",
+   "type": "",
+   "first": "06:35",
+   "last": "18:50",
+   "src": "kakao"
+  },
+  {
+   "no": "162 (구미역-지경리종점)",
+   "type": "",
+   "first": "09:55",
+   "last": "18:20",
+   "src": "kakao"
+  },
+  {
+   "no": "162-1",
+   "type": "",
+   "first": "06:10",
+   "last": "06:10",
+   "src": "kakao"
+  },
+  {
+   "no": "163 (구미역-북삼역)",
+   "type": "",
+   "first": "06:25",
+   "last": "13:45",
+   "src": "kakao"
+  },
+  {
+   "no": "164 (구미역-오태1동)",
+   "type": "",
+   "first": "07:20",
+   "last": "19:30",
+   "src": "kakao"
+  },
+  {
+   "no": "172 (선산터미널종점-구미역)",
+   "type": "",
+   "first": "07:05",
+   "last": "19:19",
+   "src": "kakao"
+  },
+  {
+   "no": "173 (선산터미널종점-구미역)",
+   "type": "",
+   "first": "10:00",
+   "last": "16:12",
+   "src": "kakao"
+  },
+  {
+   "no": "174 (선산터미널종점-구미역(선산노선정류장))",
+   "type": "",
+   "first": "10:05",
+   "last": "20:05",
+   "src": "kakao"
+  },
+  {
+   "no": "174-2",
+   "type": "",
+   "first": "12:28",
+   "last": "12:28",
+   "src": "kakao"
+  },
+  {
+   "no": "180 (구미역-구평예다음아파트2차)",
+   "type": "",
+   "first": "06:10",
+   "last": "21:25",
+   "src": "kakao"
+  },
+  {
+   "no": "181 (구미역-황상종점)",
+   "type": "",
+   "first": "06:05",
+   "last": "22:05",
+   "src": "kakao"
+  },
+  {
+   "no": "182 (구미역-황상종점)",
+   "type": "",
+   "first": "12:20",
+   "last": "20:45",
+   "src": "kakao"
+  },
+  {
+   "no": "182-1",
+   "type": "",
+   "first": "07:24",
+   "last": "07:24",
+   "src": "kakao"
+  },
+  {
+   "no": "182-2 (구미역-황상종점)",
+   "type": "",
+   "first": "06:30",
+   "last": "13:40",
+   "src": "kakao"
+  },
+  {
+   "no": "183 (구미역-황상종점)",
+   "type": "",
+   "first": "07:15",
+   "last": "18:35",
+   "src": "kakao"
+  },
+  {
+   "no": "184 (구미역-인동정류장(인동중학교방면))",
+   "type": "",
+   "first": "06:50",
+   "last": "21:15",
+   "src": "kakao"
+  },
+  {
+   "no": "190 (구미역-옥계이편한세상APT앞)",
+   "type": "",
+   "first": "07:03",
+   "last": "20:10",
+   "src": "kakao"
+  },
+  {
+   "no": "190-3 (구미역-금오공대종점)",
+   "type": "",
+   "first": "06:10",
+   "last": "20:31",
+   "src": "kakao"
+  },
+  {
+   "no": "191 (구미역-옥계이편한세상APT앞)",
+   "type": "",
+   "first": "06:40",
+   "last": "19:40",
+   "src": "kakao"
+  },
+  {
+   "no": "193-2 (구미역-장천버스터미널종점)",
+   "type": "",
+   "first": "18:53",
+   "last": "18:53",
+   "src": "kakao"
+  },
+  {
+   "no": "194 (구미역-양호동종점)",
+   "type": "",
+   "first": "10:50",
+   "last": "14:30",
+   "src": "kakao"
+  },
+  {
+   "no": "195 (구미역-AGC화인테크노한국앞)",
+   "type": "",
+   "first": "06:30",
+   "last": "19:40",
+   "src": "kakao"
+  },
+  {
+   "no": "21",
+   "type": "",
+   "first": "06:34",
+   "last": "21:40",
+   "src": "kakao"
+  },
+  {
+   "no": "22",
+   "type": "",
+   "first": "06:43",
+   "last": "16:27",
+   "src": "kakao"
+  },
+  {
+   "no": "23",
+   "type": "",
+   "first": "07:32",
+   "last": "19:20",
+   "src": "kakao"
+  },
+  {
+   "no": "27 (구미대학교안-금오산출발)",
+   "type": "",
+   "first": "06:36",
+   "last": "19:55",
+   "src": "kakao"
+  },
+  {
+   "no": "27-1",
+   "type": "",
+   "first": "09:52",
+   "last": "15:22",
+   "src": "kakao"
+  },
+  {
+   "no": "27-2 (구미대학교안-금오산출발)",
+   "type": "",
+   "first": "08:10",
+   "last": "13:05",
+   "src": "kakao"
+  },
+  {
+   "no": "27-3 (구미역-금오산출발)",
+   "type": "",
+   "first": "07:40",
+   "last": "21:00",
+   "src": "kakao"
+  },
+  {
+   "no": "340 (구미역-구미역(중앙시장))",
+   "type": "",
+   "first": "06:05",
+   "last": "22:10",
+   "src": "kakao"
+  },
+  {
+   "no": "340-5",
+   "type": "",
+   "first": "06:12",
+   "last": "20:35",
+   "src": "kakao"
+  },
+  {
+   "no": "340-6",
+   "type": "",
+   "first": "22:20",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "340-7",
+   "type": "",
+   "first": "07:52",
+   "last": "07:52",
+   "src": "kakao"
+  },
+  {
+   "no": "360 (구미역-숭오리종점)",
+   "type": "",
+   "first": "06:05",
+   "last": "22:15",
+   "src": "kakao"
+  },
+  {
+   "no": "360 (귀빈맨션(구미여고)-숭오리 종점)(방학 미운행)",
+   "type": "",
+   "first": "22:05",
+   "last": "22:05",
+   "src": "kakao"
+  },
+  {
+   "no": "361 (구미역-숭오리종점)",
+   "type": "",
+   "first": "06:45",
+   "last": "21:40",
+   "src": "kakao"
+  },
+  {
+   "no": "380 (구미역-황상종점)",
+   "type": "",
+   "first": "06:15",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "380-1 (구미역-옥계대백타운종점)",
+   "type": "",
+   "first": "06:05",
+   "last": "06:05",
+   "src": "kakao"
+  },
+  {
+   "no": "380-2 (구미역-황상종점)",
+   "type": "",
+   "first": "07:00",
+   "last": "07:00",
+   "src": "kakao"
+  },
+  {
+   "no": "410 (구미역-구미역(중앙시장))",
+   "type": "",
+   "first": "07:23",
+   "last": "22:15",
+   "src": "kakao"
+  },
+  {
+   "no": "410-1 (구미역-문성2지구)",
+   "type": "",
+   "first": "21:01",
+   "last": "21:01",
+   "src": "kakao"
+  },
+  {
+   "no": "410-2",
+   "type": "",
+   "first": "17:00",
+   "last": "17:00",
+   "src": "kakao"
+  },
+  {
+   "no": "410-3",
+   "type": "",
+   "first": "06:40",
+   "last": "06:40",
+   "src": "kakao"
+  },
+  {
+   "no": "410-5",
+   "type": "",
+   "first": "15:15",
+   "last": "15:15",
+   "src": "kakao"
+  },
+  {
+   "no": "410-6",
+   "type": "",
+   "first": "07:32",
+   "last": "07:32",
+   "src": "kakao"
+  },
+  {
+   "no": "410-7",
+   "type": "",
+   "first": "06:10",
+   "last": "06:10",
+   "src": "kakao"
+  },
+  {
+   "no": "411",
+   "type": "",
+   "first": "06:05",
+   "last": "20:50",
+   "src": "kakao"
+  },
+  {
+   "no": "411-1",
+   "type": "",
+   "first": "22:46",
+   "last": "22:46",
+   "src": "kakao"
+  },
+  {
+   "no": "411-2",
+   "type": "",
+   "first": "08:55",
+   "last": "18:20",
+   "src": "kakao"
+  },
+  {
+   "no": "411-3",
+   "type": "",
+   "first": "07:45",
+   "last": "21:33",
+   "src": "kakao"
+  },
+  {
+   "no": "411-4",
+   "type": "",
+   "first": "06:20",
+   "last": "19:33",
+   "src": "kakao"
+  },
+  {
+   "no": "411-5",
+   "type": "",
+   "first": "06:40",
+   "last": "06:40",
+   "src": "kakao"
+  },
+  {
+   "no": "411-7",
+   "type": "",
+   "first": "21:35",
+   "last": "21:35",
+   "src": "kakao"
+  },
+  {
+   "no": "460",
+   "type": "",
+   "first": "07:05",
+   "last": "07:05",
+   "src": "kakao"
+  },
+  {
+   "no": "461",
+   "type": "",
+   "first": "13:00",
+   "last": "15:35",
+   "src": "kakao"
+  },
+  {
+   "no": "51-1 (김천시외버스터미널(종점)-금오공대종점)",
+   "type": "",
+   "first": "13:06",
+   "last": "19:40",
+   "src": "kakao"
+  },
+  {
+   "no": "53 (스마트아파트경유)(김천시외버스터미널(종점)-구미종합터미널앞)",
+   "type": "",
+   "first": "09:25",
+   "last": "13:40",
+   "src": "kakao"
+  },
+  {
+   "no": "53-1 (김천시외버스터미널(종점)-구미종합터미널앞)",
+   "type": "",
+   "first": "08:00",
+   "last": "16:25",
+   "src": "kakao"
+  },
+  {
+   "no": "55 (김천시외버스터미널(종점)-오태1동)",
+   "type": "",
+   "first": "06:00",
+   "last": "18:50",
+   "src": "kakao"
+  },
+  {
+   "no": "55 (스마트아파트경유)(김천시외버스터미널(종점)-오태1동)",
+   "type": "",
+   "first": "06:30",
+   "last": "06:30",
+   "src": "kakao"
+  },
+  {
+   "no": "55 (제석리경유)(김천시외버스터미널(종점)-오태1동)",
+   "type": "",
+   "first": "07:15",
+   "last": "07:15",
+   "src": "kakao"
+  },
+  {
+   "no": "57 (김천시외버스터미널(종점)-금오공대종점)",
+   "type": "",
+   "first": "06:20",
+   "last": "19:10",
+   "src": "kakao"
+  },
+  {
+   "no": "80-1 (경운대 방학기간 미운행)",
+   "type": "",
+   "first": "08:10",
+   "last": "08:10",
+   "src": "kakao"
+  },
+  {
+   "no": "881 (구미역-천평종점)",
+   "type": "",
+   "first": "06:15",
+   "last": "22:05",
+   "src": "kakao"
+  },
+  {
+   "no": "881-1",
+   "type": "",
+   "first": "07:33",
+   "last": "07:33",
+   "src": "kakao"
+  },
+  {
+   "no": "882 (구미역-성곡종점)",
+   "type": "",
+   "first": "06:20",
+   "last": "18:25",
+   "src": "kakao"
+  },
+  {
+   "no": "883 (구미역-장천버스터미널 종점)",
+   "type": "",
+   "first": "07:00",
+   "last": "19:27",
+   "src": "kakao"
+  },
+  {
+   "no": "883-1 (구미역-경운대학교(구미운전면허센터))",
+   "type": "",
+   "first": "08:07",
+   "last": "16:20",
+   "src": "kakao"
+  },
+  {
+   "no": "884 (구미역-장천버스터미널종점)",
+   "type": "",
+   "first": "09:25",
+   "last": "20:40",
+   "src": "kakao"
+  },
+  {
+   "no": "884-1 (구미역-경운대학교(구미운전면허센터))",
+   "type": "",
+   "first": "12:55",
+   "last": "12:55",
+   "src": "kakao"
+  },
+  {
+   "no": "884-2",
+   "type": "",
+   "first": "06:35",
+   "last": "06:35",
+   "src": "kakao"
+  },
+  {
+   "no": "885 (구미역-동명면우체국건너)",
+   "type": "",
+   "first": "06:05",
+   "last": "17:05",
+   "src": "kakao"
+  },
+  {
+   "no": "885-1",
+   "type": "",
+   "first": "06:32",
+   "last": "06:32",
+   "src": "kakao"
+  },
+  {
+   "no": "90 (구미역-해평버스정류장)",
+   "type": "",
+   "first": "06:20",
+   "last": "22:15",
+   "src": "kakao"
+  },
+  {
+   "no": "910-1",
+   "type": "",
+   "first": "06:25",
+   "last": "21:40",
+   "src": "kakao"
+  },
+  {
+   "no": "95-1 (구미역-장천버스터미널 종점)",
+   "type": "",
+   "first": "06:05",
+   "last": "06:05",
+   "src": "kakao"
+  },
+  {
+   "no": "960 (구미역-경운대학교(구미운전면허센터))",
+   "type": "",
+   "first": "06:05",
+   "last": "20:25",
+   "src": "kakao"
+  },
+  {
+   "no": "수점",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "수점 (수점마을종점-구미역)",
+   "type": "",
+   "first": "07:30",
+   "last": "17:40",
+   "src": "kakao"
+  },
+  {
+   "no": "급행1 (김천(구미)역구미행-도레이첨단소재앞)",
+   "type": "",
+   "first": "06:55",
+   "last": "20:15",
+   "src": "kakao"
+  },
+  {
+   "no": "급행1-1 (김천(구미)역구미행-구미역)",
+   "type": "",
+   "first": "08:00",
+   "last": "21:40",
+   "src": "kakao"
+  },
+  {
+   "no": "급행1-2 (구미역-도레이첨단소재앞)",
+   "type": "",
+   "first": "05:35",
+   "last": "19:15",
+   "src": "kakao"
+  },
+  {
+   "no": "급행2 (봉곡청마루출발지(종점)-구평예다음아파트2차)",
+   "type": "",
+   "first": "05:30",
+   "last": "20:58",
+   "src": "kakao"
+  },
+  {
+   "no": "110 (구미역-왜관남부)",
+   "type": "",
+   "first": "06:15",
+   "last": "18:00",
+   "src": "kakao"
+  },
+  {
+   "no": "111 (구미역-왜관남부)",
+   "type": "",
+   "first": "06:30",
+   "last": "22:10",
+   "src": "kakao"
+  },
+  {
+   "no": "120 (구미역-효성해링턴건너)",
+   "type": "",
+   "first": "06:30",
+   "last": "20:25",
+   "src": "kakao"
+  },
+  {
+   "no": "160 (구미역-북삼농협건너)",
+   "type": "",
+   "first": "09:41",
+   "last": "17:37",
+   "src": "kakao"
+  },
+  {
+   "no": "160 (구미역-인평중학교종점)",
+   "type": "",
+   "first": "06:36",
+   "last": "20:55",
+   "src": "kakao"
+  },
+  {
+   "no": "185 (구미역-황상종점)",
+   "type": "",
+   "first": "06:10",
+   "last": "23:20",
+   "src": "kakao"
+  },
+  {
+   "no": "186 (구미역-황상종점)",
+   "type": "",
+   "first": "07:40",
+   "last": "21:00",
+   "src": "kakao"
+  },
+  {
+   "no": "187",
+   "type": "",
+   "first": "06:20",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "187-1",
+   "type": "",
+   "first": "06:40",
+   "last": "06:40",
+   "src": "kakao"
+  },
+  {
+   "no": "188",
+   "type": "",
+   "first": "07:00",
+   "last": "19:00",
+   "src": "kakao"
+  },
+  {
+   "no": "192 (구미역-해평버스정류장)",
+   "type": "",
+   "first": "08:35",
+   "last": "21:50",
+   "src": "kakao"
+  },
+  {
+   "no": "193 (구미역-장천버스터미널종점)",
+   "type": "",
+   "first": "06:33",
+   "last": "20:15",
+   "src": "kakao"
+  },
+  {
+   "no": "196 (구미역-경운대학교(구미운전면허센터))",
+   "type": "",
+   "first": "06:35",
+   "last": "21:05",
+   "src": "kakao"
+  },
+  {
+   "no": "553 (김천시외버스터미널(종점)-구미종합터미널앞)",
+   "type": "",
+   "first": "09:00",
+   "last": "22:30",
+   "src": "kakao"
+  },
+  {
+   "no": "554 (김천(구미)역구미행-구미종합터미널앞)",
+   "type": "",
+   "first": "12:25",
+   "last": "23:40",
+   "src": "kakao"
+  },
+  {
+   "no": "557 (김천시외버스터미널(종점)-금오공대종점)",
+   "type": "",
+   "first": "07:10",
+   "last": "13:00",
+   "src": "kakao"
+  },
+  {
+   "no": "890 (구미역-해평버스정류장)",
+   "type": "",
+   "first": "06:05",
+   "last": "21:00",
+   "src": "kakao"
+  },
+  {
+   "no": "10 (왜관남부-구미역(중앙시장))",
+   "type": "",
+   "first": "06:15",
+   "last": "21:40",
+   "src": "kakao"
+  },
+  {
+   "no": "11 (왜관남부-구미역(중앙시장))",
+   "type": "",
+   "first": "06:15",
+   "last": "20:51",
+   "src": "kakao"
+  },
+  {
+   "no": "164 (오태1동-구미역)",
+   "type": "",
+   "first": "08:25",
+   "last": "20:35",
+   "src": "kakao"
+  },
+  {
+   "no": "171 (선산터미널종점-구미역(중앙시장))",
+   "type": "",
+   "first": "06:30",
+   "last": "22:08",
+   "src": "kakao"
+  },
+  {
+   "no": "171-1 (선산터미널종점-구미역(중앙시장))",
+   "type": "",
+   "first": "09:13",
+   "last": "19:00",
+   "src": "kakao"
+  },
+  {
+   "no": "176 (해평버스정류장-구미역(중앙시장))",
+   "type": "",
+   "first": "10:25",
+   "last": "18:10",
+   "src": "kakao"
+  },
+  {
+   "no": "180 (구평예다음아파트2차-구미역(중앙시장))",
+   "type": "",
+   "first": "06:15",
+   "last": "21:35",
+   "src": "kakao"
+  },
+  {
+   "no": "181 (황상종점출발점-구미역(중앙시장))",
+   "type": "",
+   "first": "06:55",
+   "last": "22:55",
+   "src": "kakao"
+  },
+  {
+   "no": "191 (옥계이편한세상APT앞-구미역(중앙시장))",
+   "type": "",
+   "first": "07:36",
+   "last": "20:36",
+   "src": "kakao"
+  },
+  {
+   "no": "195 (AGC화인테크노한국건너-구미역(중앙시장))",
+   "type": "",
+   "first": "07:25",
+   "last": "20:35",
+   "src": "kakao"
+  },
+  {
+   "no": "20",
+   "type": "",
+   "first": "06:12",
+   "last": "22:40",
+   "src": "kakao"
+  },
+  {
+   "no": "20-1",
+   "type": "",
+   "first": "06:23",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "24 (문성2지구-문성2지구)",
+   "type": "",
+   "first": "06:48",
+   "last": "21:00",
+   "src": "kakao"
+  },
+  {
+   "no": "24-1",
+   "type": "",
+   "first": "06:35",
+   "last": "14:23",
+   "src": "kakao"
+  },
+  {
+   "no": "26-2 (송림교차로-양호동경로당)",
+   "type": "",
+   "first": "06:05",
+   "last": "14:16",
+   "src": "kakao"
+  },
+  {
+   "no": "29 (문성2지구-구미역(중앙시장))",
+   "type": "",
+   "first": "06:40",
+   "last": "19:40",
+   "src": "kakao"
+  },
+  {
+   "no": "360 (숭오리종점출발-구미역(중앙시장))",
+   "type": "",
+   "first": "06:50",
+   "last": "23:05",
+   "src": "kakao"
+  },
+  {
+   "no": "380 (황상종점 출발점-구미역(중앙시장))",
+   "type": "",
+   "first": "06:20",
+   "last": "23:00",
+   "src": "kakao"
+  },
+  {
+   "no": "51-1 (금오공대종점-김천시외버스터미널종점)",
+   "type": "",
+   "first": "14:43",
+   "last": "19:23",
+   "src": "kakao"
+  },
+  {
+   "no": "881 (천평종점-구미역(중앙시장))",
+   "type": "",
+   "first": "07:10",
+   "last": "23:00",
+   "src": "kakao"
+  },
+  {
+   "no": "884-1 (경운대학교(구미운전면허센터)-구미역(중앙시장))",
+   "type": "",
+   "first": "09:19",
+   "last": "14:05",
+   "src": "kakao"
+  },
+  {
+   "no": "960 (경운대학교(구미운전면허센터)-구미역(중앙시장))",
+   "type": "",
+   "first": "07:23",
+   "last": "21:43",
+   "src": "kakao"
+  },
+  {
+   "no": "111 (왜관남부-구미역(중앙시장))",
+   "type": "",
+   "first": "06:30",
+   "last": "22:05",
+   "src": "kakao"
+  },
+  {
+   "no": "160 (인평중학교출발-구미역(중앙시장))",
+   "type": "",
+   "first": "07:26",
+   "last": "21:40",
+   "src": "kakao"
+  },
+  {
+   "no": "170 (선산터미널종점-구미역(중앙시장))",
+   "type": "",
+   "first": "06:00",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "185 (황상종점출발점-구미역(중앙시장))",
+   "type": "",
+   "first": "06:45",
+   "last": "23:55",
+   "src": "kakao"
+  },
+  {
+   "no": "196 (경운대학교(구미운전면허센터)-구미역(중앙시장))",
+   "type": "",
+   "first": "07:33",
+   "last": "22:00",
+   "src": "kakao"
+  },
+  {
+   "no": "890 (해평버스정류장-구미역(중앙시장))",
+   "type": "",
+   "first": "07:15",
+   "last": "22:10",
+   "src": "kakao"
+  },
+  {
+   "no": "891 (옥계대백타운출발지-구미역(중앙시장))",
+   "type": "",
+   "first": "07:08",
+   "last": "19:45",
+   "src": "kakao"
+  },
+  {
+   "no": "900 (아사히글라스건너-구미역(중앙시장))",
+   "type": "",
+   "first": "09:24",
+   "last": "21:40",
+   "src": "kakao"
+  },
+  {
+   "no": "101-1 (비산초등건너-구미역(중앙시장))",
+   "type": "",
+   "first": "11:00",
+   "last": "20:30",
+   "src": "kakao"
+  },
+  {
+   "no": "11 (현대아파트경유)(왜관남부-구미역(중앙시장))",
+   "type": "",
+   "first": "22:20",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "12 (효성해링턴앞-구미역(중앙시장))",
+   "type": "",
+   "first": "06:55",
+   "last": "20:50",
+   "src": "kakao"
+  },
+  {
+   "no": "13 (구미역(중앙시장)-차고지행)",
+   "type": "",
+   "first": null,
+   "last": null,
+   "src": "kakao"
+  },
+  {
+   "no": "161 (오태1동-구미역(중앙시장))",
+   "type": "",
+   "first": "07:55",
+   "last": "20:10",
+   "src": "kakao"
+  },
+  {
+   "no": "162 (지경리출발-구미역(중앙시장))",
+   "type": "",
+   "first": "07:00",
+   "last": "19:18",
+   "src": "kakao"
+  },
+  {
+   "no": "163 (북삼역-구미역)",
+   "type": "",
+   "first": "12:00",
+   "last": "18:40",
+   "src": "kakao"
+  },
+  {
+   "no": "171-4",
+   "type": "",
+   "first": "08:30",
+   "last": "20:48",
+   "src": "kakao"
+  },
+  {
+   "no": "172 (구미역(중앙시장)-선산터미널종점)",
+   "type": "",
+   "first": "06:05",
+   "last": "15:07",
+   "src": "kakao"
+  },
+  {
+   "no": "173 (구미역(중앙시장)-선산터미널종점)",
+   "type": "",
+   "first": "11:50",
+   "last": "18:05",
+   "src": "kakao"
+  },
+  {
+   "no": "175 (해평버스정류장-구미역(중앙시장))",
+   "type": "",
+   "first": "06:50",
+   "last": "19:45",
+   "src": "kakao"
+  },
+  {
+   "no": "182 (황상종점 출발점-구미역(중앙시장))",
+   "type": "",
+   "first": "08:45",
+   "last": "21:33",
+   "src": "kakao"
+  },
+  {
+   "no": "182-2 (황상종점출발점-구미역(중앙시장))",
+   "type": "",
+   "first": "10:35",
+   "last": "20:46",
+   "src": "kakao"
+  },
+  {
+   "no": "183 (황상종점출발점-구미역(중앙시장))",
+   "type": "",
+   "first": "09:40",
+   "last": "21:10",
+   "src": "kakao"
+  },
+  {
+   "no": "184 (인동정류장(인동사거리방면)-구미역(중앙시장))",
+   "type": "",
+   "first": "08:10",
+   "last": "22:15",
+   "src": "kakao"
+  },
+  {
+   "no": "190 (옥계이편한세상APT앞-구미역(중앙시장))",
+   "type": "",
+   "first": "07:46",
+   "last": "20:53",
+   "src": "kakao"
+  },
+  {
+   "no": "190-3 (금오공대종점-구미역(중앙시장))",
+   "type": "",
+   "first": "10:10",
+   "last": "22:21",
+   "src": "kakao"
+  },
+  {
+   "no": "193-2 (장천버스터미널종점-구미역(중앙시장))",
+   "type": "",
+   "first": "20:00",
+   "last": "20:00",
+   "src": "kakao"
+  },
+  {
+   "no": "194 (양호동종점-구미역(중앙시장))",
+   "type": "",
+   "first": "11:25",
+   "last": "15:05",
+   "src": "kakao"
+  },
+  {
+   "no": "20-2 (원평동(대구은행앞방면)-구미역(중앙시장))",
+   "type": "",
+   "first": "09:19",
+   "last": "21:00",
+   "src": "kakao"
+  },
+  {
+   "no": "20-3",
+   "type": "",
+   "first": "06:54",
+   "last": "06:54",
+   "src": "kakao"
+  },
+  {
+   "no": "24 (구운초등학교앞-문성2지구)",
+   "type": "",
+   "first": "07:46",
+   "last": "15:41",
+   "src": "kakao"
+  },
+  {
+   "no": "24 (원평1동(대구은행앞방면)-문성2지구)",
+   "type": "",
+   "first": "06:10",
+   "last": "19:28",
+   "src": "kakao"
+  },
+  {
+   "no": "25",
+   "type": "",
+   "first": "10:55",
+   "last": "22:13",
+   "src": "kakao"
+  },
+  {
+   "no": "26-2 (양호동경로당-송림교차로)",
+   "type": "",
+   "first": "15:38",
+   "last": "18:05",
+   "src": "kakao"
+  },
+  {
+   "no": "27 (금오산출발-구미대학교안)",
+   "type": "",
+   "first": "07:04",
+   "last": "20:25",
+   "src": "kakao"
+  },
+  {
+   "no": "27-2 (금오산출발-구미대학교안)",
+   "type": "",
+   "first": "08:50",
+   "last": "13:45",
+   "src": "kakao"
+  },
+  {
+   "no": "27-3 (금오산출발-구미역(중앙시장))",
+   "type": "",
+   "first": "07:55",
+   "last": "21:15",
+   "src": "kakao"
+  },
+  {
+   "no": "28",
+   "type": "",
+   "first": "12:29",
+   "last": "17:43",
+   "src": "kakao"
+  },
+  {
+   "no": "28-1",
+   "type": "",
+   "first": "06:59",
+   "last": "06:59",
+   "src": "kakao"
+  },
+  {
+   "no": "361 (숭오리종점출발-구미역(중앙시장))",
+   "type": "",
+   "first": "07:30",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "380-1 (옥계대백타운 출발지-구미역(중앙시장))",
+   "type": "",
+   "first": "07:18",
+   "last": "07:18",
+   "src": "kakao"
+  },
+  {
+   "no": "380-2 (황상종점출발점-구미역(중앙시장))",
+   "type": "",
+   "first": "21:43",
+   "last": "21:43",
+   "src": "kakao"
+  },
+  {
+   "no": "380-3 (황상종점 출발점-구미역(중앙시장))",
+   "type": "",
+   "first": "07:08",
+   "last": "07:08",
+   "src": "kakao"
+  },
+  {
+   "no": "380-3 (황상종점 출발점-원호대우아파트앞)",
+   "type": "",
+   "first": "22:20",
+   "last": "22:20",
+   "src": "kakao"
+  },
+  {
+   "no": "53 (구미종합터미널건너-김천시외버스터미널종점)",
+   "type": "",
+   "first": "06:10",
+   "last": "22:21",
+   "src": "kakao"
+  },
+  {
+   "no": "53 (스마트아파트경유)(구미종합터미널건너-김천시외버스터미널종점)",
+   "type": "",
+   "first": "13:43",
+   "last": "18:30",
+   "src": "kakao"
+  },
+  {
+   "no": "53 (제석리경유)(구미종합터미널건너-김천시외버스터미널종점)",
+   "type": "",
+   "first": "08:08",
+   "last": "08:08",
+   "src": "kakao"
+  },
+  {
+   "no": "53 (현대A경유)(구미종합터미널건너-김천시외버스터미널종점)",
+   "type": "",
+   "first": "07:18",
+   "last": "07:18",
+   "src": "kakao"
+  },
+  {
+   "no": "57 (금오공대종점-김천시외버스터미널종점)",
+   "type": "",
+   "first": "07:38",
+   "last": "21:11",
+   "src": "kakao"
+  },
+  {
+   "no": "57 (제석리경유)(금오공대종점-김천시외버스터미널종점)",
+   "type": "",
+   "first": "13:54",
+   "last": "16:23",
+   "src": "kakao"
+  },
+  {
+   "no": "882 (성곡종점-구미역(중앙시장))",
+   "type": "",
+   "first": "07:20",
+   "last": "19:27",
+   "src": "kakao"
+  },
+  {
+   "no": "883 (장천버스터미널종점-구미역(중앙시장))",
+   "type": "",
+   "first": "08:05",
+   "last": "20:27",
+   "src": "kakao"
+  },
+  {
+   "no": "883-1 (경운대학교(구미운전면허센터)-구미역(중앙시장))",
+   "type": "",
+   "first": "11:15",
+   "last": "17:32",
+   "src": "kakao"
+  },
+  {
+   "no": "884 (장천버스터미널종점-구미역(중앙시장))",
+   "type": "",
+   "first": "06:35",
+   "last": "19:40",
+   "src": "kakao"
+  },
+  {
+   "no": "885 (동명면우체국-구미역(중앙시장))",
+   "type": "",
+   "first": "07:17",
+   "last": "18:25",
+   "src": "kakao"
+  },
+  {
+   "no": "수점 (구미역(중앙시장)-수점마을종점)",
+   "type": "",
+   "first": "06:50",
+   "last": "17:00",
+   "src": "kakao"
+  },
+  {
+   "no": "급행1 (도레이첨단소재건너-김천(구미)역구미행)",
+   "type": "",
+   "first": "06:25",
+   "last": "20:05",
+   "src": "kakao"
+  },
+  {
+   "no": "급행1-1 (구미역(중앙시장)-김천(구미)역구미행)",
+   "type": "",
+   "first": "06:30",
+   "last": "19:50",
+   "src": "kakao"
+  },
+  {
+   "no": "급행1-2 (도레이첨단소재건너-구미역(중앙시장))",
+   "type": "",
+   "first": "08:30",
+   "last": "21:50",
+   "src": "kakao"
+  },
+  {
+   "no": "급행2 (구평예다음아파트2차-봉곡청마루출발지(종점))",
+   "type": "",
+   "first": "06:35",
+   "last": "22:03",
+   "src": "kakao"
+  },
+  {
+   "no": "110 (왜관남부-구미역(중앙시장))",
+   "type": "",
+   "first": "07:32",
+   "last": "19:25",
+   "src": "kakao"
+  },
+  {
+   "no": "120 (효성해링턴앞-구미역(중앙시장))",
+   "type": "",
+   "first": "07:15",
+   "last": "21:10",
+   "src": "kakao"
+  },
+  {
+   "no": "160 (북삼농협앞-구미역(중앙시장))",
+   "type": "",
+   "first": "10:33",
+   "last": "18:29",
+   "src": "kakao"
+  },
+  {
+   "no": "186 (황상종점출발점-구미역(중앙시장))",
+   "type": "",
+   "first": "08:33",
+   "last": "21:50",
+   "src": "kakao"
+  },
+  {
+   "no": "192 (해평버스정류장-구미역(중앙시장))",
+   "type": "",
+   "first": "06:25",
+   "last": "22:53",
+   "src": "kakao"
+  },
+  {
+   "no": "193 (장천버스터미널종점-구미역(중앙시장))",
+   "type": "",
+   "first": "07:30",
+   "last": "21:15",
+   "src": "kakao"
+  },
+  {
+   "no": "26 (괴평-구미역(중앙시장))",
+   "type": "",
+   "first": "07:15",
+   "last": "22:18",
+   "src": "kakao"
+  },
+  {
+   "no": "260 (괴평-구미역(중앙시장))",
+   "type": "",
+   "first": "07:00",
+   "last": "20:13",
+   "src": "kakao"
+  },
+  {
+   "no": "51-1 (금오공대종점-김천시외버스터미널 종점)(제석리경유)",
+   "type": "",
+   "first": "09:05",
+   "last": "09:05",
+   "src": "kakao"
+  },
+  {
+   "no": "891-1 (경운대학교(구미운전면허센터)-구미역(중앙시장))",
+   "type": "",
+   "first": "09:55",
+   "last": "17:00",
+   "src": "kakao"
+  },
+  {
+   "no": "891-2",
+   "type": "",
+   "first": "07:40",
+   "last": "07:40",
+   "src": "kakao"
+  },
+  {
+   "no": "171 (구미역(선산노선정류장)-선산터미널종점)",
+   "type": "",
+   "first": "06:59",
+   "last": "23:18",
+   "src": "kakao"
+  },
+  {
+   "no": "171-1 (구미역(선산노선정류장)-선산터미널종점)",
+   "type": "",
+   "first": "10:53",
+   "last": "20:28",
+   "src": "kakao"
+  },
+  {
+   "no": "175 (구미역(선산노선정류장)-해평버스정류장)",
+   "type": "",
+   "first": "06:18",
+   "last": "19:10",
+   "src": "kakao"
+  },
+  {
+   "no": "176 (구미역(선산노선정류장)-해평버스정류장)",
+   "type": "",
+   "first": "09:50",
+   "last": "17:35",
+   "src": "kakao"
+  },
+  {
+   "no": "26 (구미역(선산노선정류장)-괴평)",
+   "type": "",
+   "first": "06:48",
+   "last": "21:51",
+   "src": "kakao"
+  },
+  {
+   "no": "29 (구미역(선산노선정류장)-문성2지구)",
+   "type": "",
+   "first": "06:20",
+   "last": "19:20",
+   "src": "kakao"
+  },
+  {
+   "no": "170 (구미역(선산노선정류장)-선산터미널종점)",
+   "type": "",
+   "first": "06:50",
+   "last": "23:00",
+   "src": "kakao"
+  },
+  {
+   "no": "260 (구미역(선산노선정류장)-괴평)",
+   "type": "",
+   "first": "06:40",
+   "last": "19:53",
+   "src": "kakao"
+  },
+  {
+   "no": "55 (오태1동-김천시외버스터미널종점)",
+   "type": "",
+   "first": "07:13",
+   "last": "20:06",
+   "src": "kakao"
+  },
+  {
+   "no": "557 (금오공대종점-김천시외버스터미널종점)",
+   "type": "",
+   "first": "08:21",
+   "last": "14:28",
+   "src": "kakao"
+  },
+  {
+   "no": "53-1 (구미종합터미널건너-김천시외버스터미널종점)",
+   "type": "",
+   "first": "09:58",
+   "last": "17:45",
+   "src": "kakao"
+  },
+  {
+   "no": "55 (스마트아파트경유)(오태1동-김천시외버스터미널종점)",
+   "type": "",
+   "first": "16:03",
+   "last": "16:03",
+   "src": "kakao"
+  },
+  {
+   "no": "553 (구미종합터미널건너-김천시외버스터미널 종점)",
+   "type": "",
+   "first": "05:31",
+   "last": "22:03",
+   "src": "kakao"
+  },
+  {
+   "no": "555-1 (구미종합터미널건너-김천시외버스터미널종점)",
+   "type": "",
+   "first": "07:50",
+   "last": "19:47",
+   "src": "kakao"
+  },
+  {
+   "no": "21-1 (오돌개마을입구 건너-고속버스터미널)",
+   "type": "",
+   "first": "09:20",
+   "last": "09:20",
+   "src": "kakao"
+  },
+  {
+   "no": "22 (강장1리 오돌개마을-고속버스터미널)",
+   "type": "",
+   "first": "07:50",
+   "last": "13:40",
+   "src": "kakao"
+  },
+  {
+   "no": "22-1",
+   "type": "",
+   "first": "16:30",
+   "last": "16:30",
+   "src": "kakao"
+  },
+  {
+   "no": "11-3",
+   "type": "",
+   "first": "07:03",
+   "last": "07:03",
+   "src": "kakao"
+  },
+  {
+   "no": "11-7 (북삼역-북삼역건너)",
+   "type": "",
+   "first": "07:10",
+   "last": "18:00",
+   "src": "kakao"
+  },
+  {
+   "no": "7 (문양역건너-숭오리 종점)",
+   "type": "",
+   "first": "07:00",
+   "last": "14:25",
+   "src": "kakao"
+  },
+  {
+   "no": "101",
+   "type": "",
+   "first": "07:50",
+   "last": "19:10",
+   "src": "kakao"
+  },
+  {
+   "no": "250 (북부정류장-왜관북부)",
+   "type": "",
+   "first": "06:30",
+   "last": "21:00",
+   "src": "kakao"
+  },
+  {
+   "no": "10-1",
+   "type": "",
+   "first": "08:30",
+   "last": "13:53",
+   "src": "kakao"
+  },
+  {
+   "no": "11-1",
+   "type": "",
+   "first": "06:30",
+   "last": "14:11",
+   "src": "kakao"
+  },
+  {
+   "no": "11-4",
+   "type": "",
+   "first": "07:00",
+   "last": "17:31",
+   "src": "kakao"
+  },
+  {
+   "no": "11-6",
+   "type": "",
+   "first": "09:17",
+   "last": "15:47",
+   "src": "kakao"
+  },
+  {
+   "no": "250-1 (북부정류장-왜관북부)",
+   "type": "",
+   "first": "08:10",
+   "last": "21:30",
+   "src": "kakao"
+  },
+  {
+   "no": "20 (문양역건너-왜관북부)",
+   "type": "",
+   "first": "07:40",
+   "last": "19:30",
+   "src": "kakao"
+  },
+  {
+   "no": "21 (왜관북부-왜관북부)",
+   "type": "",
+   "first": "06:50",
+   "last": "20:00",
+   "src": "kakao"
+  },
+  {
+   "no": "26 (봉계-왜관북부)",
+   "type": "",
+   "first": "07:20",
+   "last": "18:50",
+   "src": "kakao"
+  },
+  {
+   "no": "27 (기곡종점-왜관북부)",
+   "type": "",
+   "first": "08:45",
+   "last": "13:35",
+   "src": "kakao"
+  },
+  {
+   "no": "33 (왜관남부-심곡 종점)",
+   "type": "",
+   "first": "08:35",
+   "last": "08:35",
+   "src": "kakao"
+  },
+  {
+   "no": "51 (광영검문소-왜관북부)",
+   "type": "",
+   "first": "08:30",
+   "last": "19:00",
+   "src": "kakao"
+  },
+  {
+   "no": "51-1 (광영검문소-왜관북부)",
+   "type": "",
+   "first": "10:00",
+   "last": "17:10",
+   "src": "kakao"
+  },
+  {
+   "no": "51-1 (광영검문소-왜관북부)(군립도서관앞)",
+   "type": "",
+   "first": "17:05",
+   "last": "17:05",
+   "src": "kakao"
+  },
+  {
+   "no": "9 (문양역건너-팥재주차장)",
+   "type": "",
+   "first": "09:30",
+   "last": "16:40",
+   "src": "kakao"
+  },
+  {
+   "no": "순환1 (월드피아아파트정문-석전중학교정문)",
+   "type": "",
+   "first": "07:10",
+   "last": "17:00",
+   "src": "kakao"
+  },
+  {
+   "no": "순환3 (왜관북부-왜관북부)",
+   "type": "",
+   "first": "10:00",
+   "last": "19:20",
+   "src": "kakao"
+  },
+  {
+   "no": "250 (왜관북부-북부정류장)",
+   "type": "",
+   "first": "06:30",
+   "last": "20:40",
+   "src": "kakao"
+  },
+  {
+   "no": "250-1 (왜관북부-북부정류장)",
+   "type": "",
+   "first": "08:35",
+   "last": "21:10",
+   "src": "kakao"
+  },
+  {
+   "no": "20 (왜관북부-문양역건너)",
+   "type": "",
+   "first": "07:00",
+   "last": "19:30",
+   "src": "kakao"
+  },
+  {
+   "no": "26 (왜관북부-봉계)",
+   "type": "",
+   "first": "07:00",
+   "last": "18:30",
+   "src": "kakao"
+  },
+  {
+   "no": "27 (왜관북부-기곡종점)",
+   "type": "",
+   "first": "08:20",
+   "last": "13:10",
+   "src": "kakao"
+  },
+  {
+   "no": "33 (심곡리마을회관-왜관남부)",
+   "type": "",
+   "first": "09:25",
+   "last": "09:25",
+   "src": "kakao"
+  },
+  {
+   "no": "51-1 (왜관북부-광영검문소)",
+   "type": "",
+   "first": "09:20",
+   "last": "18:20",
+   "src": "kakao"
+  },
+  {
+   "no": "9 (팥재주차장-문양역건너)",
+   "type": "",
+   "first": "11:10",
+   "last": "18:15",
+   "src": "kakao"
+  },
+  {
+   "no": "순환1 (석전중학교정문-월드피아아파트정문)",
+   "type": "",
+   "first": "07:25",
+   "last": "17:15",
+   "src": "kakao"
+  },
+  {
+   "no": "순환2 (왜관북부-왜관북부)",
+   "type": "",
+   "first": "09:00",
+   "last": "18:30",
+   "src": "kakao"
   }
  ]
 }
