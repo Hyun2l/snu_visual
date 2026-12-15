@@ -3,9 +3,9 @@
 // 여기는 "연결하고, 메시지를 모아 두고, 보내는 것"만 한다. 그리는 건 app.js 의 대합실 화면.
 // 연결이 안 되면(공유용 압축본, 오프라인 등) window.MAKCHA_LIVE.status 가 'offline' 이 되고,
 // app.js 는 원래 예시 채팅을 그대로 보여 준다.
-import { connectChat } from '../../web/chat.js?v=20261208165955';
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../../web/config.js?v=20261208165955';
-import { checkNear, geoAvailable, RADIUS_M } from '../../web/geo.js?v=20261208165955';
+import { connectChat } from '../../web/chat.js?v=20261215225444';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../../web/config.js?v=20261215225444';
+import { checkNear, geoAvailable, RADIUS_M } from '../../web/geo.js?v=20261215225444';
 
 const KEEP = 60;                       // 화면에 들고 있을 최근 메시지 수
 const VERIFY_KEY = 'makcha-geo-verify'; // 📍 스위치 (이 브라우저에만 기억)

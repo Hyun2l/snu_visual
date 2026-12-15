@@ -12,30 +12,50 @@ async function getJSON(url) {
 }
 const optional = (url, fallback) => getJSON(url).catch(() => fallback);
 
-export async function loadData() {
-  const q = new URLSearchParams(location.search).get("data");
-  const dirs = q ? [`../data/${q}/`] : ["../data/out/", "../data/fixtures/"];
-  for (const dir of dirs) {
-    const st = await getJSON(dir + "stations.json").catch(() => null);
-    if (st && st.length) return build(dir, st);
-  }
-  throw new Error("데이터 파일을 못 읽었어요. 로컬 서버로 열었는지 확인해 주세요.");
+// ── 요일: 1 평일, 2 토요일, 3 휴일 (서울교통공사 시간표 구분. 금요일은 평일 시간표) ──
+const WEEK_FILE = { "1": "last_trains.json", "2": "last_trains_saturday.json", "3": "last_trains_holiday.json" };
+// 오늘 운행일의 요일. 새벽 6시 전은 전날 운행일로 본다 (토요일 밤 00:30 = 토요일 시간표).
+// 공휴일 달력은 없어서 일요일만 휴일로 고른다.
+export function todayWeek(d = new Date()) {
+  const day = new Date(d.getTime() - 6 * 3600e3).getDay();
+  return day === 6 ? "2" : day === 0 ? "3" : "1";
 }
 
-async function build(dir, stations) {
-  const [lines, trains, ride, nbus] = await Promise.all([
+let found = null;   // 처음 찾은 데이터 폴더와 역 목록 (요일을 바꿔도 다시 찾지 않음)
+export async function loadData(week = "1") {
+  if (!found) {
+    const q = new URLSearchParams(location.search).get("data");
+    const dirs = q ? [`../data/${q}/`] : ["../data/out/", "../data/fixtures/"];
+    for (const dir of dirs) {
+      const st = await getJSON(dir + "stations.json").catch(() => null);
+      if (st && st.length) { found = { dir, st }; break; }
+    }
+    if (!found) throw new Error("데이터 파일을 못 읽었어요. 로컬 서버로 열었는지 확인해 주세요.");
+  }
+  return build(found.dir, found.st, week);
+}
+
+async function build(dir, stations, week) {
+  // 토요일·휴일 파일이 없으면(예시 데이터 등) 평일로
+  let trains = await getJSON(dir + WEEK_FILE[week]).catch(() => null);
+  if (!trains) { week = "1"; trains = await getJSON(dir + WEEK_FILE[week]); }
+  const [lines, ride, nbus, first] = await Promise.all([
     getJSON(dir + "lines.json"),
-    getJSON(dir + "last_trains.json"),
     optional(dir + "ridership.json", { days: 30, rows: [] }),
     optional(dir + "nbus.json", []),
+    optional(dir + "first_trains.json", []),
   ]);
-  const D = { dir, isSample: dir.includes("fixtures"), ST: {}, LINES: lines, LINE: {}, trains: {}, ride: {}, NB: {}, seg: {} };
+  const D = { dir, week, isSample: dir.includes("fixtures"), ST: {}, LINES: lines, LINE: {}, trains: {}, first: {}, ride: {}, NB: {}, seg: {}, dirSign: {}, loopStep: {} };
   for (const s of stations) D.ST[s.id] = s;
   for (const L of lines) D.LINE[L.id] = L;
 
   // 역마다 막차 목록 (늦은 순)
   for (const r of trains) if (D.ST[r.station]) (D.trains[r.station] ||= []).push(r);
   for (const n in D.trains) D.trains[n].sort((a, b) => b.t - a.t);
+
+  // 역마다 첫차 (이른 순). 같은 요일 것만.
+  for (const r of first) if (r.week === week && D.ST[r.station]) (D.first[r.station] ||= []).push(r);
+  for (const n in D.first) D.first[n].sort((a, b) => a.t - b.t);
 
   // 승차 인원: 월 합계 → 하루 평균 (시간당)
   const days = ride.days || 30;
@@ -45,10 +65,53 @@ async function build(dir, stations) {
   for (const b of nbus) if (D.ST[b.station] && b.routes && b.routes.length) D.NB[b.station] = b.routes;
 
   // 구간별 막차 (아래 segments 설명)
-  for (const L of lines) if (!L.excluded) D.seg[L.id] = segments(L, D.trains);
+  for (const L of lines) if (!L.excluded) { D.seg[L.id] = segments(L, D.trains); if (!L.loop) D.dirSign[L.id] = learnDirs(L, D.trains); }
 
   D.inScope = Object.keys(D.trains);
+  markFull(D);
   return D;
+}
+
+// ── 끝까지 가는 열차 표시 (r.full = true) ──
+// 강남 막차 00:54 는 삼성까지만 간다. 큰 숫자만 보고 있으면 집 방향 막차를 놓칠 수 있다.
+// 그래서 열차마다 "종점까지 가는지"를 표시한다.
+//   - 일반 노선: 행선지가 노선의 첫 역·끝 역이거나, 지도 밖(코레일 구간 등)이면 끝까지 가는 열차
+//   - 순환선(2호선): 종점이 없어서, 그 방향 열차 중 가장 멀리 가는 행선지(예: 성수)까지 가면 끝까지 가는 열차
+function markFull(D) {
+  const ends = new Set(), loops = D.LINES.filter(L => L.loop && !L.excluded);
+  for (const L of D.LINES) if (!L.loop) { ends.add(L.id[0] + "/" + L.stops[0]); ends.add(L.id[0] + "/" + L.stops[L.stops.length - 1]); }
+  const onLine = (base, s) => D.LINES.some(L => L.id[0] === base && L.stops.includes(s));
+
+  // 순환선 방향 배우기: 방향 태그(dir)마다, 앞으로 도는 쪽과 뒤로 도는 쪽 중 행선지까지 거리 합이 짧은 쪽
+  const loopStep = {};   // "노선/dir" → +1 또는 -1
+  for (const L of loops) {
+    const n = L.stops.length, idx = new Map(L.stops.map((s, i) => [s, i])), sum = {};
+    for (const s of L.stops) for (const r of D.trains[s] || []) {
+      if (r.line !== L.id[0] || !idx.has(r.dest)) continue;
+      const f = (idx.get(r.dest) - idx.get(s) + n) % n, a = (sum[r.dir] ||= [0, 0]);
+      a[0] += f; a[1] += n - f;
+    }
+    for (const d in sum) loopStep[L.id + "/" + d] = sum[d][0] <= sum[d][1] ? 1 : -1;
+  }
+  D.loopStep = loopStep;   // 도달 범위 계산에서도 씀
+  for (const n in D.trains) {
+    const rows = D.trains[n];
+    for (const r of rows) r.full = ends.has(r.line + "/" + r.dest) || !onLine(r.line, r.dest);
+    for (const L of loops) {
+      if (!L.stops.includes(n)) continue;
+      const k = L.stops.length, i = L.stops.indexOf(n), far = {};
+      for (const r of rows) {
+        const j = L.stops.indexOf(r.dest), st = loopStep[L.id + "/" + r.dir];
+        if (r.line !== L.id[0] || j < 0 || !st) continue;
+        r.reach = ((j - i) * st + k) % k;                 // 이 역에서 행선지까지 몇 정거장
+        far[r.dir] = Math.max(far[r.dir] || 0, r.reach);
+      }
+      for (const r of rows) {
+        if (r.reach !== undefined) r.full = r.reach === far[r.dir];
+        else if (r.line === L.id[0]) r.branch = true;     // 순환선 역에서 지선으로 빠지는 열차 (신도림 00:51 까치산행)
+      }
+    }
+  }
 }
 
 // ── 구간이 언제까지 살아 있나 ──
@@ -66,13 +129,7 @@ function segments(L, trains) {
     for (let k = 0; k < n; k++) seg[k] = Math.max(-Infinity, ...rowsAt(k).map(r => r.t), ...rowsAt((k + 1) % n).map(r => r.t));
     return seg;
   }
-  // 행선지가 노선 밖(범위 밖 종착역)이면, 같은 방향 태그(dir)의 다른 열차들로 방향을 배운다
-  const vote = {};
-  for (let i = 0; i < n; i++) for (const r of rowsAt(i)) {
-    const j = idx.get(r.dest);
-    if (j !== undefined && j !== i) (vote[r.dir] ||= [0, 0])[j > i ? 0 : 1]++;
-  }
-  const dirSign = d => (vote[d] ? (vote[d][0] >= vote[d][1] ? 1 : -1) : 0);
+  const signs = learnDirs(L, trains), dirSign = d => signs[d] || 0;
   const isBranch = L.id.length > 1;
   for (let i = 0; i < n; i++) for (const r of rowsAt(i)) {
     const j = idx.get(r.dest);
@@ -84,9 +141,34 @@ function segments(L, trains) {
   return seg;
 }
 
+// 행선지가 노선 밖(범위 밖 종착역)이면 방향을 모른다 → 같은 방향 태그(dir)의 다른 열차들로 배운다.
+// 결과: { "1": +1(노선 순서 앞쪽으로) 또는 -1, "2": ... }
+function learnDirs(L, trains) {
+  const base = L.id[0], idx = new Map(L.stops.map((s, i) => [s, i])), vote = {}, out = {};
+  L.stops.forEach((s, i) => {
+    for (const r of trains[s] || []) {
+      const j = idx.get(r.dest);
+      if (r.line === base && j !== undefined && j !== i) (vote[r.dir] ||= [0, 0])[j > i ? 0 : 1]++;
+    }
+  });
+  for (const d in vote) out[d] = vote[d][0] >= vote[d][1] ? 1 : -1;
+  return out;
+}
+
 // ── 화면에서 쓰는 계산 ──
+
+// 이 역 첫차 (이른 순 첫 줄). 막차가 다 끊긴 뒤 "첫차 05:30"으로 보여 줌.
+export const firstTrain = (D, n) => (D.first[n] || [])[0] || null;
+
 export const stationLast = (D, n) => (D.trains[n] && D.trains[n][0] ? D.trains[n][0].t : null);
 export const lineOf = (D, n) => (D.trains[n] && D.trains[n][0] ? D.trains[n][0].line : Object.keys((D.ST[n] || {}).lines || {})[0] || "2");
+
+// 끝까지 가는 마지막 열차 (없으면 null). 내 역 카드의 큰 숫자는 이 열차 기준.
+// 순환선 역은 지선 열차보다 본선 열차를 먼저 고른다 (신도림: 까치산행 00:51 이 아니라 성수행 00:21)
+export const fullLast = (D, n) => { const a = D.trains[n] || []; return a.find(r => r.full && !r.branch) || a.find(r => r.full) || null; };
+
+// 끝까지 가는 막차보다 늦게 떠나지만 중간에서 끝나는 열차들 (카드에 작게)
+export const partialAfter = (D, n, t) => (D.trains[n] || []).filter(r => (!r.full || r.branch) && r.t > t);
 
 // 노선·방향마다 가장 늦은 열차 하나씩 (내 역 카드에 보여 줌)
 export function lastByDir(D, n) {

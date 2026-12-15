@@ -15,6 +15,11 @@ export const S = {
   myId: null,
   passed: 0,
   live: false,      // 🚇 지금 모드 (실제 시각·실시간 열차)
+  zone: false,      // 🏘 동네 지도: 역마다 가장 가까운 구역을 면으로
+  taxiTo: null,     // 🚕 택시 도착 역 (이 브라우저에 기억)
+  me: null,         // 📍 근처 역을 누를 때 받은 내 위치 {lat, lon, acc} (저장·전송 안 함)
+  week: "1",        // 요일: 1 평일, 2 토요일, 3 휴일
+  pxPerKm: 1,       // 지도에서 1km 가 몇 픽셀인지 (layout 이 계산)
 };
 
 export const $ = id => document.getElementById(id);
