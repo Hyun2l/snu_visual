@@ -519,11 +519,11 @@
       const nr = net(nowM, zr.z, { dimLines: true, hl: isGone && P.n ? P.n[0] : null });
       const rk = mk(nr);
       const hR = mapHandlers('zr', 'meet', 1, 6);
-      out += '<section data-k="panel" style="position: absolute; top: 84px; left: 0; right: 0; bottom: 0; display: flex" aria-label="' + (isGone ? '막차가 떠난 뒤' : '내 막차') + '">';
-      out += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: var(--bg-1); border-right: 1px solid var(--bg-2)">';
+      out += '<section data-k="panel" class="rpanel" style="position: absolute; top: 84px; left: 0; right: 0; bottom: 0; display: flex" aria-label="' + (isGone ? '막차가 떠난 뒤' : '내 막차') + '">';
+      out += '<aside class="scroll rside" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: var(--bg-1); border-right: 1px solid var(--bg-2)">';
       if (!isGone) out += resultHtml({ P, has, dName, lv, rem, destLast, openPick, set });
       else out += goneHtml({ P, has, dName, lv, nowM, left, set });
-      out += '</aside><div style="position: relative; flex: 1; min-width: 0; background: var(--ink)">';
+      out += '</aside><div class="rmap" style="position: relative; flex: 1; min-width: 0; background: var(--ink)">';
       out += mapWrap(hR, mapSvg({ vb: vbStr(view(zr)), mode: 'meet', n: nr, route: routeD, routeKey: D, k: rk, marks: marks(rk) }));
       out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 12px"><button type="button"' + ev({ click: set({ screen: 'detail', zd: null, popup: -1 }) }) + ' style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--line-2); background: rgba(18,18,20,.92); color: var(--fg); font-size: 13px; font-weight: 700; cursor: pointer">⤢ 자세히 보기</button>' + zoomBtns(hR) + '</div>';
       if (isGone) out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 10px; background: rgba(16,16,18,.9); border: 1px solid var(--line); font-size: 12px; color: var(--fg-2)"><span style="width: 22px; height: 0; border-top: 3px dashed #5AA0FF"></span> 파란 점선이 타야 할 N버스 (노선은 팀 자료, 시각은 ' + EX + ')</div>';
