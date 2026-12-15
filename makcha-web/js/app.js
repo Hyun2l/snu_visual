@@ -921,8 +921,9 @@
     const W = window.WEEKDAY; if (!W || !has) return '';
     const g = P.s[0], line = String(g[0]).replace(/[ab]$/, ''), st = W.stops[line];
     if (!st) return '';
-    // 처음 타는 열차가 가는 쪽: 출발역 → (다음에 갈아타는 역 또는 도착역)이 역 순서에서 +1 쪽인지 -1 쪽인지 (순환선은 가까운 쪽)
-    const to = P.s[1] ? ST[P.s[1][1]][0] : ST[S.dest][0];
+    // 처음 타는 열차가 가는 쪽: 출발역 → 경로의 바로 다음 역이 역 순서에서 +1 쪽인지 -1 쪽인지 (순환선은 가까운 쪽)
+    // 도착역으로 고르면 2호선에서 반대로 도는 열차를 고를 수 있다 (낙성대 → 뚝섬은 신도림 쪽으로 도는 막차가 더 늦음)
+    const to = (ST[g[7][1]] || [])[0];
     const i = st.indexOf(ON), j = st.indexOf(to), n = st.length;
     if (i < 0 || j < 0 || i === j) return '';
     const sg = W.loop[line] ? ((j - i + n) % n <= n / 2 ? 1 : -1) : (j > i ? 1 : -1);
@@ -933,7 +934,7 @@
     const cell = (i) => '<span style="flex: 1; padding: 8px 6px; border-radius: 8px; text-align: center; background: ' + (i === 0 ? 'rgba(255,194,58,.12)' : '#1A1F2E') + '"><span style="display: block; font-size: 11px; color: #9AA2B6">' + names[i] + '</span><span class="num" style="display: block; margin-top: 2px; font-size: 18px; color: ' + (i === 0 ? '#FFC23A' : '#E6E8EF') + '">' + (v[i] == null ? '--:--' : CLOCK(v[i])) + '</span></span>';
     const diff = v[1] != null ? Math.round(v[0] - v[1]) : 0;
     return '<div style="margin: 0 0 14px"><div style="font-size: 12px; color: #9AA2B6">' + esc(ON + '에서 ' + LN(g[0]) + ' ' + g[3] + '행 마지막 열차 · 요일별') + '<span style="display: block; margin-top: 2px; font-size: 11px; color: #6E7891">내 막차는 갈아탈 열차에 맞춘 시각이라 이보다 이를 수 있어요 · 1~8호선 팀 자료</span>' + '</div><div style="margin-top: 6px; display: flex; gap: 6px">' + [0, 1, 2].map(cell).join('') + '</div>' +
-      (diff > 0 ? '<div style="margin-top: 6px; font-size: 12px; color: #FF8A7A">토요일엔 평일보다 <b>' + diff + '분</b> 먼저 끊겨요. 금·토 밤엔 더 서두르세요</div>' : '') + '</div>';
+      (diff > 0 ? '<div style="margin-top: 6px; font-size: 12px; color: #FF8A7A">토요일엔 평일보다 <b>' + diff + '분</b> 먼저 끊겨요. 토요일 밤엔 더 서두르세요</div>' : '') + '</div>';
   }
 
   // 근처 역 막차: 도착역에서 걸어서 갈 수 있는 역까지 가는 내 막차 (늦게 끊기는 순)
@@ -1284,7 +1285,7 @@
       if (i < rows.length - 1) o += '<div aria-hidden="true" style="display: grid; grid-template-columns: 1fr 44px 1fr 44px 1fr; height: 40px; color: #FFC23A; font-size: 22px"><span style="grid-column: ' + (rev ? 1 : 5) + '; display: grid; place-items: center">↓</span></div>';
     });
     o += '<h3 style="margin: 40px 0 8px; font-size: 18px; font-weight: 900">자료</h3><div style="border-radius: 12px; border: 1px solid #262E44; overflow: hidden; font-size: 13px; line-height: 1.5">' +
-      [['1~8호선 역 249개 · 평일 막차 시각 (지도 구간)', '팀 저장소 (서울 열린데이터광장)', false], ['모든 역 막차 경로 (' + HOME + ' 출발)', 'KRIC 평일 시간표로 계산', false], ['첫차 기다릴 곳 (찜질방·PC방·24시 카페)', 'OpenStreetMap · 기획팀 조사', false], ['N버스 노선', '팀 저장소 (서울 열린데이터광장 OA-1095)', false], ['N버스 운행시간·배차간격 18개 노선', '팀 저장소 data-only-review (서울시·인천공항 공개 시간표)', false], ['1~8호선 연장 구간과 나머지 수도권 노선 평일 막차, 249개 역 밖 목적지 경로', '팀 확인 KRIC 공개 파일 (철도 데이터 포털, 2026-06-30 기준 파일)', false], ['수도권 지하철 역 위치, ' + HOME + ' 지나는 시내버스 ' + MAP.buses.length + '개 노선 모양', 'T-Data 서울교통빅데이터플랫폼 (지하철역·버스 노선·정류장 마스터)', false], ['시내버스 막차 시각', BUS_REAL ? '팀 저장소 nakseongdae_bus_last.csv (서울시 버스정보, 12/13(일) 정류소 실제 막차)' : '추정 (기점 22:40 출발, 평균 20km/h)', false], ['용인에버라인·인천2호선 막차', '추정 (원본에 시각 없음, 00:00)', false], ['N버스 정류소별 시각', '예시', true], ['택시 요금·첫차 시각·요금', '예시', true], ['대합실 채팅·사람 수', '실제 (팀 Supabase 채팅, web/ 사이트와 같은 방). 연결 안 되면 예시', false]]
+      [['1~8호선 역 249개 · 평일 막차 시각 (지도 구간)', '팀 저장소 (서울 열린데이터광장)', false], ['모든 역 막차 경로 (' + HOME + ' 출발)', 'KRIC 평일 시간표로 계산', false], ['첫차 기다릴 곳 (찜질방·PC방·24시 카페)', 'OpenStreetMap · 기획팀 조사', false], ['N버스 노선', '팀 저장소 (서울 열린데이터광장 OA-1095)', false], ['N버스 운행시간·배차간격 18개 노선', '팀 저장소 data-only-review (서울시·인천공항 공개 시간표)', false], ['1~8호선 연장 구간과 나머지 수도권 노선 평일 막차, 249개 역 밖 목적지 경로', '팀 확인 KRIC 공개 파일 (철도 데이터 포털, 2026-06-30 기준 파일)', false], ['수도권 지하철 역 위치, ' + HOME + ' 지나는 시내버스 ' + MAP.buses.length + '개 노선 모양', 'T-Data 서울교통빅데이터플랫폼 (지하철역·버스 노선·정류장 마스터)', false], ['시내버스 막차 시각', BUS_REAL ? '팀 저장소 nakseongdae_bus_last.csv (서울시 버스정보, 12/13(일) 정류소 실제 막차)' : '추정 (기점 22:40 출발, 평균 20km/h)', false], ['GTX-A·용인에버라인·인천2호선 막차 (지도)', window.RAILLAST ? '팀 저장소 light_rail_last_weekday.csv (운영사·카카오맵 평일 시간표)' : '추정 (원본에 시각 없음, 00:00)', false], ['N버스 정류소별 시각', '예시', true], ['택시 요금·첫차 시각·요금', '예시', true], ['대합실 채팅·사람 수', '실제 (팀 Supabase 채팅, web/ 사이트와 같은 방). 연결 안 되면 예시', false]]
         .map(([a, b, ex], i) => '<div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; padding: 12px 16px; ' + (i ? 'border-top: 1px solid #1E2436' : 'background: #151A2A') + '"><b>' + a + '</b><span style="color: #C4C9D6">' + (ex ? EX : b) + '</span></div>').join('') + '</div>';
     return o + '</section>';
   }

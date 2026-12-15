@@ -21,6 +21,8 @@ with open(SRC, encoding="utf-8-sig") as f:
         lid = LINE.get(r["line"])
         if not lid or not r["last_min"]:
             continue
+        if r["direction"].replace(" 방면", "") == r["station"]:
+            continue                                     # 종점에 '도착'하는 시각(운연·검단오류 25:06)은 떠나는 막차가 아님
         name = ALIAS.get(r["station"], r["station"])
         m = int(r["last_min"]) - 1260                    # 자정 기준 분 → 21:00 기준 분
         d = out.setdefault(lid, {})
