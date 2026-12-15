@@ -38,9 +38,18 @@
 [{ "station": "강남", "line": "2", "code": "0222", "week": "1", "dir": "1", "dest": "서울대입구", "t": 1486.5 }]
 ```
 - 출처: `SearchLastTrainTimeByIDService/{STATION_CD}/{WEEK_TAG}/{INOUT_TAG}`
-- 파일은 평일 `last_trains.json`, 토요일 `last_trains_saturday.json`, 휴일 `last_trains_holiday.json`로 나눈다. 현재 웹 화면은 평일 파일만 읽는다.
+- 파일은 평일 `last_trains.json`, 토요일 `last_trains_saturday.json`, 휴일 `last_trains_holiday.json`로 나눈다. 웹 화면 위쪽 요일 고르기로 바꿔 읽는다(처음엔 오늘 요일).
 - **행선지(dest)마다 한 줄.** 같은 강남·내선이라도 신도림행 24:00, 서울대입구행 24:46처럼 다르다.
   화면에서 "이 역 막차"는 리드가 정한 규칙(예: 그 방면 가장 늦은 열차)으로 고른다.
+
+## first_trains.json — 담당: 기획(LEE)
+```json
+[{ "station": "사당", "line": "4", "code": "0433", "week": "3", "dir": "1", "dest": "진접", "t": 332.0 }]
+```
+- 출처: `SearchSTNTimeTableByIDService/{STATION_CD}/{WEEK_TAG}/{INOUT_TAG}` 앞쪽 줄. `pipeline/collect_first_trains.py`
+- 역·노선·요일·방향마다 가장 이른 출발 한 줄. 시각은 새벽이라 1440을 더하지 않는다(05:32 → 332).
+- 출발 열차가 없는 방향(종착역 쪽)은 줄이 없다. 성수·신도림 2호선은 sample 키 한계로 비어 있다.
+- 웹은 막차가 모두 떠난 뒤 카드에 "이 역 첫차"로 보여 준다. 없으면 그 줄만 안 나온다.
 
 ## ridership.json — 담당: 역 마스터
 

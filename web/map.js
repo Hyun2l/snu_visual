@@ -1,8 +1,8 @@
 // 지도 그리기: 노선, 역, 승객 점, 심야버스. (말풍선·열차는 bubbles.js)
-import { S, hash, roundRect } from "./util.js?v=20261208165955";
-import { busFor, ratePerMin, stationLast } from "./data.js?v=20261208165955";
-import { drawTrains, placeAll } from "./bubbles.js?v=20261208165955";
-import { drawLive } from "./live.js?v=20261208165955";
+import { S, hash, roundRect } from "./util.js?v=20261215225444";
+import { busFor, ratePerMin, stationLast } from "./data.js?v=20261215225444";
+import { drawTrains, placeAll } from "./bubbles.js?v=20261215225444";
+import { drawLive } from "./live.js?v=20261215225444";
 
 let cv, ctx, font;
 const people = {};          // 역마다 승객 점 30개의 고정 위치
@@ -32,7 +32,44 @@ export function layout() {
   const pad = 44, s = Math.min((S.W - pad * 2) / (maxX - minX), (S.H - pad * 2 - 30) / (maxY - minY));
   const ox = (S.W - (maxX - minX) * s) / 2, oy = 34 + (S.H - 64 - (maxY - minY) * s) / 2;
   for (const n in D.ST) S.P[n] = [ox + (D.ST[n].lon * KX - minX) * s, oy + (maxY - D.ST[n].lat) * s];
+  S.pxPerKm = s / 111.32;                     // 위도 1도 ≈ 111km
+  buildZones();
   placeAll();
+}
+
+// ── 🏘 동네 지도 ──
+// 지도를 CELL 픽셀 칸으로 나누고, 칸마다 가장 가까운 역을 미리 찾아 둔다 (역 구역 = 보로노이).
+// 역에서 1km 넘는 칸은 "역이 먼 곳"으로 처음부터 어둡게. 시각이 바뀔 때만 칸 색을 다시 칠한다.
+const CELL = 6, FAR_KM = 1;
+let zone = null;   // { cols, rows, owner: Int16Array(칸 → 역 번호, -1 = 먼 곳), names, img, canvas, key }
+function buildZones() {
+  const names = S.D.inScope, cols = Math.ceil(S.W / CELL), rows = Math.ceil(S.H / CELL);
+  const owner = new Int16Array(cols * rows), far = FAR_KM * S.pxPerKm;
+  const pts = names.map(n => S.P[n]);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x = c * CELL + CELL / 2, y = r * CELL + CELL / 2;
+    let best = -1, bd = far * far;
+    for (let i = 0; i < pts.length; i++) { const dx = pts[i][0] - x, dy = pts[i][1] - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+    owner[r * cols + c] = best;
+  }
+  const canvas = document.createElement("canvas"); canvas.width = cols; canvas.height = rows;
+  zone = { cols, rows, owner, names, canvas, img: canvas.getContext("2d").createImageData(cols, rows), key: null };
+}
+function drawZones() {
+  const t = S.t, key = Math.floor(t * 2);     // 30초마다 다시 칠함
+  if (zone.key !== key) {
+    zone.key = key;
+    const open = zone.names.map(n => stationLast(S.D, n) > t), px = zone.img.data;
+    for (let i = 0; i < zone.owner.length; i++) {
+      const o = zone.owner[i], j = i * 4;
+      if (o < 0) { px[j] = 4; px[j + 1] = 6; px[j + 2] = 12; px[j + 3] = 140; }          // 역에서 먼 곳: 어둡게
+      else if (open[o]) { px[j] = 243; px[j + 1] = 184; px[j + 2] = 75; px[j + 3] = 34; }   // 막차 남은 동네: 옅은 불빛
+      else { px[j] = 4; px[j + 1] = 6; px[j + 2] = 12; px[j + 3] = 90; }                     // 막차 끝난 동네: 불 꺼짐
+    }
+    zone.canvas.getContext("2d").putImageData(zone.img, 0, 0);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(zone.canvas, 0, 0, zone.cols * CELL, zone.rows * CELL);
 }
 
 export function stationAt(x, y) {
@@ -44,6 +81,7 @@ export function stationAt(x, y) {
 export function drawMap(now) {
   const D = S.D, P = S.P, t = S.t;
   ctx.clearRect(0, 0, S.W, S.H);
+  if (S.zone && zone) drawZones();
   const hl = new Set(S.active.map(a => a.line));
   const anyHl = hl.size > 0;
 
@@ -74,7 +112,7 @@ export function drawMap(now) {
     const [x, y] = P[n], sl = stationLast(D, n);
     if (sl === null) { ctx.fillStyle = "#56607a"; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill(); continue; }
     const left = sl - t, onHl = anyHl && Object.keys(D.ST[n].lines || {}).some(id => hl.has(id) || [...hl].some(h => h[0] === id));
-    const fade = anyHl && !onHl ? 0.35 : 1;
+    const fade = (anyHl && !onHl ? 0.35 : 1);
     const rr = 2 + Math.sqrt(((D.ride[n] || {}).h0 || 0) / maxH0) * 5;   // 원 크기 = 자정 이용객
     if (left > 0) {
       ctx.globalAlpha = fade; ctx.fillStyle = left < 10 ? "#ff6b5e" : "#e8ecf4";
@@ -113,6 +151,12 @@ function drawBuses(now) {
   // 막차 끊긴 역 중 300m 안에 N버스가 있는 곳: 작은 노란 점 (역이 많아서 버스 그림은 내 역에만)
   ctx.fillStyle = "#ffcf5c"; ctx.globalAlpha = 0.9;
   for (const n in D.NB) if (n !== S.selected && stationLast(D, n) !== null && stationLast(D, n) <= t) { ctx.beginPath(); ctx.arc(P[n][0] + 6, P[n][1] + 6, 2.6, 0, 7); ctx.fill(); }
+  // 막차 끊긴 역 중 300m 안에 N버스도 없는 곳: 빨간 ✕ (사각지대. PR #15 분석과 같은 기준)
+  ctx.strokeStyle = "#ff6b5e"; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.85;
+  for (const n of D.inScope) {
+    const sl = stationLast(D, n); if (D.NB[n] || sl === null || sl > t) continue;
+    const [x, y] = P[n]; ctx.beginPath(); ctx.moveTo(x + 3, y + 3); ctx.lineTo(x + 9, y + 9); ctx.moveTo(x + 9, y + 3); ctx.lineTo(x + 3, y + 9); ctx.stroke();
+  }
   ctx.globalAlpha = 1;
   if (!S.selected || stationLast(D, S.selected) > t) return;
   const b = busFor(D, S.selected); if (!b) return;
