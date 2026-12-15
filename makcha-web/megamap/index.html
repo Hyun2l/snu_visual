@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>막차 대합실 · 서울 메가맵</title>
+<link rel="stylesheet" href="megamap.css?v=2">
+</head>
+<body>
+<canvas id="map" tabindex="0" role="img" aria-label="서울 메가맵. 끌어서 움직이고, 휠이나 두 손가락으로 확대·축소합니다. 키보드: 더하기·빼기로 확대, 화살표로 이동, 0은 서울 전체."></canvas>
+<div class="ui">
+  <button id="zin" aria-label="확대">+</button>
+  <button id="zout" aria-label="축소">−</button>
+  <button id="zall" aria-label="서울 전체 보기">전체</button>
+</div>
+<div class="layers" id="layers" aria-label="레이어"></div>
+<p class="attr">© OpenStreetMap contributors</p>
+<script src="megamap.js?v=2"></script>
+</body>
+</html>
