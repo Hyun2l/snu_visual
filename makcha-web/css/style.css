@@ -5,15 +5,15 @@
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:700 900;font-display:swap}
 /* 색 역할: 반전 흑백. 색은 지하철·버스 노선만 가진다. 화면은 먹 바탕(ink→bg-3), 선(line), 종이색 글자(fg→fg-4). 강조(y)는 종이색 판에 먹 글자(on-y)로 뒤집어 보인다. 상태색(ok/bad/info)만 예외. 이름 y 는 예전 노란색에서 남은 것 */
 :root{--ink:#111214;--bg-1:#18191C;--bg-2:#1F2023;--bg-3:#28292D;--line:#323338;--line-2:#45464C;--fg:#F3F1E7;--fg-soft:#E2E1DB;--fg-2:#C2C1BB;--fg-3:#9A9993;--fg-4:#83827C;--y:#F3F1E7;--on-y:#111214;--ok:#8FD19E;--bad:#FF7A66;--info:#C9C7BE;--ease:cubic-bezier(.77,0,.18,1)}
-html,body{margin:0;height:100%;background:var(--ink);font-family:'Pretendard',sans-serif}
+html,body{margin:0;height:100%;background:var(--ink);font-family:MonaHome,'Pretendard',sans-serif;font-variant-emoji:text}
 *{box-sizing:border-box;font-synthesis:none}
 ::selection{background:var(--y);color:var(--on-y)}
 input{caret-color:var(--y)}
-#app{position:relative;width:100%;height:100vh;min-height:680px;overflow:hidden;background:var(--ink);font-family:'Pretendard',sans-serif;color:var(--fg)}
-.px{font-family:'Pretendard',sans-serif;font-weight:700}
-.lcd{font-family:'Pretendard',sans-serif;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#app{position:relative;width:100%;height:100vh;min-height:680px;overflow:hidden;background:var(--ink);font-family:MonaHome,'Pretendard',sans-serif;color:var(--fg)}
+.px{font-family:MonaHome,'Pretendard',sans-serif;font-weight:700}
+.lcd{font-family:MonaHome,'Pretendard',sans-serif;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .ex{display:inline-block;padding:1px 5px;border-radius:3px;background:var(--y);color:var(--on-y);font-weight:700;font-size:10px;line-height:1.4;vertical-align:middle}
-button{font-family:'Pretendard',sans-serif;transition:transform .1s ease,filter .15s ease,background .15s ease}
+button{font-family:MonaHome,'Pretendard',sans-serif;transition:transform .1s ease,filter .15s ease,background .15s ease}
 button:active{transform:scale(.96)}
 button:hover{filter:brightness(1.12)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--y);outline-offset:2px}
@@ -208,7 +208,8 @@ section[data-k]{animation:softIn .35s ease-out both}
 @media (max-width:620px){.hbar{left:12px!important;right:12px!important;bottom:12px!important;flex-wrap:wrap;gap:10px!important;padding:10px 12px!important}.hbar-track{order:3;flex:1 1 100%!important}.hbar-cnt{display:none}.hbar-mode{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbar-clk{width:auto!important;margin-left:auto;font-size:28px!important}.hcta{bottom:150px!important;gap:8px!important}.hcta button{height:44px!important;padding:0 16px!important;font-size:14px!important;white-space:nowrap}}
 .menub.ic{width:34px;padding:0!important;justify-content:center}.menub.ic i{width:16px}
 
-@font-face{font-family:MonaHome;src:url(../fonts/Mona12Emoji.otf) format("opentype");unicode-range:U+1F3E0,U+1F687,U+1F6B6,U+1F696,U+1F514,U+1F4CD;font-display:swap}
+/* 이모지는 모두 Mona12 픽셀 글꼴(흑백)로: 글꼴 목록 맨 앞에 두고 이모지 범위만 맡긴다. 한글·숫자는 그대로 프리텐다드 */
+@font-face{font-family:MonaHome;src:url(../fonts/Mona12.woff2) format("woff2");unicode-range:U+1F000-1FAFF,U+26A0-26A1;font-display:swap}
 /* 집 그림 높이는 글꼴 크기의 0.83, 옆 한글은 0.87 → 1.04em 이면 화면에서 같은 높이 */
 .home-icon{color:#F3F1E7;font:normal 1.04em/1 MonaHome;vertical-align:-.06em;font-variant-emoji:text}
 .last-time{display:flex;align-items:baseline;gap:4px;margin:16px 0 10px;color:var(--fg)}
