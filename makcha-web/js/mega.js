@@ -92,21 +92,30 @@ const Mega = (() => {
     connectedCallback() {
       this.resize.observe(this);
       queueMicrotask(() => {
-        if (this.isConnected) this.camera.observe(this.nextElementSibling, {attributes:true, attributeFilter:['viewBox']});
+        if (this.isConnected) this.camera.observe(this.nextElementSibling, {attributes:true, attributeFilter:['viewBox','preserveAspectRatio']});
       });
+      this.mode = new MutationObserver(refresh);
+      this.mode.observe(this.parentElement, {attributes:true, attributeFilter:['class']});
       refresh();
     }
-    disconnectedCallback() { this.resize.disconnect(); this.camera.disconnect(); }
+    disconnectedCallback() { this.resize.disconnect(); this.camera.disconnect(); this.mode.disconnect(); }
     paint() {
       const svg = this.nextElementSibling;
       const m = svg.getScreenCTM();
       if (!m || !this.clientWidth) return;
       const rect = svg.getBoundingClientRect();
-      const d = Math.min(devicePixelRatio, innerWidth<=600 ? 1.5 : 2);
+      // 자동 확대는 부모가 담당한다. 화면 변환을 타일에 두 번 적용하지 않는다.
+      const replay = this.parentElement.classList.contains('replay-camera');
+      const d = Math.min(devicePixelRatio, replay ? 1.25 : innerWidth<=600 ? 1.5 : 2);
+      const ratio = replay ? this.clientWidth / rect.width : 1;
       const cv = this.canvas;
-      cv.width = Math.round(this.clientWidth*d);
-      cv.height = Math.round(this.clientHeight*d);
-      draw(cv.getContext('2d'),cv.width,cv.height,m.a*d,(m.e-rect.left)*d,(m.f-rect.top)*d);
+      const w = Math.round(this.clientWidth*d), h = Math.round(this.clientHeight*d);
+      if (cv.width !== w) cv.width = w;
+      if (cv.height !== h) cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0,0,w,h);
+      const k = ratio*d;
+      draw(ctx,w,h,m.a*k,(m.e-rect.left)*k,(m.f-rect.top)*k);
     }
   });
   return {draw, original, html:'<mega-map aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></mega-map>'};

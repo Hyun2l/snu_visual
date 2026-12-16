@@ -19,12 +19,13 @@ button:hover{filter:brightness(1.12)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--y);outline-offset:2px}
 .zb{width:40px;height:40px;border-radius:8px;border:1px solid var(--line-2);background:rgba(14,18,32,.92);color:var(--fg);font-size:20px;cursor:pointer;display:grid;place-items:center}
 .chip-btn{height:34px;padding:0 18px;white-space:nowrap;flex:none;border-radius:17px;border:0;background:var(--bg-3);color:var(--fg-soft);font-size:13px;cursor:pointer}
-.spread{stroke-dasharray:1.02 1.02;stroke-dashoffset:1.02;animation-name:spread;animation-timing-function:linear;animation-fill-mode:forwards}
 @keyframes spread{to{stroke-dashoffset:0}}
 .pop{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .3s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes pop{to{transform:scale(1)}}
-.ring{transform-box:fill-box;transform-origin:center;animation:ring 3.4s ease-out .5s forwards;opacity:0}
-@keyframes ring{0%{transform:scale(.2);opacity:.9}100%{transform:scale(40);opacity:0}}
+.reveal-radius{animation:reveal-radius 3.4s ease-out .5s both}
+@keyframes reveal-radius{from{r:0}to{r:800px}}
+.ring{animation:ring 3.4s ease-out .5s forwards;opacity:0}
+@keyframes ring{0%{opacity:.9}100%{opacity:0}}
 .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(2.6);opacity:0}}
 .draw{stroke-dasharray:1.02 1.02;stroke-dashoffset:1.02;animation:spread 1.6s ease-out forwards}
@@ -50,7 +51,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 .artbox{container-type:size}
 .art{position:relative;width:min(100cqw,calc(100cqh * 1.7902));aspect-ratio:1024/572}
-@media (prefers-reduced-motion: reduce){.spread,.draw{animation-duration:.01s!important;animation-delay:0s!important}.pulse,.ring,.bob{animation:none}}
+@media (prefers-reduced-motion: reduce){.reveal-radius,.draw{animation-duration:.01s!important;animation-delay:0s!important}.pulse,.ring,.bob{animation:none}}
 
 /* ===== 편집 디자인 층 (어워즈 느낌): 큰 글자, 격자, 띠, 전체 메뉴, 화면 전환, 커서 ===== */
 
@@ -230,3 +231,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 .aband-n{flex:none;color:var(--fg-4)}
 .aband-b{flex:none;height:20px;padding:0 10px;border-radius:10px;border:1px solid var(--fg);background:transparent;color:var(--fg);font-size:11px;font-weight:700;cursor:pointer}
 @media (max-width:620px){.aband{padding:0 12px;gap:8px}.aband-t{display:none}.aband-st:nth-of-type(2),.aband-st:nth-of-type(4){display:none}}
+
+/* 자동 재생 중에는 배경과 노선을 하나의 레이어로 확대한다. */
+.replay-camera{will-change:transform;transition:transform 65ms linear}
+@media(prefers-reduced-motion:reduce){.replay-camera{transition:none}}

@@ -23,10 +23,10 @@ async function gray(url) {
 for (const l of LV) { [l.land, l.lite] = await Promise.all([gray(`data/land${l.name}.png`), gray(`data/lite${l.name}.png`)]); }
 
 // ---------- 팔레트 (어둠 → 밝음) ----------
-const OCEAN = rampFrom([0x03060e, 0x0d2340, 0x2c5a86], 10);
-const LAND = rampFrom([0x050705, 0x3c4a3a, 0x9aa48a], 10);
+const OCEAN = rampFrom([0x020618, 0x06152e, 0x134178], 10);
+const LAND = rampFrom([0x061120, 0x344c55, 0x789698], 10);
 const ICE = rampFrom([0x0c1016, 0x8a96a6, 0xe8eef4], 6);
-const CITY = rampFrom([0x4a2a10, 0xffb050, 0xfff2c8], 8);
+const CITY = rampFrom([0x613119, 0xffaa38, 0xffedaf], 8);
 const AIR = rampFrom([0x08142c, 0x3a70c0, 0xa8d0ff], 6);
 const SPACE = rampFrom([0x010205, 0x05070d], 3);
 const STAR = rampFrom([0x6a7088, 0xdce4ff], 3);
@@ -129,13 +129,13 @@ function paintGlobe(cam) {
         const g = GRAIN[gi], fx = lon / g, fy = lat / g, ix = Math.floor(fx), iy = Math.floor(fy);
         const id = (ix * 73856093) ^ (iy * 19349663) ^ (gi * 83492791), h1 = hash(id), h2 = hash(id + 1);
         const inDot = fx - ix < 0.7 && fy - iy < 0.7;
-        const p = v > 0.04 ? 0.05 + 0.42 * v * v : 0;   // 서울 한가운데도 절반쯤만 켜짐 (서울 지도 그림과 같은 밀도)
-        if (inDot && h1 < p) { const k = Math.min(7, 2 + Math.floor(h2 * 3 + v * 3)); col = CITY[k]; emis = Math.round(25 + 70 * h2 * (0.5 + v)); }
+        const p = v > 0.04 ? 0.035 + 0.29 * v * v : 0;   // 서울 한가운데도 세 칸 중 한 칸쯤만 켜짐 (서울 지도 그림과 같은 밀도)
+        if (inDot && h1 < p) { const k = Math.min(7, 1 + Math.floor(h2 * 4 + v * 2.5)); col = CITY[k]; emis = Math.round(15 + 58 * h2 * (0.5 + v)); }
         else col = ice ? C.ice : C.land[h2 < 0.7 ? 0 : 1];   // 꺼진 땅은 틈 없이 두 톤만 (바둑판처럼 보이지 않게)
       } else {
         const h2 = hash((Math.floor(lon * 12) * 7919) ^ (Math.floor(lat * 12) * 104729));
         col = ice ? C.ice : C.land[h2 < 0.5 ? 0 : 1];
-        if (v > 0.22) { const k = Math.min(7, 2 + Math.floor(v * 5)); col = CITY[k]; emis = Math.round(20 + 80 * v); }
+        if (v > 0.22) { const k = Math.min(7, 2 + Math.floor(v * 5)); col = CITY[k]; emis = Math.round(18 + 60 * v); }
       }
     } else col = s.shelf ? C.shelf : C.ocean;
     albedo[o] = col >> 16; albedo[o + 1] = (col >> 8) & 255; albedo[o + 2] = col & 255; albedo[o + 3] = 0;
@@ -152,7 +152,7 @@ const ENV = {
   sky: { top: [0.0, 0.0, 0.002], bottom: [0.001, 0.0015, 0.004] },
   ambient: { near: [0.07, 0.085, 0.13], far: [0.07, 0.085, 0.13] },
   ...KEY,
-  bloom: { halo: 0, strength: 0.35, threshold: 0.65 },
+  bloom: { halo: 0, strength: 0.28, threshold: 0.72 },
   lights: { dither: 0.02 },
 };
 
