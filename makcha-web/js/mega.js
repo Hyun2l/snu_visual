@@ -10,20 +10,28 @@ const Mega = (() => {
       document.querySelectorAll('mega-map').forEach(el => el.paint());
     });
   }
+  // 타일은 받자마자 ImageBitmap(미리 풀어 둔 그림)으로 바꿔 둔다.
+  // <img> 를 그대로 그리면 다시 그릴 때마다 webp 를 새로 풀어 한 장에 약 4ms, 화면 하나에 0.2초가 걸려 드래그 중 잔상이 남았다
   function tile(layer, z, x, y) {
     const key = x + '_' + y;
     if (layer.empty[z].has(key)) return null;
     const path = layer.id + '/' + z + '/' + key + '.webp';
-    let img = cache.get(path);
-    if (!img) {
-      img = new Image();
-      img.onload = refresh;
+    let e = cache.get(path);
+    if (!e) {
+      e = {bm: null};
+      const img = new Image();
+      img.onload = () => createImageBitmap(img).then(b => { e.bm = b; refresh(); }, () => { e.bm = img; refresh(); });
       img.src = base + path;
     }
     cache.delete(path);
-    cache.set(path, img);
+    cache.set(path, e);
     if (cache.size > 240) cache.delete(cache.keys().next().value);
-    return img.naturalWidth ? img : null;
+    return e.bm;
+  }
+  // 새로 불러오지 않고, 이미 받아 둔 그림만 꺼낸다
+  function peek(layer, z, x, y) {
+    const e = cache.get(layer.id + '/' + z + '/' + x + '_' + y + '.webp');
+    return e ? e.bm : null;
   }
   fetch(base + 'tiles.json').then(r => r.json()).then(m => {
     size = m.tile;
@@ -40,7 +48,7 @@ const Mega = (() => {
     refresh();
   });
 
-  function draw(ctx, w, h, scale, ox, oy) {
+  function draw(ctx, w, h, scale, ox, oy, only) {
     if (!matrix) return;
     const transform = new DOMMatrix().translate(ox, oy).scale(scale).multiply(matrix);
     const inv = transform.inverse();
@@ -53,6 +61,7 @@ const Mega = (() => {
     ctx.transform(1, transform.b/transform.a, transform.c/transform.d, 1, 0, 0);
     ctx.imageSmoothingEnabled = transform.a < 1;
     for (const l of layers) {
+      if (only && !only.includes(l.id)) continue;
       const lv = l.levels[z], fx = lv.w/l.w, fy = lv.h/l.h;
       const [dx,dy] = l.off;
       const xs = corners.map(c => Math.floor((c.x-dx)*fx/size));
@@ -68,7 +77,15 @@ const Mega = (() => {
           const X = t => Math.round(transform.a*(dx+t/fx));
           const Y = t => Math.round(transform.d*(dy+t/fy));
           const dest = [X(x0),Y(y0),X(x1)-X(x0),Y(y1)-Y(y0)];
-          if (img) ctx.drawImage(img,0,0,x1-x0,y1-y0,...dest);
+          if (img) { ctx.drawImage(img,0,0,x1-x0,y1-y0,...dest); continue; }
+          // 아직 안 온 타일은 이미 받아 둔 한두 단계 거친 타일로 채운다 (가장 흐린 0단계로 깜빡이지 않게)
+          let up = null;
+          for (let zz = z - 1; zz >= 1 && !up; zz--) {
+            const u = l.levels[zz], s = u.w / lv.w, t = u.h / lv.h;
+            const X = Math.floor(x0 * s / size), Y = Math.floor(y0 * t / size), im = peek(l, zz, X, Y);
+            if (im) up = [im, x0 * s - X * size, y0 * t - Y * size, (x1 - x0) * s, (y1 - y0) * t];
+          }
+          if (up) ctx.drawImage(up[0], up[1], up[2], up[3], up[4], ...dest);
           else {
             const a=preview.width/lv.w, b=preview.height/lv.h;
             ctx.drawImage(preview,x0*a,y0*b,(x1-x0)*a,(y1-y0)*b,...dest);
