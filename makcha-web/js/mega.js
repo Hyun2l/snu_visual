@@ -104,12 +104,14 @@ const Mega = (() => {
       this.canvas.style.cssText = 'display:block;width:100%;height:100%';
       this.attachShadow({mode:'open'}).append(this.canvas);
       this.resize = new ResizeObserver(refresh);
-      this.camera = new MutationObserver(refresh);
+      this.camera = new MutationObserver(() => this.paint());
     }
     connectedCallback() {
       this.resize.observe(this);
       queueMicrotask(() => {
-        if (this.isConnected) this.camera.observe(this.nextElementSibling, {attributes:true, attributeFilter:['viewBox']});
+        // 카메라(viewBox)나 켜진 구간(마스크)이 바뀌면 다음 프레임을 기다리지 않고 같은 프레임에 바로 그린다.
+        // rAF 로 미루면 SVG 는 이미 옮겨졌는데 타일은 한 프레임 늦게 따라와 드래그 중 노드·노선이 어긋나 보였다
+        if (this.isConnected) this.camera.observe(this.nextElementSibling, {attributes:true, subtree:true, childList:true, attributeFilter:['viewBox','d','data-dim']});
       });
       refresh();
     }
@@ -123,8 +125,27 @@ const Mega = (() => {
       const cv = this.canvas;
       cv.width = Math.round(this.clientWidth*d);
       cv.height = Math.round(this.clientHeight*d);
-      const only = this.getAttribute('layers');
-      draw(cv.getContext('2d'),cv.width,cv.height,m.a*d,(m.e-rect.left)*d,(m.f-rect.top)*d,only && only.split(','));
+      const only = this.getAttribute('layers'), ids = only && only.split(',');
+      const ctx = cv.getContext('2d'), sc = m.a*d, ox = (m.e-rect.left)*d, oy = (m.f-rect.top)*d;
+      const mask = ids && ids.includes('02') && svg.querySelector('.litmask');
+      if (!mask) { draw(ctx,cv.width,cv.height,sc,ox,oy,ids); return; }
+      // 노선 층(02)은 통째로 흐리게 그리고, 마스크 선(켜진 구간)이 지나는 곳만 원래 밝기로 한 번 더 그린다
+      draw(ctx,cv.width,cv.height,sc,ox,oy,ids.filter(i => i !== '02'));
+      ctx.globalAlpha = +mask.getAttribute('data-dim') || .22;
+      draw(ctx,cv.width,cv.height,sc,ox,oy,['02']);
+      ctx.globalAlpha = 1;
+      const dd = mask.getAttribute('d');
+      if (!dd) return;
+      const off = this.off || (this.off = document.createElement('canvas'));
+      off.width = cv.width; off.height = cv.height;
+      const o = off.getContext('2d');
+      o.setTransform(sc,0,0,sc,ox,oy);
+      o.lineWidth = +mask.getAttribute('stroke-width') || 2; o.lineCap = o.lineJoin = 'round';
+      o.stroke(new Path2D(dd));
+      o.setTransform(1,0,0,1,0,0);
+      o.globalCompositeOperation = 'source-in';
+      draw(o,cv.width,cv.height,sc,ox,oy,['02']);
+      ctx.drawImage(off,0,0);
     }
   });
   const tag = ids => '<mega-map' + (ids ? ' layers="' + ids + '"' : '') + ' aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></mega-map>';

@@ -69,7 +69,6 @@
   const LINE = {};
   MAP.lines.forEach((l) => { const k = l.id.replace(/[ab]$/, ''); if (!LINE[k]) LINE[k] = l; });
   // 끊긴 노선을 덮는 어두운 선 굵기(지도 단위). 배경 타일의 노선 굵기(약 0.7~0.8)보다 조금 넓게 덮어야 가운데 검은 줄이 생기지 않는다
-  const DARK_W = 0.85;
   // 역 노드: cover=true 면 배경 타일의 노드를 덮는 어두운 모양, 아니면 위에 새로 그리는 흰 노드
   const nodeSvg = (i, cover) => {
     const [x, y] = Rails.points[i];
@@ -213,7 +212,7 @@
     showToast(nowOn ? '지금 모드: 실제 시각' + (nowNote ? ' · ' + nowNote : '') + (T ? ' · 실시간 열차 켬' : '') : '발표용 시각(' + CLOCK(DEMO_NOW) + ')으로 돌아왔어요');
   }
   function nowLabel() {
-    if (!nowOn) return '🚇 지금';
+    if (!nowOn) return '🚇 지금 ' + CLOCK(NOW);
     const d = new Date(), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     const T = window.MAKCHA_TRAINS;
     if (!T) return '🚇 ' + hm;
@@ -263,7 +262,7 @@
       const list = LT.trains.filter((t) => t.line === id && SP.heading(MAP, sp, t, IDX) === 1)
         .map((t) => ({ t, p: SP.pos(sp, t, IDX) })).filter((q) => q.p != null && q.p >= -0.6 && q.p <= n - 1);
       o += list.map(({ t, p }) => '<span class="aband-tr" data-k="tr-' + esc(t.no || t.st) + '" title="' + esc(t.dest || '') + '행' + (t.last ? ' 막차' : '') + '" style="left: ' + x(p) + '; background: ' + (t.last ? 'var(--fg)' : c) + '">▶' + (t.last ? ' 막차' : '') + '</span>').join('');
-      note = '<span class="aband-n">' + (list.length ? '' : '다가오는 열차 없음 · ') + String(LT.updated.getHours()).padStart(2, '0') + ':' + String(LT.updated.getMinutes()).padStart(2, '0') + '</span>';
+      note = '<span class="aband-n">' + (list.length ? String(LT.updated.getHours()).padStart(2, '0') + ':' + String(LT.updated.getMinutes()).padStart(2, '0') : '열차 없음') + '</span>';
     }
     return o + '</div>' + note + '</div>';
   }
@@ -450,7 +449,7 @@
         const off = opt.reach ? (([a, b]) => (a == null || b == null ? -1e9 : Math.min(opt.reach[a], opt.reach[b])))(SEGEND[li][si]) : s[4];
         if (t >= off) dark.push(SEG(s)); else { lit.push(SEG(s)); SEGEND[li][si].forEach((i) => i != null && litSt.add(i)); }
       });
-      return { dark: dark.join(''), lit: opt.hideLit ? '' : lit.join(''), c: l.c, w: (1.9 / k).toFixed(2), dw: (1.6 / k).toFixed(2), op: opt.dimLines ? 0.45 : 1 };
+      return { on: lit.join(''), dark: dark.join(''), lit: opt.hideLit ? '' : lit.join(''), c: l.c, w: (1.9 / k).toFixed(2), dw: (1.6 / k).toFixed(2), op: opt.dimLines ? 0.45 : 1 };
     });
     const scale = mapScale(z);
     const bus = MAP.buses.map((b) => { const on = t < b.off && !opt.reach; return { d: PL(b.p), c: on && !opt.hideLit ? b.c : '#252C3C', w: 1 / scale, op: on ? (opt.dimLines ? 0.35 : 0.7) : 0.35 }; });
@@ -545,13 +544,11 @@
     // N버스는 타야 할 노선(hl)일 때만 실선으로
     s += n.nb.filter((b) => b.hl).map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('') + '</g>';
     if (n.reach || o.dim != null || o.route != null) {
-      // 원본 노선 위에는 운행이 끝난 구간의 어둠과 운행 중인 구간의 빛만 얹는다.
-      // 경로를 보여 줄 땐 모든 노선(배경 타일의 선까지)을 어둡게 덮어 끄고, 경로만 노선 색으로 위에 그린다
-      if (o.route != null) s += '<g fill="none" stroke="#080D19" stroke-width="' + DARK_W + '" stroke-linecap="round" opacity=".85">' + n.lines.map(l => '<path d="' + l.dark + l.lit + '"></path>').join('') + '</g>';
-      else s += n.lines.map(l => '<g fill="none" opacity="' + l.op + '"><path d="' + l.dark + '" stroke="#080D19" stroke-width="' + DARK_W + '" stroke-linecap="round" opacity=".85"></path><path d="' + l.lit + '" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + (n.reach ? 1 : .38) + '" filter="url(#halo)"></path></g>').join('');
-      // 불 꺼진 역은 배경 타일의 노드까지 덮고, 불 켜진 역만 아래에서 흰 노드로 다시 그린다
+      // 꺼진 노선은 선을 덧칠하지 않고, 노선 타일(역 노드 포함) 자체를 흐리게 그린다. 켜진 구간만 이 마스크로 원래 밝기 (js/mega.js)
+      const on = o.route != null ? '' : n.lines.map((l) => l.on).join('');
+      s += '<path data-k="litmask" class="litmask" data-dim=".22" d="' + on + '" stroke-width="2" fill="none" stroke="none"></path>';
+      if (o.route == null) s += n.lines.map(l => '<path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + ((n.reach ? 1 : .38) * l.op) + '" filter="url(#halo)"></path>').join('');
       litSt = o.route != null ? (o.route === LEGS_D && LEGS_ST) || new Set() : n.litSt;
-      s += '<g fill="#080D19" fill-opacity=".72">' + ST.map((_, i) => TRACKS.points[i] && !litSt.has(i) ? nodeSvg(i, true) : '').join('') + '</g>';
     }
     if (o.rev) {
       s += '<g data-k="rev"><circle class="ring" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="20" fill="none" stroke="#F3F1E7" stroke-width="2" vector-effect="non-scaling-stroke"></circle><g filter="url(#halo)">';
@@ -561,7 +558,10 @@
       const k = o.k;
       // 경로는 탈 노선 색 그대로 (노선 정보가 없는 직선 경로만 흰색)
       const legs = o.route === LEGS_D && LEGS ? LEGS : [{ d: o.route, c: '#F3F1E7' }];
-      s += legs.map((g, i) => '<path data-k="route-' + o.routeKey + '-' + i + '" class="draw" pathLength="1" d="' + g.d + '" fill="none" stroke="' + g.c + '" stroke-width="' + k.rw + '" stroke-linecap="round" stroke-linejoin="round"></path>').join('');
+      const lens = legs.map((g) => { const v = (g.d.match(/-?[\d.]+/g) || []).map(Number); let L = 0; for (let k = 2; k + 1 < v.length; k += 2) L += Math.hypot(v[k] - v[k - 2], v[k + 1] - v[k - 1]); return L || 1; });
+      // 탈 순서대로 이어서 그린다: 조각 길이에 비례한 시간, 앞 조각이 끝나면 다음 조각
+      const total = lens.reduce((a, b) => a + b, 0), DUR = 1.6; let at = 0;
+      s += legs.map((g, i) => { const d = DUR * lens[i] / total, st = 'animation-delay: ' + at.toFixed(2) + 's; animation-duration: ' + d.toFixed(2) + 's' + (legs.length > 1 ? '; animation-timing-function: linear' : ''); at += d; return '<path data-k="route-' + o.routeKey + '-' + i + '" class="draw" pathLength="1" style="' + st + '" d="' + g.d + '" fill="none" stroke="' + g.c + '" stroke-width="' + k.rw + '" stroke-linecap="round" stroke-linejoin="round"></path>'; }).join('');
       marksSvg = o.marks.map((m) => '<g><circle cx="' + m.x + '" cy="' + m.y + '" r="' + m.r + '" fill="' + m.c + '" stroke="#111214" stroke-width="1" vector-effect="non-scaling-stroke"></circle><text x="' + m.lx.toFixed(1) + '" y="' + m.ly.toFixed(1) + '" font-size="' + m.fs + '" fill="' + m.tc + '" text-anchor="' + m.anchor + '" font-weight="700">' + esc(m.label) + '</text></g>').join('');
     }
     if (litSt) s += '<g>' + [...litSt].map((i) => TRACKS.points[i] ? nodeSvg(i, false) : '').join('') + '</g>';
@@ -988,7 +988,7 @@
     if (has && rem > 0) o += '<span style="display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 700; color: #F3F1E7; background: rgba(243,241,231,.1)">탑승까지 ' + mmss + ' 남음</span>';
     if (has) {
       // 노선도처럼: 점 사이 선을 그 구간 노선 색으로, 점은 네모 픽셀(환승역은 흰 테두리)
-      const steps = P.s.map((g, i) => ({ time: g[4], seg: LC(g[0]), kind: i === 0 ? 'start' : 'xfer', prev: i ? LC(P.s[i - 1][0]) : null, text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + ' 환승') + '\n' + g[3] + '행', chip: chipHtml(chip(g[0])), mid: ((m) => m.length > 3 ? [m[0], null, m[m.length - 1]] : m)(g[7].slice(1, -1).map((k) => ST[k][0])) }));
+      const steps = P.s.map((g, i) => ({ time: g[4], seg: LC(g[0]), kind: i === 0 ? 'start' : 'xfer', prev: i ? LC(P.s[i - 1][0]) : null, text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + ' 환승') + ' · ' + g[3] + '행', chip: chipHtml(chip(g[0])), mid: ((m) => m.length > 3 ? [m[0], null, m[m.length - 1]] : m)(g[7].slice(1, -1).map((k) => ST[k][0])) }));
       steps.push({ time: P.as, seg: null, prev: steps[steps.length - 1].seg, kind: 'end', text: dName + ' 도착', chip: '' });
       // 환승역 네모: 테두리는 타고 온 노선 색, 안쪽은 갈아탈 노선 색
       const dot = (st) => st.kind === 'xfer' ? 'background: ' + st.seg + '; box-shadow: inset 0 0 0 3px ' + st.prev : 'background: ' + (st.seg || st.prev) + '; box-shadow: 0 0 10px ' + (st.seg || st.prev);
@@ -1007,7 +1007,7 @@
     // 걸어서 가면? 출발역에서 도착역까지 직선거리를 걷는 속도(분당 67m)로 나눔. 실제 길은 더 멀다
     if (LATLON && D !== S.from) {
       const km = distM(S.from, D) / 1000, wm = walkMin(km * 1000);
-      o += '<div style="margin-top: 8px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px dashed #3A4257; background: rgba(20,24,36,.6)"><span aria-hidden="true" class="mona">🚶</span><span style="flex: 1; font-size: 13px; line-height: 1.5; color: #C2C1BB"><b style="font-size: 15px; color: #F3F1E7">도보 ' + (wm >= 60 ? Math.floor(wm / 60) + '시간 ' : '') + (wm % 60) + '분</b><br>직선거리 ' + km.toFixed(1) + 'km</span><span class="num" style="font-size: 14px; color: #F3F1E7">0원</span></div>';
+      o += '<div style="margin-top: 8px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px dashed #3A4257; background: rgba(20,24,36,.6)"><span aria-hidden="true" class="mona" style="color: #FFB547">🚶</span><span style="flex: 1; font-size: 13px; line-height: 1.5; color: #C2C1BB"><b style="font-size: 15px; color: #F3F1E7">도보 ' + (wm >= 60 ? Math.floor(wm / 60) + '시간 ' : '') + (wm % 60) + '분</b><br>직선거리 ' + km.toFixed(1) + 'km</span><span class="num" style="font-size: 14px; color: #F3F1E7">0원</span></div>';
     }
     o += '<button type="button"' + ev({ click: set({ screen: 'room' }) }) + ' style="margin-top: 14px; width: 100%; height: 46px; border-radius: 23px; border: 0; background: #F3F1E7; color: #111214; font-size: 15px; font-weight: 700; cursor: pointer">대합실 가기</button>';
     o += '<div style="height: 1px; margin: 18px 0 10px; background: #28292D"></div>';
@@ -1038,7 +1038,9 @@
     // 오늘 날짜로 시간표를 고른다. 새벽 4시 전은 전날 밤 운행이라 하루 앞 날짜로 본다
     const d = new Date(Date.now() - 4 * 3600e3), wd = d.getDay();
     const ti = wd === 0 ? 2 : wd === 6 ? 1 : 0;   // shortcut: 공휴일 목록이 없어 공휴일은 평일로 본다, 목록이 생기면 여기서 휴일(2)로
-    const tv = v[ti] != null ? v[ti] : v[0];
+    // 평일은 위 큰 숫자와 같은 열차별 시간표(KRIC)에서 이 역·노선·행선지의 마지막 출발을 쓴다. 요일별 표(서울 열린데이터)와 1분쯤 다를 수 있어서
+    const kric = typeof CONNS === 'object' ? CONNS.filter((t) => t[0] === g[0] && ST[t[1][t[1].length - 1]][0] === g[3] && t[1].indexOf(g[1]) >= 0).map((t) => t[2][t[1].indexOf(g[1])]) : [];
+    const tv = ti === 0 && kric.length ? Math.max.apply(null, kric) : v[ti] != null ? v[ti] : v[0];
     const day = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'[wd] + '요일';
     return '<div style="margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 8px; background: #1F2023">' +
       '<div style="min-width: 0; font-size: 12px; color: #9A9993">' + esc(day + ' · ' + ['평일', '토요일', '휴일'][ti] + ' 시간표') +
@@ -1092,7 +1094,7 @@
     // 택시비: web/ 와 같은 서울시 요금표 (js/taxi-fare.js). 타는 시각에 따라 할증이 달라진다
     const fare = window.MAKCHA_FARE ? window.MAKCHA_FARE(P.km, nowM) : { won: P.tx, label: '심야 할증 포함' };
     opts.push({ icon: 'T', name: '택시', sub: P.km + 'km · 약 ' + P.tm + '분', cost: WON(fare.won) });
-    if (S.from === ORIG) opts.push({ icon: '<span class="mona" aria-hidden="true">🚇</span>', name: '첫차 기다리기', sub: '', sub2: '기다릴 장소 찾기 ›', cost: '1,550원', go: () => setState({ screen: 'first', zf: null }) });
+    if (S.from === ORIG) opts.push({ icon: '<span class="mona" aria-hidden="true" style="color: ' + (has ? LC(P.s[0][0]) : '#F3F1E7') + '">🚇</span>', name: '첫차 기다리기', sub: '', sub2: '기다릴 장소 찾기 ›', cost: '1,550원', go: () => setState({ screen: 'first', zf: null }) });
     return opts;
   }
   const optsHtml = (opts) => '<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px">' +
