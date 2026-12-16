@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>막차 대합실</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
+@font-face { font-family: "Moneygraphy Pixel"; src: url(fonts/Moneygraphy-Pixel.otf) format("opentype"); font-display: swap; }
 /* 배치: 전광판 시계 → 지도(한마디가 역 위에 떴다가 열차가 되어 떠남) + 내 역·한마디 → 시간 레일(열린 역 곡선). 심야 단일 테마. */
 :root {
   --night: #0c1220;
@@ -19,11 +18,11 @@
   --ok: #5fd39a;
   --bubble: #eef1f7;
   --bubble-ink: #141c2e;
-  --display: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --display: "Moneygraphy Pixel", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "Moneygraphy Pixel", ui-monospace, Menlo, monospace;
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; font-synthesis: none; }
 [hidden] { display: none !important; }
 body { background: var(--night); color: var(--ink); font-family: var(--display); font-size: 15px; line-height: 1.5; margin: 0; }
 .wrap {

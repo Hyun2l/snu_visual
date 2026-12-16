@@ -78,6 +78,39 @@ export function stationAt(x, y) {
   return best;
 }
 
+
+// ── 역 이름 배치: 노선·다른 역·다른 이름과 겹치지 않는 자리를 8곳 중에서 고른다 ──
+function segHitsRect(a, b, r) {   // 선분 a-b가 사각형 r=[x0,y0,x1,y1]과 만나는가 (Liang–Barsky)
+  let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1];
+  for (const [p, q] of [[-dx, a[0] - r[0]], [dx, r[2] - a[0]], [-dy, a[1] - r[1]], [dy, r[3] - a[1]]]) {
+    if (p === 0) { if (q < 0) return false; continue; }
+    const k = q / p;
+    if (p < 0) { if (k > t1) return false; if (k > t0) t0 = k; } else { if (k < t0) return false; if (k < t1) t1 = k; }
+  }
+  return true;
+}
+function placeLabels(ctx, items, segs, dots, W, H) {
+  const placed = [], out = [];
+  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  for (const it of items) {   // items: {n,x,y,w,h}, 중요한 것(선택 역)이 앞
+    const g = 9, cands = [[g, -g - it.h + 4], [g, 2], [-g - it.w, -g - it.h + 4], [-g - it.w, 2],
+      [-it.w / 2, -g - it.h], [-it.w / 2, g], [g + 2, -it.h / 2], [-g - 2 - it.w, -it.h / 2]];
+    let best = null;
+    cands.forEach(([ox, oy], i) => {
+      const r = [it.x + ox - 2, it.y + oy - 1, it.x + ox + it.w + 2, it.y + oy + it.h + 1];
+      let cost = i * 0.4;
+      for (const [a, b] of segs) if (segHitsRect(a, b, [r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3])) cost += 10;
+      for (const [x, y] of dots) if (hit(r, [x - 8, y - 8, x + 8, y + 8])) cost += 6;
+      for (const p of placed) if (hit(r, p)) cost += 30;
+      if (r[0] < 2 || r[1] < 2 || r[2] > W - 2 || r[3] > H - 2) cost += 50;
+      if (!best || cost < best.cost) best = { cost, r, ox, oy };
+    });
+    placed.push(best.r);
+    out.push({ ...it, x: it.x + best.ox, y: it.y + best.oy + it.h - 3 });
+  }
+  return out;
+}
+
 export function drawMap(now) {
   const D = S.D, P = S.P, t = S.t;
   ctx.clearRect(0, 0, S.W, S.H);
@@ -122,23 +155,21 @@ export function drawMap(now) {
     ctx.globalAlpha = 1;
     if (n === S.selected) { ctx.strokeStyle = "#f3b84b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.stroke(); }
     const bubbleHere = S.active.some(a => a.station === n && a.phase === "show");
-    if (!bubbleHere && (n === S.selected || labels.has(n))) names.push({ n, x, y, left, fade });
+    if (!bubbleHere && (n === S.selected || labels.has(n))) {
+      ctx.font = (n === S.selected ? "600 13px " : "12px ") + font;
+      names.push({ n, x, y, w: ctx.measureText(n).width, h: 14, fade, sel: n === S.selected, left, font: ctx.font });
+    }
   }
-  // 역 이름: 내 역 먼저, 그다음 자정 승차 많은 순. 이미 그린 이름과 겹치면 건너뛴다 (역이 많아도 읽히게).
-  const order = [...labels];
-  names.sort((a, b) => (b.n === S.selected) - (a.n === S.selected) || order.indexOf(a.n) - order.indexOf(b.n));
-  const drawn = [];
-  for (const { n, x, y, left, fade } of names) {
-    const sel = n === S.selected;
-    ctx.font = (sel ? "600 13px " : "12px ") + font;
-    const w = ctx.measureText(n).width, box = [x + 6, y - 20, x + 10 + w, y - 3];
-    if (!sel && drawn.some(d => box[0] < d[2] && box[2] > d[0] && box[1] < d[3] && box[3] > d[1])) continue;
-    drawn.push(box);
-    ctx.globalAlpha = fade;
-    ctx.fillStyle = left > 0 ? (sel ? "#f3b84b" : "#c9d0de") : "#5b6680";
-    ctx.strokeStyle = "#0c1220"; ctx.lineWidth = 3; ctx.lineJoin = "round";   // 글자 뒤 어두운 테두리: 선 위에서도 읽히게
-    ctx.strokeText(n, x + 8, y - 7);
-    ctx.fillText(n, x + 8, y - 7); ctx.globalAlpha = 1;
+  // 역 이름: 내 역 먼저, 그다음 자정 승차 많은 순. 노선·다른 역·다른 이름과 겹치지 않는 자리를 골라 놓는다.
+  if (names.length) {
+    const order = [...labels];
+    names.sort((a, b) => (b.sel - a.sel) || order.indexOf(a.n) - order.indexOf(b.n));
+    const segs = [];
+    for (const L of D.LINES) { const m = L.stops.length; for (let k = 0; k < (L.loop ? m : m - 1); k++) { const a = P[L.stops[k]], b = P[L.stops[(k + 1) % m]]; if (a && b) segs.push([a, b]); } }
+    for (const l of placeLabels(ctx, names, segs, Object.values(P), S.W, S.H)) {
+      ctx.font = l.font; ctx.globalAlpha = l.fade; ctx.lineJoin = "round"; ctx.lineWidth = 3; ctx.strokeStyle = "#0c1220"; ctx.strokeText(l.n, l.x, l.y);
+      ctx.fillStyle = l.left > 0 ? (l.sel ? "#f3b84b" : "#c9d0de") : "#5b6680"; ctx.fillText(l.n, l.x, l.y); ctx.globalAlpha = 1;
+    }
   }
   drawBuses(now);
   drawLive(ctx, now);

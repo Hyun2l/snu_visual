@@ -12,7 +12,7 @@ const ping = () => window.dispatchEvent(new Event('makcha-live'));
 
 const T = window.MAKCHA_TRAINS = {
   on: false,
-  trains: [],          // { line, st(지도 역 이름), dir, last }
+  trains: [],          // { line, no(열차번호), st(지도 역 이름), dest(행선지), dir, status(0 진입·1 도착·2 출발·3 전역 출발), last }
   updated: null,       // 서버가 받아 온 시각 (Date)
   failed: false,
   setOn(v) {
@@ -30,7 +30,7 @@ async function refresh() {
     const r = await fetch(endpoint, { headers: { apikey: SUPABASE_ANON_KEY } });
     if (!r.ok) throw new Error(String(r.status));
     const d = await r.json();
-    T.trains = (d.trains || []).map((t) => ({ line: String(t.line), st: nameOf(t.st), dir: String(t.dir), last: !!t.last }));
+    T.trains = (d.trains || []).map((t) => ({ line: String(t.line), no: String(t.no || ''), st: nameOf(t.st), dest: nameOf(t.dest), dir: String(t.dir), status: String(t.status), last: !!t.last }));
     T.updated = new Date(d.updated || Date.now()); T.failed = false;
   } catch (e) { T.failed = true; }
   ping();

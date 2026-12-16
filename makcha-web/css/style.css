@@ -1,17 +1,24 @@
 /* 막차 대합실 · 화면 스타일 */
-@font-face{font-family:'Galmuri11';src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2) format("woff2"),url(../fonts/Galmuri11-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
-html,body{margin:0;height:100%;background:#0A0D17}
-*{box-sizing:border-box}
-#app{position:relative;width:100%;height:100vh;min-height:680px;overflow:hidden;background:#0A0D17;font-family:'Noto Sans KR',sans-serif;color:#FFFFFF}
-.px{font-family:'Galmuri11','Noto Sans KR',monospace;font-weight:700}
-.lcd{font-family:VT323,'Galmuri11',monospace;letter-spacing:2px}
-.ex{display:inline-block;padding:1px 5px;border-radius:3px;background:#FFC23A;color:#14161C;font-weight:700;font-size:10px;line-height:1.4;vertical-align:middle}
-button{font-family:'Noto Sans KR',sans-serif;transition:transform .1s ease,filter .15s ease,background .15s ease}
+/* 집 아이콘 외에는 프리텐다드. 코드에 적힌 굵기보다 한 단계 얇은 파일을 연결한다 (본문 400 은 작은 글자가 읽히도록 그대로) */
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.otf) format("opentype");font-weight:100 500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.otf) format("opentype");font-weight:600;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:700 900;font-display:swap}
+/* 색 역할: 반전 흑백. 색은 지하철·버스 노선만 가진다. 화면은 먹 바탕(ink→bg-3), 선(line), 종이색 글자(fg→fg-4). 강조(y)는 종이색 판에 먹 글자(on-y)로 뒤집어 보인다. 상태색(ok/bad/info)만 예외. 이름 y 는 예전 노란색에서 남은 것 */
+:root{--ink:#111214;--bg-1:#18191C;--bg-2:#1F2023;--bg-3:#28292D;--line:#323338;--line-2:#45464C;--fg:#F3F1E7;--fg-soft:#E2E1DB;--fg-2:#C2C1BB;--fg-3:#9A9993;--fg-4:#83827C;--y:#F3F1E7;--on-y:#111214;--ok:#8FD19E;--bad:#FF7A66;--info:#C9C7BE;--ease:cubic-bezier(.77,0,.18,1)}
+html,body{margin:0;height:100%;background:var(--ink);font-family:'Pretendard',sans-serif}
+*{box-sizing:border-box;font-synthesis:none}
+::selection{background:var(--y);color:var(--on-y)}
+input{caret-color:var(--y)}
+#app{position:relative;width:100%;height:100vh;min-height:680px;overflow:hidden;background:var(--ink);font-family:'Pretendard',sans-serif;color:var(--fg)}
+.px{font-family:'Pretendard',sans-serif;font-weight:700}
+.lcd{font-family:'Pretendard',sans-serif;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.ex{display:inline-block;padding:1px 5px;border-radius:3px;background:var(--y);color:var(--on-y);font-weight:700;font-size:10px;line-height:1.4;vertical-align:middle}
+button{font-family:'Pretendard',sans-serif;transition:transform .1s ease,filter .15s ease,background .15s ease}
 button:active{transform:scale(.96)}
 button:hover{filter:brightness(1.12)}
-button:focus-visible,input:focus-visible{outline:2px solid #FFC23A;outline-offset:2px}
-.zb{width:40px;height:40px;border-radius:8px;border:1px solid #2E3650;background:rgba(14,18,32,.92);color:#FFFFFF;font-size:20px;cursor:pointer;display:grid;place-items:center}
-.chip-btn{height:34px;padding:0 18px;white-space:nowrap;flex:none;border-radius:17px;border:0;background:#1F2538;color:#E6E8EF;font-size:13px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.zb{width:40px;height:40px;border-radius:8px;border:1px solid var(--line-2);background:rgba(14,18,32,.92);color:var(--fg);font-size:20px;cursor:pointer;display:grid;place-items:center}
+.chip-btn{height:34px;padding:0 18px;white-space:nowrap;flex:none;border-radius:17px;border:0;background:var(--bg-3);color:var(--fg-soft);font-size:13px;cursor:pointer}
 .spread{stroke-dasharray:1.02 1.02;stroke-dashoffset:1.02;animation-name:spread;animation-timing-function:linear;animation-fill-mode:forwards}
 @keyframes spread{to{stroke-dashoffset:0}}
 .pop{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .3s cubic-bezier(.3,1.6,.5,1) forwards}
@@ -30,68 +37,68 @@ button:focus-visible,input:focus-visible{outline:2px solid #FFC23A;outline-offse
 .bob{animation:bob 1.2s steps(2,end) infinite}
 @keyframes bob{50%{margin-top:-2px}}
 .zone{position:absolute;top:70px;bottom:150px;width:34%;background:transparent;border:0;cursor:pointer;color:transparent;font-size:12px;text-align:left;padding:10px 14px;display:flex;align-items:flex-start}
-.zone:hover{color:rgba(255,194,58,.8);background:linear-gradient(90deg,rgba(255,255,255,.03),transparent)}
+.zone:hover{color:var(--y);background:linear-gradient(90deg,rgba(255,255,255,.03),transparent)}
 .zone.r{justify-content:flex-end}
 .zone.r:hover{background:linear-gradient(270deg,rgba(255,255,255,.03),transparent)}
 .sthit:hover{fill-opacity:.35}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#2A3146}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#FFC23A;margin-top:-6px;border:2px solid #0A0D17}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#2A3146}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#FFC23A;border:2px solid #0A0D17}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--y);margin-top:-6px;border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--y);border:2px solid var(--ink)}
 .tr::-webkit-slider-runnable-track{background:transparent}.tr::-moz-range-track{background:transparent}
-.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#2A3146;border-radius:3px}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 .artbox{container-type:size}
 .art{position:relative;width:min(100cqw,calc(100cqh * 1.7902));aspect-ratio:1024/572}
 @media (prefers-reduced-motion: reduce){.spread,.draw{animation-duration:.01s!important;animation-delay:0s!important}.pulse,.ring,.bob{animation:none}}
 
 /* ===== 편집 디자인 층 (어워즈 느낌): 큰 글자, 격자, 띠, 전체 메뉴, 화면 전환, 커서 ===== */
-:root{--y:#FFC23A;--ink:#0A0D17;--ease:cubic-bezier(.77,0,.18,1)}
-.kicker{font-size:12px;font-weight:700;letter-spacing:.02em;color:#8F97AB;font-variant-numeric:tabular-nums}
+
+.kicker{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--fg-3);font-variant-numeric:tabular-nums}
 .mega{font-size:56px;font-weight:900;letter-spacing:-.045em;line-height:.98}
-.big-h{display:block;font-size:clamp(40px,5.4vw,84px);font-weight:900;letter-spacing:-.05em;line-height:.98;text-shadow:0 4px 30px rgba(0,0,0,.55)}
+.big-h{display:block;font-size:clamp(40px,5.4vw,84px);font-weight:900;letter-spacing:-.05em;line-height:.98}
 .mask{overflow:hidden;padding-bottom:.08em}
 .rise-up{display:inline-block;animation:riseUp .9s var(--ease) both}
 @keyframes riseUp{from{transform:translateY(105%)}to{transform:none}}
 
 /* 처음 불러오는 화면: 다섯 칸 격자 */
 .hero{gap:24px}
-.grid5{flex:1;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #222A3E;border-left:1px solid #222A3E}
-.grid5 .cell{position:relative;display:grid;place-items:center;overflow:hidden;border-right:1px solid #222A3E;border-bottom:1px solid #222A3E}
+.grid5{flex:1;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--bg-3);border-left:1px solid var(--bg-3)}
+.grid5 .cell{position:relative;display:grid;place-items:center;overflow:hidden;border-right:1px solid var(--bg-3);border-bottom:1px solid var(--bg-3)}
 .grid5 .cell span{font-size:clamp(90px,15vw,240px);line-height:1;color:#F4F1E8}
 .grid5 .cell:nth-child(2) span{color:var(--y)}
-.grid5 .cell i{position:absolute;left:12px;top:10px;font-style:normal;font-size:11px;color:#5D6580}
+.grid5 .cell i{position:absolute;left:12px;top:10px;font-style:normal;font-size:11px;color:var(--fg-4)}
 
 /* 머리줄 */
-.navb{position:relative;height:56px;padding:0 12px;display:flex;align-items:center;gap:6px;background:transparent;border:0;font:inherit;font-size:14px;font-weight:600;color:#9AA2B6;cursor:pointer;transition:color .25s}
-.navb i{font-style:normal;font-size:10px;color:#5D6580;transition:color .25s}
+.navb{position:relative;height:56px;padding:0 12px;display:flex;align-items:center;gap:6px;background:transparent;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--fg-3);cursor:pointer;transition:color .25s}
+.navb i{font-style:normal;font-size:10px;color:var(--fg-4);transition:color .25s}
 .navb::after{content:"";position:absolute;left:12px;right:12px;bottom:14px;height:1.5px;background:var(--y);transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
-.navb:hover{color:#fff}.navb:hover::after{transform:scaleX(1);transform-origin:left}
-.navb.on{color:#fff}.navb.on i{color:var(--y)}.navb.on::after{transform:scaleX(1)}
-.pillb{height:34px;padding:0 16px;border-radius:17px;border:1px solid #3A4258;background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
-.pillb:hover{background:var(--y);border-color:var(--y);color:var(--ink)}
-.menub{height:34px;padding:0 16px;display:inline-flex;align-items:center;gap:10px;border-radius:17px;border:0;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:background .3s}
+.navb:hover{color:var(--fg)}.navb:hover::after{transform:scaleX(1);transform-origin:left}
+.navb.on{color:var(--fg)}.navb.on i{color:var(--y)}.navb.on::after{transform:scaleX(1)}
+.pillb{height:34px;padding:0 16px;border-radius:17px;border:1px solid var(--line-2);background:transparent;color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.pillb:hover{background:var(--y);border-color:var(--y);color:var(--on-y)}
+.menub{height:34px;padding:0 16px;display:inline-flex;align-items:center;gap:10px;border-radius:17px;border:0;background:var(--fg);color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:background .3s}
 .menub i{display:block;width:14px;height:1.5px;background:currentColor;transition:transform .3s var(--ease)}
-.menub:hover{background:var(--y)}.menub:hover i:first-child{transform:translateX(3px)}
-.menub.dark{background:var(--ink);color:#fff}.menub.dark:hover{background:#2A3045}
+.menub:hover{background:var(--ink);color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg)}.menub:hover i:first-child{transform:translateX(3px)}
+.menub.dark{background:var(--ink);color:var(--fg)}.menub.dark:hover{background:var(--line)}
 
 /* 막차 시각 띠 */
-.ticker{height:28px;overflow:hidden;display:flex;align-items:center;background:var(--y);color:var(--ink);font-size:12px;font-weight:800;white-space:nowrap;border-bottom:1px solid #000}
+.ticker{height:28px;overflow:hidden;display:flex;align-items:center;background:var(--y);color:var(--on-y);font-size:12px;font-weight:800;white-space:nowrap;border-bottom:1px solid #000}
 .ticker-in{display:inline-flex;animation:tick 150s linear infinite;padding-left:28px}
-.ticker-in b{color:var(--ink)!important}
+.ticker-in b{color:var(--on-y)!important}
 .ticker:hover .ticker-in{animation-play-state:paused}
 @keyframes tick{to{transform:translateX(-50%)}}
 
 /* 전체 화면 메뉴 */
-.fsmenu{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:var(--y);color:var(--ink);animation:fsIn .7s var(--ease) both}
+.fsmenu{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:var(--y);color:var(--on-y);animation:fsIn .7s var(--ease) both}
 @keyframes fsIn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
-.fsitem{display:flex;align-items:baseline;gap:22px;width:100%;padding:6px 0;border:0;border-bottom:1.5px solid rgba(10,13,23,.9);background:transparent;color:var(--ink);text-align:left;cursor:pointer;animation:riseUp .8s var(--ease) both}
+.fsitem{display:flex;align-items:baseline;gap:22px;width:100%;padding:6px 0;border:0;border-bottom:1.5px solid rgba(255,255,255,.55);background:transparent;color:var(--on-y);text-align:left;cursor:pointer;animation:riseUp .8s var(--ease) both}
 .fsitem i{font-style:normal;font-size:14px;font-weight:700;width:52px}
 .fsitem span{flex:1;font-size:clamp(40px,6.4vh,76px);font-weight:900;letter-spacing:-.05em;line-height:1.08;transition:transform .45s var(--ease)}
 .fsitem b{font-size:40px;opacity:0;transform:translateX(-20px);transition:opacity .3s,transform .45s var(--ease)}
 .fsitem:hover span{transform:translateX(22px)}.fsitem:hover b{opacity:1;transform:none}
 .fsitem.on span{text-decoration:line-through;text-decoration-thickness:4px}
-.fsutil{padding:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;background-image:linear-gradient(currentColor,currentColor);background-size:0 1.5px;background-position:0 100%;background-repeat:no-repeat;transition:background-size .4s var(--ease)}
+.fsutil{padding:0;border:0;background:transparent;color:var(--on-y);font:inherit;font-size:14px;font-weight:700;cursor:pointer;background-image:linear-gradient(currentColor,currentColor);background-size:0 1.5px;background-position:0 100%;background-repeat:no-repeat;transition:background-size .4s var(--ease)}
 .fsutil:hover{background-size:100% 1.5px}
 
 /* 화면이 바뀔 때 노란 막이 지나감 */
@@ -100,37 +107,30 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 @keyframes wipe{0%{clip-path:inset(100% 0 0 0)}42%{clip-path:inset(0)}58%{clip-path:inset(0)}100%{clip-path:inset(0 0 100% 0)}}
 
 /* 화면 흐름도 상자 */
-.flowb{flex:1;min-height:128px;padding:18px;display:flex;flex-direction:column;border-radius:0;border:1.5px solid #2E3650;background:#0F1320;color:#fff;text-align:left;cursor:pointer;transition:background .35s var(--ease),color .35s,border-color .35s}
+.flowb{flex:1;min-height:128px;padding:18px;display:flex;flex-direction:column;border-radius:0;border:1.5px solid var(--line-2);background:var(--bg-1);color:var(--fg);text-align:left;cursor:pointer;transition:background .35s var(--ease),color .35s,border-color .35s}
 .flowt{display:block;margin-top:auto;font-size:26px;font-weight:900;letter-spacing:-.04em}
-.flowb:hover{background:var(--y);border-color:var(--y);color:var(--ink)}
+.flowb:hover{background:var(--y);border-color:var(--y);color:var(--on-y)}
 
-/* 필름 결 */
-body::after{content:"";position:fixed;inset:-50%;z-index:70;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(4) infinite}
-@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-5%)}75%{transform:translate(-2%,-2%)}}
-
-/* 커서 */
-.cur{position:fixed;left:0;top:0;z-index:100;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--y);pointer-events:none;mix-blend-mode:difference;transition:width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),background .3s}
-.cur.big{width:54px;height:54px;margin:-27px 0 0 -27px;background:#fff}
-@media (prefers-reduced-motion: reduce){.rise-up,.fsitem,.fsmenu,.wipe{animation:none!important}.ticker-in{animation-duration:200s}body::after{animation:none}.wipe{display:none}}
+@media (prefers-reduced-motion: reduce){.rise-up,.fsitem,.fsmenu,.wipe{animation:none!important}.ticker-in{animation-duration:200s}.wipe{display:none}}
 
 /* ===== 고해상도 도트 층: LED 점 글자, 계단 모서리, 점 격자 바탕 ===== */
 /* 큰 글자와 시계를 촘촘한 점으로 */
-.led{-webkit-mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 64%) 0 0/4px 4px;mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 64%) 0 0/4px 4px;filter:drop-shadow(0 0 6px rgba(255,194,58,.35))}
+.led{-webkit-mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 64%) 0 0/4px 4px;mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 64%) 0 0/4px 4px}
 .grid5 .cell span.led{-webkit-mask-size:6px 6px;mask-size:6px 6px;filter:none}
 /* 계단 모서리 (2px 단위 도트) */
 .pillb,.menub,.flowb,.zb{border-radius:0!important;clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
-.pillb{border:0;box-shadow:inset 0 0 0 2px #3A4258}
+.pillb{border:0;box-shadow:inset 0 0 0 2px var(--line-2)}
 /* 점 격자 바탕 */
 .hero,.fsmenu,section[data-k="flow"]{background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:6px 6px}
-.fsmenu{background-image:radial-gradient(rgba(10,13,23,.13) 1px,transparent 1.2px)}
-.grid5 .cell{background:radial-gradient(rgba(255,194,58,.06) 1px,transparent 1.2px) 0 0/6px 6px}
+.fsmenu{background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.2px)}
+.grid5 .cell{background:radial-gradient(rgba(243,241,231,.06) 1px,transparent 1.2px) 0 0/6px 6px}
 /* 노란 띠도 전광판처럼 */
 .ticker{position:relative}
 .ticker::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(transparent 55%,rgba(0,0,0,.22) 70%) 0 0/3px 3px}
 /* 밑줄과 커서도 도트로 */
 .navb::after{height:2px;background:repeating-linear-gradient(90deg,var(--y) 0 2px,transparent 2px 4px)}
 /* 시계는 지도 위에서도 읽히게 점을 굵게 */
-.lcd.led{-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 70%,transparent 76%);mask-image:radial-gradient(circle at 50% 50%,#000 70%,transparent 76%);-webkit-mask-size:3px 3px;mask-size:3px 3px;filter:drop-shadow(0 0 10px rgba(255,194,58,.6)) drop-shadow(0 2px 14px rgba(0,0,0,.9))}
+.lcd.led{-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 70%,transparent 76%);mask-image:radial-gradient(circle at 50% 50%,#000 70%,transparent 76%);-webkit-mask-size:3px 3px;mask-size:3px 3px}
 
 /* 화면 전환은 차분하게: 노란 막 대신 새 화면이 살짝 떠오름 */
 .wipe{display:none!important}
@@ -140,7 +140,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 
 /* 승강장 전광판: 그림 위 LED 판 (글자가 그림 크기에 맞춰 커지고 줄어든다) */
 .art{container-type:inline-size}
-.board{position:absolute;left:30.6%;top:32%;width:13.6%;height:5.4%;display:flex;align-items:center;justify-content:center;gap:5%;border-radius:2px;background:#140C04;box-shadow:inset 0 0 0 2px #3A2408;color:#FFC23A;text-shadow:0 0 6px rgba(255,194,58,.6);white-space:nowrap;pointer-events:none;-webkit-font-smoothing:none}
+.board{position:absolute;left:30.6%;top:32%;width:13.6%;height:5.4%;display:flex;align-items:center;justify-content:center;gap:5%;border-radius:2px;background:#07091C;box-shadow:inset 0 0 0 2px #1F2A66;color:var(--y);white-space:nowrap;pointer-events:none;-webkit-font-smoothing:none}
 .board .lcd{font-size:1.9cqw;line-height:1}
 .board .px{font-size:1.15cqw;line-height:1}
 
@@ -197,3 +197,36 @@ section[data-k]{animation:softIn .35s ease-out both}
 @media (prefers-reduced-motion: reduce){.warp::before,.me-spr.warpin,.sign3.blink{animation:none}}
 .num{font-weight:800;font-variant-numeric:tabular-nums}
 @media(max-width:1200px){header nav{display:none!important}}
+/* 머리줄: 화면이 좁아지면 차례로 접는다 (가운데 메뉴 → 제자리 → 숨김, 휴대폰에서는 로고 글자·소리 숨김). 숨긴 화면은 메뉴 버튼에서 모두 열린다 */
+@media (max-width:1240px){.topnav{position:static!important;transform:none!important;margin:0 auto}}
+@media (max-width:1080px){.topnav{display:none!important}}
+@media (max-width:620px){.topbar{padding:0 14px!important;gap:10px!important}.logo-t,.snd{display:none!important}.topr{gap:8px!important}.pillb,.menub{padding:0 12px}}
+.navb,.pillb,.menub{white-space:nowrap;flex:none}
+.pill-route{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* 지도 아래 시간 막대: 휴대폰에서는 두 줄 (위: 재생·시계·지금으로, 아래: 막대). 노선 수 글자는 숨긴다 */
+@media (max-width:620px){.hbar{left:12px!important;right:12px!important;bottom:12px!important;flex-wrap:wrap;gap:10px!important;padding:10px 12px!important}.hbar-track{order:3;flex:1 1 100%!important}.hbar-cnt{display:none}.hbar-mode{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbar-clk{width:auto!important;margin-left:auto;font-size:28px!important}.hcta{bottom:150px!important;gap:8px!important}.hcta button{height:44px!important;padding:0 16px!important;font-size:14px!important;white-space:nowrap}}
+.menub.ic{width:34px;padding:0!important;justify-content:center}.menub.ic i{width:16px}
+
+@font-face{font-family:MonaHome;src:url(../fonts/Mona12Emoji.otf) format("opentype");unicode-range:U+1F3E0;font-display:swap}
+.home-icon{font:normal 24px/1 MonaHome;vertical-align:middle;font-variant-emoji:text}
+.last-time{display:flex;align-items:baseline;gap:12px;margin:16px 0 10px;color:var(--fg)}
+.last-time .lcd{font-size:clamp(56px,18vw,72px);line-height:1}
+.last-time.missed .lcd{color:var(--bad)}
+.departure-state{font-size:14px;font-weight:700;white-space:nowrap}
+/* 지도에서 고르기 안내: 나타나는 애니메이션(.rise)이 translateX(-50%)를 덮으므로 양끝을 잡고 auto 여백으로 가운데 맞춤. 휴대폰에서는 위쪽 버튼과 겹치지 않게 '어디까지 가세요?' 버튼 바로 위로 */
+.pickhint{left:16px!important;right:16px;width:max-content;max-width:calc(100% - 32px);margin:0 auto;transform:none!important}
+@media (max-width:760px){.pickhint{top:auto!important;bottom:220px;white-space:normal!important;text-align:center}}
+
+/* 맨 위 승강장 접근 띠 (막차 띠 자리, 높이 28px 그대로) */
+.aband{height:28px;display:flex;align-items:center;gap:14px;padding:0 28px;background:var(--bg-1);border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
+.aband-t{flex:none;color:var(--fg-3)}
+.aband-track{position:relative;flex:1;min-width:0;height:28px}
+.aband-track>i{position:absolute;top:13px;height:2px}
+.aband-st,.aband-tr{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.aband-st{padding:0 6px;background:var(--bg-1);color:var(--fg-3)}
+.aband-st.me{color:var(--fg);font-weight:700}
+.aband-st.me::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--c);vertical-align:1px}
+.aband-tr{height:16px;padding:0 5px;display:inline-flex;align-items:center;border-radius:3px;color:var(--ink);font-size:10px;font-weight:800;transition:left 1.6s cubic-bezier(.22,1,.36,1);z-index:1}
+.aband-n{flex:none;color:var(--fg-4)}
+.aband-b{flex:none;height:20px;padding:0 10px;border-radius:10px;border:1px solid var(--fg);background:transparent;color:var(--fg);font-size:11px;font-weight:700;cursor:pointer}
+@media (max-width:620px){.aband{padding:0 12px;gap:8px}.aband-t{display:none}.aband-st:nth-of-type(2),.aband-st:nth-of-type(4){display:none}}
