@@ -70,7 +70,13 @@
   MAP.lines.forEach((l) => { const k = l.id.replace(/[ab]$/, ''); if (!LINE[k]) LINE[k] = l; });
   // 끊긴 노선을 덮는 어두운 선 굵기(지도 단위). 배경 타일의 노선 굵기(약 0.7~0.8)보다 조금 넓게 덮어야 가운데 검은 줄이 생기지 않는다
   const DARK_W = 0.85;
-  let LEGS = null, LEGS_D = null;   // 지금 경로를 노선별로 나눈 조각 (색칠용)
+  // 역 노드: cover=true 면 배경 타일의 노드를 덮는 어두운 모양, 아니면 위에 새로 그리는 흰 노드
+  const nodeSvg = (i, cover) => {
+    const [x, y] = Rails.points[i];
+    if (XSQ[i]) { const a = cover ? 2.1 : 1.45; return '<rect x="' + (x - a / 2).toFixed(2) + '" y="' + (y - a / 2).toFixed(2) + '" width="' + a + '" height="' + a + '"' + (cover ? '' : ' fill="#fff" stroke="#111214" stroke-width=".11"') + '></rect>'; }
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + (cover ? .42 : .27) + '"' + (cover ? '' : ' fill="#fff" stroke="#111214" stroke-width=".1"') + '></circle>';
+  };
+  let LEGS = null, LEGS_D = null, LEGS_ST = null;   // 지금 경로를 노선별로 나눈 조각 (색칠용)
   const LC = (id) => (LINE[String(id).replace(/[ab]$/, '')] || { c: '#8A93AB' }).c;
   const LN = (id) => (LINE[String(id).replace(/[ab]$/, '')] || { name: id }).name;
   const SHORT = { AR: '공항', KJ: '경의', SB: '수인', DX: '신분당', UI: '우이', SL: '신림', WS: '서해', GC: '경춘', GG: '경강', GL: '김포골드', UJ: '의정부', EV: '에버라인', I1: '인천1', I2: '인천2', GA: 'GTX-A' };
@@ -321,6 +327,12 @@
     const at = {}; ST.forEach((q, i) => { at[q[1].toFixed(1) + ',' + q[2].toFixed(1)] = i; });
     return MAP.lines.map((l) => l.s.map((g) => [at[g[0].toFixed(1) + ',' + g[1].toFixed(1)], at[g[2].toFixed(1) + ',' + g[3].toFixed(1)]]));
   })();
+  // 환승역(네모 노드): 같은 자리(1칸 안)에 모인 역들이 2개 노선 이상 지나면. 총신대입구·이수처럼 이름이 달라도 한 자리면 환승역
+  const XSQ = (() => {
+    const c = ST.map(() => new Set());
+    MAP.lines.forEach((l, li) => SEGEND[li].forEach((e) => e.forEach((i) => i != null && c[i].add(l.name))));
+    return ST.map((_, i) => { const [x, y] = Rails.points[i], u = new Set(); ST.forEach((_, j) => { const q = Rails.points[j]; if (Math.hypot(q[0] - x, q[1] - y) < 1) c[j].forEach((n) => u.add(n)); }); return u.size > 1; });
+  })();
   // 역방향 CSA: 도착역 D 에 닿는 열차를 늦은 것부터 거꾸로 훑어서, 각 역에서 '가장 늦게 타도 되는 시각'을 구한다
   function planCSA(O, D) {
     const key = O + '>' + D;
@@ -426,13 +438,14 @@
   function net(t, z, opt) {
     opt = opt || {};
     const k = Math.pow(z, 0.38);
+    const litSt = new Set();
     const lines = MAP.lines.map((l) => {
       const dark = [], lit = [];
       const li = MAP.lines.indexOf(l);
       l.s.forEach((s, si) => {
         // 꺼지는 내 지도: 구간 양 끝 역에 둘 다 아직 갈 수 있을 때만 켠다
         const off = opt.reach ? (([a, b]) => (a == null || b == null ? -1e9 : Math.min(opt.reach[a], opt.reach[b])))(SEGEND[li][si]) : s[4];
-        if (t >= off) dark.push(SEG(s)); else lit.push(SEG(s));
+        if (t >= off) dark.push(SEG(s)); else { lit.push(SEG(s)); if (!opt.hideLit) SEGEND[li][si].forEach((i) => i != null && litSt.add(i)); }
       });
       return { dark: dark.join(''), lit: opt.hideLit ? '' : lit.join(''), c: l.c, w: (1.9 / k).toFixed(2), dw: (1.6 / k).toFixed(2), op: opt.dimLines ? 0.45 : 1 };
     });
@@ -442,9 +455,9 @@
     const fs = 11 / scale;
     const labels = (z >= 2.2 ? ST.map((s) => s[0]).filter((n) => n !== '' + ON + '') : LABELS).map((n) => { const i = IDX(n); return { name: n, x: (Rails.points[i][0] + 6 / scale).toFixed(1), y: (Rails.points[i][1] + 14 / scale).toFixed(1), fs }; });
     const gap = opt.gaps ? GAP.filter((g) => MAP.stOff[g[0]] <= t).map((g) => { const r = 10 / scale; return { x: Rails.points[g[0]][0], y: Rails.points[g[0]][1], r: r.toFixed(2), w: (1.25 / scale).toFixed(2) }; }) : [];
-    return { gap, reach: opt.reach, lines, bus, nb, scale, labels, hereR: 8 / scale, k };
+    return { gap, reach: opt.reach, litSt, lines, bus, nb, scale, labels, hereR: 8 / scale, k };
   }
-  const mk = ({k,scale}) => ({ k, rw: 3/scale, gw: 8/scale, r0: 4/scale, r1: 3/scale, fs: 12/scale, off: 10/scale });
+  const mk = ({k,scale}) => ({ k, rw: Math.max(3/scale, .8), gw: 8/scale, r0: 4/scale, r1: 3/scale, fs: 12/scale, off: 10/scale });
 
   function defZ(key) {
     // 화면마다 확대만 다르고, 가운데는 늘 출발역(낙성대)
@@ -517,7 +530,10 @@
 
   function mapSvg(o) {
     const n = o.n;
-    let s = Mega.html + '<svg viewBox="' + o.vb + '" preserveAspectRatio="xMidYMid ' + (o.mode || 'slice') + '" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block" role="img" aria-label="서울 지하철·버스 지도">';
+    // 층 순서: 배경·노선 타일 → 노선 불빛·역 노드 SVG → 랜드마크·지명 타일 → 표시·글자·누르는 곳 SVG
+    const svgOpen = (more) => '<svg viewBox="' + o.vb + '" preserveAspectRatio="xMidYMid ' + (o.mode || 'slice') + '" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"' + more + '>';
+    let s = Mega.lower + svgOpen(' aria-hidden="true" pointer-events="none"');
+    let litSt = null, marksSvg = '';
     const vbW = +String(o.vb).split(' ')[2] || 876;
     if (o.dim != null) s += '<rect x="-3000" y="-3000" width="7000" height="7000" fill="#03050B" opacity="' + o.dim + '"></rect>';
     if (o.warm != null) s += '<rect x="-3000" y="-600" width="7000" height="1800" fill="url(#warm)" opacity="' + o.warm + '"></rect>';
@@ -530,6 +546,9 @@
       // 경로를 보여 줄 땐 모든 노선(배경 타일의 선까지)을 어둡게 덮어 끄고, 경로만 노선 색으로 위에 그린다
       if (o.route != null) s += '<g fill="none" stroke="#080D19" stroke-width="' + DARK_W + '" stroke-linecap="round" opacity=".85">' + n.lines.map(l => '<path d="' + l.dark + l.lit + '"></path>').join('') + '</g>';
       else s += n.lines.map(l => '<g fill="none" opacity="' + l.op + '"><path d="' + l.dark + '" stroke="#080D19" stroke-width="' + DARK_W + '" stroke-linecap="round" opacity=".85"></path><path d="' + l.lit + '" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + (n.reach ? 1 : .38) + '" filter="url(#halo)"></path></g>').join('');
+      // 불 꺼진 역은 배경 타일의 노드까지 덮고, 불 켜진 역만 아래에서 흰 노드로 다시 그린다
+      litSt = o.route != null ? (o.route === LEGS_D && LEGS_ST) || new Set() : n.litSt;
+      s += '<g fill="#080D19">' + ST.map((_, i) => TRACKS.points[i] && !litSt.has(i) ? nodeSvg(i, true) : '').join('') + '</g>';
     }
     if (o.rev) {
       s += '<g data-k="rev"><circle class="ring" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="20" fill="none" stroke="#F3F1E7" stroke-width="2" vector-effect="non-scaling-stroke"></circle><g filter="url(#halo)">';
@@ -540,8 +559,10 @@
       // 경로는 탈 노선 색 그대로 (노선 정보가 없는 직선 경로만 흰색)
       const legs = o.route === LEGS_D && LEGS ? LEGS : [{ d: o.route, c: '#F3F1E7' }];
       s += legs.map((g, i) => '<path data-k="route-' + o.routeKey + '-' + i + '" class="draw" pathLength="1" d="' + g.d + '" fill="none" stroke="' + g.c + '" stroke-width="' + k.rw + '" stroke-linecap="round" stroke-linejoin="round"></path>').join('');
-      s += o.marks.map((m) => '<g><circle cx="' + m.x + '" cy="' + m.y + '" r="' + m.r + '" fill="' + m.c + '" stroke="#111214" stroke-width="1" vector-effect="non-scaling-stroke"></circle><text x="' + m.lx.toFixed(1) + '" y="' + m.ly.toFixed(1) + '" font-size="' + m.fs + '" fill="' + m.tc + '" text-anchor="' + m.anchor + '" font-weight="700">' + esc(m.label) + '</text></g>').join('');
+      marksSvg = o.marks.map((m) => '<g><circle cx="' + m.x + '" cy="' + m.y + '" r="' + m.r + '" fill="' + m.c + '" stroke="#111214" stroke-width="1" vector-effect="non-scaling-stroke"></circle><text x="' + m.lx.toFixed(1) + '" y="' + m.ly.toFixed(1) + '" font-size="' + m.fs + '" fill="' + m.tc + '" text-anchor="' + m.anchor + '" font-weight="700">' + esc(m.label) + '</text></g>').join('');
     }
+    if (litSt) s += '<g>' + [...litSt].map((i) => TRACKS.points[i] ? nodeSvg(i, false) : '').join('') + '</g>';
+    s += '</svg>' + Mega.upper + svgOpen(' role="img" aria-label="서울 지하철·버스 지도"') + marksSvg;
 
     if (o.ring) s += '<circle class="pulse" cx="' + o.ring[0] + '" cy="' + o.ring[1] + '" r="6" fill="none" stroke="#FF7A6B" stroke-width="2"></circle>';
     const center = o.route || n.reach ? FROMPT : HERE;
@@ -705,6 +726,7 @@
     const destPt = Rails.points[D];
     const routeD = has ? Rails.route(P.s) : PL([FROMPT,destPt]);
     LEGS = has ? P.s.map((g) => ({ d: Rails.route([g]), c: LC(g[0]) })) : null; LEGS_D = routeD;
+    LEGS_ST = has ? new Set([].concat(...P.s.map((g) => g[7]))) : null;
     const marks = (k) => [{ x: FROMPT[0], y: FROMPT[1], r: k.r0, c: '#F3F1E7', label: '' + ON + '', lx: FROMPT[0], ly: FROMPT[1] + 2.2 * k.off, anchor: 'middle', tc: '#F3F1E7', fs: k.fs }]
       .concat(transfers.map((i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: k.r1, c: '#F3F1E7', label: ST[i][0], lx: Rails.points[i][0] + 1.2 * k.off, ly: Rails.points[i][1] + 0.4 * k.off, anchor: 'start', tc: '#E2E1DB', fs: k.fs })))
       .concat([{ x: destPt[0], y: destPt[1], r: k.r0, c: '#8FD19E', label: dName, lx: destPt[0] + 1.3 * k.off, ly: destPt[1] + 0.4 * k.off, anchor: 'start', tc: '#8FD19E', fs: k.fs }]);
@@ -967,11 +989,11 @@
     if (has && rem > 0) o += '<span style="display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 700; color: #F3F1E7; background: rgba(243,241,231,.1)">탑승까지 ' + mmss + ' 남음</span>';
     if (has) {
       // 노선도처럼: 점 사이 선을 그 구간 노선 색으로, 점은 네모 픽셀(환승역은 흰 테두리)
-      const steps = P.s.map((g, i) => ({ time: g[4], seg: LC(g[0]), kind: i === 0 ? 'start' : 'xfer', text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + '에서 갈아타기') + ' · ' + g[3] + '행', chip: chipHtml(chip(g[0])), mid: ((m) => m.length > 3 ? [m[0], '⋯ ' + (m.length - 2) + '개 역', m[m.length - 1]] : m)(g[7].slice(1, -1).map((k) => ST[k][0])) }));
+      const steps = P.s.map((g, i) => ({ time: g[4], seg: LC(g[0]), kind: i === 0 ? 'start' : 'xfer', text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + ' 환승') + '\n' + g[3] + '행', chip: chipHtml(chip(g[0])), mid: ((m) => m.length > 3 ? [m[0], '⋮ ' + (m.length - 2) + '개 역', m[m.length - 1]] : m)(g[7].slice(1, -1).map((k) => ST[k][0])) }));
       steps.push({ time: P.as, seg: steps[steps.length - 1].seg, kind: 'end', text: dName + ' 도착', chip: '' });
       const dot = (st) => st.kind === 'xfer' ? 'background: #18191C; box-shadow: inset 0 0 0 3px #F3F1E7' : 'background: ' + st.seg + '; box-shadow: 0 0 10px ' + st.seg;
       o += '<div style="margin-top: 22px; font-size: 13px; color: #9A9993">가는 길 · 열차와 환승역</div><div style="position: relative; margin-top: 10px; padding-left: 4px">' +
-        steps.map((st) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px">' + (st.kind !== 'end' ? '<span aria-hidden="true" style="position: absolute; left: 4px; top: 50%; height: 100%; width: 6px; background: ' + st.seg + '"></span>' : '') + '<span aria-hidden="true" style="position: relative; width: 14px; height: 14px; flex: none; ' + dot(st) + '"></span><span class="num" style="font-size: 24px; width: 76px; flex: none' + (st.kind === 'start' ? '; color: #F3F1E7' : '') + '">' + st.time + '</span><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: #E2E1DB">' + esc(st.text) + '</span><span style="flex: none">' + st.chip + '</span></div>' +
+        steps.map((st) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px">' + (st.kind !== 'end' ? '<span aria-hidden="true" style="position: absolute; left: 4px; top: 50%; height: 100%; width: 6px; background: ' + st.seg + '"></span>' : '') + '<span aria-hidden="true" style="position: relative; width: 14px; height: 14px; flex: none; ' + dot(st) + '"></span><span class="num" style="font-size: 24px; width: 76px; flex: none' + (st.kind === 'start' ? '; color: #F3F1E7' : '') + '">' + st.time + '</span><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: #E2E1DB; white-space: pre-line">' + esc(st.text) + '</span><span style="flex: none">' + st.chip + '</span></div>' +
           (st.mid || []).map((nm) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 24px"><span aria-hidden="true" style="position: absolute; left: 4px; top: 0; bottom: 0; width: 6px; background: ' + st.seg + '"></span><span aria-hidden="true" style="position: relative; width: 14px; flex: none; display: flex; justify-content: center"><i style="width: 4px; height: 4px; background: #111214"></i></span><span style="width: 76px; flex: none"></span><span style="font-size: 12px; color: #9A9993">' + esc(nm) + '</span></div>').join('')).join('') + '</div>';
     }
     if (has && gap > 0) o += '<div style="margin-top: 18px; font-size: 13px; color: #C2C1BB">' + esc(dName) + '역 막차 ' + CLOCK(destLast) + '보다 <b style="color: #F3F1E7">' + gap + '분 먼저 끊겨요</b></div><div style="margin-top: 8px; height: 6px; border-radius: 3px; background: #323338"><div style="width: ' + Math.max(10, Math.min(95, (1 - gap / 90) * 100)).toFixed(0) + '%; height: 100%; border-radius: 3px; background: #F3F1E7"></div></div>';
@@ -981,8 +1003,8 @@
     o += optsHtml(optsOf(P, has, has ? Math.max(NOW, lv + 1) : NOW));
     // 걸어서 가면? 출발역에서 도착역까지 직선거리를 걷는 속도(분당 67m)로 나눔. 실제 길은 더 멀다
     if (LATLON && D !== S.from) {
-      const km = distM(S.from, D) / 1000, wm = walkMin(km * 1000), go = has ? Math.max(NOW, lv + 1) : NOW;
-      o += '<div style="margin-top: 8px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px dashed #3A4257; background: rgba(20,24,36,.6)"><span aria-hidden="true" style="font-size: 22px">🚶</span><span style="flex: 1; font-size: 13px; line-height: 1.5; color: #C2C1BB"><b style="font-size: 15px; color: #F3F1E7">걸어서 가면 ' + (wm >= 60 ? Math.floor(wm / 60) + '시간 ' : '') + (wm % 60) + '분</b><br>' + esc(ON) + ' → ' + esc(dName) + ' 직선 ' + km.toFixed(1) + 'km · ' + CLOCK(go) + '에 출발하면 ' + CLOCK(go + wm) + ' 도착<br><span style="font-size: 11px; color: #9A9993">직선거리 · 시속 4km 기준이라 실제 길은 더 걸려요</span></span><span class="num" style="font-size: 14px; color: #8FD19E">0원</span></div>';
+      const km = distM(S.from, D) / 1000, wm = walkMin(km * 1000);
+      o += '<div style="margin-top: 8px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px dashed #3A4257; background: rgba(20,24,36,.6)"><span aria-hidden="true" class="mona">🚶</span><span style="flex: 1; font-size: 13px; line-height: 1.5; color: #C2C1BB"><b style="font-size: 15px; color: #F3F1E7">도보 ' + (wm >= 60 ? Math.floor(wm / 60) + '시간 ' : '') + (wm % 60) + '분</b><br>직선거리 ' + km.toFixed(1) + 'km</span><span class="num" style="font-size: 14px; color: #F3F1E7">0원</span></div>';
     }
     o += '<button type="button"' + ev({ click: set({ screen: 'room' }) }) + ' style="margin-top: 14px; width: 100%; height: 46px; border-radius: 23px; border: 0; background: #F3F1E7; color: #111214; font-size: 15px; font-weight: 700; cursor: pointer">대합실 가기</button>';
     o += '<div style="height: 1px; margin: 18px 0 10px; background: #28292D"></div>';
@@ -1067,13 +1089,11 @@
     // 택시비: web/ 와 같은 서울시 요금표 (js/taxi-fare.js). 타는 시각에 따라 할증이 달라진다
     const fare = window.MAKCHA_FARE ? window.MAKCHA_FARE(P.km, nowM) : { won: P.tx, label: '심야 할증 포함' };
     opts.push({ icon: 'T', name: '택시', sub: P.km + 'km · 약 ' + P.tm + '분 · 도착 약 ' + CLOCK(nowM + 6 + P.tm) + (fare.label ? ' · ' + fare.label : ''), cost: WON(fare.won) });
-    const F = (MAP.first || [])[0];
-    const ride = has ? TOM(P.as) - P.lv : Math.round(P.tm * 1.4);
-    if (S.from === ORIG) opts.push({ icon: '첫', name: '첫차 기다리기', sub: F ? HOME + ' 첫차 ' + CLOCK(F.t) + ' (' + LN(F.l) + ' ' + F.to + '행) · 도착 약 ' + CLOCK(F.t + ride) : HOME + ' 첫차 05:30 무렵', sub2: '근처 찜질방·PC방·24시 카페 보기 ›', cost: '1,550원', go: () => setState({ screen: 'first', zf: null }) });
+    if (S.from === ORIG) opts.push({ icon: '<span class="mona" aria-hidden="true">🚇</span>', name: '첫차 기다리기', sub: '', sub2: '기다릴 수 있는 장소 보기 ›', cost: '1,550원', go: () => setState({ screen: 'first', zf: null }) });
     return opts;
   }
   const optsHtml = (opts) => '<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px">' +
-    opts.map((x) => '<' + (x.go ? 'button type="button"' + ev({ click: x.go }) : 'div') + ' style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: var(--bg-2); border: 1px solid ' + (x.go ? '#F3F1E7' : '#2E2E33') + '; color: var(--fg); font-family: inherit; text-align: left; cursor: ' + (x.go ? 'pointer' : 'default') + '"><span class="px" style="width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 8px; background: #28292D; color: var(--y); font-size: 14px">' + x.icon + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(x.name) + '</span><span style="display: block; margin-top: 2px; font-size: 12px; color: var(--fg-3)">' + esc(x.sub) + '</span>' + (x.sub2 ? '<span style="display: block; margin-top: 2px; font-size: 12px; color: ' + (x.go ? '#F3F1E7' : '#9A9993') + '">' + esc(x.sub2) + '</span>' : '') + '</span><span style="text-align: right; font-size: 15px; font-weight: 700; white-space: nowrap">' + x.cost + '</span></' + (x.go ? 'button' : 'div') + '>').join('') + '</div>';
+    opts.map((x) => '<' + (x.go ? 'button type="button"' + ev({ click: x.go }) : 'div') + ' style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: var(--bg-2); border: 1px solid ' + (x.go ? '#F3F1E7' : '#2E2E33') + '; color: var(--fg); font-family: inherit; text-align: left; cursor: ' + (x.go ? 'pointer' : 'default') + '"><span class="px" style="width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 8px; background: #28292D; color: var(--y); font-size: 14px">' + x.icon + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(x.name) + '</span>' + (x.sub ? '<span style="display: block; margin-top: 2px; font-size: 12px; color: var(--fg-3)">' + esc(x.sub) + '</span>' : '') + (x.sub2 ? '<span style="display: block; margin-top: 2px; font-size: 12px; color: ' + (x.go ? '#F3F1E7' : '#9A9993') + '">' + esc(x.sub2) + '</span>' : '') + '</span><span style="text-align: right; font-size: 15px; font-weight: 700; white-space: nowrap">' + x.cost + '</span></' + (x.go ? 'button' : 'div') + '>').join('') + '</div>';
 
   // ===== 4. 막차가 떠난 뒤 =====
   function goneHtml({ P, has, dName, lv, nowM, left, set }) {

@@ -22,8 +22,13 @@ const Mega = (() => {
     }
     cache.delete(path);
     cache.set(path, img);
-    if (cache.size > 240) cache.delete(cache.keys().next().value);
+    if (cache.size > 480) cache.delete(cache.keys().next().value);
     return img.naturalWidth ? img : null;
+  }
+  // 새로 불러오지 않고, 이미 받아 둔 그림만 꺼낸다
+  function peek(layer, z, x, y) {
+    const img = cache.get(layer.id + '/' + z + '/' + x + '_' + y + '.webp');
+    return img && img.naturalWidth ? img : null;
   }
   fetch(base + 'tiles.json').then(r => r.json()).then(m => {
     size = m.tile;
@@ -40,7 +45,7 @@ const Mega = (() => {
     refresh();
   });
 
-  function draw(ctx, w, h, scale, ox, oy) {
+  function draw(ctx, w, h, scale, ox, oy, only) {
     if (!matrix) return;
     const transform = new DOMMatrix().translate(ox, oy).scale(scale).multiply(matrix);
     const inv = transform.inverse();
@@ -53,6 +58,7 @@ const Mega = (() => {
     ctx.transform(1, transform.b/transform.a, transform.c/transform.d, 1, 0, 0);
     ctx.imageSmoothingEnabled = transform.a < 1;
     for (const l of layers) {
+      if (only && !only.includes(l.id)) continue;
       const lv = l.levels[z], fx = lv.w/l.w, fy = lv.h/l.h;
       const [dx,dy] = l.off;
       const xs = corners.map(c => Math.floor((c.x-dx)*fx/size));
@@ -68,7 +74,15 @@ const Mega = (() => {
           const X = t => Math.round(transform.a*(dx+t/fx));
           const Y = t => Math.round(transform.d*(dy+t/fy));
           const dest = [X(x0),Y(y0),X(x1)-X(x0),Y(y1)-Y(y0)];
-          if (img) ctx.drawImage(img,0,0,x1-x0,y1-y0,...dest);
+          if (img) { ctx.drawImage(img,0,0,x1-x0,y1-y0,...dest); continue; }
+          // 아직 안 온 타일은 이미 받아 둔 한두 단계 거친 타일로 채운다 (가장 흐린 0단계로 깜빡이지 않게)
+          let up = null;
+          for (let zz = z - 1; zz >= 1 && !up; zz--) {
+            const u = l.levels[zz], s = u.w / lv.w, t = u.h / lv.h;
+            const X = Math.floor(x0 * s / size), Y = Math.floor(y0 * t / size), im = peek(l, zz, X, Y);
+            if (im) up = [im, x0 * s - X * size, y0 * t - Y * size, (x1 - x0) * s, (y1 - y0) * t];
+          }
+          if (up) ctx.drawImage(up[0], up[1], up[2], up[3], up[4], ...dest);
           else {
             const a=preview.width/lv.w, b=preview.height/lv.h;
             ctx.drawImage(preview,x0*a,y0*b,(x1-x0)*a,(y1-y0)*b,...dest);
@@ -106,10 +120,13 @@ const Mega = (() => {
       const cv = this.canvas;
       cv.width = Math.round(this.clientWidth*d);
       cv.height = Math.round(this.clientHeight*d);
-      draw(cv.getContext('2d'),cv.width,cv.height,m.a*d,(m.e-rect.left)*d,(m.f-rect.top)*d);
+      const only = this.getAttribute('layers');
+      draw(cv.getContext('2d'),cv.width,cv.height,m.a*d,(m.e-rect.left)*d,(m.f-rect.top)*d,only && only.split(','));
     }
   });
-  return {draw, original, html:'<mega-map aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></mega-map>'};
+  const tag = ids => '<mega-map' + (ids ? ' layers="' + ids + '"' : '') + ' aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></mega-map>';
+  // 아래(배경·노선)와 위(랜드마크·지명)로 나눠 그 사이에 노선 불빛 SVG 를 끼운다
+  return {draw, original, html:tag(), lower:tag('01,02'), upper:tag('03,04,05,06')};
 })();
 
 // 배경과 같은 변환으로 선로를 투영한다. 시간표·경로 탐색의 역 좌표는 그대로 둔다.
