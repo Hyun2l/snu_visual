@@ -1,5 +1,7 @@
-// 위치는 도입부에서 한 번만 읽고, 서버 전송이나 저장 없이 지도 좌표로 바꾼다.
+// 위치는 도입부에서 한 번만 읽고, 좌표 전송이나 저장 없이 지도 좌표로 바꾼다.
 function introLocation() {
+  // 새 위치 확인에 실패했을 때 지난번 역을 현재 위치로 표시하지 않는다.
+  try { sessionStorage.removeItem('makcha-nearest'); } catch {}
   const status = document.getElementById('locStatus');
   const sign = document.getElementById('place');
   const tag = document.getElementById('placeTag');
@@ -45,6 +47,9 @@ function introLocation() {
       if (distance < best) { best = distance; nearest = name; }
     }
     const approx = accuracy > 500;
+    try {
+      sessionStorage.setItem('makcha-nearest', JSON.stringify({name:nearest, approx, at:Date.now()}));
+    } catch {}
     finish(point, stationName(nearest), (approx ? '대략적인 위치' : '내 위치') + ' · 가장 가까운 역',
       approx ? '대략적인 위치를 찾았어요' : '내 위치를 찾았어요', false);
   }
