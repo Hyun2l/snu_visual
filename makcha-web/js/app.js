@@ -197,7 +197,7 @@
   }
   function toggleNow() {
     nowOn = !nowOn;
-    const T = window.MAKCHA_TRAINS; if (T) T.setOn(nowOn);
+    const T = window.MAKCHA_TRAINS;
     applyNow();
     showToast(nowOn ? '지금 모드: 실제 시각' + (nowNote ? ' · ' + nowNote : '') + (T ? ' · 실시간 열차 켬' : '') : '발표용 시각(' + CLOCK(DEMO_NOW) + ')으로 돌아왔어요');
   }
@@ -216,7 +216,7 @@
   let STXY = null;
   // 다 찍으면 300대가 넘어 지도가 어지럽다 → 내 경로 위(그 노선, 그 역들)에 있는 열차 + 어느 노선이든 막차만
   function shownTrains() {
-    const LT = window.MAKCHA_TRAINS; if (!LT || !LT.on) return [];
+    const LT = window.MAKCHA_TRAINS; if (!nowOn || !LT || !LT.on) return [];   // 띠는 늘 켜 두고, 지도 위 열차 점은 '지금' 모드에서만
     const on = new Set();
     (plan(S.dest).s || []).forEach((g) => { const l = String(g[0]).replace(/[ab]$/, ''); g[7].forEach((k) => on.add(l + ':' + ST[k][0])); });
     return LT.trains.filter((t) => t.last || on.has(t.line + ':' + t.st));
@@ -245,7 +245,7 @@
     o += '<i style="left: ' + x(0) + '; right: ' + (100 - parseFloat(x(n - 1))).toFixed(2) + '%; background: ' + c + '"></i>';
     o += sp.sts.map((k, i) => '<span class="aband-st' + (i === sp.me ? ' me' : '') + '" style="left: ' + x(i) + (i === sp.me ? '; --c: ' + c : '') + '">' + esc(ST[k][0]) + '</span>').join('');
     let note;
-    if (!LT || !LT.on) note = '<button type="button" class="aband-b"' + ev({ click: toggleNow }) + '>실시간 열차 보기</button>';
+    if (!LT || !LT.on) note = '';
     else if (LT.failed && !LT.updated) note = '<span class="aband-n">실시간 정보를 못 불러왔어요</span>';
     else if (!LT.updated) note = '<span class="aband-n">불러오는 중…</span>';
     else {
@@ -536,18 +536,15 @@
       const k = o.k;
       // 경로는 탈 노선 색 그대로 (노선 정보가 없는 직선 경로만 흰색)
       const legs = o.route === LEGS_D && LEGS ? LEGS : [{ d: o.route, c: '#F3F1E7' }];
-      s += legs.map((g, i) => '<path d="' + g.d + '" fill="none" stroke="' + g.c + '" stroke-width="' + k.gw + '" stroke-opacity="0.3" stroke-linecap="round" stroke-linejoin="round"></path>' +
-        '<path data-k="route-' + o.routeKey + '-' + i + '" class="draw" pathLength="1" d="' + g.d + '" fill="none" stroke="' + g.c + '" stroke-width="' + k.rw + '" stroke-linecap="round" stroke-linejoin="round"></path>').join('');
-      s += '<circle data-k="train-' + o.routeKey + '" r="' + k.r1 + '" fill="#F3F1E7"><animateMotion dur="6s" repeatCount="indefinite" path="' + o.route + '"></animateMotion></circle>';
+      s += legs.map((g, i) => '<path data-k="route-' + o.routeKey + '-' + i + '" class="draw" pathLength="1" d="' + g.d + '" fill="none" stroke="' + g.c + '" stroke-width="' + k.rw + '" stroke-linecap="round" stroke-linejoin="round"></path>').join('');
       s += o.marks.map((m) => '<g><circle cx="' + m.x + '" cy="' + m.y + '" r="' + m.r + '" fill="' + m.c + '" stroke="#111214" stroke-width="1" vector-effect="non-scaling-stroke"></circle><text x="' + m.lx.toFixed(1) + '" y="' + m.ly.toFixed(1) + '" font-size="' + m.fs + '" fill="' + m.tc + '" text-anchor="' + m.anchor + '" font-weight="700" stroke="#111214" stroke-width="0.3em" paint-order="stroke">' + esc(m.label) + '</text></g>').join('');
     }
 
     if (o.ring) s += '<circle class="pulse" cx="' + o.ring[0] + '" cy="' + o.ring[1] + '" r="6" fill="none" stroke="#FF7A6B" stroke-width="2"></circle>';
     const center = o.route || n.reach ? FROMPT : HERE;
-    s += '<circle class="pulse" cx="' + center[0] + '" cy="' + center[1] + '" r="' + n.hereR + '" fill="#F3F1E7" opacity="0.45"></circle>';
     s += '<circle cx="' + center[0] + '" cy="' + center[1] + '" r="' + 4/n.scale + '" fill="#F3F1E7" stroke="#F3F1E7" stroke-width="1" vector-effect="non-scaling-stroke"></circle>';
 
-    if (!Mega.original && !o.noLabels) {
+    if (!Mega.original && !o.noLabels && o.route == null) {
       const used = [];
       for (const t of stationLabels(n.labels, o.marks)) {
         const x = +t.x, y = +t.y, f = t.fs, width = (t.name.length + .6) * f;
@@ -967,7 +964,7 @@
     if (has && rem > 0) o += '<span style="display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 700; color: #F3F1E7; background: rgba(243,241,231,.1)">탑승까지 ' + mmss + ' 남음</span>';
     if (has) {
       // 노선도처럼: 점 사이 선을 그 구간 노선 색으로, 점은 네모 픽셀(환승역은 흰 테두리)
-      const steps = P.s.map((g, i) => ({ time: g[4], seg: LC(g[0]), kind: i === 0 ? 'start' : 'xfer', text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + '에서 갈아타기') + ' · ' + g[3] + '행', chip: chipHtml(chip(g[0])), mid: g[7].slice(1, -1).map((k) => ST[k][0]) }));
+      const steps = P.s.map((g, i) => ({ time: g[4], seg: LC(g[0]), kind: i === 0 ? 'start' : 'xfer', text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + '에서 갈아타기') + ' · ' + g[3] + '행', chip: chipHtml(chip(g[0])), mid: ((m) => m.length > 3 ? [m[0], '⋯ ' + (m.length - 2) + '개 역', m[m.length - 1]] : m)(g[7].slice(1, -1).map((k) => ST[k][0])) }));
       steps.push({ time: P.as, seg: steps[steps.length - 1].seg, kind: 'end', text: dName + ' 도착', chip: '' });
       const dot = (st) => st.kind === 'xfer' ? 'background: #18191C; box-shadow: inset 0 0 0 3px #F3F1E7' : 'background: ' + st.seg + '; box-shadow: 0 0 10px ' + st.seg;
       o += '<div style="margin-top: 22px; font-size: 13px; color: #9A9993">가는 길 · 열차와 환승역</div><div style="position: relative; margin-top: 10px; padding-left: 4px">' +
@@ -977,7 +974,7 @@
     if (has && gap > 0) o += '<div style="margin-top: 18px; font-size: 13px; color: #C2C1BB">' + esc(dName) + '역 막차 ' + CLOCK(destLast) + '보다 <b style="color: #F3F1E7">' + gap + '분 먼저 끊겨요</b></div><div style="margin-top: 8px; height: 6px; border-radius: 3px; background: #323338"><div style="width: ' + Math.max(10, Math.min(95, (1 - gap / 90) * 100)).toFixed(0) + '%; height: 100%; border-radius: 3px; background: #F3F1E7"></div></div>';
     o += nearHtml(D, P, has, choose);
     // 막차 끊기면? 갈 수 있는 방법을 바로 아래에
-    o += '<div style="margin-top: 24px; display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 16px; font-weight: 900">막차 끊기면?</span><span style="font-size: 12px; color: var(--fg-3)">' + (has ? P.ls + ' 이후' : '지금') + ' 갈 수 있는 방법</span></div>';
+    o += '<div style="margin-top: 24px; display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 16px; font-weight: 900">막차 끊기면?</span></div>';
     o += optsHtml(optsOf(P, has, has ? Math.max(NOW, lv + 1) : NOW));
     // 걸어서 가면? 출발역에서 도착역까지 직선거리를 걷는 속도(분당 67m)로 나눔. 실제 길은 더 멀다
     if (LATLON && D !== S.from) {
@@ -1018,7 +1015,7 @@
     return '<div style="margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 8px; background: #1F2023">' +
       '<div style="min-width: 0; font-size: 12px; color: #9A9993">' + esc(day + ' · ' + ['평일', '토요일', '휴일'][ti] + ' 시간표') +
       '<span style="display: block; margin-top: 2px; color: #C2C1BB">' + esc(ON + '에서 ' + LN(g[0]) + ' ' + g[3] + '행 마지막 열차') + '</span>' +
-      '<span style="display: block; margin-top: 2px; font-size: 11px; color: #83827C">공휴일은 반영하지 않아요</span></div>' +
+      '</div>' +
       '<span class="num" style="flex: none; font-size: 22px; color: #F3F1E7">' + CLOCK(tv) + '</span></div>';
   }
 

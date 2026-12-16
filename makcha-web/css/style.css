@@ -213,6 +213,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 .last-time .lcd{font-size:clamp(56px,18vw,72px);line-height:1}
 .last-time.missed .lcd{color:var(--bad)}
 .departure-state{font-size:14px;font-weight:700;white-space:nowrap}
+.last-time.missed .departure-state{color:var(--bad)}
 /* 지도에서 고르기 안내: 나타나는 애니메이션(.rise)이 translateX(-50%)를 덮으므로 양끝을 잡고 auto 여백으로 가운데 맞춤. 휴대폰에서는 위쪽 버튼과 겹치지 않게 '어디까지 가세요?' 버튼 바로 위로 */
 .pickhint{left:16px!important;right:16px;width:max-content;max-width:calc(100% - 32px);margin:0 auto;transform:none!important}
 @media (max-width:760px){.pickhint{top:auto!important;bottom:220px;white-space:normal!important;text-align:center}}
