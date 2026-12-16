@@ -1,4 +1,4 @@
-/* 2안 · 스크롤 카메라 여행 (우주 → 지구 → 서울 → 홍대입구), 전부 촘촘한 도트로 */
+/* 2안 · 스크롤 카메라 여행 (우주 → 지구 → 서울 → 내 위치), 전부 촘촘한 도트로 */
 /* 글꼴은 프리텐다드 하나. 코드에 적힌 굵기보다 한 단계 얇은 파일을 연결한다 (본문 400 은 작은 글자가 읽히도록 그대로) */
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.otf) format("opentype");font-weight:100 500;font-display:swap}
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.otf) format("opentype");font-weight:600;font-display:swap}
@@ -14,10 +14,7 @@ html,body{overflow:hidden}
 body.leave .stage{opacity:0}
 
 .stage{position:fixed;inset:0;overflow:hidden}
-/* 저해상도 캔버스를 키우고 점 무늬로 가려서 LED 전광판처럼 */
-#dots{position:absolute;left:0;top:0;image-rendering:pixelated;
-  -webkit-mask:radial-gradient(circle at 50% 50%,#000 52%,transparent 60%) 0 0/var(--p,4px) var(--p,4px);
-  mask:radial-gradient(circle at 50% 50%,#000 52%,transparent 60%) 0 0/var(--p,4px) var(--p,4px)}
+#dots{position:absolute;inset:0;image-rendering:pixelated}
 .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(5,7,13,.85))}
 
 .top{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:18px;padding:0 32px;z-index:3}
@@ -25,49 +22,51 @@ body.leave .stage{opacity:0}
 .mark{width:26px;height:26px;display:grid;place-items:center;background:var(--y);color:var(--ink);font-size:15px}
 .tag{font-size:12px;font-weight:700;color:#8F97AB}
 .skip{margin-left:auto;height:34px;padding:0 16px;display:inline-flex;align-items:center;background:#fff;color:var(--ink);font-size:13px;font-weight:800;text-decoration:none;transition:background .3s}
-.skip:hover{background:var(--ink);color:var(--y);box-shadow:inset 0 0 0 2px var(--y)}
+.skip:hover{background:var(--y)}
 
-/* 오른쪽 진행 막대 */
-.rail{position:absolute;right:32px;top:50%;transform:translateY(-50%);z-index:3;display:flex;gap:14px;align-items:stretch;height:300px}
-.rail-bar{width:2px;background:repeating-linear-gradient(180deg,#2A3146 0 2px,transparent 2px 4px);position:relative}
-.rail-bar i{position:absolute;left:0;top:0;width:2px;background:var(--y);height:0}
-.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;font-weight:700;color:#5D6580}
-.rail li{transition:color .4s}
-.rail li.on{color:#fff}
-
-/* 큰 자막 */
-.cap{position:absolute;left:32px;bottom:44px;z-index:3;max-width:min(880px,70vw)}
-.kicker{font-size:13px;font-weight:700;color:var(--y);letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.title{margin:12px 0 0;font-size:clamp(40px,6.2vw,96px);font-weight:900;line-height:1.02;letter-spacing:-.05em;text-shadow:0 4px 40px rgba(0,0,0,.7)}
-.sub{margin:16px 0 0;max-width:520px;font-size:16px;line-height:1.6;color:#C9CDD8}
-.cap.swap .kicker,.cap.swap .title,.cap.swap .sub{animation:capIn .9s var(--ease) both}
-.cap.swap .title{animation-delay:.05s}.cap.swap .sub{animation-delay:.12s}
-@keyframes capIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.cta{margin-top:24px;display:flex;gap:10px;animation:capIn .9s var(--ease) both}
-.btn{height:48px;padding:0 22px;display:inline-flex;align-items:center;color:#fff;font-size:15px;font-weight:800;text-decoration:none;box-shadow:inset 0 0 0 2px #3A4258;transition:background .3s,color .3s,box-shadow .3s}
-.btn:hover{box-shadow:inset 0 0 0 2px #fff}
-.btn.y{background:var(--y);color:var(--ink);box-shadow:none}.btn.y:hover{background:var(--ink);color:var(--y);box-shadow:inset 0 0 0 2px var(--y)}
 .btn,.skip,.mark{clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
 
 /* 오른쪽 아래 계기판 */
 .hud{position:absolute;right:32px;bottom:40px;z-index:3;text-align:right}
 .hud-row{display:flex;justify-content:flex-end;align-items:baseline;gap:12px;font-size:12px;font-weight:700;color:#8F97AB}
 .hud-row b{font-size:24px;color:#fff;min-width:150px}
-.clock{margin-top:6px;font-size:clamp(60px,7.4vw,124px);line-height:.8;color:var(--y);
-  -webkit-mask:radial-gradient(circle,#000 70%,transparent 76%) 0 0/3px 3px;mask:radial-gradient(circle,#000 70%,transparent 76%) 0 0/3px 3px}
+.clock{margin-top:6px;font-size:clamp(72px,9vw,150px);line-height:.8;color:var(--y);
+  -webkit-mask:radial-gradient(circle,#000 70%,transparent 76%) 0 0/3px 3px;mask:radial-gradient(circle,#000 70%,transparent 76%) 0 0/3px 3px;
+  filter:drop-shadow(0 0 12px rgba(255,194,58,.55))}
 
-.hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:3;font-size:12px;font-weight:700;color:#8F97AB;transition:opacity .5s}
-.hint span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(5px)}}
-
-@media (max-width:760px){.rail{display:none}.hud{left:20px;right:auto;text-align:left;top:76px;bottom:auto}.hud-row{justify-content:flex-start}.cap{left:20px;right:20px;bottom:28px}.top{padding:0 20px}.tag{display:none}}
-@media (prefers-reduced-motion: reduce){.cap.swap *{animation:none!important}.hint span{animation:none}}
-.cta[hidden]{display:none}
-
-/* 도입부는 멘트 없이 그림만 (요청) */
-.cap,.hint,.top .tag{display:none!important}
+@media(max-width:760px){.top{padding:0 20px}}
+.top .tag{display:none}
 
 /* Pixelcore 지구 장면 (우주 → 지구 → 한국 → 서울): 끝나면 서서히 사라지고 아래 서울 지도가 이어받는다 */
 #px{position:absolute;inset:0;width:100%;height:100%;border:0;background:#010205;z-index:1;transition:opacity .7s ease}
 #px.off{opacity:0;pointer-events:none}
-.stage>.top,.stage>.hud,.stage>.rail{z-index:2}
+.stage>.top,.stage>.hud{z-index:2}
+.stage>.top{background:linear-gradient(#030710bb,transparent)}
+.stage>.hud{text-shadow:0 1px 5px #030710}
+.stage>.hud:before{content:'';position:absolute;inset:-32px -54px;z-index:-1;background:radial-gradient(ellipse,#030711ce,transparent 72%);pointer-events:none}
+
+/* 위치 인식에서 메가맵으로 */
+.loc-status,.place{position:absolute;left:50%;z-index:3;pointer-events:none;color:#fff;
+  background:rgba(7,12,24,.92);border:1px solid #ffffff36;transition:opacity .24s,transform .24s}
+.loc-status{bottom:max(44px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  display:flex;align-items:center;gap:10px;padding:12px 18px;white-space:nowrap;
+  font-size:14px;font-weight:700;border-radius:24px}
+.loc-status:before{content:'';width:8px;height:8px;background:var(--y);box-shadow:0 0 12px #ffc23a;animation:signal 1.2s ease-in-out infinite}
+.loc-status[data-state]:before{animation:none}
+.loc-status[data-state=found]:before{background:#7ee8a0;box-shadow:0 0 10px #7ee8a0}
+.loc-status.finished{opacity:0;transform:translate(-50%,6px)}
+@keyframes signal{50%{opacity:.32}}
+.place{bottom:calc(50% + clamp(48px,8vh,88px));transform:translate(-50%,12px);
+  opacity:0;text-align:center;white-space:nowrap;border-color:#ffc23a80;
+  padding:16px 26px 21px;border-bottom:4px solid var(--y);box-shadow:0 10px 36px #04081488}
+.place.visible{opacity:1;transform:translate(-50%,0)}
+.place:after{content:'';position:absolute;left:calc(50% - 7px);bottom:-11px;width:14px;height:14px;background:var(--y);transform:rotate(45deg)}
+#placeTag{font-size:14px;font-weight:700;color:#d9deed}
+#placeName{display:block;margin-top:8px;color:var(--y);line-height:1.2;font-size:min(72px,8vh,calc(74vw / var(--letters,5)))}
+@media(max-width:760px){
+  .hud{left:auto;top:auto;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));text-align:right}
+  .hud-row{justify-content:flex-end;font-size:10px}.hud-row b{min-width:68px;font-size:17px}
+  .clock{font-size:58px}.loc-status{bottom:calc(22px + env(safe-area-inset-bottom));font-size:12px;padding:10px 12px}
+  .place{padding:12px 16px 15px}#placeTag{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.loc-status:before{animation:none}.loc-status,.place,#px{transition:none}}
