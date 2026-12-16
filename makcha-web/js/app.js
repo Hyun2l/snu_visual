@@ -68,6 +68,8 @@
   const dur = (m) => { m = Math.max(0, Math.round(m)); return m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분' : m + '분'; };
   const LINE = {};
   MAP.lines.forEach((l) => { const k = l.id.replace(/[ab]$/, ''); if (!LINE[k]) LINE[k] = l; });
+  // 끊긴 노선을 덮는 어두운 선 굵기(지도 단위). 배경 타일의 노선 굵기(약 0.7~0.8)보다 조금 넓게 덮어야 가운데 검은 줄이 생기지 않는다
+  const DARK_W = 0.85;
   let LEGS = null, LEGS_D = null;   // 지금 경로를 노선별로 나눈 조각 (색칠용)
   const LC = (id) => (LINE[String(id).replace(/[ab]$/, '')] || { c: '#8A93AB' }).c;
   const LN = (id) => (LINE[String(id).replace(/[ab]$/, '')] || { name: id }).name;
@@ -519,14 +521,15 @@
     const vbW = +String(o.vb).split(' ')[2] || 876;
     if (o.dim != null) s += '<rect x="-3000" y="-3000" width="7000" height="7000" fill="#03050B" opacity="' + o.dim + '"></rect>';
     if (o.warm != null) s += '<rect x="-3000" y="-600" width="7000" height="1800" fill="url(#warm)" opacity="' + o.warm + '"></rect>';
-    s += '<g>' + n.bus.map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('');
+    // 시내버스 선은 도입부 이야기(버스부터 꺼져요)에서만 그린다
+    s += '<g>' + (o.showBus ? n.bus : []).map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('');
     // N버스는 타야 할 노선(hl)일 때만 실선으로
     s += n.nb.filter((b) => b.hl).map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('') + '</g>';
     if (n.reach || o.dim != null || o.route != null) {
       // 원본 노선 위에는 운행이 끝난 구간의 어둠과 운행 중인 구간의 빛만 얹는다.
       // 경로를 보여 줄 땐 모든 노선(배경 타일의 선까지)을 어둡게 덮어 끄고, 경로만 노선 색으로 위에 그린다
-      if (o.route != null) s += '<g fill="none" stroke="#080D19" stroke-width="' + (1.4/n.scale) + '" opacity=".85">' + n.lines.map(l => '<path d="' + l.dark + l.lit + '"></path>').join('') + '</g>';
-      else s += n.lines.map(l => '<g fill="none" opacity="' + l.op + '"><path d="' + l.dark + '" stroke="#080D19" stroke-width="' + (1.4/n.scale) + '" opacity=".78"></path><path d="' + l.lit + '" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + (n.reach ? 1 : .38) + '" filter="url(#halo)"></path></g>').join('');
+      if (o.route != null) s += '<g fill="none" stroke="#080D19" stroke-width="' + DARK_W + '" stroke-linecap="round" opacity=".85">' + n.lines.map(l => '<path d="' + l.dark + l.lit + '"></path>').join('') + '</g>';
+      else s += n.lines.map(l => '<g fill="none" opacity="' + l.op + '"><path d="' + l.dark + '" stroke="#080D19" stroke-width="' + DARK_W + '" stroke-linecap="round" opacity=".85"></path><path d="' + l.lit + '" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + (n.reach ? 1 : .38) + '" filter="url(#halo)"></path></g>').join('');
     }
     if (o.rev) {
       s += '<g data-k="rev"><circle class="ring" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="20" fill="none" stroke="#F3F1E7" stroke-width="2" vector-effect="non-scaling-stroke"></circle><g filter="url(#halo)">';
@@ -537,7 +540,7 @@
       // 경로는 탈 노선 색 그대로 (노선 정보가 없는 직선 경로만 흰색)
       const legs = o.route === LEGS_D && LEGS ? LEGS : [{ d: o.route, c: '#F3F1E7' }];
       s += legs.map((g, i) => '<path data-k="route-' + o.routeKey + '-' + i + '" class="draw" pathLength="1" d="' + g.d + '" fill="none" stroke="' + g.c + '" stroke-width="' + k.rw + '" stroke-linecap="round" stroke-linejoin="round"></path>').join('');
-      s += o.marks.map((m) => '<g><circle cx="' + m.x + '" cy="' + m.y + '" r="' + m.r + '" fill="' + m.c + '" stroke="#111214" stroke-width="1" vector-effect="non-scaling-stroke"></circle><text x="' + m.lx.toFixed(1) + '" y="' + m.ly.toFixed(1) + '" font-size="' + m.fs + '" fill="' + m.tc + '" text-anchor="' + m.anchor + '" font-weight="700" stroke="#111214" stroke-width="0.3em" paint-order="stroke">' + esc(m.label) + '</text></g>').join('');
+      s += o.marks.map((m) => '<g><circle cx="' + m.x + '" cy="' + m.y + '" r="' + m.r + '" fill="' + m.c + '" stroke="#111214" stroke-width="1" vector-effect="non-scaling-stroke"></circle><text x="' + m.lx.toFixed(1) + '" y="' + m.ly.toFixed(1) + '" font-size="' + m.fs + '" fill="' + m.tc + '" text-anchor="' + m.anchor + '" font-weight="700">' + esc(m.label) + '</text></g>').join('');
     }
 
     if (o.ring) s += '<circle class="pulse" cx="' + o.ring[0] + '" cy="' + o.ring[1] + '" r="6" fill="none" stroke="#FF7A6B" stroke-width="2"></circle>';
@@ -599,9 +602,9 @@
       const nh = net(tH, zh.z, { hideLit: revealOn, gaps: s.gaps && s.phase === 'map' });
       const hH = mapHandlers('zh', 'slice', 1, MAX_ZOOM);
       const hHit = s.phase === 'map' && !s.pickMap ? MAP.lines.map((l, i) => ({ d: l.s.map(SEG).join(''), w: (14 / nh.k).toFixed(1), enter: () => setState({ hover: i }), leave: () => setState({ hover: -1 }) })) : null;
-      const stHit = s.pickMap ? ST.map((x, i) => ({ x: x[1], y: x[2], r: (9 / nh.k).toFixed(1), name: x[0], pick: () => { if (moved) return; choose(i); } })) : null;
+      const stHit = s.pickMap ? ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nh.k).toFixed(1), name: x[0], pick: () => { if (moved) return; choose(i); } })) : null;
       out += '<section data-k="home" style="position: absolute; inset: 0; overflow: hidden" aria-label="꺼지는 서울">';
-      out += mapWrap(hH, mapSvg({ vb: vbStr(view(zh)), n: nh, noLabels: s.phase === 'pick', dim: Math.min(0.62, 0.02 + 0.4 * Math.pow(tH / NOW, 1.2)).toFixed(3), warm: Math.max(0, 1 - tH / 45).toFixed(3), rev: revealOn, hHit, stHit }));
+      out += mapWrap(hH, mapSvg({ vb: vbStr(view(zh)), n: nh, noLabels: s.phase === 'pick', showBus: inIntro, dim: Math.min(0.62, 0.02 + 0.4 * Math.pow(tH / NOW, 1.2)).toFixed(3), warm: Math.max(0, 1 - tH / 45).toFixed(3), rev: revealOn, hHit, stHit }));
 
       // 노선 위 말풍선
       if (s.phase === 'map' && s.hover >= 0 && s.mx >= 0) {
@@ -703,7 +706,7 @@
     const routeD = has ? Rails.route(P.s) : PL([FROMPT,destPt]);
     LEGS = has ? P.s.map((g) => ({ d: Rails.route([g]), c: LC(g[0]) })) : null; LEGS_D = routeD;
     const marks = (k) => [{ x: FROMPT[0], y: FROMPT[1], r: k.r0, c: '#F3F1E7', label: '' + ON + '', lx: FROMPT[0], ly: FROMPT[1] + 2.2 * k.off, anchor: 'middle', tc: '#F3F1E7', fs: k.fs }]
-      .concat(transfers.map((i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: k.r1, c: '#F3F1E7', label: '환승 · ' + ST[i][0], lx: Rails.points[i][0] + 1.2 * k.off, ly: Rails.points[i][1] + 0.4 * k.off, anchor: 'start', tc: '#E2E1DB', fs: k.fs })))
+      .concat(transfers.map((i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: k.r1, c: '#F3F1E7', label: ST[i][0], lx: Rails.points[i][0] + 1.2 * k.off, ly: Rails.points[i][1] + 0.4 * k.off, anchor: 'start', tc: '#E2E1DB', fs: k.fs })))
       .concat([{ x: destPt[0], y: destPt[1], r: k.r0, c: '#8FD19E', label: dName, lx: destPt[0] + 1.3 * k.off, ly: destPt[1] + 0.4 * k.off, anchor: 'start', tc: '#8FD19E', fs: k.fs }]);
 
     const isGone = s.screen === 'gone';
@@ -741,7 +744,7 @@
       const nd = net(NOW, zd.z, {});
       const dk = mk(nd);
       const hD = mapHandlers('zd', 'slice', 1, MAX_ZOOM, zd);
-      const stHit = ST.map((x, i) => ({ x: x[1], y: x[2], r: (9 / nd.k).toFixed(1), name: x[0], pick: () => { if (!moved) setState({ popup: i }); } }));
+      const stHit = ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nd.k).toFixed(1), name: x[0], pick: () => { if (!moved) setState({ popup: i }); } }));
       out += '<section data-k="detail" style="position: absolute; top: 84px; left: 0; right: 0; bottom: 0" aria-label="지도 자세히 보기">';
       out += mapWrap(hD, mapSvg({ vb: vbStr(vd), n: nd, route: routeD, routeKey: D, k: dk, marks: marks(dk), stHit }));
       out += '<button type="button"' + ev({ click: set({ screen: 'result' }) }) + ' style="position: absolute; top: 20px; left: 20px; z-index: 5; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--line-2); background: rgba(18,18,20,.92); color: var(--fg); font-size: 13px; cursor: pointer">↺ 되돌리기 <span style="color: var(--fg-3)">Esc</span></button>';
@@ -780,7 +783,7 @@
         '<nav class="topnav" style="position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 4px" aria-label="주요 화면">' +
         navDefs.map(([k, label, fn]) => '<button type="button" class="navb' + (cur === k ? ' on' : '') + '"' + ev({ click: fn }) + (cur === k ? ' aria-current="page"' : '') + '><i>' + SCR[k][0] + '</i>' + label + '</button>').join('') + '</nav>' +
         '<div class="topr" style="margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 10px">' +
-        '<button type="button" class="pillb pill-route"' + ev({ click: openPick }) + '>' + ON + ' → ' + esc(dName) + ' <span aria-hidden="true">↗</span></button>' +
+        '<span class="route-t">' + esc(ON) + ' → ' + esc(dName) + '</span>' +
         '<button type="button" class="pillb"' + ev({ click: toggleNow }) + ' aria-pressed="' + nowOn + '" title="발표용 고정 시각 ↔ 실제 시각. 켜면 내 경로 위 실시간 열차와 막차가 지도에 보여요"' + (nowOn ? ' style="border-color: #F3F1E7; color: #F3F1E7"' : '') + '>' + esc(nowLabel()) + '</button>' +
         '<button type="button" class="snd"' + ev({ click: toggleSound }) + ' aria-label="' + (s.sound ? '소리 끄기' : '소리 켜기') + '" style="width: 36px; height: 36px; border: 0; background: transparent; color: ' + (s.sound ? '#F3F1E7' : '#83827C') + '; font-size: 18px; cursor: pointer">♪</button>' +
         '<button type="button" class="menub ic"' + ev({ click: set({ menu: true }) }) + ' aria-label="메뉴 열기" aria-expanded="' + s.menu + '"><span aria-hidden="true" style="display: inline-flex; flex-direction: column; gap: 3px"><i></i><i></i><i></i></span></button></div></div>' +

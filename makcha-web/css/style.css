@@ -165,7 +165,7 @@ section[data-k]{animation:softIn .35s ease-out both}
   section[data-k="home"] [role="dialog"] { width:calc(100vw - 32px)!important }
   header > div:first-child { padding:0 12px!important }
   header nav,.navb { display:none!important }
-  header .pillb:first-child { display:none }
+  header .route-t { display:none }
   header button { white-space:nowrap }
   header .menub,header .pillb { padding:0 10px }
   header > div:first-child > div { gap:4px!important }
@@ -209,7 +209,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 
 @font-face{font-family:MonaHome;src:url(../fonts/Mona12Emoji.otf) format("opentype");unicode-range:U+1F3E0;font-display:swap}
 .home-icon{font:normal 24px/1 MonaHome;vertical-align:middle;font-variant-emoji:text}
-.last-time{display:flex;align-items:baseline;gap:12px;margin:16px 0 10px;color:var(--fg)}
+.last-time{display:flex;align-items:baseline;gap:4px;margin:16px 0 10px;color:var(--fg)}
 .last-time .lcd{font-size:clamp(56px,18vw,72px);line-height:1}
 .last-time.missed .lcd{color:var(--bad)}
 .departure-state{font-size:14px;font-weight:700;white-space:nowrap}
@@ -222,12 +222,16 @@ section[data-k]{animation:softIn .35s ease-out both}
 .aband{height:28px;display:flex;align-items:center;gap:14px;padding:0 28px;background:var(--bg-1);border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
 .aband-t{flex:none;color:var(--fg-3)}
 .aband-track{position:relative;flex:1;min-width:0;height:28px}
-.aband-track>i{position:absolute;top:13px;height:2px}
-.aband-st,.aband-tr{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.aband-track>i{position:absolute;top:18px;height:2px}
+/* 선과 역 이름은 아래 줄, 열차는 그 위 줄에서 움직여 이름을 가리지 않는다 */
+.aband-st,.aband-tr{position:absolute;transform:translate(-50%,-50%)}
+.aband-st{top:19px;line-height:1}.aband-tr{top:7px}
 .aband-st{padding:0 6px;background:var(--bg-1);color:var(--fg-3)}
 .aband-st.me{color:var(--fg);font-weight:700}
 .aband-st.me::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--c);vertical-align:1px}
-.aband-tr{height:16px;padding:0 5px;display:inline-flex;align-items:center;border-radius:3px;color:var(--ink);font-size:10px;font-weight:800;transition:left 1.6s cubic-bezier(.22,1,.36,1);z-index:1}
+.aband-tr{height:11px;padding:0 3px;display:inline-flex;align-items:center;border-radius:3px;color:var(--ink);font-size:8px;font-weight:800;transition:left 1.6s cubic-bezier(.22,1,.36,1);z-index:1}
 .aband-n{flex:none;color:var(--fg-4)}
 .aband-b{flex:none;height:20px;padding:0 10px;border-radius:10px;border:1px solid var(--fg);background:transparent;color:var(--fg);font-size:11px;font-weight:700;cursor:pointer}
 @media (max-width:620px){.aband{padding:0 12px;gap:8px}.aband-t{display:none}.aband-st:nth-of-type(2),.aband-st:nth-of-type(4){display:none}}
+
+.route-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--fg-2)}
