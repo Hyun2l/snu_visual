@@ -83,7 +83,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .menub.dark{background:var(--ink);color:var(--fg)}.menub.dark:hover{background:var(--line)}
 
 /* 막차 시각 띠 */
-.ticker{height:28px;overflow:hidden;display:flex;align-items:center;background:var(--y);color:var(--on-y);font-size:12px;font-weight:800;white-space:nowrap;border-bottom:1px solid #000}
+.ticker{height:40px;overflow:hidden;display:flex;align-items:center;background:var(--y);color:var(--on-y);font-size:12px;font-weight:800;white-space:nowrap;border-bottom:1px solid #000}
 .ticker-in{display:inline-flex;animation:tick 150s linear infinite;padding-left:28px}
 .ticker-in b{color:var(--on-y)!important}
 .ticker:hover .ticker-in{animation-play-state:paused}
@@ -219,16 +219,16 @@ section[data-k]{animation:softIn .35s ease-out both}
 .pickhint{left:16px!important;right:16px;width:max-content;max-width:calc(100% - 32px);margin:0 auto;transform:none!important}
 @media (max-width:760px){.pickhint{top:auto!important;bottom:220px;white-space:normal!important;text-align:center}}
 
-/* 맨 위 승강장 접근 띠 (막차 띠 자리, 높이 28px 그대로) */
-.aband{height:28px;display:flex;align-items:center;gap:14px;padding:0 28px;background:var(--bg-1);border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
+/* 맨 위 승강장 접근 띠 (막차 띠 자리, 높이 40px: 열차 줄 + 선 + 역 이름 줄) */
+.aband{height:40px;display:flex;align-items:center;gap:14px;padding:0 28px;background:var(--bg-1);border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
 .aband-t{flex:none;color:var(--fg-3)}
-.aband-track{position:relative;flex:1;min-width:0;height:28px}
-.aband-track>i{position:absolute;top:13px;height:2px}
+.aband-track{position:relative;flex:1;min-width:0;height:40px}
+.aband-track>i{position:absolute;top:19px;height:2px}
 /* -o-o- : 선 위에 역 동그라미, 이름은 동그라미 아래, 열차는 선 위를 따라 움직인다 */
-.aband-st{position:absolute;top:0;transform:translateX(-50%);padding-top:19px;line-height:1;font-size:10px}
-.aband-st::before{content:"";position:absolute;left:50%;top:9px;width:6px;height:6px;margin-left:-5px;border:2px solid var(--c);border-radius:50%;background:var(--bg-1)}
+.aband-st{position:absolute;top:0;transform:translateX(-50%);padding-top:27px;line-height:1;font-size:11px}
+.aband-st::before{content:"";position:absolute;left:50%;top:15px;width:6px;height:6px;margin-left:-5px;border:2px solid var(--c);border-radius:50%;background:var(--bg-1)}
 .aband-st.me::before{background:var(--c)}
-.aband-tr{position:absolute;bottom:calc(100% - 12px);transform:translateX(-50%)}
+.aband-tr{position:absolute;bottom:calc(100% - 17px);transform:translateX(-50%)}
 .aband-st{color:var(--fg-3)}
 .aband-st.me{color:var(--fg);font-weight:700}
 .aband-tr{display:inline-flex;align-items:flex-end;gap:3px;color:var(--fg);font-size:9px;font-weight:800;transition:left 55s linear;z-index:1}

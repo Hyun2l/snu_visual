@@ -139,12 +139,12 @@ const Mega = (() => {
       const off = this.off || (this.off = document.createElement('canvas'));
       off.width = cv.width; off.height = cv.height;
       const o = off.getContext('2d');
+      // 타일을 먼저 다 그리고, 마스크 선으로 한 번에 잘라 낸다 (source-in 으로 타일을 나중에 그리면 타일 한 장마다 나머지가 지워진다)
+      draw(o,cv.width,cv.height,sc,ox,oy,['02']);
+      o.globalCompositeOperation = 'destination-in';
       o.setTransform(sc,0,0,sc,ox,oy);
       o.lineWidth = +mask.getAttribute('stroke-width') || 2; o.lineCap = o.lineJoin = 'round';
       o.stroke(new Path2D(dd));
-      o.setTransform(1,0,0,1,0,0);
-      o.globalCompositeOperation = 'source-in';
-      draw(o,cv.width,cv.height,sc,ox,oy,['02']);
       ctx.drawImage(off,0,0);
     }
   });
