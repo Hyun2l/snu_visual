@@ -251,7 +251,7 @@
     const x = (p) => (4 + p * 92 / (n - 1)).toFixed(2) + '%';
     let o = '<div class="aband"><span class="aband-t">' + esc(ST[g[1]][0]) + ' 승강장 · ' + esc(g[3]) + '행</span><div class="aband-track">';
     o += '<i style="left: ' + x(0) + '; right: ' + (100 - parseFloat(x(n - 1))).toFixed(2) + '%; background: ' + c + '"></i>';
-    o += sp.sts.map((k, i) => '<span class="aband-st' + (i === sp.me ? ' me' : '') + '" style="left: ' + x(i) + (i === sp.me ? '; --c: ' + c : '') + '">' + esc(ST[k][0]) + '</span>').join('');
+    o += sp.sts.map((k, i) => '<span class="aband-st' + (i === sp.me ? ' me' : '') + '" style="left: ' + x(i) + '; --c: ' + c + '">' + esc(ST[k][0]) + '</span>').join('');
     let note;
     if (!LT || !LT.on) note = '';
     else if (LT.failed && !LT.updated) note = '<span class="aband-n">실시간 정보를 못 불러왔어요</span>';
@@ -729,7 +729,7 @@
     LEGS_ST = has ? new Set([].concat(...P.s.map((g) => g[7]))) : null;
     const marks = (k) => [{ x: FROMPT[0], y: FROMPT[1], r: k.r0, c: '#F3F1E7', label: '' + ON + '', lx: FROMPT[0], ly: FROMPT[1] + 2.2 * k.off, anchor: 'middle', tc: '#F3F1E7', fs: k.fs }]
       .concat(transfers.map((i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: k.r1, c: '#F3F1E7', label: ST[i][0], lx: Rails.points[i][0] + 1.2 * k.off, ly: Rails.points[i][1] + 0.4 * k.off, anchor: 'start', tc: '#E2E1DB', fs: k.fs })))
-      .concat([{ x: destPt[0], y: destPt[1], r: k.r0, c: '#8FD19E', label: dName, lx: destPt[0] + 1.3 * k.off, ly: destPt[1] + 0.4 * k.off, anchor: 'start', tc: '#8FD19E', fs: k.fs }]);
+      .concat([{ x: destPt[0], y: destPt[1], r: k.r0, c: '#F3F1E7', label: dName, lx: destPt[0] + 1.3 * k.off, ly: destPt[1] + 0.4 * k.off, anchor: 'start', tc: '#F3F1E7', fs: k.fs }]);
 
     const isGone = s.screen === 'gone';
     const nowM = s.screen === 'gone' ? s.nowM : NOW;
@@ -801,11 +801,10 @@
       const cur = s.screen === 'detail' ? 'result' : s.screen;
       out += '<header style="position: absolute; top: 0; left: 0; right: 0; z-index: 30; background: var(--ink)">' +
         '<div class="topbar" style="height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid #1A2030">' +
-        '<button type="button"' + ev({ click: goHome }) + ' style="display: flex; align-items: center; gap: 10px; background: transparent; border: 0; padding: 0; color: var(--fg); cursor: pointer"><span class="px" style="width: 26px; height: 26px; display: grid; place-items: center; background: var(--y); color: var(--ink); font-size: 15px">막</span><span class="px logo-t" style="font-size: 17px; white-space: nowrap">막차 대합실</span></button>' +
+        '<button type="button"' + ev({ click: goHome }) + ' style="display: flex; align-items: center; gap: 10px; background: transparent; border: 0; padding: 0; color: var(--fg); cursor: pointer"><span class="route-t">' + esc(ON) + ' → ' + esc(dName) + '</span></button>' +
         '<nav class="topnav" style="position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 4px" aria-label="주요 화면">' +
         navDefs.map(([k, label, fn]) => '<button type="button" class="navb' + (cur === k ? ' on' : '') + '"' + ev({ click: fn }) + (cur === k ? ' aria-current="page"' : '') + '><i>' + SCR[k][0] + '</i>' + label + '</button>').join('') + '</nav>' +
         '<div class="topr" style="margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 10px">' +
-        '<span class="route-t">' + esc(ON) + ' → ' + esc(dName) + '</span>' +
         '<button type="button" class="pillb"' + ev({ click: toggleNow }) + ' aria-pressed="' + nowOn + '" title="발표용 고정 시각 ↔ 실제 시각. 켜면 내 경로 위 실시간 열차와 막차가 지도에 보여요"' + (nowOn ? ' style="border-color: #F3F1E7; color: #F3F1E7"' : '') + '>' + esc(nowLabel()) + '</button>' +
         '<button type="button" class="snd"' + ev({ click: toggleSound }) + ' aria-label="' + (s.sound ? '소리 끄기' : '소리 켜기') + '" style="width: 36px; height: 36px; border: 0; background: transparent; color: ' + (s.sound ? '#F3F1E7' : '#83827C') + '; font-size: 18px; cursor: pointer">♪</button>' +
         '<button type="button" class="menub ic"' + ev({ click: set({ menu: true }) }) + ' aria-label="메뉴 열기" aria-expanded="' + s.menu + '"><span aria-hidden="true" style="display: inline-flex; flex-direction: column; gap: 3px"><i></i><i></i><i></i></span></button></div></div>' +
@@ -989,12 +988,16 @@
     if (has && rem > 0) o += '<span style="display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 700; color: #F3F1E7; background: rgba(243,241,231,.1)">탑승까지 ' + mmss + ' 남음</span>';
     if (has) {
       // 노선도처럼: 점 사이 선을 그 구간 노선 색으로, 점은 네모 픽셀(환승역은 흰 테두리)
-      const steps = P.s.map((g, i) => ({ time: g[4], seg: LC(g[0]), kind: i === 0 ? 'start' : 'xfer', text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + ' 환승') + '\n' + g[3] + '행', chip: chipHtml(chip(g[0])), mid: ((m) => m.length > 3 ? [m[0], '⋮ ' + (m.length - 2) + '개 역', m[m.length - 1]] : m)(g[7].slice(1, -1).map((k) => ST[k][0])) }));
-      steps.push({ time: P.as, seg: steps[steps.length - 1].seg, kind: 'end', text: dName + ' 도착', chip: '' });
-      const dot = (st) => st.kind === 'xfer' ? 'background: #18191C; box-shadow: inset 0 0 0 3px #F3F1E7' : 'background: ' + st.seg + '; box-shadow: 0 0 10px ' + st.seg;
-      o += '<div style="margin-top: 22px; font-size: 13px; color: #9A9993">가는 길 · 열차와 환승역</div><div style="position: relative; margin-top: 10px; padding-left: 4px">' +
-        steps.map((st) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px">' + (st.kind !== 'end' ? '<span aria-hidden="true" style="position: absolute; left: 4px; top: 50%; height: 100%; width: 6px; background: ' + st.seg + '"></span>' : '') + '<span aria-hidden="true" style="position: relative; width: 14px; height: 14px; flex: none; ' + dot(st) + '"></span><span class="num" style="font-size: 24px; width: 76px; flex: none' + (st.kind === 'start' ? '; color: #F3F1E7' : '') + '">' + st.time + '</span><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: #E2E1DB; white-space: pre-line">' + esc(st.text) + '</span><span style="flex: none">' + st.chip + '</span></div>' +
-          (st.mid || []).map((nm) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 24px"><span aria-hidden="true" style="position: absolute; left: 4px; top: 0; bottom: 0; width: 6px; background: ' + st.seg + '"></span><span aria-hidden="true" style="position: relative; width: 14px; flex: none; display: flex; justify-content: center"><i style="width: 4px; height: 4px; background: #111214"></i></span><span style="width: 76px; flex: none"></span><span style="font-size: 12px; color: #9A9993">' + esc(nm) + '</span></div>').join('')).join('') + '</div>';
+      const steps = P.s.map((g, i) => ({ time: g[4], seg: LC(g[0]), kind: i === 0 ? 'start' : 'xfer', prev: i ? LC(P.s[i - 1][0]) : null, text: (i === 0 ? '' + ON + ' 탑승' : ST[g[1]][0] + ' 환승') + '\n' + g[3] + '행', chip: chipHtml(chip(g[0])), mid: ((m) => m.length > 3 ? [m[0], null, m[m.length - 1]] : m)(g[7].slice(1, -1).map((k) => ST[k][0])) }));
+      steps.push({ time: P.as, seg: null, prev: steps[steps.length - 1].seg, kind: 'end', text: dName + ' 도착', chip: '' });
+      // 환승역 네모: 테두리는 타고 온 노선 색, 안쪽은 갈아탈 노선 색
+      const dot = (st) => st.kind === 'xfer' ? 'background: ' + st.seg + '; box-shadow: inset 0 0 0 3px ' + st.prev : 'background: ' + (st.seg || st.prev) + '; box-shadow: 0 0 10px ' + (st.seg || st.prev);
+      // 줄마다 위 절반은 타고 온 노선, 아래 절반은 다음 노선 색으로 그려 선이 끊기지 않게 한다
+      const bar = (c, top, bottom) => '<span aria-hidden="true" style="position: absolute; left: 4px; top: ' + top + '; bottom: ' + bottom + '; width: 6px; background: ' + c + '"></span>';
+      const DOTS = '<span aria-hidden="true" style="display: flex; flex-direction: column; gap: 3px; padding: 2px 0">' + '<i style="width: 3px; height: 3px; background: #9A9993"></i>'.repeat(3) + '</span>';
+      o += '<div style="position: relative; margin-top: 22px; padding-left: 4px">' +
+        steps.map((st) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px">' + (st.prev ? bar(st.prev, '0', '50%') : '') + (st.seg ? bar(st.seg, '50%', '0') : '') + '<span aria-hidden="true" style="position: relative; width: 14px; height: 14px; flex: none; ' + dot(st) + '"></span><span class="num" style="font-size: 24px; width: 76px; flex: none' + (st.kind === 'start' ? '; color: #F3F1E7' : '') + '">' + st.time + '</span><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: #E2E1DB; white-space: pre-line">' + esc(st.text) + '</span><span style="flex: none">' + st.chip + '</span></div>' +
+          (st.mid || []).map((nm) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: 24px">' + bar(st.seg, '0', '0') + '<span style="width: 14px; flex: none"></span><span style="width: 76px; flex: none"></span>' + (nm == null ? DOTS : '<span style="font-size: 12px; color: #9A9993">' + esc(nm) + '</span>') + '</div>').join('')).join('') + '</div>';
     }
     if (has && gap > 0) o += '<div style="margin-top: 18px; font-size: 13px; color: #C2C1BB">' + esc(dName) + '역 막차 ' + CLOCK(destLast) + '보다 <b style="color: #F3F1E7">' + gap + '분 먼저 끊겨요</b></div><div style="margin-top: 8px; height: 6px; border-radius: 3px; background: #323338"><div style="width: ' + Math.max(10, Math.min(95, (1 - gap / 90) * 100)).toFixed(0) + '%; height: 100%; border-radius: 3px; background: #F3F1E7"></div></div>';
     o += nearHtml(D, P, has, choose);
@@ -1084,12 +1087,12 @@
       const r0 = NB[nRoutes[0]];
       const nx = nbNext(nRoutes[0], nowM + 5);
       const info = nRoutes.map((no) => { const r = NB[no]; return r ? no + ' ' + (r.air ? '공항버스' : r.f + '~' + r.l + ' · ' + r.hw + ' 간격') : no; }).join(' / ');
-      opts.push({ icon: 'N', name: 'N버스 ' + nRoutes.join(' → '), sub: info, sub2: (P.n[1] >= 0 ? ST[P.n[1]][0] + '에서 갈아타요 · ' : '') + (nx ? '다음 차 약 ' + CLOCK(nx.t) + ' · 도착 약 ' + CLOCK(nx.t + Math.round(P.tm * 1.9)) : '오늘 운행이 끝났어요'), cost: '2,500원' });
+      opts.push({ icon: 'N', name: 'N버스 ' + nRoutes.join(' → '), sub: info, sub2: nx ? '' : '오늘 운행이 끝났어요', cost: '2,500원' });
     }
     // 택시비: web/ 와 같은 서울시 요금표 (js/taxi-fare.js). 타는 시각에 따라 할증이 달라진다
     const fare = window.MAKCHA_FARE ? window.MAKCHA_FARE(P.km, nowM) : { won: P.tx, label: '심야 할증 포함' };
-    opts.push({ icon: 'T', name: '택시', sub: P.km + 'km · 약 ' + P.tm + '분 · 도착 약 ' + CLOCK(nowM + 6 + P.tm) + (fare.label ? ' · ' + fare.label : ''), cost: WON(fare.won) });
-    if (S.from === ORIG) opts.push({ icon: '<span class="mona" aria-hidden="true">🚇</span>', name: '첫차 기다리기', sub: '', sub2: '기다릴 수 있는 장소 보기 ›', cost: '1,550원', go: () => setState({ screen: 'first', zf: null }) });
+    opts.push({ icon: 'T', name: '택시', sub: P.km + 'km · 약 ' + P.tm + '분', cost: WON(fare.won) });
+    if (S.from === ORIG) opts.push({ icon: '<span class="mona" aria-hidden="true">🚇</span>', name: '첫차 기다리기', sub: '', sub2: '기다릴 장소 찾기 ›', cost: '1,550원', go: () => setState({ screen: 'first', zf: null }) });
     return opts;
   }
   const optsHtml = (opts) => '<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px">' +

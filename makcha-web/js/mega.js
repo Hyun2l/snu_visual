@@ -10,25 +10,28 @@ const Mega = (() => {
       document.querySelectorAll('mega-map').forEach(el => el.paint());
     });
   }
+  // 타일은 받자마자 ImageBitmap(미리 풀어 둔 그림)으로 바꿔 둔다.
+  // <img> 를 그대로 그리면 다시 그릴 때마다 webp 를 새로 풀어 한 장에 약 4ms, 화면 하나에 0.2초가 걸려 드래그 중 잔상이 남았다
   function tile(layer, z, x, y) {
     const key = x + '_' + y;
     if (layer.empty[z].has(key)) return null;
     const path = layer.id + '/' + z + '/' + key + '.webp';
-    let img = cache.get(path);
-    if (!img) {
-      img = new Image();
-      img.onload = refresh;
+    let e = cache.get(path);
+    if (!e) {
+      e = {bm: null};
+      const img = new Image();
+      img.onload = () => createImageBitmap(img).then(b => { e.bm = b; refresh(); }, () => { e.bm = img; refresh(); });
       img.src = base + path;
     }
     cache.delete(path);
-    cache.set(path, img);
-    if (cache.size > 480) cache.delete(cache.keys().next().value);
-    return img.naturalWidth ? img : null;
+    cache.set(path, e);
+    if (cache.size > 240) cache.delete(cache.keys().next().value);
+    return e.bm;
   }
   // 새로 불러오지 않고, 이미 받아 둔 그림만 꺼낸다
   function peek(layer, z, x, y) {
-    const img = cache.get(layer.id + '/' + z + '/' + x + '_' + y + '.webp');
-    return img && img.naturalWidth ? img : null;
+    const e = cache.get(layer.id + '/' + z + '/' + x + '_' + y + '.webp');
+    return e ? e.bm : null;
   }
   fetch(base + 'tiles.json').then(r => r.json()).then(m => {
     size = m.tile;
