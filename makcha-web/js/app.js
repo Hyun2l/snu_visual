@@ -79,6 +79,18 @@
   const findSt = (q, skip, max) => (q ? ST.map((x, i) => [x[0], i]).filter(([n, i]) => i !== skip && hitOf(n, q) >= 0).sort((a, b) => (hitOf(a[0], q) - hitOf(b[0], q)) || a[0].length - b[0].length).slice(0, max) : []);
   const splitHit = (n, q) => { const at = hitOf(n, q); return at < 0 ? { pre: n, hit: '', post: '' } : { pre: n.slice(0, at), hit: n.slice(at, at + q.length), post: n.slice(at + q.length) }; };
   const IDX = (name) => ST.findIndex((s) => s[0] === name);
+  // 지도 밖 역: 배경 지도(메가맵)는 서울 네모 칸만 그렸다 (북위 37.42~37.71, 동경 126.755~127.195 = megamap/tiles/v1/tiles.json 의 geo).
+  // 12/16 팀 결정: 지도는 서울만 둔다. 그 밖 역(인덕원·인천·수원 등)도 막차 계산은 그대로 하되, '지도 밖'이라고 알려 준다
+  const OFFMAP = (() => {
+    const g = { lat0: 37.71, lon0: 126.755, lon_span: 0.44, lat_span: 0.29 }, out = new Set();
+    try {
+      const [x, y] = MAP.proj(g.lat0, g.lon0), [u, v] = MAP.proj(g.lat0, g.lon0 + g.lon_span), [p, q] = MAP.proj(g.lat0 - g.lat_span, g.lon0);
+      const M = new DOMMatrix([u - x, v - y, p - x, q - y, x, y]).inverse();   // 화면 좌표 → 지도 네모 안 비율(0~1)
+      ST.forEach((st, i) => { const t = M.transformPoint(new DOMPoint(st[1], st[2])); if (t.x < 0 || t.x > 1 || t.y < 0 || t.y > 1) out.add(i); });
+    } catch (e) { /* 계산이 안 되면 표시하지 않음 */ }
+    return out;
+  })();
+  const OFFCHIP = { n: '지도 밖', style: 'display: inline-block; padding: 1px 7px; border-radius: 999px; border: 1px solid #59617A; color: #9AA2B6; font-size: 11px; font-weight: 700' };
   // 막차도 N버스도 없는 역 (js/gaps.js, 300m 기준 75역): [지도 역 번호, 호선, 가장 가까운 N버스, 500m 안에도 없음]
   const GAP = (window.GAPS || []).map((g) => [IDX(g[0]), g[1], g[2], g[3]]).filter((g) => g[0] >= 0);
   const NOWON = IDX('노원');
@@ -822,7 +834,7 @@
     let results = [];
     if (q) {
       findSt(q, other, 4).forEach(([n, i], k) => {
-        results.push(Object.assign({ i, chips: MAP.stLines[i].map(chip) }, splitHit(n, q)));
+        results.push(Object.assign({ i, chips: MAP.stLines[i].map(chip).concat(OFFMAP.has(i) ? [OFFCHIP] : []) }, splitHit(n, q)));
         const pp = plan(i);
         if (k === 0 && pp.n) results.push({ i, pre: n, hit: '', post: '역 근처 N버스 (' + pp.n[0].join(' → ') + ')', chips: [NCHIP] });
       });
@@ -934,6 +946,9 @@
     o += '<div class="kicker" style="margin-top: 18px">(03) 오늘 내 막차 ' + (has && P.src === 'KRIC' ? '(KRIC 공개 시간표 평일 기준)' : has && P.s.every((g) => /^[1-8][ab]?$/.test(g[0])) ? '(팀 자료 1~8호선 막차 기준)' : has ? EX : '') + '</div>';
     o += '<div class="lcd led" style="margin-top: 4px; font-size: 104px; line-height: .95; color: #FFC23A; text-shadow: 0 0 18px rgba(255,194,58,.35)">' + (has ? P.ls : '--:--') + '</div>';
     o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45">' + esc(has ? '' + ON + '에서 ' + P.ls + '에 타야 ' + dName + '까지 갈 수 있어요.' : dName + '까지 바로 가는 지하철 경로를 아직 못 만들었어요. N버스와 택시를 확인해 보세요.') + '</p>';
+    // 서울 지도 밖 역이면 지도에 안 보인다고 미리 알려 준다 (막차 시각은 그대로 맞음)
+    const offs = [S.from, D].filter((i, k, a) => OFFMAP.has(i) && a.indexOf(i) === k).map((i) => ST[i][0]);
+    if (offs.length) o += '<p style="margin: -6px 0 14px; font-size: 12px; color: #9AA2B6">📍 ' + esc(offs.join('·')) + '역은 서울 지도 밖이라 지도에는 안 보여요. 막차 시각 계산은 그대로예요.</p>';
     o += weekHtml(P, has);
     if (has) o += rem > 0 ? '<span style="display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 700; color: #7EE8A0; background: rgba(59,224,122,.14)">탑승까지 ' + mmss + ' 남음</span>' : '<span style="display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 700; color: #FF8A7A; background: rgba(255,90,95,.14)">지금 ' + CLOCK(NOW) + ' · 이미 떠났어요</span>';
     if (has) {
