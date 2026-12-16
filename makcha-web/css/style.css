@@ -84,7 +84,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .menub.dark{background:var(--ink);color:var(--fg)}.menub.dark:hover{background:var(--line)}
 
 /* 막차 시각 띠 */
-.ticker{height:28px;overflow:hidden;display:flex;align-items:center;background:var(--y);color:var(--on-y);font-size:12px;font-weight:800;white-space:nowrap;border-bottom:1px solid #000}
+.ticker{height:40px;overflow:hidden;display:flex;align-items:center;background:var(--y);color:var(--on-y);font-size:12px;font-weight:800;white-space:nowrap;border-bottom:1px solid #000}
 .ticker-in{display:inline-flex;animation:tick 150s linear infinite;padding-left:28px}
 .ticker-in b{color:var(--on-y)!important}
 .ticker:hover .ticker-in{animation-play-state:paused}
@@ -166,7 +166,7 @@ section[data-k]{animation:softIn .35s ease-out both}
   section[data-k="home"] [role="dialog"] { width:calc(100vw - 32px)!important }
   header > div:first-child { padding:0 12px!important }
   header nav,.navb { display:none!important }
-  header .pillb:first-child { display:none }
+  
   header button { white-space:nowrap }
   header .menub,header .pillb { padding:0 10px }
   header > div:first-child > div { gap:4px!important }
@@ -208,26 +208,31 @@ section[data-k]{animation:softIn .35s ease-out both}
 @media (max-width:620px){.hbar{left:12px!important;right:12px!important;bottom:12px!important;flex-wrap:wrap;gap:10px!important;padding:10px 12px!important}.hbar-track{order:3;flex:1 1 100%!important}.hbar-cnt{display:none}.hbar-mode{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbar-clk{width:auto!important;margin-left:auto;font-size:28px!important}.hcta{bottom:150px!important;gap:8px!important}.hcta button{height:44px!important;padding:0 16px!important;font-size:14px!important;white-space:nowrap}}
 .menub.ic{width:34px;padding:0!important;justify-content:center}.menub.ic i{width:16px}
 
-@font-face{font-family:MonaHome;src:url(../fonts/Mona12Emoji.otf) format("opentype");unicode-range:U+1F3E0;font-display:swap}
-.home-icon{font:normal 24px/1 MonaHome;vertical-align:middle;font-variant-emoji:text}
-.last-time{display:flex;align-items:baseline;gap:12px;margin:16px 0 10px;color:var(--fg)}
+@font-face{font-family:MonaHome;src:url(../fonts/Mona12Emoji.otf) format("opentype");unicode-range:U+1F3E0,U+1F687,U+1F6B6,U+1F696,U+1F514,U+1F4CD;font-display:swap}
+/* 집 그림 높이는 글꼴 크기의 0.83, 옆 한글은 0.87 → 1.04em 이면 화면에서 같은 높이 */
+.home-icon{color:#F3F1E7;font:normal 1.04em/1 MonaHome;vertical-align:-.06em;font-variant-emoji:text}
+.last-time{display:flex;align-items:baseline;gap:4px;margin:16px 0 10px;color:var(--fg)}
 .last-time .lcd{font-size:clamp(56px,18vw,72px);line-height:1}
 .last-time.missed .lcd{color:var(--bad)}
 .departure-state{font-size:14px;font-weight:700;white-space:nowrap}
+.last-time.missed .departure-state{color:var(--bad)}
 /* 지도에서 고르기 안내: 나타나는 애니메이션(.rise)이 translateX(-50%)를 덮으므로 양끝을 잡고 auto 여백으로 가운데 맞춤. 휴대폰에서는 위쪽 버튼과 겹치지 않게 '어디까지 가세요?' 버튼 바로 위로 */
 .pickhint{left:16px!important;right:16px;width:max-content;max-width:calc(100% - 32px);margin:0 auto;transform:none!important}
 @media (max-width:760px){.pickhint{top:auto!important;bottom:220px;white-space:normal!important;text-align:center}}
 
-/* 맨 위 승강장 접근 띠 (막차 띠 자리, 높이 28px 그대로) */
-.aband{height:28px;display:flex;align-items:center;gap:14px;padding:0 28px;background:var(--bg-1);border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
+/* 맨 위 승강장 접근 띠 (막차 띠 자리, 높이 40px: 열차 줄 + 선 + 역 이름 줄) */
+.aband{height:40px;display:flex;align-items:center;gap:14px;padding:0 28px;background:var(--bg-1);border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
 .aband-t{flex:none;color:var(--fg-3)}
-.aband-track{position:relative;flex:1;min-width:0;height:28px}
-.aband-track>i{position:absolute;top:13px;height:2px}
-.aband-st,.aband-tr{position:absolute;top:50%;transform:translate(-50%,-50%)}
-.aband-st{padding:0 6px;background:var(--bg-1);color:var(--fg-3)}
+.aband-track{position:relative;flex:1;min-width:0;height:40px}
+.aband-track>i{position:absolute;top:19px;height:2px}
+/* -o-o- : 선 위에 역 동그라미, 이름은 동그라미 아래, 열차는 선 위를 따라 움직인다 */
+.aband-st{position:absolute;top:0;transform:translateX(-50%);padding-top:27px;line-height:1;font-size:11px}
+.aband-st::before{content:"";position:absolute;left:50%;top:15px;width:6px;height:6px;margin-left:-5px;border:2px solid var(--c);border-radius:50%;background:var(--bg-1)}
+.aband-st.me::before{background:var(--c)}
+.aband-tr{position:absolute;bottom:calc(100% - 17px);transform:translateX(-50%)}
+.aband-st{color:var(--fg-3)}
 .aband-st.me{color:var(--fg);font-weight:700}
-.aband-st.me::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--c);vertical-align:1px}
-.aband-tr{height:16px;padding:0 5px;display:inline-flex;align-items:center;border-radius:3px;color:var(--ink);font-size:10px;font-weight:800;transition:left 1.6s cubic-bezier(.22,1,.36,1);z-index:1}
+.aband-tr{display:inline-flex;align-items:flex-end;gap:3px;color:var(--fg);font-size:9px;font-weight:800;transition:left 55s linear;z-index:1}
 .aband-n{flex:none;color:var(--fg-4)}
 .aband-b{flex:none;height:20px;padding:0 10px;border-radius:10px;border:1px solid var(--fg);background:transparent;color:var(--fg);font-size:11px;font-weight:700;cursor:pointer}
 @media (max-width:620px){.aband{padding:0 12px;gap:8px}.aband-t{display:none}.aband-st:nth-of-type(2),.aband-st:nth-of-type(4){display:none}}
@@ -253,3 +258,9 @@ section[data-k]{animation:softIn .35s ease-out both}
  .aband .aband-b{padding:0 7px}
 }
 .wait-search{color:#F3F1E7;background:#28292D;border-radius:8px;padding:10px;font-size:12px;text-decoration:none}.wait-search:hover{background:#45464C}
+
+.route-t{display:block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:700;color:var(--fg)}
+.mona{font:normal 22px/1 MonaHome;font-variant-emoji:text}
+
+/* 메뉴 버튼은 검정 바탕에 흰 선 3개만 */
+header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-shadow:none;clip-path:none}
