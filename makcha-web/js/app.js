@@ -152,7 +152,7 @@
     if (nowNote) return NOW;   // 막차 시간대 밖이면 가까운 끝 시각에 고정
     const d = new Date(); return (d.getHours() * 60 + d.getMinutes() - 1260 + 1440) % 1440 + d.getSeconds() / 60;
   };
-  // 막차까지 남은 초: '탑승까지 ○분 ○초'(내 막차 화면)·탭 제목·알림이 모두 이 값을 쓴다
+  // 막차까지 남은 초: '탑승까지 ○분 ○초'(내 막차 화면)·알림이 모두 이 값을 쓴다
   const leftSec = (lv) => (lv - curMin()) * 60;
   // 막차 알림 소리: 직접 만든 세 음 차임 (도-미-솔 위로). 알림은 '소리 켜기'와 상관없이 울린다
   function chime() {
@@ -162,13 +162,11 @@
     } catch (e) { /* 소리 없음 */ }
     try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) { /* 진동 없음 */ }
   }
-  // 1초마다: ① 브라우저 탭 제목에 막차까지 남은 시간 ② 알림이 켜져 있으면 30·10·1분 전에 차임·진동·큰 알림
+  // 1초마다: 알림이 켜져 있으면 30·10·1분 전에 차임·진동·큰 알림 (탭 제목 카운트다운은 12/16 팀 결정으로 뺌. 탭 제목은 늘 '막차 대합실')
   const fired = {};
   setInterval(() => {
     let P = null; try { P = plan(S.dest); } catch (e) { P = null; }
     const has = !!(P && P.s && P.s.length), left = has ? leftSec(P.lv) : 0;
-    const title = !has || S.phase === 'load' ? '막차 대합실' : left > 0 ? '⏳ ' + Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0') + ' · ' + ON + ' 막차 ' + P.ls : '🚫 막차 끊김 · ' + ON + ' ' + P.ls;
-    if (document.title !== title) document.title = title;
     if (!S.alarmOn || !has) return;
     ALARMS.forEach((m) => {
       const k = S.from + '>' + S.dest + ':' + P.lv + ':' + m;
