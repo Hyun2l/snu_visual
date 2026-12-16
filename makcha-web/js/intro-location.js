@@ -29,9 +29,6 @@ function introLocation() {
   function locate({coords}) {
     if (target.ready) return;
     const {latitude: lat, longitude: lon, accuracy} = coords;
-    // 메가맵 v1·v2의 그림 범위. 범위 밖을 임의로 가장자리에 붙이지 않는다.
-    if (!(lat >= 37.42 && lat <= 37.71 && lon >= 126.755 && lon <= 127.195))
-      return example('지도 범위 밖이에요');
     if (accuracy > 3000) return example('위치 오차가 커요');
 
     // 역 이름은 가까운 역에서 가져오되, 빛은 기기에서 받은 지점에 켠다.
@@ -46,6 +43,7 @@ function introLocation() {
       const distance = Math.hypot(east, north) * 111200;
       if (distance < best) { best = distance; nearest = name; }
     }
+    if (!nearest || best > 5000) return example("가까운 수도권 역을 찾지 못했어요");
     const approx = accuracy > 500;
     try {
       sessionStorage.setItem('makcha-nearest', JSON.stringify({name:nearest, approx, at:Date.now()}));

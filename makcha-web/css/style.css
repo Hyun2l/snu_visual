@@ -235,3 +235,21 @@ section[data-k]{animation:softIn .35s ease-out both}
 /* 자동 재생 중에는 배경과 노선을 하나의 레이어로 확대한다. */
 .replay-camera{will-change:transform;transition:transform 65ms linear}
 @media(prefers-reduced-motion:reduce){.replay-camera{transition:none}}
+
+.live-summary>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.first-legend{position:absolute;bottom:14px;left:14px;max-width:calc(100% - 28px);display:flex;flex-wrap:wrap;gap:5px 12px;padding:9px 12px;border-radius:9px;background:rgba(16,16,18,.92);font-size:12px;pointer-events:none}
+@media(max-width:620px){
+ .aband .aband-st:not(.me){display:none}
+ .aband .aband-st.me{display:inline;left:50%!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .aband .aband-track>i,.aband .aband-tr{display:none}
+ .aband .aband-track{display:flex;align-items:center}
+ .first-legend{font-size:10px;gap:4px 8px}
+}
+.live-summary .near-trains{flex:1;overflow:hidden;text-overflow:ellipsis}
+.near-count{display:none}
+@media(max-width:620px){
+ .near-count{display:inline}
+ .aband .aband-st.me{max-width:100%;padding:0 2px}
+ .aband .aband-b{padding:0 7px}
+}
+.wait-search{color:#F3F1E7;background:#28292D;border-radius:8px;padding:10px;font-size:12px;text-decoration:none}.wait-search:hover{background:#45464C}
