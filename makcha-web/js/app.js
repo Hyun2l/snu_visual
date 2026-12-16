@@ -530,28 +530,19 @@
     for (const line of MAP.lines) for (const seg of line.s) {
       const [x,y,u,v,off] = seg;
       if (off <= NOW) continue;
-      const a = key(x,y), b = key(u,v), len = Math.hypot(u-x,v-y);
+      const a = key(x,y), b = key(u,v);
       if (!graph.has(a)) graph.set(a,[]);
       if (!graph.has(b)) graph.set(b,[]);
-      graph.get(a).push([b,len]);
-      graph.get(b).push([a,len]);
-      edges.push({a,b,len,seg,c:line.c});
+      graph.get(a).push(b);
+      graph.get(b).push(a);
+      edges.push({a,seg,c:line.c});
     }
     const source = key(ST[origin][1],ST[origin][2]);
-    const dist = new Map([[source,0]]), queue = [source];
-    for (const a of queue) for (const [b,len] of graph.get(a) || []) {
-      const next = dist.get(a) + len;
-      if (next >= (dist.get(b) ?? Infinity)) continue;
-      dist.set(b,next);
-      queue.push(b);
-    }
-    const rows = [];
-    for (const {a,b,len,seg,c} of edges) {
-      if (!dist.has(a)) continue;
-      const path = Rails.segments.get(seg).path;
-      rows.push({c, d:PL(dist.get(a) <= dist.get(b) ? path : path.slice().reverse()),
-        del:0.6+Math.min(dist.get(a),dist.get(b))/420, dur:Math.max(.05,len/420)});
-    }
+    // 연결된 구간만 표시하고 점등 시점은 원의 경계로 결정한다.
+    const connected = new Set([source]);
+    for (const a of connected) for (const b of graph.get(a) || []) connected.add(b);
+    const rows = edges.filter(e => connected.has(e.a))
+      .map(({seg,c}) => ({c, d:PL(Rails.segments.get(seg).path)}));
     spreadCache = {origin,time:NOW,rows};
     return rows;
   }
@@ -570,8 +561,15 @@
       s += n.lines.map(l => '<g fill="none" opacity="' + l.op + '"><path d="' + l.dark + '" stroke="#080D19" stroke-width="' + (1.4/n.scale) + '" opacity=".78"></path><path d="' + l.lit + '" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + (n.reach ? 1 : .38) + '"' + (o.replay ? '' : ' filter="url(#halo)"') + '></path></g>').join('');
     }
     if (o.rev) {
-      s += '<g data-k="rev"><circle class="ring" cx="' + FROMPT[0] + '" cy="' + FROMPT[1] + '" r="20" fill="none" stroke="#FFC23A" stroke-width="2" vector-effect="non-scaling-stroke"></circle><g' + (o.replay ? '' : ' filter="url(#halo)"') + '>';
-      s += spreadFrom(S.from).map((r) => '<path class="spread" pathLength="1" d="' + (Rails.reveal.get(r.d) || r.d) + '" fill="none" stroke="' + r.c + '" stroke-width="' + (1.4 / n.scale) + '" stroke-linecap="square" style="animation-delay: ' + r.del + 's; animation-duration: ' + r.dur + 's"></path>').join('') + '</g></g>';
+      // 같은 중심과 반지름으로 노선을 자르고 경계선을 그린다.
+      const expanding = S.phase === 'reveal';
+      const circle = '<circle class="reveal-radius" cx="' + FROMPT[0] + '" cy="' + FROMPT[1] + '" r="0"';
+      s += '<g data-k="rev">';
+      if (expanding) s += '<clipPath id="reveal-area">' + circle + '></circle></clipPath><g clip-path="url(#reveal-area)">';
+      s += '<g fill="none" stroke-width="' + (1.4 / n.scale) + '" stroke-linecap="square"' + (o.replay ? '' : ' filter="url(#halo)"') + '>';
+      s += spreadFrom(S.from).map(r => '<path d="' + (Rails.reveal.get(r.d) || r.d) + '" stroke="' + r.c + '"></path>').join('') + '</g>';
+      if (expanding) s += '</g><g class="ring" fill="none" stroke="#FFC23A">' + circle + ' stroke-width="2" vector-effect="non-scaling-stroke"></circle></g>';
+      s += '</g>';
     }
     if (o.route != null) {
       const k = o.k;
