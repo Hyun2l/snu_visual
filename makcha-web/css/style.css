@@ -208,7 +208,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 .menub.ic{width:34px;padding:0!important;justify-content:center}.menub.ic i{width:16px}
 
 @font-face{font-family:MonaHome;src:url(../fonts/Mona12Emoji.otf) format("opentype");unicode-range:U+1F3E0,U+1F687,U+1F6B6;font-display:swap}
-.home-icon{font:normal 24px/1 MonaHome;vertical-align:middle;font-variant-emoji:text}
+.home-icon{color:#111214;font:normal 24px/1 MonaHome;vertical-align:middle;font-variant-emoji:text}
 .last-time{display:flex;align-items:baseline;gap:4px;margin:16px 0 10px;color:var(--fg)}
 .last-time .lcd{font-size:clamp(56px,18vw,72px);line-height:1}
 .last-time.missed .lcd{color:var(--bad)}
@@ -222,12 +222,12 @@ section[data-k]{animation:softIn .35s ease-out both}
 .aband{height:28px;display:flex;align-items:center;gap:14px;padding:0 28px;background:var(--bg-1);border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
 .aband-t{flex:none;color:var(--fg-3)}
 .aband-track{position:relative;flex:1;min-width:0;height:28px}
-.aband-track>i{position:absolute;top:8px;height:2px}
+.aband-track>i{position:absolute;top:13px;height:2px}
 /* -o-o- : 선 위에 역 동그라미, 이름은 동그라미 아래, 열차는 선 위를 따라 움직인다 */
-.aband-st{position:absolute;top:0;transform:translateX(-50%);padding-top:15px;line-height:1}
-.aband-st::before{content:"";position:absolute;left:50%;top:4px;width:6px;height:6px;margin-left:-5px;border:2px solid var(--c);border-radius:50%;background:var(--bg-1)}
+.aband-st{position:absolute;top:0;transform:translateX(-50%);padding-top:19px;line-height:1;font-size:10px}
+.aband-st::before{content:"";position:absolute;left:50%;top:9px;width:6px;height:6px;margin-left:-5px;border:2px solid var(--c);border-radius:50%;background:var(--bg-1)}
 .aband-st.me::before{background:var(--c)}
-.aband-tr{position:absolute;top:9px;transform:translate(-50%,-50%)}
+.aband-tr{position:absolute;bottom:calc(100% - 12px);transform:translateX(-50%)}
 .aband-st{color:var(--fg-3)}
 .aband-st.me{color:var(--fg);font-weight:700}
 .aband-tr{height:11px;padding:0 3px;display:inline-flex;align-items:center;border-radius:3px;color:var(--ink);font-size:8px;font-weight:800;transition:left 55s linear;z-index:1}
@@ -237,3 +237,6 @@ section[data-k]{animation:softIn .35s ease-out both}
 
 .route-t{display:block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:700;color:var(--fg)}
 .mona{font:normal 22px/1 MonaHome;font-variant-emoji:text}
+
+/* 메뉴 버튼은 검정 바탕에 흰 선 3개만 */
+header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-shadow:none;clip-path:none}
