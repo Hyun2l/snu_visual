@@ -197,3 +197,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 @media (prefers-reduced-motion: reduce){.warp::before,.me-spr.warpin,.sign3.blink{animation:none}}
 .num{font-weight:800;font-variant-numeric:tabular-nums}
 @media(max-width:1200px){header nav{display:none!important}}
+
+/* 자동 재생 중에는 배경과 노선을 하나의 레이어로 확대한다. */
+.replay-camera{will-change:transform;transition:transform 65ms linear}
+@media(prefers-reduced-motion:reduce){.replay-camera{transition:none}}

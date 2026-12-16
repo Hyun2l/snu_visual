@@ -241,7 +241,9 @@
   if (location.hash === '#pick') Object.assign(S, { phase: 'pick', p: 1, t: NOW, loadT: 1, q: '', sel: 0, zh: PICKZ, zhTouched: true });
   // 도착역 고르기를 열면서, 지금 보던 자리에서 낙성대(현재 위치)까지 0.9초 동안 날아간다
   function goPick(extra) {
-    const a = S.zh || DEFZ, t0p = performance.now();
+    const a = S.screen === 'home' && S.phase === 'reveal' && !S.zhTouched
+      ? insideMap(DEFZ) : S.zh || DEFZ;
+    const t0p = performance.now();
     setState(Object.assign({ phase: 'pick', q: '', sel: 0, zhTouched: true, zh: a }, extra || {}));
     const fly = (now) => {
       const f = Math.min(1, (now - t0p) / 900), e = 1 - Math.pow(1 - f, 3);
@@ -342,14 +344,18 @@
   const nearOf = (D, maxM) => (LATLON ? ST.map((x, j) => ({ j, m: distM(D, j) })).filter((o) => o.j !== D && o.j !== S.from && o.m >= 50 && o.m <= maxM).sort((a, b) => a.m - b.m) : []);
 
   // ---------- 시간 흐름 ----------
+  let lastReplayTick = 0;
   function tick() {
     const s = S;
     const now = Date.now();
     if (s.screen === 'home') {
-      if (s.phase === 'load') { const lt = Math.min(1, (now - t0) / 1400); if (lt >= 1) setState({ phase: 'replay', loadT: 1 }); else setState({ loadT: lt }); return; }
+      if (s.phase === 'load') { const lt = Math.min(1, (now - t0) / 1400); if (lt >= 1) { lastReplayTick = now; setState({ phase: 'replay', loadT: 1 }); } else setState({ loadT: lt }); return; }
       if (s.phase === 'replay') {
-        if (s.paused) return;
-        const p = Math.min(1, s.p + 50 / DUR);
+        // 프레임이 늦어져도 재생 길이는 유지하고, 숨긴 탭의 시간은 건너뛴다.
+        const elapsed = Math.max(0, Math.min(500, now - lastReplayTick));
+        lastReplayTick = now;
+        if (s.paused || document.hidden) return;
+        const p = Math.min(1, s.p + elapsed / DUR);
         const t = p < 0.3 ? 180 * (1 - Math.pow(1 - p / 0.3, 1.6)) : 180 + (NOW - 180) * (1 - Math.pow(1 - (p - 0.3) / 0.7, 2)); // 21:00~24:00은 앞 30%에 빨리, 자정 넘어서는 천천히
         if (p >= 1) startReveal(); else setState({ p, t });
         return;
@@ -501,10 +507,10 @@
     s += n.nb.filter((b) => b.hl).map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('') + '</g>';
     if (n.reach || o.dim != null || o.route != null) {
       // 원본 노선 위에는 운행이 끝난 구간의 어둠과 운행 중인 구간의 빛만 얹는다.
-      s += n.lines.map(l => '<g fill="none" opacity="' + l.op + '"><path d="' + l.dark + '" stroke="#080D19" stroke-width="' + (1.4/n.scale) + '" opacity=".78"></path><path d="' + l.lit + '" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + (n.reach ? 1 : .38) + '" filter="url(#halo)"></path></g>').join('');
+      s += n.lines.map(l => '<g fill="none" opacity="' + l.op + '"><path d="' + l.dark + '" stroke="#080D19" stroke-width="' + (1.4/n.scale) + '" opacity=".78"></path><path d="' + l.lit + '" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + (n.reach ? 1 : .38) + '"' + (o.replay ? '' : ' filter="url(#halo)"') + '></path></g>').join('');
     }
     if (o.rev) {
-      s += '<g data-k="rev"><circle class="ring" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="20" fill="none" stroke="#FFC23A" stroke-width="2" vector-effect="non-scaling-stroke"></circle><g filter="url(#halo)">';
+      s += '<g data-k="rev"><circle class="ring" cx="' + HERE[0] + '" cy="' + HERE[1] + '" r="20" fill="none" stroke="#FFC23A" stroke-width="2" vector-effect="non-scaling-stroke"></circle><g' + (o.replay ? '' : ' filter="url(#halo)"') + '>';
       s += MAP.rev.map((r) => '<path class="spread" pathLength="1" d="' + (Rails.reveal.get(r.d) || r.d) + '" fill="none" stroke="' + r.c + '" stroke-width="' + (1.4 / n.scale) + '" stroke-linecap="square" style="animation-delay: ' + r.del + 's; animation-duration: ' + r.dur + 's"></path>').join('') + '</g></g>';
     }
     if (o.route != null) {
@@ -540,7 +546,7 @@
     return s + '</svg>';
   }
 
-  const mapWrap = (h, svg) => '<div style="position: absolute; inset: 0; overflow: hidden; cursor: grab"' + ev({ wheel: h.wheel, mousedown: h.mousedown, mousemove: h.mousemove, mouseup: h.mouseup, mouseleave: h.mouseleave }) + '>' + svg + '</div>';
+  const mapWrap = (h, svg, zoom) => '<div' + (zoom ? ' class="replay-camera"' : '') + ' style="' + (zoom ? 'transform:scale(' + zoom + ');' : '') + 'position: absolute; inset: 0; overflow: hidden; cursor: grab"' + ev({ wheel: h.wheel, mousedown: h.mousedown, mousemove: h.mousemove, mouseup: h.mouseup, mouseleave: h.mouseleave }) + '>' + svg + '</div>';
 
   // ---------- 화면 그리기 ----------
   function build() {
@@ -572,12 +578,15 @@
       if (!s.zhTouched && (s.phase === 'load' || s.phase === 'replay')) zh = camAt(tH);
       else if (!s.zhTouched && s.phase === 'reveal') { const f = Math.min(1, (Date.now() - s.rs) / 900); const e = 1 - Math.pow(1 - f, 3); const a = camAt(NOW); zh = { z: lerp(a.z, DEFZ.z, e), cx: lerp(a.cx, DEFZ.cx, e), cy: lerp(a.cy, DEFZ.cy, e) }; }
       const revealOn = !tLive && (s.phase === 'reveal' || s.phase === 'pick' || s.phase === 'map');
-      const nh = net(tH, zh.z, { hideLit: revealOn, gaps: s.gaps && s.phase === 'map' });
+      // 자동 재생은 중심이 고정돼 있다. 배경과 노선을 한 장처럼 확대해 타일 재요청을 막는다.
+      const autoZoom = inIntro && !s.zhTouched;
+      const base = autoZoom ? insideMap(DEFZ) : zh;
+      const nh = net(tH, base.z, { hideLit: revealOn, gaps: s.gaps && s.phase === 'map' });
       const hH = mapHandlers('zh', 'slice', 1, MAX_ZOOM);
       const hHit = s.phase === 'map' && !s.pickMap ? MAP.lines.map((l, i) => ({ d: l.s.map(SEG).join(''), w: (14 / nh.k).toFixed(1), enter: () => setState({ hover: i }), leave: () => setState({ hover: -1 }) })) : null;
       const stHit = s.pickMap ? ST.map((x, i) => ({ x: x[1], y: x[2], r: (9 / nh.k).toFixed(1), name: x[0], pick: () => { if (moved) return; choose(i); } })) : null;
       out += '<section data-k="home" style="position: absolute; inset: 0; overflow: hidden" aria-label="꺼지는 서울">';
-      out += mapWrap(hH, mapSvg({ vb: vbStr(view(zh)), n: nh, dim: Math.min(0.62, 0.02 + 0.4 * Math.pow(tH / NOW, 1.2)).toFixed(3), warm: Math.max(0, 1 - tH / 45).toFixed(3), rev: revealOn, hHit, stHit }));
+      out += mapWrap(hH, mapSvg({ vb: vbStr(view(base)), replay: autoZoom, n: nh, dim: Math.min(0.62, 0.02 + 0.4 * Math.pow(tH / NOW, 1.2)).toFixed(3), warm: Math.max(0, 1 - tH / 45).toFixed(3), rev: revealOn, hHit, stHit }), autoZoom ? zh.z : null);
 
       // 노선 위 말풍선
       if (s.phase === 'map' && s.hover >= 0 && s.mx >= 0) {
