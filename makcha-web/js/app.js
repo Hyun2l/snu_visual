@@ -1145,7 +1145,10 @@
       results = results.slice(0, 5);
     }
     const sel = Math.min(s.sel, Math.max(0, results.length - 1));
+    const forNow = s.pickFor, scrNow = s.screen;
     const onKey = (e) => {
+      // 한글 입력 중 Enter 는 두 번 들어온다. 이미 고른 뒤(화면이 바뀌기 전)의 두 번째 Enter 는 무시해야 출발·도착이 뒤바뀌지 않는다
+      if (e.key === 'Enter' && (S.pickFor !== forNow || S.screen !== scrNow)) return;
       if (e.key === 'ArrowDown') { e.preventDefault(); setState({ sel: Math.min(results.length - 1, sel + 1) }); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); setState({ sel: Math.max(0, sel - 1) }); }
       else if (e.key === 'Enter' && results[sel]) choose(results[sel].i);
@@ -1251,6 +1254,7 @@
   // ===== 3. 내 막차 =====
   // 내 막차 화면에서 출발·도착 칸을 그 자리에서 고친다 (S.redit = 'from' | 'dest')
   function reditPick(i) {
+    if (!S.redit) return;   // 한글 입력의 두 번째 Enter 등으로 이미 고친 뒤 또 불리면 무시 (안 그러면 출발·도착이 뒤바뀜)
     const f = S.redit === 'from', o = f ? (i === S.dest ? { from: i, dest: S.from } : { from: i }) : (i === S.from ? { dest: i, from: S.dest } : { dest: i });
     if (!f) remember(i);
     setState(Object.assign(o, { redit: null, rq2: '', zr: null, picked: true })); beep(880);
