@@ -10,20 +10,28 @@ const Mega = (() => {
       document.querySelectorAll('mega-map').forEach(el => el.paint());
     });
   }
+  // 타일은 받자마자 ImageBitmap(미리 풀어 둔 그림)으로 바꿔 둔다.
+  // <img> 를 그대로 그리면 다시 그릴 때마다 webp 를 새로 풀어 한 장에 약 4ms, 화면 하나에 0.2초가 걸려 드래그 중 잔상이 남았다
   function tile(layer, z, x, y) {
     const key = x + '_' + y;
     if (layer.empty[z].has(key)) return null;
     const path = layer.id + '/' + z + '/' + key + '.webp';
-    let img = cache.get(path);
-    if (!img) {
-      img = new Image();
-      img.onload = refresh;
+    let e = cache.get(path);
+    if (!e) {
+      e = {bm: null};
+      const img = new Image();
+      img.onload = () => createImageBitmap(img).then(b => { e.bm = b; refresh(); }, () => { e.bm = img; refresh(); });
       img.src = base + path;
     }
     cache.delete(path);
-    cache.set(path, img);
+    cache.set(path, e);
     if (cache.size > 240) cache.delete(cache.keys().next().value);
-    return img.naturalWidth ? img : null;
+    return e.bm;
+  }
+  // 새로 불러오지 않고, 이미 받아 둔 그림만 꺼낸다
+  function peek(layer, z, x, y) {
+    const e = cache.get(layer.id + '/' + z + '/' + x + '_' + y + '.webp');
+    return e ? e.bm : null;
   }
   fetch(base + 'tiles.json').then(r => r.json()).then(m => {
     size = m.tile;
@@ -40,7 +48,7 @@ const Mega = (() => {
     refresh();
   });
 
-  function draw(ctx, w, h, scale, ox, oy) {
+  function draw(ctx, w, h, scale, ox, oy, only) {
     if (!matrix) return;
     const transform = new DOMMatrix().translate(ox, oy).scale(scale).multiply(matrix);
     const inv = transform.inverse();
@@ -53,6 +61,7 @@ const Mega = (() => {
     ctx.transform(1, transform.b/transform.a, transform.c/transform.d, 1, 0, 0);
     ctx.imageSmoothingEnabled = transform.a < 1;
     for (const l of layers) {
+      if (only && !only.includes(l.id)) continue;
       const lv = l.levels[z], fx = lv.w/l.w, fy = lv.h/l.h;
       const [dx,dy] = l.off;
       const xs = corners.map(c => Math.floor((c.x-dx)*fx/size));
@@ -68,7 +77,15 @@ const Mega = (() => {
           const X = t => Math.round(transform.a*(dx+t/fx));
           const Y = t => Math.round(transform.d*(dy+t/fy));
           const dest = [X(x0),Y(y0),X(x1)-X(x0),Y(y1)-Y(y0)];
-          if (img) ctx.drawImage(img,0,0,x1-x0,y1-y0,...dest);
+          if (img) { ctx.drawImage(img,0,0,x1-x0,y1-y0,...dest); continue; }
+          // 아직 안 온 타일은 이미 받아 둔 한두 단계 거친 타일로 채운다 (가장 흐린 0단계로 깜빡이지 않게)
+          let up = null;
+          for (let zz = z - 1; zz >= 1 && !up; zz--) {
+            const u = l.levels[zz], s = u.w / lv.w, t = u.h / lv.h;
+            const X = Math.floor(x0 * s / size), Y = Math.floor(y0 * t / size), im = peek(l, zz, X, Y);
+            if (im) up = [im, x0 * s - X * size, y0 * t - Y * size, (x1 - x0) * s, (y1 - y0) * t];
+          }
+          if (up) ctx.drawImage(up[0], up[1], up[2], up[3], up[4], ...dest);
           else {
             const a=preview.width/lv.w, b=preview.height/lv.h;
             ctx.drawImage(preview,x0*a,y0*b,(x1-x0)*a,(y1-y0)*b,...dest);
@@ -87,12 +104,14 @@ const Mega = (() => {
       this.canvas.style.cssText = 'display:block;width:100%;height:100%';
       this.attachShadow({mode:'open'}).append(this.canvas);
       this.resize = new ResizeObserver(refresh);
-      this.camera = new MutationObserver(refresh);
+      this.camera = new MutationObserver(() => this.paint());
     }
     connectedCallback() {
       this.resize.observe(this);
       queueMicrotask(() => {
-        if (this.isConnected) this.camera.observe(this.nextElementSibling, {attributes:true, attributeFilter:['viewBox','preserveAspectRatio']});
+        // 카메라(viewBox)나 켜진 구간(마스크)이 바뀌면 다음 프레임을 기다리지 않고 같은 프레임에 바로 그린다.
+        // rAF 로 미루면 SVG 는 이미 옮겨졌는데 타일은 한 프레임 늦게 따라와 드래그 중 노드·노선이 어긋나 보였다
+        if (this.isConnected) this.camera.observe(this.nextElementSibling, {attributes:true, subtree:true, childList:true, attributeFilter:['viewBox','preserveAspectRatio','d','data-dim']});
       });
       this.mode = new MutationObserver(refresh);
       this.mode.observe(this.parentElement, {attributes:true, attributeFilter:['class']});
@@ -114,11 +133,32 @@ const Mega = (() => {
       if (cv.height !== h) cv.height = h;
       const ctx = cv.getContext('2d');
       ctx.clearRect(0,0,w,h);
-      const k = ratio*d;
-      draw(ctx,w,h,m.a*k,(m.e-rect.left)*k,(m.f-rect.top)*k);
+      const k = ratio*d, sc = m.a*k, ox = (m.e-rect.left)*k, oy = (m.f-rect.top)*k;
+      const only = this.getAttribute('layers'), ids = only && only.split(',');
+      const mask = ids && ids.includes('02') && svg.querySelector('.litmask');
+      if (!mask) { draw(ctx,w,h,sc,ox,oy,ids); return; }
+      // 노선 층(02)은 통째로 흐리게 그리고, 마스크 선(켜진 구간)이 지나는 곳만 원래 밝기로 한 번 더 그린다
+      draw(ctx,w,h,sc,ox,oy,ids.filter(i => i !== '02'));
+      ctx.globalAlpha = +mask.getAttribute('data-dim') || .22;
+      draw(ctx,w,h,sc,ox,oy,['02']);
+      ctx.globalAlpha = 1;
+      const dd = mask.getAttribute('d');
+      if (!dd) return;
+      const off = this.off || (this.off = document.createElement('canvas'));
+      off.width = w; off.height = h;
+      const o = off.getContext('2d');
+      // 타일을 먼저 다 그리고, 마스크 선으로 한 번에 잘라 낸다 (source-in 으로 타일을 나중에 그리면 타일 한 장마다 나머지가 지워진다)
+      draw(o,w,h,sc,ox,oy,['02']);
+      o.globalCompositeOperation = 'destination-in';
+      o.setTransform(sc,0,0,sc,ox,oy);
+      o.lineWidth = +mask.getAttribute('stroke-width') || 2; o.lineCap = o.lineJoin = 'round';
+      o.stroke(new Path2D(dd));
+      ctx.drawImage(off,0,0);
     }
   });
-  return {draw, original, html:'<mega-map aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></mega-map>'};
+  const tag = ids => '<mega-map' + (ids ? ' layers="' + ids + '"' : '') + ' aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></mega-map>';
+  // 아래(배경·노선)와 위(랜드마크·지명)로 나눠 그 사이에 노선 불빛 SVG 를 끼운다
+  return {draw, original, html:tag(), lower:tag('01,02'), upper:tag('03,04,05,06')};
 })();
 
 // 배경과 같은 변환으로 선로를 투영한다. 시간표·경로 탐색의 역 좌표는 그대로 둔다.

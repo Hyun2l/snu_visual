@@ -36,3 +36,5 @@ async function refresh() {
   ping();
 }
 document.addEventListener('visibilitychange', () => { if (T.on && document.visibilityState === 'visible') refresh(); });
+// 승강장 접근 띠가 버튼 없이도 보이게 처음부터 켠다 (지도 위 열차 점은 app.js 에서 '지금' 모드일 때만)
+T.setOn(true);

@@ -1,13 +1,13 @@
 /* 2안 · 스크롤 카메라 여행 (우주 → 지구 → 서울 → 내 위치), 전부 촘촘한 도트로 */
 /* 글꼴은 프리텐다드 하나. 코드에 적힌 굵기보다 한 단계 얇은 파일을 연결한다 (본문 400 은 작은 글자가 읽히도록 그대로) */
-@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.otf) format("opentype");font-weight:100 500;font-display:swap}
-@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.otf) format("opentype");font-weight:600;font-display:swap}
-@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:700 900;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.woff2) format("woff2"),url(../fonts/Pretendard-Regular.otf) format("opentype");font-weight:100 500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.woff2) format("woff2"),url(../fonts/Pretendard-Medium.otf) format("opentype");font-weight:600;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.woff2) format("woff2"),url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:700 900;font-display:swap}
 :root{--y:#F3F1E7;--ink:#111214;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;font-synthesis:none}
 html,body{margin:0;background:var(--ink);color:#F3F1E7;font-family:'Pretendard',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.px{font-family:'Pretendard',sans-serif;font-weight:700}
-.lcd{font-family:'Pretendard',sans-serif;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.px{font-family:MonaHome,'Pretendard',sans-serif;font-weight:700}
+.lcd{font-family:MonaHome,'Pretendard',sans-serif;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .track{display:none}
 html,body{overflow:hidden}
 .stage{transition:opacity .6s ease}
