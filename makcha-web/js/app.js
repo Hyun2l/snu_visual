@@ -35,6 +35,11 @@
   const NLINE = new Set(MAP.lines.map((l) => l.name)).size; // 지도에 있는 지하철 노선 수
 
   const MAX_ZOOM = 24;
+  // 휠 확대 빠르기: 굴린 양에 비례해서 확대한다. 마우스 휠 한 칸(약 100)이면 약 1.1배.
+  // 트랙패드는 한 번 쓸 때 이벤트가 수십 번 와서, 이벤트마다 같은 배율을 곱하면 너무 빨라진다
+  const WHEEL_SPEED = 0.001;   // 줄이면 더 천천히
+  const PINCH_SPEED = 0.01;    // 트랙패드 두 손가락 벌리기(ctrl+휠로 들어옴)
+  const WHEEL_STEP_MAX = 1.15; // 이벤트 한 번에 이보다 크게는 안 바뀐다
   const IMG = { city: 'img/city-hd.png', ext: 'img/city-ext.png', // ext: 서울 밖(경기·인천)까지 넓힌 바닥 그림
     h1: 'img/head1.png', h2: 'img/head2.png', s1: 'img/sprite1.png', s2: 'img/sprite2.png', r2: 'img/room2.png', r1: 'img/room1.png', pf: 'img/platform.mp4', pfp: 'img/platform.png', lg: 'img/lounge.mp4', lgp: 'img/lounge.png', lt: 'img/lasttrain.mp4', ltp: 'img/lasttrain.png', dw: 'img/dawn.mp4', dwp: 'img/dawn.png', t1: 'img/sprite1-t.png', t2: 'img/sprite2-t.png', ex: 'img/exit.png' }; // t: 배경을 뺀 걷는 캐릭터용
   const EX = '<span class="ex">예시</span>';
@@ -698,7 +703,9 @@
       wheel: (e) => {
         e.preventDefault();
         const z = get(); const g = geo(e, z);
-        const nz = Math.max(zmin, Math.min(zmax, z.z * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
+        const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);   // 줄·쪽 단위로 오는 브라우저도 픽셀로 맞춤
+        const step = Math.max(1 / WHEEL_STEP_MAX, Math.min(WHEEL_STEP_MAX, Math.exp(-dy * (e.ctrlKey ? PINCH_SPEED : WHEEL_SPEED))));
+        const nz = Math.max(zmin, Math.min(zmax, z.z * step));
         const f = z.z / nz;
         set(clampZ({ z: nz, cx: g.ux + (z.cx - g.ux) * f, cy: g.uy + (z.cy - g.uy) * f }));
       },
