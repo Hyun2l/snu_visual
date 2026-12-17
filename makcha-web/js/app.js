@@ -35,9 +35,9 @@
   const NLINE = new Set(MAP.lines.map((l) => l.name)).size; // 지도에 있는 지하철 노선 수
 
   const MAX_ZOOM = 24;
-  // 휠 확대 빠르기: 굴린 양에 비례해서 확대한다. 마우스 휠 한 칸(약 100)이면 약 1.1배.
+  // 휠 확대 빠르기: 굴린 양에 비례해서 확대한다. 마우스 휠 한 칸(약 100)이면 약 1.15배.
   // 트랙패드는 한 번 쓸 때 이벤트가 수십 번 와서, 이벤트마다 같은 배율을 곱하면 너무 빨라진다
-  const WHEEL_SPEED = 0.001;   // 줄이면 더 천천히
+  const WHEEL_SPEED = 0.0014;   // 줄이면 더 천천히
   const PINCH_SPEED = 0.01;    // 트랙패드 두 손가락 벌리기(ctrl+휠로 들어옴)
   const WHEEL_STEP_MAX = 1.15; // 이벤트 한 번에 이보다 크게는 안 바뀐다
   const IMG = { city: 'img/city-hd.png', ext: 'img/city-ext.png', // ext: 서울 밖(경기·인천)까지 넓힌 바닥 그림
@@ -233,7 +233,7 @@
   const root = document.getElementById('app');
 
   function setState(o) {
-    if (o.from != null || o.dest != null) S.liveTransfer = false;
+    if (o.from != null || o.dest != null) { S.liveTransfer = false; S.board = null; }
     if (o.from != null && o.from !== S.from) Object.assign(S, { zf:null, pf:null, pk:'all' });
     if (o.screen && o.screen !== S.screen) navN++;
     Object.assign(S, o); if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } }
@@ -262,7 +262,7 @@
   // 1초마다: ① 브라우저 탭 제목에 막차까지 남은 시간 ② 알림이 켜져 있으면 30·10·1분 전에 차임·진동·큰 알림
   const fired = {};
   setInterval(() => {
-    let P = null; try { P = plan(S.dest); } catch (e) { P = null; }
+    let P = null; try { P = myPlan(S.dest); } catch (e) { P = null; }
     const has = !!(P && P.s && P.s.length), left = has ? leftSec(P.lv) : 0;
     const title = !has || S.phase === 'load' ? '막차 대합실' : left > 0 ? '⏳ ' + Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0') + ' · ' + ON + ' 막차 ' + P.ls : '🚫 막차 끊김 · ' + ON + ' ' + P.ls;
     if (document.title !== title) document.title = title;
@@ -303,7 +303,7 @@
   function shownTrains() {
     const LT = window.MAKCHA_TRAINS; if (!nowOn || !LT || !LT.on) return [];   // 띠는 늘 켜 두고, 지도 위 열차 점은 '지금' 모드에서만
     const on = new Set();
-    (plan(S.dest).s || []).forEach((g) => { const l = String(g[0]).replace(/[ab]$/, ''); g[7].forEach((k) => on.add(l + ':' + ST[k][0])); });
+    (myPlan(S.dest).s || []).forEach((g) => { const l = String(g[0]).replace(/[ab]$/, ''); g[7].forEach((k) => on.add(l + ':' + ST[k][0])); });
     return LT.trains.filter((t) => t.last || on.has(t.line + ':' + t.st));
   }
   function liveTrainsSvg(vbW) {
@@ -463,6 +463,19 @@
     if (direct) return {...result, n:[[direct.no],-1], direct};
     return pre?.n ? {...result,n:pre.n} : result;
   };
+  // 내 경로: 출발역 근처 역(S.board)을 골랐으면 출발역에서 그 역까지 걸어가서 타는 경로.
+  // 출발역은 그대로 두고, 큰 시각(lv)은 '출발역에서 걸어 나서야 하는 시각' = 그 역 막차 − 걷는 시간.
+  // 막차 끊긴 뒤 택시·N버스는 출발역 기준(base) 값을 그대로 쓴다. 그 역에서 못 가면 원래 경로로 돌아간다
+  function myPlan(D) {
+    const base = plan(D), B = S.board;
+    if (B == null || B === S.from || B === D || !LATLON) return base;
+    const p = plan(D, B);
+    if (!p.s || !p.s.length) return base;
+    const m = distM(S.from, B), min = walkMin(m * 1.3);
+    const lv = Math.floor(p.lv) - min;   // 근처 역 목록과 같게, 1분 일찍 쪽으로 내림
+    return Object.assign({}, p, { lv, ls: CLOCK(lv), km: base.km, tx: base.tx, tm: base.tm, n: base.n, direct: base.direct,
+      walk: { at: B, m, min, bs: p.ls }, base });
+  }
   // 역에서 직선 500m 안의 양방향 정류장을 모두 보존한다.
   const nightCache = new Map();
   function nightStops(i) {
@@ -802,6 +815,7 @@
       const k = o.k;
       // 경로는 탈 노선 색 그대로 (노선 정보가 없는 직선 경로만 흰색)
       const legs = o.route === LEGS_D && LEGS ? LEGS : [{ d: o.route, c: '#F3F1E7' }];
+      if (o.walk) s += '<path d="' + o.walk + '" fill="none" stroke="#F3F1E7" stroke-width="' + (k.rw * 0.8).toFixed(2) + '" stroke-dasharray="' + (k.rw * 1.6).toFixed(2) + ' ' + (k.rw * 1.4).toFixed(2) + '" stroke-linecap="round" opacity="0.9"></path>';
       const lens = legs.map((g) => { const v = (g.d.match(/-?[\d.]+/g) || []).map(Number); let L = 0; for (let k = 2; k + 1 < v.length; k += 2) L += Math.hypot(v[k] - v[k - 2], v[k + 1] - v[k - 1]); return L || 1; });
       // 탈 순서대로 이어서 그린다: 조각 길이에 비례한 시간, 앞 조각이 끝나면 다음 조각
       const total = lens.reduce((a, b) => a + b, 0), DUR = 1.6; let at = 0;
@@ -841,13 +855,13 @@
   function build() {
     const s = S;
     ON = ST[s.from][0]; FROMPT = Rails.points[s.from];   // 경로 출발역 (기본 낙성대)
-    const D = s.dest; const P = plan(D); const has = !!(P.s && P.s.length);
+    const D = s.dest; const P = myPlan(D); const has = !!(P.s && P.s.length);
     const dName = ST[D][0];
     const lv = has ? P.lv : -1;
     const set = (o) => () => setState(o);
     const goHome = () => { t0 = Date.now(); setState({ screen: 'home', phase: 'load', p: 0, t: 0, zh: DEFZ, zhTouched: false, ht: null, hplay: false, menu: false, pickMap: false }); };
     const openPick = (field, back) => goPick({ screen: 'home', p: 1, t: NOW, menu: false, pickMap: false, pickFor: field === 'from' ? 'from' : 'dest', pickBack: back === 'reach' ? 'reach' : 'result' });
-    const after = { screen: 'result', redit: null, q: '', sel: 0, zr: null, zd: null, zm: null, zq: null, nowM: NOW, alarmOn: false, pickMap: false, popup: -1, menu: false };
+    const after = { board:null, screen: 'result', redit: null, q: '', sel: 0, zr: null, zd: null, zm: null, zq: null, nowM: NOW, alarmOn: false, pickMap: false, popup: -1, menu: false };
     // 고른 역을 지금 고르는 칸(출발/도착)에 넣는다. 반대쪽과 같은 역이면 두 칸을 서로 바꾼다
     const choose = (i) => {
       const f = S.pickFor === 'from';
@@ -973,9 +987,11 @@
     const transfers = has ? P.s.slice(1).map(g => g[1]) : [];
     const destPt = Rails.points[D];
     const routeD = has ? Rails.route(P.s) : PL([FROMPT,destPt]);
+    const walkD = P.walk ? PL([FROMPT, Rails.points[P.walk.at]]) : '';   // 근처 역까지 걸어가는 길 (직선, 점선으로)
     LEGS = has ? P.s.map((g) => ({ d: Rails.route([g]), c: LC(g[0]) })) : null; LEGS_D = routeD;
     LEGS_ST = has ? new Set([].concat(...P.s.map((g) => g[7]))) : null;
     const marks = (k) => [{ x: FROMPT[0], y: FROMPT[1], r: k.r0, c: '#F3F1E7', label: '' + ON + '', lx: FROMPT[0], ly: FROMPT[1] + 2.2 * k.off, anchor: 'middle', tc: '#F3F1E7', fs: k.fs }]
+      .concat(P.walk ? [{ x: Rails.points[P.walk.at][0], y: Rails.points[P.walk.at][1], r: k.r0, c: '#F3F1E7', label: '걸어서 ' + P.walk.min + '분 · ' + ST[P.walk.at][0] + ' 탑승', lx: Rails.points[P.walk.at][0] + 1.2 * k.off, ly: Rails.points[P.walk.at][1] - 0.6 * k.off, anchor: 'start', tc: '#F3F1E7', fs: k.fs }] : [])
       .concat(transfers.map((i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: k.r1, c: '#F3F1E7', label: ST[i][0], lx: Rails.points[i][0] + 1.2 * k.off, ly: Rails.points[i][1] + 0.4 * k.off, anchor: 'start', tc: '#E2E1DB', fs: k.fs })))
       .concat([{ x: destPt[0], y: destPt[1], r: k.r0, c: '#F3F1E7', label: dName, lx: destPt[0] + 1.3 * k.off, ly: destPt[1] + 0.4 * k.off, anchor: 'start', tc: '#F3F1E7', fs: k.fs }]);
 
@@ -996,7 +1012,7 @@
       else out += goneHtml({ P, has, dName, lv, nowM, left, set });
       out += '</aside><div class="rmap" style="position: relative; flex: 1; min-width: 0; background: var(--ink)">';
       const rHit = s.redit ? ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nr.k).toFixed(1), name: x[0], pick: () => { if (!moved) reditPick(i); } })) : null;
-      out += mapWrap(hR, mapSvg({ vb: vbStr(view(zr)), mode: 'meet', n: nr, route: routeD, routeKey: D, k: rk, marks: marks(rk), stHit: rHit }));
+      out += mapWrap(hR, mapSvg({ vb: vbStr(view(zr)), mode: 'meet', n: nr, route: routeD, walk: walkD, routeKey: D + "-" + (P.walk?.at ?? ""), k: rk, marks: marks(rk), stHit: rHit }));
       out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 12px"><button type="button"' + ev({ click: set({ screen: 'detail', zd: null, popup: -1 }) }) + ' aria-label="지도 자세히 보기" class="detail-open" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #45464C; background: rgba(18,18,20,.92); color: #F3F1E7; font-size: 13px; font-weight: 700; cursor: pointer">⤢<span class="detail-label"> 자세히 보기</span></button>' + zoomBtns(hR) + '</div>';
       if (isGone) out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 10px; background: rgba(16,16,18,.9); border: 1px solid #323338; font-size: 12px; color: #C2C1BB"><span style="width: 22px; height: 0; border-top: 3px dashed #5AA0FF"></span> 파란 점선이 타야 할 N버스 (노선은 팀 자료, 시각은 ' + EX + ')</div>';
       out += '</div></section>';
@@ -1017,7 +1033,7 @@
       const hD = mapHandlers('zd', 'slice', 1, MAX_ZOOM, zd);
       const stHit = ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nd.k).toFixed(1), name: x[0], pick: () => { if (!moved) setState({ popup: i }); } }));
       out += '<section data-k="detail" style="position: absolute; top: 96px; left: 0; right: 0; bottom: 0" aria-label="지도 자세히 보기">';
-      out += mapWrap(hD, mapSvg({ vb: vbStr(vd), n: nd, route: routeD, routeKey: D, k: dk, marks: marks(dk), stHit }));
+      out += mapWrap(hD, mapSvg({ vb: vbStr(vd), n: nd, route: routeD, walk: walkD, routeKey: D + "-" + (P.walk?.at ?? ""), k: dk, marks: marks(dk), stHit }));
       out += '<button type="button"' + ev({ click: set({ screen: 'result' }) }) + ' style="position: absolute; top: 20px; left: 20px; z-index: 5; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--line-2); background: rgba(18,18,20,.92); color: var(--fg); font-size: 13px; cursor: pointer">↺ 되돌리기 <span style="color: var(--fg-3)">Esc</span></button>';
       out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5">' + zoomBtns(hD) + '</div>';
       if (s.popup >= 0) {
@@ -1252,7 +1268,7 @@
   }
   function resultHtml({ P, has, dName, lv, rem, destLast, openPick, set, choose, D, swap }) {
     const s = S;
-    const gap = has ? Math.round(destLast - lv) : 0;
+    const gap = has ? Math.round(destLast - (P.walk ? lv + P.walk.min : lv)) : 0;   // 근처 역에서 타면 그 역 탑승 시각과 비교
     const remS = Math.max(0, Math.floor(leftSec(lv)));
     const mmss = Math.floor(remS / 60) + '분 ' + String(remS % 60).padStart(2, '0') + '초';
     // 출발·도착 카드: 칸을 누르면 그 칸을 고르는 창이 열리고, ⇅ 는 두 역을 바꾼다
@@ -1266,7 +1282,9 @@
     o += '<video data-k="ltvid" src="' + IMG.lt + '" poster="' + IMG.ltp + '" autoplay muted loop playsinline aria-label="낙성대 승강장에서 2호선 막차가 떠나는 도트 그림" style="display: block; width: 100%; aspect-ratio: 166 / 60; margin-top: 16px; border-radius: 8px; border: 1px solid #323338; image-rendering: pixelated; background: #111214"></video>';
     o += '<div style="margin-top: 14px">' + dayToggle() + '</div>';
     o += '<div class="lcd led" style="margin-top: 4px; font-size: 104px; line-height: .95; color: #F3F1E7; text-shadow: 0 0 18px rgba(255,194,58,.35)">' + (has ? P.ls : '--:--') + '</div>';
-    o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45">' + esc(has ? '' + ON + '에서 ' + P.ls + '에 타야 ' + dName + '까지 갈 수 있어요.' : dName + '까지 바로 가는 지하철 경로를 아직 못 만들었어요. N버스와 택시를 확인해 보세요.') + '</p>';
+    const BN = P.walk ? ST[P.walk.at][0] : '';
+    o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45">' + esc(has && P.walk ? ON + '에서 ' + P.ls + '까지 걸어 나서서 ' + BN + '에서 ' + P.walk.bs + '에 타야 ' + dName + '까지 갈 수 있어요.' : has ? '' + ON + '에서 ' + P.ls + '에 타야 ' + dName + '까지 갈 수 있어요.' : dName + '까지 바로 가는 지하철 경로를 아직 못 만들었어요. N버스와 택시를 확인해 보세요.') + '</p>';
+    if (P.walk) o += '<div style="margin: 0 0 14px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; border: 1px dashed #6B6A65; background: #1F2023"><span style="flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #C2C1BB">' + esc(BN + '까지 걸어가서 타는 길이에요. 출발역은 ' + ON + ' 그대로예요.') + '</span><button type="button"' + ev({ click: () => setState({ board: null, zr: null, alarmOn: false }) }) + ' style="flex: none; height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid #6B6A65; background: transparent; color: #F3F1E7; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">' + esc(ON + '에서 바로 타기') + '</button></div>';
     if (has) {
       // 환승 안내: 갈아탈 여유가 걷는 시간 + 1분 이하로 빠듯하면 "○분 안에 갈아타야 해요" 로 경고한다
       const xferNote = (i) => {
@@ -1286,12 +1304,12 @@
         '<span style="flex: 1; min-width: 0; font-size: ' + (o.fs || 13) + 'px; line-height: 1.4; color: ' + (o.color || '#E2E1DB') + '">' + o.html + '</span>' +
         (o.chip ? '<span style="flex: none">' + o.chip + '</span>' : '') + '</div>';
       const DOTS = '<span aria-hidden="true" style="display: flex; flex-direction: column; gap: 3px; padding: 2px 0">' + '<i style="width: 3px; height: 3px; background: #9A9993"></i>'.repeat(3) + '</span>';
-      let rows = '';
+      let rows = P.walk ? row({dot:true,time:P.ls,html:words([ON+' 출발', BN+'까지 도보 약 '+P.walk.min+'분'])}) : '';
       P.s.forEach((g, i) => {
         const c = LC(g[0]), last = i === P.s.length - 1;
         // 타는 줄
         rows += row({ up: null, down: c, node: c, time: g[4], first: i === 0, chip: chipHtml(chip(g[0])),
-          html: words([(i === 0 ? ON : ST[g[1]][0]) + '에서 ' + LN(g[0]) + ' 탑승', g[3] + '행', g[6] + '정거장']) });
+          html: words([ST[g[1]][0] + '에서 ' + LN(g[0]) + ' 탑승', g[3] + '행', g[6] + '정거장']) });
         // 지나는 역: 3개가 넘으면 첫 역 · 점 · 끝 역
         const mid = g[7].slice(1, -1).map((k) => ST[k][0]);
         (mid.length > 3 ? [mid[0], null, mid[mid.length - 1]] : mid).forEach((nm) => {
@@ -1308,7 +1326,7 @@
       o += '<div style="position: relative; margin-top: 22px; padding-left: 4px">' + rows + '</div>';
     }
     if (has && gap > 0) o += '<div style="margin-top: 18px; font-size: 13px; color: #C4C9D6">' + esc(dName) + '역 막차 ' + CLOCK(destLast) + '보다 <b style="color: #FF6B6B">' + gap + '분 먼저 끊겨요</b></div><div style="margin-top: 8px; height: 6px; border-radius: 3px; background: #2A3146"><div style="width: ' + Math.max(10, Math.min(95, (1 - gap / 90) * 100)).toFixed(0) + '%; height: 100%; border-radius: 3px; background: #FF7A6B"></div></div>';
-    o += originNearHtml(D, P, has, choose);
+    o += originNearHtml(D, P.walk ? P.base : P, P.walk ? !!(P.base.s && P.base.s.length) : has, P.walk ? P.walk.at : null);
     // 막차 끊기면? 갈 수 있는 방법을 바로 아래에
     o += '<div style="margin-top: 24px; display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 16px; font-weight: 900">막차 끊기면?</span></div>';
     o += optsHtml(optsOf(P, has, has ? Math.max(NOW, lv + 1) : NOW));
@@ -1334,7 +1352,7 @@
   // 걸어가는 시간을 빼서 '출발역에서 몇 시에 나서야 하는지'까지 보여 준다. 걷는 시간 = 직선 거리 × 1.3 ÷ 분당 67m
   // 출발역을 다시 지나가는 길(되돌아가서 같은 열차를 타는 셈)은 뺀다
   const ORG_DEF = 2000, ORG_TOP = 5;
-  function originNearHtml(D, P, has, choose) {
+  function originNearHtml(D, P, has, cur) {
     if (!LATLON || D === S.from) return '';
     const rad = S.orgR || ORG_DEF, now = curMin();
     const box = (m) => '<button type="button" role="radio" aria-checked="' + (rad === m) + '"' + ev({ click: () => setState({ orgR: m, orgAll: false }) }) +
@@ -1355,14 +1373,15 @@
       const d = has ? Math.round(r.p.lv - P.lv) : 0;
       const tag = !has ? '' : d > 0 ? ON + '보다 ' + d + '분 늦은 열차' : d < 0 ? ON + '보다 ' + -d + '분 이른 열차' : ON + '와 같은 시각';
       const msg = r.st === 0 ? CLOCK(r.go) + '까지 걸어 나서면 돼요' : r.st === 1 ? '지금 걸어가면 늦어요. 버스·택시로 ' + r.p.ls + ' 전에 가야 해요' : '이미 떠났어요';
-      return '<button type="button"' + ev({ click: () => setState({ pickFor: 'from', pickBack: 'result' }) || choose(r.j) }) + ' style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 8px 12px; margin-top: 6px; border: 1px solid #323338; border-radius: 10px; background: #0E1220; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer' + (r.st === 2 ? '; opacity: .6' : '') + '">' +
-        '<span style="flex: 1; min-width: 0"><span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><b style="font-size: 15px">' + esc(ST[r.j][0]) + '</b>' + MAP.stLines[r.j].map((id) => chipHtml(chip(id))).join('') + '</span>' +
+      const on = r.j === cur;   // 지금 고른 탈 역
+      return '<button type="button" aria-pressed="' + on + '"' + ev({ click: () => { setState({ board: on ? null : r.j, zr: null, alarmOn: false }); beep(880); } }) + ' style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 8px 12px; margin-top: 6px; border: ' + (on ? '2px solid #F3F1E7' : '1px solid #323338') + '; border-radius: 10px; background: ' + (on ? '#23242A' : '#0E1220') + '; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer' + (r.st === 2 ? '; opacity: .6' : '') + '">' +
+        '<span style="flex: 1; min-width: 0"><span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><b style="font-size: 15px">' + esc(ST[r.j][0]) + '</b>' + MAP.stLines[r.j].map((id) => chipHtml(chip(id))).join('') + (on ? '<span style="font-size: 11px; font-weight: 700; color: #F3F1E7">✓ 여기서 타기</span>' : '') + '</span>' +
         '<span style="display: block; margin-top: 3px; font-size: 12px; color: #9A9993">걸어서 약 ' + r.walk + '분 · 직선 ' + (r.m / 1000).toFixed(1) + 'km</span>' +
         '<span style="display: block; margin-top: 2px; font-size: 12px; color: ' + ['#7EE8A0', '#FFB27A', '#9A9993'][r.st] + '">' + esc(msg) + '</span></span>' +
         '<span style="flex: none; text-align: right"><span class="num" style="display: block; font-size: 22px; color: ' + (r.st === 2 ? '#9A9993' : '#F3F1E7') + '">' + r.p.ls + '</span><span style="display: block; font-size: 11px; color: #9A9993">' + r.p.as + ' 도착</span>' + (tag ? '<span style="display: block; font-size: 11px; color: #9A9993">' + esc(tag) + '</span>' : '') + '</span></button>';
     }).join('') + '</div>';
     if (rows.length > ORG_TOP) o += '<button type="button"' + ev({ click: () => setState({ orgAll: !S.orgAll }) }) + ' aria-expanded="' + !!S.orgAll + '" style="margin-top: 6px; width: 100%; height: 36px; border: 0; background: transparent; color: #6FA8FF; font-family: inherit; font-size: 13px; cursor: pointer">' + (S.orgAll ? '접기' : (rows.length - ORG_TOP) + '곳 더 보기') + '</button>';
-    return o + '<div style="margin-top: 6px; font-size: 11px; line-height: 1.5; color: #83827C">' + esc(note) + '걷는 시간은 직선 거리의 1.3배로 어림했어요. 역을 누르면 출발역이 그 역으로 바뀌어요.</div>';
+    return o + '<div style="margin-top: 6px; font-size: 11px; line-height: 1.5; color: #83827C">' + esc(note) + '걷는 시간은 직선 거리의 1.3배로 어림했어요. 역을 누르면 출발역은 그대로 두고, 그 역까지 걸어가서 타는 길을 보여 줘요. 다시 누르면 원래대로 돌아가요.</div>';
   }
 
   // 근처 역까지 가서 걷기 (플랜 B): 도착역에서 걸어갈 만한 역 중, 내 막차보다 5분 넘게 늦게 타도 되는 역.
@@ -1405,7 +1424,7 @@
         opts.push({ icon: '<span class="mona" aria-hidden="true">🚶</span>', name: '근처 역까지 가서 걷기', badge: has ? '+' + Math.round(b0.p.lv - P.lv) + '분' : '',
           sub: nm + '까지 ' + b0.p.ls + '에 타면 돼요' + (nb.list.length > 1 ? ' · 다른 근처 역 ' + (nb.list.length - 1) + '곳' : ''),
           sub2: nm + ' 도착 ' + b0.p.as + ' → 걸어서 약 ' + b0.walk + '분 → ' + dN + ' 도착 약 ' + CLOCK(b0.arr) + ' · 눌러서 ' + nm + ' 가는 길 보기',
-          cost: '1,550원', go: () => setState({ dest: b0.j, screen: 'result', nowM: NOW, popup: -1 }) });
+          cost: '1,550원', go: () => setState({ dest: b0.j, board: null, screen: 'result', nowM: NOW, popup: -1 }) });
       } else {
         opts.push({ icon: '<span class="mona" aria-hidden="true">🚶</span>', name: '근처 역까지 가서 걷기', sub: '근처에 막차를 탈 수 있는 역이 없어요.', sub2: 'N버스나 택시를 이용하세요.', cost: '' });
       }
