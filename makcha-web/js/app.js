@@ -698,6 +698,14 @@
     return { z, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
   }
   // 확대·드래그
+  let originWave, waveTimer, waveId = 0;
+  function replayOrigin() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    clearTimeout(waveTimer);
+    originWave = { screen:S.screen, from:S.from, id:++waveId };
+    setState({});
+    waveTimer = setTimeout(() => { originWave = null; setState({}); }, 3500);
+  }
   function mapHandlers(key, mode, zmin, zmax, camera) {
     const get = () => camera || S[key] || defZ(key);
     const set = (zs) => setState(key === 'zh' ? { zh: zs, zhTouched: true } : { [key]: zs });
@@ -712,7 +720,10 @@
     return {
       zin: () => { const z = get(); set(clampZ(Object.assign({}, z, { z: z.z * 1.5 }))); },
       zout: () => { const z = get(); set(clampZ(Object.assign({}, z, { z: z.z / 1.5 }))); },
-      loc: () => set(clampZ({ ...defZ(key), z: Math.max(3, get().z) })),
+      loc: () => {
+        set(clampZ({ ...defZ(key), z: Math.max(3, get().z) }));
+        if (key === 'zq' || (key === 'zr' && S.screen === 'result')) replayOrigin();
+      },
       wheel: (e) => {
         e.preventDefault();
         const z = get(); const g = geo(e, z);
@@ -793,12 +804,20 @@
     s += '<g>' + (o.showBus ? n.bus : []).map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('');
     // N버스는 타야 할 노선(hl)일 때만 실선으로
     s += n.nb.filter((b) => b.hl).map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('') + '</g>';
+    const interactive = n.reach || (S.screen === 'result' && o.route != null && !o.stHit);
+    const pulse = interactive && originWave?.screen === S.screen && originWave.from === S.from;
+    const circle = pulse ? '<circle class="origin-wave" cx="' + FROMPT[0] + '" cy="' + FROMPT[1] + '" r="0"' : '';
+    if (pulse) s += '<clipPath data-k="clip-' + originWave.id + '" id="origin-area">' + circle + '></circle></clipPath>';
+    if (interactive) s += '<g data-k="travel-lines"' + (pulse ? ' clip-path="url(#origin-area)"' : '') + '>';
     if (n.reach || o.off || o.route != null) {
       // 꺼진 노선은 선을 덧칠하지 않고, 노선 타일(역 노드 포함) 자체를 흐리게 그린다. 켜진 구간만 이 마스크로 원래 밝기 (js/mega.js)
       const wave = o.rev && S.phase === 'reveal';
-      const on = wave || o.route != null ? '' : n.lines.map((l) => l.on).join('');
+      const on = wave || n.reach || o.route != null ? '' : n.lines.map((l) => l.on).join('');
       s += '<path data-k="litmask" class="litmask" data-dim="' + (wave ? '.075' : '.22') + '" d="' + on + '" stroke-width="2" fill="none" stroke="none"></path>';
-      if (o.route == null) s += n.lines.map(l => '<path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + ((n.reach ? 1 : .38) * l.op) + '"' + (o.replay ? '' : ' filter="url(#halo)"') + '></path>').join('');
+      if (n.reach) {
+        const width = mk(n).rw;
+        s += n.lines.filter(l => l.lit).map(l => '<path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round"></path>').join('');
+      } else if (o.route == null) s += n.lines.map(l => '<path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + ((n.reach ? 1 : .38) * l.op) + '"' + (o.replay ? '' : ' filter="url(#halo)"') + '></path>').join('');
       litSt = wave ? null : o.route != null ? (o.route === LEGS_D && LEGS_ST) || new Set() : n.litSt;
     }
     if (o.rev) {
@@ -824,6 +843,8 @@
       marksSvg = o.marks.map((m) => '<g><circle cx="' + m.x + '" cy="' + m.y + '" r="' + m.r + '" fill="' + m.c + '" stroke="#111214" stroke-width="1" vector-effect="non-scaling-stroke"></circle><text x="' + m.lx.toFixed(1) + '" y="' + m.ly.toFixed(1) + '" font-size="' + m.fs + '" fill="' + m.tc + '" text-anchor="' + m.anchor + '" font-weight="700">' + esc(m.label) + '</text></g>').join('');
     }
     if (litSt) s += '<g>' + [...litSt].map((i) => TRACKS.points[i] ? nodeSvg(i, false) : '').join('') + '</g>';
+    if (interactive) s += '</g>';
+    if (pulse) s += '<g data-k="wave-' + originWave.id + '" class="origin-ring" fill="none" stroke="#FFC23A">' + circle + ' stroke-width="2" vector-effect="non-scaling-stroke"></circle></g>';
     s += '</svg>' + Mega.upper + svgOpen(' role="img" aria-label="서울 지하철·버스 지도"') + marksSvg;
 
     if (o.ring) s += '<circle class="pulse" cx="' + o.ring[0] + '" cy="' + o.ring[1] + '" r="6" fill="none" stroke="#FF7A6B" stroke-width="2"></circle>';
@@ -847,6 +868,10 @@
     s += liveTrainsSvg(vbW);
     if (o.hHit) s += o.hHit.map((h) => '<path d="' + h.d + '" fill="none" stroke="transparent" stroke-width="' + h.w + '"' + ev({ mouseenter: h.enter, mouseleave: h.leave }) + ' style="cursor: pointer"></path>').join('');
     if (o.stHit) s += o.stHit.map((h) => '<circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.r + '" fill="#F3F1E7" fill-opacity="0.001" class="sthit"' + ev({ click: h.pick }) + ' style="cursor: pointer"><title>' + esc(h.name) + '</title></circle>').join('');
+    if (interactive) s += '<circle class="origin-hit" role="button" tabindex="0" aria-label="출발역에서 원 퍼뜨리기" cx="' + FROMPT[0] + '" cy="' + FROMPT[1] + '" r="' + 23/n.scale + '" fill="transparent" style="cursor:pointer"' + ev({
+      click: () => { if (!moved) replayOrigin(); },
+      keydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); replayOrigin(); } }
+    }) + '></circle>';
     return s + '</svg>';
   }
 
@@ -978,7 +1003,7 @@
       out += '<section data-k="reach" style="position: absolute; top: 96px; left: 0; right: 0; bottom: 0; display: flex" aria-label="꺼지는 내 지도">';
       out += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">' + reachHtml({ R, qt, openPick, choose }) + '</aside>';
       out += '<div style="position: relative; flex: 1; min-width: 0; background: #111214">';
-      const fromMark = '<rect x="' + (FROMPT[0] - 4.5) + '" y="' + (FROMPT[1] - 4.5) + '" width="9" height="9" fill="#F3F1E7" stroke="#F3F1E7" stroke-width="1.4"></rect><text x="' + FROMPT[0].toFixed(1) + '" y="' + (FROMPT[1] - 9).toFixed(1) + '" text-anchor="middle" font-size="12" fill="#F3F1E7" stroke="#111214" stroke-width="0.25em" paint-order="stroke" class="px">' + esc(ON) + ' 출발</text>';
+      const fromMark = '<g transform="translate(' + FROMPT.join(' ') + ') scale(' + 1/nq.scale + ')"><text y="-12" text-anchor="middle" font-size="12" font-weight="700" fill="#F3F1E7" stroke="#111214" stroke-width="3" paint-order="stroke">' + esc(ON) + ' 출발</text></g>';
       out += mapWrap(hQ, mapSvg({ vb: vbStr(view(zq)), mode: 'meet', n: nq, extra: fromMark }));
       out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5">' + zoomBtns(hQ) + '</div>';
       out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 10px; background: rgba(16,16,18,.9); border: 1px solid #323338; font-size: 12px; color: #C2C1BB"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 9px; height: 9px; background: #E2E1DB"></span>지금 떠나면 갈 수 있는 역</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 9px; height: 9px; background: #45464C"></span>막차를 놓친 역</span></div>';
