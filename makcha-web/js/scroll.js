@@ -161,19 +161,11 @@
       ctx.translate(x,y);
       ctx.scale(2/P,2/P);
       ctx.translate(-x,-y);
-      const r = 18 + 28 * focus;
-      const glow = ctx.createRadialGradient(x,y,0,x,y,r);
-      glow.addColorStop(0,'#fff8c7');
-      glow.addColorStop(.12,'#ffc23ade');
-      glow.addColorStop(.43,'#ffac245c');
-      glow.addColorStop(1,'#ff970000');
-      ctx.fillStyle = glow;
-      ctx.fillRect(x-r,y-r,2*r,2*r);
-      ctx.strokeStyle = 'rgba(255,211,100,' + (1-pulse) + ')';
+      ctx.strokeStyle = 'rgba(243,241,231,' + (1-pulse) + ')';
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(x,y,6+pulse*15,0,2*Math.PI); ctx.stroke();
-      ctx.fillStyle = '#FFC23A'; ctx.fillRect(x-4,y-4,9,9);
-      ctx.fillStyle = '#fff'; ctx.fillRect(x-2,y-2,5,5);
+      ctx.fillStyle = '#F3F1E7'; ctx.fillRect(x-4,y-4,9,9);
+      ctx.fillStyle = '#111214'; ctx.fillRect(x-2,y-2,5,5);
     }
     ctx.restore();
   }
