@@ -1,8 +1,8 @@
 /* 막차 대합실 · 화면 스타일 */
 /* 집 아이콘 외에는 프리텐다드. 코드에 적힌 굵기보다 한 단계 얇은 파일을 연결한다 (본문 400 은 작은 글자가 읽히도록 그대로) */
-@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.otf) format("opentype");font-weight:100 500;font-display:swap}
-@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.otf) format("opentype");font-weight:600;font-display:swap}
-@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:700 900;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.woff2) format("woff2"),url(../fonts/Pretendard-Regular.otf) format("opentype");font-weight:100 500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.woff2) format("woff2"),url(../fonts/Pretendard-Medium.otf) format("opentype");font-weight:600;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.woff2) format("woff2"),url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:700 900;font-display:swap}
 /* 색 역할: 반전 흑백. 색은 지하철·버스 노선만 가진다. 화면은 먹 바탕(ink→bg-3), 선(line), 종이색 글자(fg→fg-4). 강조(y)는 종이색 판에 먹 글자(on-y)로 뒤집어 보인다. 상태색(ok/bad/info)만 예외. 이름 y 는 예전 노란색에서 남은 것 */
 :root{--ink:#111214;--bg-1:#18191C;--bg-2:#1F2023;--bg-3:#28292D;--line:#323338;--line-2:#45464C;--fg:#F3F1E7;--fg-soft:#E2E1DB;--fg-2:#C2C1BB;--fg-3:#9A9993;--fg-4:#83827C;--y:#F3F1E7;--on-y:#111214;--ok:#8FD19E;--bad:#FF7A66;--info:#C9C7BE;--ease:cubic-bezier(.77,0,.18,1)}
 html,body{margin:0;height:100%;background:var(--ink);font-family:'Pretendard',sans-serif}
@@ -95,7 +95,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 @keyframes fsIn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 .fsitem{display:flex;align-items:baseline;gap:22px;width:100%;padding:6px 0;border:0;border-bottom:1.5px solid rgba(255,255,255,.55);background:transparent;color:var(--on-y);text-align:left;cursor:pointer;animation:riseUp .8s var(--ease) both}
 .fsitem i{font-style:normal;font-size:14px;font-weight:700;width:52px}
-.fsitem span{flex:1;font-size:clamp(40px,6.4vh,76px);font-weight:900;letter-spacing:-.05em;line-height:1.08;transition:transform .45s var(--ease)}
+.fsitem span{flex:1;word-break:keep-all;font-size:clamp(40px,6.4vh,76px);font-weight:900;letter-spacing:-.05em;line-height:1.08;transition:transform .45s var(--ease)}
 .fsitem b{font-size:40px;opacity:0;transform:translateX(-20px);transition:opacity .3s,transform .45s var(--ease)}
 .fsitem:hover span{transform:translateX(22px)}.fsitem:hover b{opacity:1;transform:none}
 .fsitem.on span{text-decoration:line-through;text-decoration-thickness:4px}
@@ -104,7 +104,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 /* 화면이 바뀔 때 노란 막이 지나감 */
 .wipe{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;padding:0 32px 30px;background:var(--y);animation:wipe .9s var(--ease) both}
-.wipe-t{font-size:clamp(56px,9vw,150px);font-weight:900;letter-spacing:-.06em;line-height:.95;color:var(--ink)}
+.wipe-t{word-break:keep-all;font-size:clamp(56px,9vw,150px);font-weight:900;letter-spacing:-.06em;line-height:.95;color:var(--ink)}
 @keyframes wipe{0%{clip-path:inset(100% 0 0 0)}42%{clip-path:inset(0)}58%{clip-path:inset(0)}100%{clip-path:inset(0 0 100% 0)}}
 
 /* 화면 흐름도 상자 */
