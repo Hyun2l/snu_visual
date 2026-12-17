@@ -275,3 +275,7 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 .origin-wave{animation:reveal-radius 3.4s ease-out both}
 .origin-ring{animation:ring 3.4s ease-out both}
 @media(prefers-reduced-motion:reduce){.origin-wave,.origin-ring{animation-duration:.01s}}
+
+/* 출발점은 키보드로 이동했을 때만 원형 테두리를 표시한다. */
+.origin-hit{outline:none;-webkit-tap-highlight-color:transparent}
+.origin-hit:focus-visible{stroke:var(--y);stroke-width:2;vector-effect:non-scaling-stroke}
