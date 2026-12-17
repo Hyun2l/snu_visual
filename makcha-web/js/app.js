@@ -1436,6 +1436,7 @@
     o += originNearHtml(D, P.walk ? P.base : P, P.walk ? !!(P.base.s && P.base.s.length) : has, P.walk ? P.walk.at : null);
     // 막차 끊기면? 갈 수 있는 방법을 바로 아래에
     o += '<div style="margin-top: 24px; display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 16px; font-weight: 700">막차 끊기면?</span></div>';
+    o += nightGuideHtml(P, has ? Math.max(NOW, lv + 1) : NOW);   // 소외지역·한산한 역이면 이동/택시 추천
     o += optsHtml(optsOf(P, has, has ? Math.max(NOW, lv + 1) : NOW));
     o += nearRangeHtml();
     // 걸어서 가면? 출발역에서 도착역까지 직선거리를 걷는 속도(분당 67m)로 나눔. 실제 길은 더 멀다
@@ -1519,6 +1520,38 @@
   }
 
   // 막차가 끊긴 뒤 갈 수 있는 방법: N버스 · 택시 · 첫차 기다리기
+  // ---------- 밤 이동 안내: 막차 소외지역 · 밤에 한산한 역이면 → 사람 많은 역으로 옮기거나 택시 (12/17 역할 분담: 기능 추가) ----------
+  // 소외지역 = 막차 뒤 걸어서 300m 안에 N버스 정류장이 없는 역 (js/gaps.js, PR #15 분석)
+  // 한산한 역 = 자정~1시 타는 사람이 하루 10명 아래이고, 500m 안에 밤새 여는 곳(찜질방·사우나·PC방)이 1곳 이하 (js/nightside.js)
+  // '위험한 동네'라고 단정하지 않는다. 밤에 사람이 적고 머물 곳이 없다는 사실만 보여 준다
+  const NS = window.NIGHTSIDE || {};
+  const GAPBY = new Map(GAP.map((g) => [g[0], g]));
+  const QUIET_RIDE = 10, QUIET_PLACES = 1, BUSY_RIDE = 50, MOVE_MAX_M = 2000;
+  const quietOf = (i) => { const v = NS[ST[i][0]]; return v && v[0] < QUIET_RIDE && v[1] <= QUIET_PLACES ? v : null; };
+  function nightGuideHtml(P, nowM) {
+    const i = S.from, g = GAPBY.get(i), q = quietOf(i);
+    if (!g && !q) return '';
+    // 옮겨 갈 역: 걸어서 2km 안(직선), 소외·한산하지 않고 자정 넘어 하루 50명 넘게 타는 역 중 가장 가까운 곳
+    let best = null;
+    if (LATLON) ST.forEach((st, j) => {
+      if (j === i || GAPBY.has(j) || quietOf(j)) return;
+      const v = NS[st[0]]; if (!v || v[0] < BUSY_RIDE) return;
+      const m = distM(i, j); if (m <= MOVE_MAX_M && (!best || m < best.m)) best = { j, m, v };
+    });
+    const why = [];
+    if (g) why.push('막차 뒤 걸어서 300m 안에 N버스가 없어요 (가장 가까운 ' + g[2] + ')');
+    if (q) why.push('자정 넘어 타는 사람 하루 약 ' + q[0] + '명, 500m 안에 밤새 여는 곳 ' + q[1] + '곳');
+    const fare = window.MAKCHA_FARE ? window.MAKCHA_FARE(P.km, nowM) : { won: P.tx };   // 아래 택시 칸과 같은 요금
+    const row = (icon, name, sub, cost, go) => '<' + (go ? 'button type="button"' + ev({ click: go }) : 'div') + ' style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-1); color: inherit; font: inherit; text-align: left' + (go ? '; cursor: pointer' : '') + '"><span class="mona" aria-hidden="true">' + icon + '</span><span style="flex: 1; min-width: 0"><b style="font-size: 14px">' + esc(name) + '</b><br><span style="font-size: 12px; color: var(--fg-2)">' + esc(sub) + '</span></span>' + (cost ? '<span style="font-size: 13px">' + esc(cost) + '</span>' : '') + '</' + (go ? 'button' : 'div') + '>';
+    let o = '<div role="note" style="margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px solid #FF7A66">';
+    o += '<div style="font-size: 14px; font-weight: 700; color: #FF7A66">' + esc(ON + (g && q ? '은 막차 소외지역 · 밤에 한산한 역' : g ? '은 막차 소외지역' : '은 밤에 한산한 역') + '이에요. 사람 많은 역으로 옮기거나 택시를 추천해요') + '</div>';
+    o += '<div style="margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--fg-2)">' + why.map(esc).join('<br>') + '</div>';
+    o += '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px">';
+    if (best) o += row('🚶', ST[best.j][0] + '역으로 옮기기', '걸어서 약 ' + walkMin(best.m) + '분 · 자정 넘어 하루 약 ' + best.v[0] + '명 타는 역' + (GAPBY.has(best.j) ? '' : ' · 근처에 N버스'), '', () => { setState({ from: best.j }); showToast('출발역을 ' + ST[best.j][0] + '(으)로 바꿨어요'); });
+    else o += '<div style="font-size: 12px; color: var(--fg-2)">걸어서 2km 안에 옮길 만한 역이 없어요. 아래 🚖 택시(' + WON(fare.won) + ')를 추천해요.</div>';
+    o += '</div><div style="margin-top: 8px; font-size: 11px; color: #83827C">승차 2026년 11월 평균 · 서울시 인허가 · 직선거리</div></div>';
+    return o;
+  }
   function optsOf(P, has, nowM) {
     const nRoutes = P.n ? P.n[0] : [];
     const opts = [];
@@ -1571,6 +1604,7 @@
       '<div style="position: relative; margin-top: 6px"><input type="range" min="' + NOW + '" max="300" step="1" value="' + scrub + '"' + ev({ input: (e) => setState({ nowM: Number(e.target.value) }) }) + ' aria-label="시각 바꿔 보기, ' + CLOCK(NOW) + '부터 새벽 2시까지">' +
       '<div style="position: absolute; left: ' + (has ? (((lv - NOW) / (300 - NOW)) * 100).toFixed(1) : 0) + '%; top: -2px; width: 2px; height: 32px; background: #FF7A6B; pointer-events: none"></div></div>' +
       '<div style="display: flex; justify-content: space-between; font-size: 11px; color: #83827C"><span>' + CLOCK(NOW) + '</span><span style="color: #FF7A66">' + (has ? '내 막차 ' + P.ls : '') + '</span><span>02:00</span></div></div>';
+    o += nightGuideHtml(P, nowM);   // 소외지역·한산한 역이면 이동/택시 추천
     o += '<div style="margin-top: 18px; font-size: 14px; color: #9A9993">지금 갈 수 있는 방법 · 시간과 비용</div>' + optsHtml(opts);
     o += '<p style="margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: #83827C">N버스 노선 모양은 팀 자료, 노선별 운행시간·배차간격은 서울시 공개 시간표예요. 정류소별 시각은 공개되지 않아 ' + ON + '에 오는 시각과 도착 시각은 어림이에요. 택시비는 서울시 요금표에 직선거리 × 1.3을 넣은 어림이라 신호 대기·서울 밖 할증·호출료가 빠져 있어요. N버스·첫차 요금은 예시예요.</p>';
     o += '<div style="margin-top: 16px; display: flex; gap: 10px"><button type="button"' + ev({ click: set({ screen: 'result' }) }) + ' style="flex: 1; height: 44px; border-radius: 999px; border: 1px solid #45464C; background: #18191C; color: #F3F1E7; font-size: 14px; font-weight: 700; cursor: pointer">내 막차 보기</button><button type="button"' + ev({ click: set({ screen: 'room' }) }) + ' style="flex: 1; height: 44px; border-radius: 999px; border: 0; background: #F3F1E7; color: #111214; font-size: 14px; font-weight: 700; cursor: pointer">대합실에서 기다리기</button></div>';
