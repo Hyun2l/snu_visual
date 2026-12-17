@@ -275,18 +275,33 @@
   }, 1000);
   function showToast(text) { clearTimeout(toastTimer); setState({ toast: text, toastOn: true }); toastTimer = setTimeout(() => setState({ toastOn: false }), 2800); }
 
-  // nowOn: 예전 '실제 시각' 모드 표시. 지금은 늘 false (지도 위 실시간 열차 점은 이 모드에서만 그렸다)
+  // nowOn: '현재' 버튼으로 실제 시각을 따라가는 중 (지도 위 실시간 열차 점·띠의 실시간 열차는 이 모드에서만)
   let nowOn = false, nowNote = '';
   // 맨 위 시각 버튼: 누르면 21:00~02:00 시각 목록이 열리고, 스크롤해서 고르면 그 시각이 '지금'이 된다
+  // '현재' 버튼: 실제 시각으로. 이 앱의 시간 축(21:00~02:00) 밖이면 가까운 끝으로 맞추고 알려 준다
+  function realNow() {
+    const d = new Date(), m = (d.getHours() * 60 + d.getMinutes() - 1260 + 1440) % 1440;
+    if (m >= 1 && m <= 299) return [m, ''];
+    if (m > 299 && m < 510) return [299, '막차가 다 끝난 시간이라 01:59 기준으로 보여요'];
+    return [1, '아직 막차 시간 전이라 21:01 기준으로 보여요'];
+  }
+  function goRealNow() {
+    nowOn = true; const [t, note] = realNow(); NOW = t; nowNote = note;
+    const o = { nowM: NOW, ht: null, tOpen: false };
+    if (S.phase === 'done' || S.phase === 'map' || S.phase === 'pick') o.t = NOW;
+    setState(o); if (note) showToast(note);
+  }
+  setInterval(() => { if (nowOn && realNow()[0] !== NOW) goRealNow(); }, 30000);
   function setNow(t) {
-    NOW = t; nowNote = '';
+    nowOn = false; NOW = t; nowNote = '';
     const o = { nowM: NOW, ht: null, tOpen: false };
     if (S.phase === 'done' || S.phase === 'map' || S.phase === 'pick') o.t = NOW;
     setState(o);
   }
   function timeMenu() {
     let o = '<div style="position: relative">';
-    o += '<button type="button" class="pillb"' + ev({ click: () => setState({ tOpen: !S.tOpen }) }) + ' aria-haspopup="listbox" aria-expanded="' + !!S.tOpen + '" title="시각 고르기">' + CLOCK(NOW) + '</button>';
+    o += '<div class="tgrp" role="group" aria-label="화면 시각"><button type="button" class="pillb"' + ev({ click: goRealNow }) + ' aria-pressed="' + nowOn + '" title="실제 시각으로">현재</button>' +
+      '<button type="button" class="pillb"' + ev({ click: () => setState({ tOpen: !S.tOpen }) }) + ' aria-haspopup="listbox" aria-expanded="' + !!S.tOpen + '" title="시각 고르기">' + CLOCK(NOW) + '</button></div>';
     if (S.tOpen) {
       o += '<div id="tlist" role="listbox" aria-label="시각 고르기" class="scroll" style="position: absolute; top: 42px; left: 50%; transform: translateX(-50%); z-index: 60; width: 96px; max-height: 280px; overflow-y: auto; padding: 4px; border-radius: 8px; background: #111214; border: 1px solid #323338; box-shadow: 0 12px 30px rgba(0,0,0,.5)">';
       for (let t = 0; t <= 300; t += 5) {
@@ -322,6 +337,50 @@
   // 승강장 접근 띠: 맨 위 띠 자리에 내가 탈 역과 그 앞 역들, 그 사이를 내 쪽으로 오는 실시간 열차 (역 안 전광판처럼). 계산은 strip.js
   // 18×9 픽셀 열차: 회색 차체, 검은 창, 아래 노선 색 띠, 오른쪽 앞코
   const TRAIN = (c) => '<svg width="18" height="9" viewBox="0 0 18 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="1" width="16" height="7" fill="#D6D4CB"/><rect x="16" y="2" width="1" height="6" fill="#D6D4CB"/><rect x="17" y="4" width="1" height="4" fill="#D6D4CB"/><rect x="2" y="2" width="2" height="2" fill="#111214"/><rect x="6" y="2" width="2" height="2" fill="#111214"/><rect x="10" y="2" width="2" height="2" fill="#111214"/><rect x="14" y="2" width="2" height="2" fill="#111214"/><rect x="0" y="5" width="18" height="2" fill="' + c + '"/><rect x="2" y="8" width="2" height="1" fill="#111214"/><rect x="12" y="8" width="2" height="1" fill="#111214"/></svg>';
+  // 내 역으로 오는 실시간 열차 (가까운 순). eta = 내 역까지 남은 분 (추정). 띠와 승강장 그림이 같이 쓴다
+  // shortcut: 역 사이를 2분으로 어림한다. 정확히 하려면 시간표의 역간 소요 시간을 붙일 것
+  const MIN_PER_ST = 2;
+  function incoming(sp, id) {
+    const LT = window.MAKCHA_TRAINS, SP = window.MAKCHA_STRIP;
+    if (!LT || !LT.updated || !SP) return [];
+    return LT.trains.filter((t) => t.line === id && SP.heading(MAP, sp, t, IDX) === 1)
+      .map((t) => ({ t, p: SP.pos(sp, t, IDX) })).filter((q) => q.p != null && q.p >= -0.6 && q.p <= sp.me)
+      .map((q) => ({ t: q.t, p: q.p, eta: Math.max(0, Math.round((sp.me - q.p) * MIN_PER_ST)) })).sort((a, b) => b.p - a.p);
+  }
+  const etaText = (q) => q.eta > 0 ? '약 ' + q.eta + '분' : q.t.status === '1' ? '도착' : '곧';
+  const clockIn = (m) => { const d = new Date(Date.now() + m * 60000); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  // 이 노선의 첫차 (21:00부터 분, 음수 = 그날 아침). 노선 시간표에 없으면 역의 가장 이른 첫차
+  const firstOn = (id) => { const r = (((window.FIRSTS || {})[firstDay()] || {})[S.from] || []).find((q) => q[0] === id), f = r ? null : firstOf(); return r ? r[1] : f ? f.t : null; };
+  // 시간표 B: 경로 첫 구간과 같은 방향(다음 역이 같은)으로 내 역을 떠나는 열차 시각, 막차까지만 (21:00부터 분, 이른 순)
+  // shortcut: 막차보다 이른 열차는 모두 목적지에 닿는다고 본다 (짧게 끊기는 열차도 포함), 틀리면 열차별로 myPlan 을 돌릴 것
+  function departures(g) {
+    const out = new Set();
+    for (const [l, ss, ts] of TTof(DAY()).trips) {
+      if (l !== g[0] || ts.every((t) => t === ts[0])) continue;
+      const i = ss.indexOf(g[1]);
+      if (i >= 0 && ss[i + 1] === g[7][1] && ts[i] <= g[8]) out.add(ts[i]);
+    }
+    return [...out].sort((a, b) => a - b);
+  }
+  // 시간표로 띠 위 열차 놓기: 화면 시각(now)에 이 구간을 달리는 열차를 앞뒤 역 출발 시각 비율로 놓는다.
+  // 경로 방향(내 역 다음 역이 같은)으로 가는 열차만. inc = 아직 내 역에 안 온 열차, eta = 내 역 출발까지 남은 분 (시간표 그대로)
+  function ttTrains(sp, g, now) {
+    const out = [], me = sp.sts[sp.me];
+    TTof(DAY()).trips.forEach(([l, ss, ts], ti) => {
+      if (l !== g[0] || ts.every((t) => t === ts[0])) return;
+      const m = ss.indexOf(me);
+      if (m < 0 || ss[m + 1] !== g[7][1]) return;
+      for (let k = 0; k < ss.length - 1; k++) {
+        if (!(ts[k] <= now && now < ts[k + 1])) continue;
+        const a = sp.sts.indexOf(ss[k]), b = sp.sts.indexOf(ss[k + 1]);
+        if (a < 0 || b < 0) return;
+        out.push({ t: { no: 'tt' + ti, st: ST[ss[k]][0], dest: ST[ss[ss.length - 1]][0], status: '0', last: ts[m] === g[8] },
+          p: a + (b - a) * (now - ts[k]) / (ts[k + 1] - ts[k]), inc: k < m, eta: Math.max(0, Math.round(ts[m] - now)) });
+        return;
+      }
+    });
+    return out.sort((x, y) => y.p - x.p);
+  }
   function approachHtml(legs) {
     const SP = window.MAKCHA_STRIP, LT = window.MAKCHA_TRAINS;
     // 실시간 서버에서 제공하는 구간만 표시한다. 환승 구간은 출발역과 구별한다.
@@ -364,16 +423,19 @@
     let o = '<div class="aband">' + (transfer ? '<b>환승</b>' : '') + '<span class="aband-t">' + esc(g[3]) + '행</span><div class="aband-track">';
     o += '<i style="left: ' + x(0) + '; right: ' + (100 - parseFloat(x(n - 1))).toFixed(2) + '%; background: ' + c + '"></i>';
     o += sp.sts.map((k, i) => '<span class="aband-st' + (i === sp.me ? ' me' : '') + '" style="left: ' + x(i) + '; --c: ' + c + '">' + esc(ST[k][0]) + '</span>').join('');
-    let note;
-    if (!LT || !LT.on) note = liveButton;
-    else if (LT.failed) note = '<span class="aband-n">실시간 연결 실패</span>';
-    else if (!LT.updated) note = '<span class="aband-n">불러오는 중…</span>';
-    else {
-      const list = LT.trains.filter((t) => t.line === id && SP.heading(MAP, sp, t, IDX) === 1)
-        .map((t) => ({ t, p: SP.pos(sp, t, IDX) })).filter((q) => q.p != null && q.p >= -0.6 && q.p <= n - 1);
-      o += list.map(({ t, p }) => '<span class="aband-tr" data-k="tr-' + esc(t.no || t.st) + '" title="' + esc(t.dest || '') + '행' + (t.last ? ' 막차' : '') + '" style="left: ' + x(p) + '">' + TRAIN(c) + (t.last ? '<b>막차</b>' : '') + '</span>').join('');
-      note = '<span class="aband-n">' + (list.length ? String(LT.updated.getHours()).padStart(2, '0') + ':' + String(LT.updated.getMinutes()).padStart(2, '0') : '열차 없음') + '</span>';
-    }
+    // 실시간은 '지금 이 순간'만 알려 줘서, 고른 시각(예: 23:45)에는 시간표로 그 시각의 열차 위치를 만든다
+    const live = nowOn && LT && LT.updated && !LT.failed && LT.trains.some((t) => t.line === id);
+    const list = live ? LT.trains.filter((t) => t.line === id && SP.heading(MAP, sp, t, IDX) === 1)
+      .map((t) => ({ t, p: SP.pos(sp, t, IDX) })).filter((q) => q.p != null && q.p >= -0.6 && q.p <= n - 1) : ttTrains(sp, g, curMin());
+    const inc = transfer ? [] : live ? incoming(sp, id) : list.filter((q) => q.inc), first = inc[0] && inc[0].t;
+    o += list.map(({ t, p }) => {
+      const q = inc.find((a) => a.t === t), dim = first && t !== first;   // 이번 열차만 밝게, 그다음·지나간 열차는 흐리게
+      return '<span class="aband-tr' + (dim ? ' dim' : '') + (live ? '' : ' tt') + '" data-k="tr-' + esc(t.no || t.st) + '" title="' + esc(t.dest || '') + '행' + (t.last ? ' 막차' : '') + '" style="left: ' + x(p) + '">' + TRAIN(c) +
+        (q ? '<em>' + etaText(q) + '</em>' : '') + (t.last ? '<b>막차</b>' : '') + '</span>';
+    }).join('');
+    const stamp = live ? String(LT.updated.getHours()).padStart(2, '0') + ':' + String(LT.updated.getMinutes()).padStart(2, '0') + ' 실시간' : '시간표';
+    const note = '<span class="aband-n">' + (!list.length ? '열차 없음 · ' + stamp : first && first.last ? '<b class="aband-miss">이번이 막차</b> · ' + stamp
+      : inc[1] ? '<b class="aband-miss">놓치면 +' + Math.max(1, inc[1].eta - inc[0].eta) + '분</b> · ' + stamp : stamp) + '</span>';
     return o + '</div>' + note + switchView + '</div>';
   }
   // 첫 화면(index.html)의 '내 막차 찾기'로 오면 인트로를 건너뛰고 바로 목적지 창을 연다
@@ -1297,6 +1359,23 @@
     return '<input id="redq" value="' + esc(S.rq2 || '') + '"' + ev({ input: (e) => setState({ rq2: e.target.value, rsel2: 0 }), keydown: onKey }) + ' placeholder="" aria-label="' + (k === 'from' ? '출발역' : '도착역') + ' 검색" autocomplete="off" style="flex: 1; min-width: 0; height: 44px; padding: 0 6px; border: 0; background: transparent; color: #F3F1E7; font-size: 16px; font-weight: 700; font-family: inherit; outline: none">' +
       '<button type="button"' + ev({ click: () => setState({ redit: null, rq2: '' }) }) + ' aria-label="고치기 그만두기" style="flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #323338; color: #C2C1BB; font-size: 12px; cursor: pointer">✕</button>';
   }
+  // 예전 막차 영상 자리: 내 승강장 그림 (js/stage.js). 시간표 기준: 다음 열차가 출발 45초 전에 들어와 서 있다가 출발 시각에 떠난다
+  // 바닥에 이번 열차 출발 시각, 그 위에 '다음 ○○:○○' (막차면 '이번이 막차', 막차가 떠나면 '다음: 첫차')
+  function stageHtml(P, has) {
+    const STG = window.MAKCHA_STAGE, g = (P.s || [])[0];
+    if (!STG) return '';
+    if (!has || !g || !g[7] || g[7].length < 2) { STG.train(null); return STG.html({ c: '#45464C', last: false, big: '--:--', small: '', label: ON + ' 승강장. 경로 없음' }); }
+    const id = String(g[0]).replace(/[ab]$/, ''), c = LC(id), last = g[8], now = curMin();
+    const deps = departures(g).filter((t) => t >= now - 0.15), t0 = deps[0], t1 = deps[1];   // 0.15분 = 떠나는 장면(7초)
+    const dt = t0 == null ? null : t0 - now;
+    STG.train(dt == null || dt > 0.75 ? null : { no: String(t0), status: dt > 0 ? '0' : '2', last: t0 === last, c });
+    if (t0 == null) {
+      const ft = firstOn(id), small = ft != null ? '다음: 첫차 ' + CLOCK(ft) : '';
+      return STG.html({ c, last: false, big: P.ls, small, label: ON + ' 승강장. 막차 ' + P.ls + ' 끊김' + (small ? ', ' + small : '') });
+    }
+    const small = t0 === last ? '이번이 막차' : '다음 ' + CLOCK(t1) + (t1 === last ? ' 막차' : '');
+    return STG.html({ c, last: t0 === last, big: CLOCK(t0), small, label: ON + ' 승강장. 이번 열차 ' + CLOCK(t0) + ', ' + small });
+  }
   function resultHtml({ P, has, dName, lv, rem, destLast, openPick, set, choose, D, swap }) {
     const s = S;
     const gap = has ? Math.round(destLast - (P.walk ? lv + P.walk.min : lv)) : 0;   // 근처 역에서 타면 그 역 탑승 시각과 비교
@@ -1310,11 +1389,9 @@
         (res.length ? res.map(([n, i], k) => { const h = splitHit(n, q); return '<button type="button"' + ev({ click: () => reditPick(i) }) + ' style="display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 0 10px; border: 0; border-radius: 8px; text-align: left; font-family: inherit; font-size: 16px; cursor: pointer; color: #F3F1E7; background: ' + (k === sel ? '#323338' : 'transparent') + '"><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(h.pre) + '<b>' + esc(h.hit) + '</b>' + esc(h.post) + '</span><span style="display: flex; gap: 4px; flex-shrink: 0">' + MAP.stLines[i].map((id) => chipHtml(chip(id))).join('') + '</span></button>'; }).join('')
           : '<div style="padding: 8px 6px; font-size: 14px; color: #9A9993">' + (q ? '맞는 역이 없어요.' : '역 이름을 입력하거나 오른쪽 지도에서 역을 눌러 주세요.') + '</div>') + '</div>';
     }
-    o += '<video data-k="ltvid" src="' + IMG.lt + '" poster="' + IMG.ltp + '" autoplay muted loop playsinline aria-label="낙성대 승강장에서 2호선 막차가 떠나는 도트 그림" style="display: block; width: 100%; aspect-ratio: 166 / 60; margin-top: 16px; border-radius: 8px; border: 1px solid #323338; image-rendering: pixelated; background: #111214"></video>';
-    o += '<div style="margin-top: 14px">' + dayToggle() + '</div>';
-    o += '<div class="lcd led" style="margin-top: 4px; font-size: 104px; line-height: .95; color: #F3F1E7">' + (has ? P.ls : '--:--') + '</div>';
+    o += stageHtml(P, has);
     const BN = P.walk ? ST[P.walk.at][0] : '';
-    o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45">' + esc(has && P.walk ? ON + '에서 ' + P.ls + '까지 걸어 나서서 ' + BN + '에서 ' + P.walk.bs + '에 타야 ' + dName + '까지 갈 수 있어요.' : has ? '' + ON + '에서 ' + P.ls + '에 타야 ' + dName + '까지 갈 수 있어요.' : dName + '까지 바로 가는 지하철 경로를 아직 못 만들었어요. N버스와 택시를 확인해 보세요.') + '</p>';
+    o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45">' + esc(has && P.walk ? ON + '에서 ' + P.ls + '까지 걸어 나서서 ' + BN + '에서 ' + P.walk.bs + '에 타야 ' + dName + '까지 갈 수 있어요.' : has && remS > 0 ? '집 가는 막차까지 ' + mmss : has ? '집 가는 막차 ' + P.ls + '는 이미 떠났어요.' : dName + '까지 바로 가는 지하철 경로를 아직 못 만들었어요. N버스와 택시를 확인해 보세요.') + '</p>';
     if (P.walk) o += '<div style="margin: 0 0 14px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; border: 1px dashed #6B6A65; background: #1F2023"><span style="flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #C2C1BB">' + esc(BN + '까지 걸어가서 타는 길이에요. 출발역은 ' + ON + ' 그대로예요.') + '</span><button type="button"' + ev({ click: () => setState({ board: null, zr: null, alarmOn: false }) }) + ' style="flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #6B6A65; background: transparent; color: #F3F1E7; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">' + esc(ON + '에서 바로 타기') + '</button></div>';
     if (has) {
       // 환승 안내: 갈아탈 여유가 걷는 시간 + 1분 이하로 빠듯하면 "○분 안에 갈아타야 해요" 로 경고한다
@@ -1340,7 +1417,7 @@
         const c = LC(g[0]), last = i === P.s.length - 1;
         // 타는 줄
         rows += row({ up: null, down: c, node: c, time: g[4], first: i === 0, chip: chipHtml(chip(g[0])),
-          html: words([ST[g[1]][0] + '에서 ' + LN(g[0]) + ' 탑승', g[3] + '행', g[6] + '정거장']) });
+          html: words([ST[g[1]][0] + ' ' + g[3] + '행 승차']) });
         // 지나는 역: 3개가 넘으면 첫 역 · 점 · 끝 역
         const mid = g[7].slice(1, -1).map((k) => ST[k][0]);
         (mid.length > 3 ? [mid[0], null, mid[mid.length - 1]] : mid).forEach((nm) => {
@@ -1348,7 +1425,7 @@
         });
         // 내리는 줄: 마지막이면 목적지 도착, 아니면 환승역 도착 + 흰 점선 + 환승 안내
         const at = ST[g[7][g[7].length - 1]][0];
-        rows += row({ up: c, node: c, time: last ? P.as : (g[9] != null ? CLOCK(g[9]) : ''), html: words([(last ? dName : at) + ' 도착']) });
+        rows += row({ up: c, node: c, time: last ? P.as : (g[9] != null ? CLOCK(g[9]) : ''), html: words([(last ? dName : at) + ' 하차']) });
         if (!last) {
           const nt = xferNote(i + 1);
           rows += row({ dot: true, h: 40, html: nt ? '<span style="font-size: 12px; color: ' + (nt[1] ? '#FF8A7A' : '#7EE8A0') + '">' + esc(nt[0]) + '</span>' : '<span style="font-size: 12px; color: #9A9993">갈아타기</span>' });
@@ -1356,7 +1433,6 @@
       });
       o += '<div style="position: relative; margin-top: 22px; padding-left: 4px">' + rows + '</div>';
     }
-    if (has && gap > 0) o += '<div style="margin-top: 18px; font-size: 14px; color: #C4C9D6">' + esc(dName) + '역 막차 ' + CLOCK(destLast) + '보다 <b style="color: #FF6B6B">' + gap + '분 먼저 끊겨요</b></div><div style="margin-top: 8px; height: 6px; border-radius: 999px; background: #2A3146"><div style="width: ' + Math.max(10, Math.min(95, (1 - gap / 90) * 100)).toFixed(0) + '%; height: 100%; border-radius: 4px; background: #FF7A6B"></div></div>';
     o += originNearHtml(D, P.walk ? P.base : P, P.walk ? !!(P.base.s && P.base.s.length) : has, P.walk ? P.walk.at : null);
     // 막차 끊기면? 갈 수 있는 방법을 바로 아래에
     o += '<div style="margin-top: 24px; display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 16px; font-weight: 700">막차 끊기면?</span></div>';
@@ -1365,7 +1441,7 @@
     // 걸어서 가면? 출발역에서 도착역까지 직선거리를 걷는 속도(분당 67m)로 나눔. 실제 길은 더 멀다
     if (LATLON && D !== S.from) {
       const km = distM(S.from, D) / 1000, wm = walkMin(km * 1000);
-      o += '<div style="margin-top: 8px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px dashed #3A4257; background: rgba(20,24,36,.6)"><span aria-hidden="true" class="mona">🚶</span><span style="flex: 1; font-size: 12px; line-height: 1.5; color: #9A9993"><b style="font-size: 14px; color: #F3F1E7">도보 ' + (wm >= 60 ? Math.floor(wm / 60) + '시간 ' : '') + (wm % 60) + '분</b><br>직선거리 ' + km.toFixed(1) + 'km</span><span class="num" style="font-size: 14px; color: #F3F1E7">0원</span></div>';
+      o += '<div style="margin-top: 8px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid #3A4257; background: rgba(20,24,36,.6)"><span aria-hidden="true" class="mona">🚶</span><span style="flex: 1; font-size: 12px; line-height: 1.5; color: #9A9993"><b style="font-size: 14px; color: #F3F1E7">도보 ' + (wm >= 60 ? Math.floor(wm / 60) + '시간 ' : '') + (wm % 60) + '분</b><br>직선거리 ' + km.toFixed(1) + 'km</span><span class="num" style="font-size: 14px; color: #F3F1E7">0원</span></div>';
     }
     o += '<button type="button"' + ev({ click: set({ screen: 'room' }) }) + ' style="margin-top: 14px; width: 100%; height: 46px; border-radius: 999px; border: 0; background: #F3F1E7; color: #111214; font-size: 16px; font-weight: 700; cursor: pointer">대합실 가기</button>';
     o += '<div style="height: 1px; margin: 18px 0 10px; background: #28292D"></div>';
@@ -1389,8 +1465,7 @@
     const box = (m) => '<button type="button" role="radio" aria-checked="' + (rad === m) + '"' + ev({ click: () => setState({ orgR: m, orgAll: false }) }) +
       ' style="height: 32px; padding: 0 12px; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700; ' +
       (rad === m ? 'border: 1px solid #F3F1E7; background: #111214; color: #F3F1E7' : 'border: 1px solid #3A4258; background: transparent; color: #9A9993') + '">' + radTxt(m) + '</button>';
-    let o = '<div style="margin-top: 24px; font-size: 16px; font-weight: 700">' + esc(ON) + ' 말고 근처 역에서 타면?</div>' +
-      '<div style="margin-top: 4px; font-size: 12px; line-height: 1.5; color: #9A9993">' + esc(ON) + '에서 걸어갈 수 있는 역에서 ' + esc(ST[D][0]) + ' 가는 막차예요.</div>' +
+    let o = '<div style="margin-top: 24px; font-size: 16px; font-weight: 700">다른 역에서 타면?</div>' +
       '<div role="radiogroup" aria-label="출발역 근처 역 찾는 범위" style="margin-top: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap">' + box(1000) + box(1500) + box(2000) + '</div>';
     const near = nearOf(S.from, rad).filter((r) => r.j !== D).map((r) => Object.assign(r, { p: plan(D, r.j) })).filter((r) => r.p.s && r.p.s.length);
     const rows = near.filter((r) => !r.p.s.some((g) => g[7].indexOf(S.from) >= 0)).map((r) => {
@@ -1412,7 +1487,7 @@
         '<span style="flex: none; text-align: right"><span class="num" style="display: block; font-size: 22px; color: ' + (r.st === 2 ? '#9A9993' : '#F3F1E7') + '">' + r.p.ls + '</span><span style="display: block; font-size: 11px; color: #9A9993">' + r.p.as + ' 도착</span>' + (tag ? '<span style="display: block; font-size: 11px; color: #9A9993">' + esc(tag) + '</span>' : '') + '</span></button>';
     }).join('') + '</div>';
     if (rows.length > ORG_TOP) o += '<button type="button"' + ev({ click: () => setState({ orgAll: !S.orgAll }) }) + ' aria-expanded="' + !!S.orgAll + '" style="margin-top: 6px; width: 100%; height: 36px; border: 0; background: transparent; color: #6FA8FF; font-family: inherit; font-size: 14px; cursor: pointer">' + (S.orgAll ? '접기' : (rows.length - ORG_TOP) + '곳 더 보기') + '</button>';
-    return o + '<div style="margin-top: 6px; font-size: 11px; line-height: 1.5; color: #83827C">' + esc(note) + '걷는 시간은 직선 거리의 1.3배로 어림했어요. 역을 누르면 출발역은 그대로 두고, 그 역까지 걸어가서 타는 길을 보여 줘요. 다시 누르면 원래대로 돌아가요.</div>';
+    return o;
   }
 
   // 근처 역까지 가서 걷기 (플랜 B): 도착역에서 걸어갈 만한 역 중, 내 막차보다 5분 넘게 늦게 타도 되는 역.
