@@ -17,6 +17,8 @@ function introLocation() {
     title.textContent = label;
     tag.textContent = caption;
     status.textContent = message;
+    // 역 이름 팻말(#place)은 스크린리더에서 숨겼으니, 찾은 역 이름은 이 안내 한 곳에서만 읽힌다
+    if (!example) { const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = ' · ' + caption + ' ' + label; status.append(sr); }
     status.dataset.state = example ? 'example' : 'found';
     sign.style.setProperty('--letters', Math.max(4, label.length));
   }

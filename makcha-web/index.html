@@ -7,13 +7,13 @@
 <meta name="description" content="서울 지하철 막차 지도와 대합실. 지금 출발역에서 막차가 언제 끊기는지, 어디까지 갈 수 있는지, 놓치면 N버스·택시·첫차는 어떤지 보여 줘요.">
 <meta name="claude:search" content="서울 지하철 막차를 보여 주는 도트 픽셀 웹 앱. 우주에서 서울의 출발역까지 자동으로 내려온 뒤, 밤 9시부터 노선이 하나씩 꺼지는 지도와 도착역까지의 막차 시각, 놓쳤을 때의 N버스·택시·첫차 대안을 보여 준다. 어두운 밤 배경에 노란 LED 글씨, 승강장 대합실 그림과 채팅이 있는 데이터 시각화 프로젝트.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/scroll.css?v=104">
+<link rel="stylesheet" href="css/scroll.css?v=105">
 <link rel="icon" href="data:,">
 </head>
 <body>
   
   <div class="stage">
-    <iframe id="px" src="intro-px/index.html?embed&amp;v=94" title="우주에서 한국과 서울로 내려가는 도트 지구" tabindex="-1"></iframe>
+    <iframe id="px" src="intro-px/index.html?embed&amp;v=94" title="우주에서 한국과 서울로 내려가는 도트 지구" tabindex="-1" aria-hidden="true"></iframe>
     <canvas id="dots" aria-label="우주에서 현재 위치 또는 예시 역까지 내려가는 도트 지도" role="img"></canvas>
     <div class="vignette" aria-hidden="true"></div>
 
@@ -24,7 +24,7 @@
     </header>
 
     <div id="locStatus" class="loc-status" role="status">내 위치를 찾고 있어요</div>
-    <div id="place" class="place" aria-live="polite">
+    <div id="place" class="place" aria-hidden="true">
       <span id="placeTag"></span>
       <strong class="px" id="placeName"></strong>
     </div>
@@ -37,12 +37,12 @@
 
   </div>
 
-  <script src="js/data.js?v=104"></script>
-  <script src="js/rail.js?v=104"></script>
-  <script src="js/geo.js?v=104"></script>
-<script src="js/tracks.js?v=104"></script>
-<script src="js/mega.js?v=104"></script>
-  <script src="js/intro-location.js?v=104"></script>
-  <script src="js/scroll.js?v=104"></script>
+  <script src="js/data.js?v=105"></script>
+  <script src="js/rail.js?v=105"></script>
+  <script src="js/geo.js?v=105"></script>
+<script src="js/tracks.js?v=105"></script>
+<script src="js/mega.js?v=105"></script>
+  <script src="js/intro-location.js?v=105"></script>
+  <script src="js/scroll.js?v=105"></script>
 </body>
 </html>
