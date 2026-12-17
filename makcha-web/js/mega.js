@@ -54,7 +54,7 @@ const Mega = (() => {
     const inv = transform.inverse();
     const corners = [[0,0],[w,0],[0,h],[w,h]].map(([x,y]) => inv.transformPoint({x,y}));
     const last = layers[0].levels.length - 1;
-    const z = Math.max(0, Math.min(last, last + Math.ceil(Math.log2(transform.a))));
+    const z = Math.max(0, Math.min(last, last + Math.round(Math.log2(transform.a))));
     ctx.save();
     // 미세한 기울기는 전체 지도에 한 번 적용한다.
     ctx.translate(transform.e, transform.f);
@@ -104,7 +104,12 @@ const Mega = (() => {
       this.canvas.style.cssText = 'display:block;width:100%;height:100%';
       this.attachShadow({mode:'open'}).append(this.canvas);
       this.resize = new ResizeObserver(refresh);
-      this.camera = new MutationObserver(() => this.paint());
+      this.camera = new MutationObserver(changes => {
+        // 노선 밖의 열차·글자 변경으로 배경 타일을 다시 그리지 않는다.
+        if (changes.some(c => c.target === this.nextElementSibling ||
+          c.target.classList?.contains('litmask') ||
+          [...c.addedNodes,...c.removedNodes].some(n => n.matches?.('.litmask') || n.querySelector?.('.litmask')))) this.paint();
+      });
     }
     connectedCallback() {
       this.resize.observe(this);
@@ -145,8 +150,12 @@ const Mega = (() => {
       const dd = mask.getAttribute('d');
       if (!dd) return;
       const off = this.off || (this.off = document.createElement('canvas'));
-      off.width = w; off.height = h;
+      if (off.width !== w) off.width = w;
+      if (off.height !== h) off.height = h;
       const o = off.getContext('2d');
+      o.resetTransform();
+      o.globalCompositeOperation = 'source-over';
+      o.clearRect(0,0,w,h);
       // 타일을 먼저 다 그리고, 마스크 선으로 한 번에 잘라 낸다 (source-in 으로 타일을 나중에 그리면 타일 한 장마다 나머지가 지워진다)
       draw(o,w,h,sc,ox,oy,['02']);
       o.globalCompositeOperation = 'destination-in';
