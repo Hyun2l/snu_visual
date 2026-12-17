@@ -189,11 +189,11 @@
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   const choOf = (str) => Array.from(str).map((c) => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join('');
   const lerp = (a, b, f) => a + (b - a) * f;
-  // 꺼지는 서울은 서울 한가운데(지도 중심, 종로·중구 부근)를 보여 주고, '어디까지 가세요?'를 누르면 출발역으로 날아간다
-  const CTR = [438, 376];
+  // 꺼지는 서울은 한강을 화면 가운데에 보여 주고, '어디까지 가세요?'를 누르면 출발역으로 날아간다
+  const CTR = Mega.river;
   const CAM = [[0, { z: 1, cx: CTR[0], cy: CTR[1] }], [180, { z: 1.1, cx: CTR[0], cy: CTR[1] }], [NOW, { z: 1.25, cx: CTR[0], cy: CTR[1] }]];
   const camAt = (t) => { for (let i = 1; i < CAM.length; i++) { if (t <= CAM[i][0]) { const [t0, a] = CAM[i - 1], [t1, b] = CAM[i]; const f = (t - t0) / (t1 - t0); const e = f * f * (3 - 2 * f); return { z: lerp(a.z, b.z, e), cx: lerp(a.cx, b.cx, e), cy: lerp(a.cy, b.cy, e) }; } } return CAM[CAM.length - 1][1]; };
-  const DEFZ = { z: 1, cx: CTR[0], cy: CTR[1] };   // 첫 화면 지도는 서울 한가운데
+  const DEFZ = { z: 1, cx: CTR[0], cy: CTR[1] };   // 첫 화면 지도는 한강 중심
   function pickCamera(from) {
     const [x,y] = Rails.points[from];
     const z = 2.4;
@@ -603,7 +603,7 @@
     const s = S;
     const now = Date.now();
     if (s.screen === 'home') {
-      if (s.phase === 'load') { const lt = Math.min(1, (now - t0) / 1400); if (lt >= 1) { lastReplayTick = now; setState({ phase: 'replay', loadT: 1 }); } else setState({ loadT: lt }); return; }
+      if (s.phase === 'load') { const lt = Math.min(1, (now - t0) / 350); if (lt >= 1) { lastReplayTick = now; setState({ phase: 'replay', loadT: 1 }); } else setState({ loadT: lt }); return; }
       if (s.phase === 'replay') {
         // 프레임이 늦어져도 재생 길이는 유지하고, 숨긴 탭의 시간은 건너뛴다.
         const elapsed = Math.max(0, Math.min(500, now - lastReplayTick));
@@ -795,10 +795,11 @@
     s += n.nb.filter((b) => b.hl).map((b) => '<path d="' + b.d + '" fill="none" stroke="' + b.c + '" stroke-width="' + b.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + b.op + '"></path>').join('') + '</g>';
     if (n.reach || o.off || o.route != null) {
       // 꺼진 노선은 선을 덧칠하지 않고, 노선 타일(역 노드 포함) 자체를 흐리게 그린다. 켜진 구간만 이 마스크로 원래 밝기 (js/mega.js)
-      const on = o.route != null ? '' : n.lines.map((l) => l.on).join('');
-      s += '<path data-k="litmask" class="litmask" data-dim=".22" d="' + on + '" stroke-width="2" fill="none" stroke="none"></path>';
+      const wave = o.rev && S.phase === 'reveal';
+      const on = wave || o.route != null ? '' : n.lines.map((l) => l.on).join('');
+      s += '<path data-k="litmask" class="litmask" data-dim="' + (wave ? '.075' : '.22') + '" d="' + on + '" stroke-width="2" fill="none" stroke="none"></path>';
       if (o.route == null) s += n.lines.map(l => '<path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + ((n.reach ? 1 : .38) * l.op) + '"' + (o.replay ? '' : ' filter="url(#halo)"') + '></path>').join('');
-      litSt = o.route != null ? (o.route === LEGS_D && LEGS_ST) || new Set() : n.litSt;
+      litSt = wave ? null : o.route != null ? (o.route === LEGS_D && LEGS_ST) || new Set() : n.litSt;
     }
     if (o.rev) {
       // 같은 중심과 반지름으로 노선을 자르고 경계선을 그린다.
@@ -884,7 +885,8 @@
       const revealOn = !tLive && (s.phase === 'reveal' || s.phase === 'pick' || s.phase === 'map');
       // 자동 재생은 중심이 고정돼 있다. 배경과 노선을 한 장처럼 확대해 타일 재요청을 막는다.
       const autoZoom = inIntro && !s.zhTouched;
-      const base = autoZoom ? insideMap(DEFZ) : zh;
+      // 세로 화면에서도 한강을 가운데 두면서 남쪽 빈 공간을 피한다.
+      const base = autoZoom ? insideMap({...DEFZ, z:Mega.riverScale(innerWidth,innerHeight)/mapScale(1)}) : zh;
       const nh = net(tH, base.z, { hideLit: revealOn, gaps: s.gaps && s.phase === 'map' });
       const hH = mapHandlers('zh', 'slice', 1, MAX_ZOOM);
       const hHit = s.phase === 'map' && !s.pickMap ? MAP.lines.map((l, i) => ({ d: l.s.map(SEG).join(''), w: (14 / nh.k).toFixed(1), enter: () => setState({ hover: i }), leave: () => setState({ hover: -1 }) })) : null;
