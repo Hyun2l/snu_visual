@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const NOW = MAP.now || 210; // 지금 = 00:30 (21:00부터 지난 분), 앱과 같게 발표용 고정 (js/geo.js)
-  const P = 2;                // 점 하나 = 화면 2px
+  const P = 1 / Math.min(devicePixelRatio, innerWidth <= 600 ? 2 : 1.5);
   const MW = 876, MH = 753;   // 지도 좌표 크기 (data.js 기준)
   const target = introLocation();
   const status = document.getElementById('locStatus');
@@ -158,19 +158,14 @@
       const x = Math.round(X(HD[0])), y = Math.round(Y(HD[1]));
       const pulse = reduced ? 0.5 : (time % 1600) / 1600;
       ctx.globalAlpha = alpha * Math.min(1, focus * 6);
-      const r = 18 + 28 * focus;
-      const glow = ctx.createRadialGradient(x,y,0,x,y,r);
-      glow.addColorStop(0,'#fff8c7');
-      glow.addColorStop(.12,'#ffc23ade');
-      glow.addColorStop(.43,'#ffac245c');
-      glow.addColorStop(1,'#ff970000');
-      ctx.fillStyle = glow;
-      ctx.fillRect(x-r,y-r,2*r,2*r);
-      ctx.strokeStyle = 'rgba(255,211,100,' + (1-pulse) + ')';
+      ctx.translate(x,y);
+      ctx.scale(2/P,2/P);
+      ctx.translate(-x,-y);
+      ctx.strokeStyle = 'rgba(243,241,231,' + (1-pulse) + ')';
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(x,y,6+pulse*15,0,2*Math.PI); ctx.stroke();
-      ctx.fillStyle = '#FFC23A'; ctx.fillRect(x-4,y-4,9,9);
-      ctx.fillStyle = '#fff'; ctx.fillRect(x-2,y-2,5,5);
+      ctx.fillStyle = '#F3F1E7'; ctx.fillRect(x-4,y-4,9,9);
+      ctx.fillStyle = '#111214'; ctx.fillRect(x-2,y-2,5,5);
     }
     ctx.restore();
   }
@@ -196,14 +191,14 @@
   // Pixelcore 지구 장면(intro-px)이 먼저 우주 → 지구 → 한국 → 서울을 보여 주고 'px-done'을 보내면
   // 여기서 서울 지도(p = 0.42)부터 위치 지점까지 이어서 내려간다. 4초 안에 소식이 없으면(WebGL2 없음 등) 예전 지구로.
   const pxEl = document.getElementById('px');
-  let prepared = false, pxMode = pxEl ? 'wait' : 'off', pxSeen = false, pxT = null;
+  let warmed = false, preparedKey, prepared = false, pxMode = pxEl ? 'wait' : 'off', pxSeen = false, pxT = null;
   if (Mega.original) document.querySelectorAll('a[href^="app.html"]').forEach(a => { a.search = '?map=B'; });
   const CITY_P = 0.42, REST = 5200;
   addEventListener('message', (e) => {
     if (!pxEl || e.source !== pxEl.contentWindow || !e.data) return;
     if (e.data.type === 'px-alt' && pxMode === 'wait') {
       // 영상이 끝나기 전에 실제 타일을 준비하고, 마지막 불빛을 메가맵으로 녹인다.
-      if (e.data.t > 5.2) prepared = true;
+      if (e.data.t > 2.5) prepared = true;
       if (e.data.t > 6.45) pxEl.classList.add('off');
       pxSeen = true;
       altEl.textContent = fmtAlt(e.data.km);
@@ -213,7 +208,9 @@
   setTimeout(() => { if (pxMode === 'wait' && !pxSeen) { pxMode = 'off'; t0 = null; pxEl.remove(); } }, 4000);
   function frame(time) {
     if (pxMode === 'wait') {
-      if (prepared) {
+      const key = [W,H,Mega.revision].join('/');
+      if (prepared && key !== preparedKey) {
+        preparedKey = key;
         ctx.fillStyle = '#05070D';
         ctx.fillRect(0,0,W,H);
         drawCity(1,zoomAt(CITY_P),0,NOW,time);
@@ -229,6 +226,10 @@
     } else {
       p = clamp(el / AUTO);
       if (el > AUTO + HOLD) go();
+    }
+    if (!warmed && p >= .98) {
+      warmed = true;
+      Mega.warmRiver();
     }
     const t = clockAt(p);
     const cityA = smooth(seg(p, 0.3, 0.42));

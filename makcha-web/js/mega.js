@@ -3,7 +3,7 @@ const Mega = (() => {
   const base = 'megamap/tiles/v1/';
   const original = new URLSearchParams(location.search).get('map') === 'B';
   const cache = new Map();
-  let layers = [], size, matrix, frame;
+  let layers = [], size, matrix, frame, revision = 0;
   function refresh() {
     if (!frame) frame = requestAnimationFrame(() => {
       frame = 0;
@@ -17,10 +17,13 @@ const Mega = (() => {
     if (layer.empty[z].has(key)) return null;
     const path = layer.id + '/' + z + '/' + key + '.webp';
     let e = cache.get(path);
-    if (!e) {
+    if (!e || (e.failed && Date.now()-e.failed > 5000)) {
       e = {bm: null};
       const img = new Image();
-      img.onload = () => createImageBitmap(img).then(b => { e.bm = b; refresh(); }, () => { e.bm = img; refresh(); });
+      img.onload = () => createImageBitmap(img).then(b => { e.bm = b; layer.rev = ++revision; refresh(); }, () => { e.bm = img; layer.rev = ++revision; refresh(); });
+      img.decoding = 'async';
+      img.fetchPriority = z === 0 || layer.id === '01' || layer.id === '02' ? 'high' : 'auto';
+      img.onerror = () => { e.failed = Date.now(); };
       img.src = base + path;
     }
     cache.delete(path);
@@ -55,11 +58,13 @@ const Mega = (() => {
     const corners = [[0,0],[w,0],[0,h],[w,h]].map(([x,y]) => inv.transformPoint({x,y}));
     const last = layers[0].levels.length - 1;
     const z = Math.max(0, Math.min(last, last + Math.round(Math.log2(transform.a))));
-    ctx.save();
-    // 미세한 기울기는 전체 지도에 한 번 적용한다.
-    ctx.translate(transform.e, transform.f);
-    ctx.transform(1, transform.b/transform.a, transform.c/transform.d, 1, 0, 0);
-    ctx.imageSmoothingEnabled = transform.a < 1;
+    if (ctx) {
+      ctx.save();
+      // 미세한 기울기는 전체 지도에 한 번 적용한다.
+      ctx.translate(transform.e, transform.f);
+      ctx.transform(1, transform.b/transform.a, transform.c/transform.d, 1, 0, 0);
+      ctx.imageSmoothingEnabled = transform.a < 1;
+    }
     for (const l of layers) {
       if (only && !only.includes(l.id)) continue;
       const lv = l.levels[z], fx = lv.w/l.w, fy = lv.h/l.h;
@@ -71,6 +76,7 @@ const Mega = (() => {
         for (let x=Math.max(0,Math.min(...xs)); x<=Math.min(lv.cols-1,Math.max(...xs)); x++) {
           if (l.empty[z].has(x+'_'+y)) continue;
           const img = tile(l,z,x,y);
+          if (!ctx) continue;
           if (!img && !preview) continue;
           const x0=x*size, y0=y*size, x1=Math.min(x0+size,lv.w), y1=Math.min(y0+size,lv.h);
           // 같은 경계를 한 번 반올림해 타일 사이에 실금이 생기지 않게 한다.
@@ -93,7 +99,7 @@ const Mega = (() => {
         }
       }
     }
-    ctx.restore();
+    ctx?.restore();
   }
 
   // SVG와 같은 화면 영역에 캔버스를 놓고 카메라가 움직일 때만 다시 그린다.
@@ -130,17 +136,23 @@ const Mega = (() => {
       const rect = svg.getBoundingClientRect();
       // 자동 확대는 부모가 담당한다. 화면 변환을 타일에 두 번 적용하지 않는다.
       const replay = this.parentElement.classList.contains('replay-camera');
-      const d = Math.min(devicePixelRatio, replay ? 1.25 : innerWidth<=600 ? 1.5 : 2);
+      const d = Math.min(devicePixelRatio, 2);
       const ratio = replay ? this.clientWidth / rect.width : 1;
       const cv = this.canvas;
       const w = Math.round(this.clientWidth*d), h = Math.round(this.clientHeight*d);
       if (cv.width !== w) cv.width = w;
       if (cv.height !== h) cv.height = h;
       const ctx = cv.getContext('2d');
-      ctx.clearRect(0,0,w,h);
+
       const k = ratio*d, sc = m.a*k, ox = (m.e-rect.left)*k, oy = (m.f-rect.top)*k;
       const only = this.getAttribute('layers'), ids = only && only.split(',');
-      const mask = ids && ids.includes('02') && svg.querySelector('.litmask');
+      const mask = ids?.includes('02') ? svg.querySelector('.litmask') : null;
+      // 같은 카메라에서 시계와 노선만 변할 때는 바뀌지 않은 지도 층을 다시 그리지 않는다.
+      const version = layers.reduce((n,l) => !ids || ids.includes(l.id) ? Math.max(n,l.rev || 0) : n,0);
+      const key = [version,w,h,sc.toFixed(5),ox.toFixed(2),oy.toFixed(2),only,mask?.getAttribute('data-dim'),mask?.getAttribute('d')].join('|');
+      if (this.paintKey === key) return;
+      this.paintKey = key;
+      ctx.clearRect(0,0,w,h);
       if (!mask) { draw(ctx,w,h,sc,ox,oy,ids); return; }
       // 노선 층(02)은 통째로 흐리게 그리고, 마스크 선(켜진 구간)이 지나는 곳만 원래 밝기로 한 번 더 그린다
       draw(ctx,w,h,sc,ox,oy,ids.filter(i => i !== '02'));
@@ -165,9 +177,20 @@ const Mega = (() => {
       ctx.drawImage(off,0,0);
     }
   });
+  // 한강 중앙 기준. 세로 화면에서도 남쪽 여백 없이 같은 범위를 미리 받는다.
+  const river = MAP.proj(37.518, 126.974);
+  function riverScale(w,h) {
+    const south = MAP.proj(37.42,127.195)[1];
+    return Math.max(w/876,h/753,h/(2*(south-river[1]-3)),w/(2*(river[0]-MAP.proj(37.71,126.755)[0]-3)));
+  }
+  function warmRiver() {
+    const d = Math.min(devicePixelRatio,2), s = riverScale(innerWidth,innerHeight)*d;
+    const w = innerWidth*d, h = innerHeight*d;
+    draw(null,w,h,s,w/2-river[0]*s,h/2-river[1]*s);
+  }
   const tag = ids => '<mega-map' + (ids ? ' layers="' + ids + '"' : '') + ' aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></mega-map>';
   // 아래(배경·노선)와 위(랜드마크·지명)로 나눠 그 사이에 노선 불빛 SVG 를 끼운다
-  return {draw, original, html:tag(), lower:tag('01,02'), upper:tag('03,04,05,06')};
+  return {draw, river, riverScale, warmRiver, get revision() { return revision; }, original, html:tag(), lower:tag('01,02'), upper:tag('03,04,05,06')};
 })();
 
 // 배경과 같은 변환으로 선로를 투영한다. 시간표·경로 탐색의 역 좌표는 그대로 둔다.
