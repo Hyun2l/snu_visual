@@ -1028,18 +1028,17 @@
         out += '<div style="position: absolute; left: 24px; top: 116px; z-index: 12; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 8px; background: rgba(16,16,18,.88); border: 1px solid #323338; font-size: 12px; color: #C2C1BB">확대 ' + zh.z.toFixed(1) + '배</div>';
         if (s.phase === 'map' && GAP.length) {
           // 밤 인프라 부족한 곳: 막차도 N버스도 없는 역(✕) + 밤에 한산한 역(○), 지도 시각에 막차가 끊긴 역만
-          const gone = GAP.filter((g) => MAP.stOff[g[0]] <= tH), far = gone.filter((g) => g[3]).length;
+          const gone = GAP.filter((g) => MAP.stOff[g[0]] <= tH);
           const qGone = ST.map((_, i) => i).filter((i) => MAP.stOff[i] <= tH && quietOf(i));
-          const qAll = ST.filter((_, i) => quietOf(i)).length;
           const both = qGone.filter((i) => GAPBY.has(i)).length;
-          const box = (on, onChange, mark, label) => '<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #F3F1E7; cursor: pointer"><input type="checkbox"' + (on ? ' checked' : '') + ev({ change: onChange }) + '> ' + mark + ' ' + label + '</label>';
-          out += '<div style="position: absolute; left: 24px; top: 164px; z-index: 12; max-width: 340px; padding: 10px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid ' + (s.gaps || s.quiet ? '#FF7A66' : '#323338') + '">' +
-            '<div style="margin-bottom: 6px; font-size: 12px; font-weight: 700; color: #9A9993">밤 인프라 부족한 곳</div>' +
-            box(s.gaps, (e) => setState({ gaps: e.target.checked }), '<span style="color: #FF5A5F">✕</span>', '막차도 N버스도 없는 역') +
-            (s.gaps ? '<div style="margin: 4px 0 8px; font-size: 12px; line-height: 1.5; color: #C2C1BB"><b class="num" style="font-size: 16px; color: #FF7A66">' + gone.length + '</b>곳 · 막차가 끊겼는데 걸어서 300m 안에 N버스 정류장도 없어요' + (far ? ' (그중 ' + far + '곳은 500m 안에도 없음)' : '') + '<br><span style="color: #83827C">전체 ' + GAP.length + '곳 · 평일 막차·직선거리 기준 · 팀 분석(PR #15)</span></div>' : '') +
-            '<div style="height: 6px"></div>' +
-            box(s.quiet, (e) => setState({ quiet: e.target.checked }), '<span style="display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #FFB547; background: rgba(255,181,71,.18)"></span>', '밤에 한산한 역') +
-            (s.quiet ? '<div style="margin-top: 4px; font-size: 12px; line-height: 1.5; color: #C2C1BB"><b class="num" style="font-size: 16px; color: #FFB547">' + qGone.length + '</b>곳 · 막차가 끊겼고 승차가 하루 ' + QUIET_RIDE + '명 미만에, 500m 안 문 연 곳이나 CCTV도 적어요' + (s.gaps && both ? '<br><b style="color: #F3F1E7">✕와 ○가 겹친 ' + both + '곳</b>이 밤에 가장 고립되는 역이에요' : '') + '<br><span style="color: #83827C">전체 ' + qAll + '곳 · 승차 2026년 11월 평균 · 서울시 인허가 · 행정안전부 CCTV정보</span></div>' : '') +
+          // 한 항목: [체크 · 표시 · 이름 ········ 숫자] 아래 설명 한 줄
+          const row = (on, onChange, mark, label, n, color, desc) => '<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #F3F1E7; cursor: pointer"><input type="checkbox"' + (on ? ' checked' : '') + ev({ change: onChange }) + '> ' + mark + ' <span style="flex: 1">' + label + '</span>' + (on ? '<b class="num" style="font-size: 16px; color: ' + color + '">' + n + '곳</b>' : '') + '</label>' +
+            (on ? '<div style="margin: 2px 0 0 25px; font-size: 12px; line-height: 1.5; color: #9A9993">' + desc + '</div>' : '');
+          out += '<div style="position: absolute; left: 24px; top: 164px; z-index: 12; width: 300px; max-width: calc(100vw - 96px); padding: 12px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid ' + (s.gaps || s.quiet ? '#FF7A66' : '#323338') + '; display: flex; flex-direction: column; gap: 10px">' +
+            '<div style="font-size: 12px; font-weight: 700; color: #9A9993">밤 인프라 부족한 곳</div>' +
+            '<div>' + row(s.gaps, (e) => setState({ gaps: e.target.checked }), '<span style="color: #FF5A5F">✕</span>', '막차도 N버스도 없는 역', gone.length, '#FF7A66', '걸어서 300m 안에 N버스 정류장이 없어요') + '</div>' +
+            '<div>' + row(s.quiet, (e) => setState({ quiet: e.target.checked }), '<span style="display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #FFB547; background: rgba(255,181,71,.18)"></span>', '밤에 한산한 역', qGone.length, '#FFB547', '승차가 거의 없고 주변에 문 연 곳·CCTV도 적어요') + '</div>' +
+            (s.gaps && s.quiet && both ? '<div style="padding-top: 8px; border-top: 1px solid #2A2B30; font-size: 12px; color: #F3F1E7">둘 다 해당 <b class="num">' + both + '곳</b> · 밤에 가장 고립되는 역</div>' : '') +
             '</div>';
         }
         if (s.phase === 'map') {
