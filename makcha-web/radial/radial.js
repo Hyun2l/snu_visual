@@ -1,10 +1,12 @@
 // 막차 원형 지도: 도시 가운데에서 본 실제 방향(각도) × 막차 시각(반지름).
-// 가운데 = 23:00, 바깥 = 02:30 (그 바깥 테두리 = 24시간 운행). 다섯 도시가 같은 눈금이라 나중에 나란히 비교할 수 있다.
+// 눈금(가운데·바깥 시각)은 도시·요일마다 막차가 몰린 시간대에 맞춰 자동으로 정한다 (그 바깥 테두리 = 24시간 운행).
+// 선 길이 = 지금 시각부터 막차까지 (최대 45분). 재생하면 선이 줄어들다 꺼진다.
 // 자료: 서울 data/out/stations.json + last_trains*.json (노선 색은 js/data.js 의 MAP),
 //       해외 data/international/metro.json (공식 좌표 + 예정 막차).
 (() => {
   // ---- 1. 고정값 ----------------------------------------------------------
-  const T0 = 23 * 60, T1 = 26 * 60 + 30;          // 눈금 시작·끝 (분). 1440 이상은 자정 넘음
+  let T0 = 23 * 60, T1 = 26 * 60 + 30;            // 눈금 시작·끝 (분). 1440 이상은 자정 넘음. fit() 이 도시마다 바꾼다
+  const TAIL = 45;                                 // 선 길이: 막차 전 최대 45분 (지금 시각부터 막차까지)
   const DAYS = [{ id: 0, ko: '평일' }, { id: 1, ko: '토요일' }, { id: 2, ko: '일요일·휴일' }];
   const CITIES = [
     { id: 'seoul', ko: '서울', en: 'SEOUL', center: [37.5663, 126.9779], centerKo: '서울시청',
@@ -28,7 +30,7 @@
   const st = {
     city: CITIES.some((c) => c.id === q.get('city')) ? q.get('city') : 'seoul',
     day: Math.min(2, Math.max(0, +(q.get('day') || 0))),
-    t: Math.min(T1, Math.max(T0, +(q.get('t') || T0))),
+    t: q.has('t') ? +q.get('t') : null, // 처음 시각 (없으면 눈금 시작)
     playing: false,
   };
   const data = {}; // 도시 id → { units, stations }
@@ -94,6 +96,24 @@
   }
 
   // ---- 4. 그리기 ----------------------------------------------------------
+  // 이 도시·요일 막차의 5%~95% 가 원 전체에 펼쳐지도록 눈금을 30분 단위로 고른다 (최소 90분 폭)
+  const fitted = {};
+  function fit(d) {
+    const key = `${st.city}|${st.day}`;
+    if (!fitted[key]) {
+      const ts = d ? d.stations.flatMap((s) => s.units.map(lastOf)).filter((t) => t !== null && t !== undefined && t !== Infinity && t >= 20 * 60).sort((a, b) => a - b) : [];
+      let lo = 23 * 60, hi = 25 * 60 + 30;
+      if (ts.length) {
+        lo = Math.floor((ts[Math.floor(ts.length * 0.05)] - 10) / 30) * 30;
+        hi = Math.ceil((ts[Math.min(ts.length - 1, Math.floor(ts.length * 0.95))] + 10) / 30) * 30;
+        if (hi - lo < 90) hi = lo + 90;
+      }
+      if (d) fitted[key] = [lo, hi]; else { T0 = lo; T1 = hi; }
+    }
+    if (fitted[key]) [T0, T1] = fitted[key];
+    const sl = $('slider'); sl.min = T0; sl.max = T1;
+    if (st.t === null || st.t < T0) st.t = T0; else if (st.t > T1) st.t = T1;
+  }
   const rad = (t) => R * 0.08 + (R * 0.92) * (Math.min(T1, Math.max(T0, t)) - T0) / (T1 - T0); // 시각 → 반지름
   const hhmm = (t) => { const m = Math.round(t) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
   // 이 요일의 막차 (24시간이면 Infinity, 운행이 없으면 null)
@@ -114,6 +134,7 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.fillStyle = C.ink; g.fillRect(0, 0, W, H);
     const d = data[st.city];
+    fit(d);
     g.save();
     g.translate(W / 2 + view.x, H / 2 + view.y); g.scale(view.s, view.s);
     const k = 1 / view.s; // 확대해도 선 굵기·글자 크기는 그대로
@@ -124,14 +145,14 @@
     stats(d);
   }
 
-  // 시간 눈금 동그라미 (30분마다)
+  // 시간 눈금 동그라미 (15분마다, 30분 단위는 조금 진하게)
   function rings(k) {
-    g.lineWidth = k; g.setLineDash([3 * k, 5 * k]); g.strokeStyle = C.line;
-    for (let t = T0 + 30; t <= T1; t += 30) { g.beginPath(); g.arc(0, 0, rad(t), 0, Math.PI * 2); g.stroke(); }
+    g.lineWidth = k; g.setLineDash([3 * k, 5 * k]);
+    for (let t = T0 + 15; t <= T1; t += 15) { g.strokeStyle = t % 30 ? C.line : C.line2; g.beginPath(); g.arc(0, 0, rad(t), 0, Math.PI * 2); g.stroke(); }
     g.setLineDash([]);
     g.fillStyle = C.fg4; g.font = `700 ${11 * k}px 'Zalando Sans Expanded', Pretendard, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const a = Math.PI * 0.75; // 오른쪽 아래 대각선에 시각 글자
-    for (let t = T0 + 60; t <= T1; t += 60) {
+    for (let t = T0 + 30; t <= T1; t += 30) {
       const r = rad(t);
       g.save(); g.translate(Math.cos(a - Math.PI / 2) * r, Math.sin(a - Math.PI / 2) * r); g.rotate(a - Math.PI);
       g.fillStyle = C.ink; g.fillRect(-20 * k, -7 * k, 40 * k, 14 * k);
@@ -156,8 +177,9 @@
     g.lineWidth = 1.5 * k; g.strokeStyle = C.bad; g.stroke();
   }
 
+  // 켜진 노선: 지금 시각(또는 막차 45분 전)에서 막차 시각까지 선. 안쪽은 흐리고 바깥 끝이 진하다.
+  // 꺼진 노선: 막차 시각 자리에 짧고 어두운 표시만.
   function rays(d, k) {
-    const L = Math.max(14 * k, R * 0.05); // 선 길이
     const on = [], off = [];
     for (const s of d.stations) for (const u of s.units) {
       const t = lastOf(u);
@@ -168,10 +190,15 @@
     g.lineCap = 'round';
     for (const [list, alive] of [[off, false], [on, true]]) for (const [u, t] of list) {
       const r = t === Infinity ? rad(T1) + 10 * k : rad(t), x = Math.sin(u.a), y = -Math.cos(u.a);
-      g.strokeStyle = alive ? u.color : OFF; g.lineWidth = (alive ? 2.5 : 1.5) * k;
-      g.beginPath(); g.moveTo(x * (r - L), y * (r - L)); g.lineTo(x * r, y * r); g.stroke();
+      const r0 = alive ? rad(Math.max(st.t, T0, (t === Infinity ? T1 : t) - TAIL)) : r - 8 * k;
+      if (alive) {
+        const gr = g.createLinearGradient(x * r0, y * r0, x * r, y * r);
+        gr.addColorStop(0, u.color + '00'); gr.addColorStop(0.6, u.color + 'aa'); gr.addColorStop(1, u.color);
+        g.strokeStyle = gr; g.lineWidth = 2.5 * k;
+      } else { g.strokeStyle = OFF; g.lineWidth = 1.5 * k; }
+      g.beginPath(); g.moveTo(x * r0, y * r0); g.lineTo(x * r, y * r); g.stroke();
       g.fillStyle = alive ? u.color : OFF;
-      g.beginPath(); g.arc(x * r, y * r, (alive ? 2.5 : 1.5) * k, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(x * r, y * r, (alive ? 3 : 1.5) * k, 0, Math.PI * 2); g.fill();
     }
     labels(d, k);
   }
@@ -236,24 +263,24 @@
   }
 
   function url() {
-    const p = new URLSearchParams({ city: st.city, day: st.day, t: Math.round(st.t) });
+    const p = new URLSearchParams({ city: st.city, day: st.day, ...(st.t !== null && { t: Math.round(st.t) }) });
     history.replaceState(null, '', `?${p}`);
   }
 
-  async function setCity(id) {
-    st.city = id; chips(); draw(); url();
+  async function setCity(id, keepT) {
+    st.city = id; if (!keepT) st.t = null; chips(); draw(); url();
     await load(id); chips(); draw();
   }
 
   $('cities').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setCity(b.dataset.city); });
-  $('days').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { st.day = +b.dataset.day; chips(); draw(); url(); } });
+  $('days').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { st.day = +b.dataset.day; st.t = null; chips(); draw(); url(); } });
   $('slider').addEventListener('input', (e) => { st.t = +e.target.value; draw(); url(); });
 
-  // 재생: 23:00 → 02:30 을 약 21초에 (1초에 10분)
+  // 재생: 1초에 5분 (눈금이 90~150분이라 20~30초)
   let lastTs = 0;
   function tick(ts) {
     if (!st.playing) return;
-    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * 10);
+    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * 5);
     lastTs = ts; draw();
     if (st.t >= T1) { setPlay(false); url(); return; }
     requestAnimationFrame(tick);
@@ -324,7 +351,7 @@
   });
   chips(); resize();
   Promise.all([document.fonts.load("600 11px Pretendard"), document.fonts.load("700 11px 'Zalando Sans Expanded'")]).catch(() => {}).then(draw);
-  setCity(st.city);
+  setCity(st.city, true);
   // 다른 도시는 뒤에서 미리 읽어 둔다 (도시를 바꿀 때 바로 보이게)
   setTimeout(() => CITIES.forEach((c) => load(c.id)), 800);
   window.radial = { st, data, view, draw }; // 시험·발표 녹화용
