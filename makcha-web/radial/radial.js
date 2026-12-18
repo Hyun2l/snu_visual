@@ -6,9 +6,9 @@
 //       서울 노선 색은 js/data.js 의 MAP, 해외 노선 색은 자료 파일 안의 공식 색.
 (() => {
   // ---- 1. 고정값 ----------------------------------------------------------
-  // 눈금: 모든 도시·요일이 같은 22:00~02:30 (원 크기·고리 간격도 같다 → 원끼리 바로 비교할 수 있다).
+  // 눈금: 모든 도시·요일이 같은 22:00~04:00 (원 크기·고리 간격도 같다 → 원끼리 바로 비교할 수 있다).
   // 다섯 도시 막차가 22:16(서울 1호선 연천행)~02:17(파리 토요일)에 모두 들어간다. 1440 이상은 자정 넘음.
-  const T0 = 22 * 60, T1 = 26 * 60 + 30;
+  const T0 = 22 * 60, T1 = 28 * 60;
   const EARLY = T0;                                // 22시 전에 도심을 떠나는 '막차'는 눈금 밖이라 뺀다 (뉴욕 낮 전용 급행 1편)
   const CITIES = [
     { id: 'seoul', ko: '서울', en: 'SEOUL', centerKo: '서울시청',
@@ -190,6 +190,10 @@
     g.lineCap = 'round';
     for (const r of list) {
       const on = alive(r), [r0, r1] = ends(r, k), x = Math.sin(r.da), y = -Math.cos(r.da);
+      if (!r.h24) { // 가는 선: 가운데(22:00)부터 막차가 떠날 때까지 = 이 방향 열차가 아직 다니는 시간
+        g.strokeStyle = on ? r.color : OFF; g.lineWidth = 1.5 * k; g.globalAlpha = on ? 0.45 : 1;
+        g.beginPath(); g.moveTo(x * rad(T0), y * rad(T0)); g.lineTo(x * r0, y * r0); g.stroke(); g.globalAlpha = 1;
+      }
       g.strokeStyle = on ? r.color : OFF; g.lineWidth = (on ? (r.h24 ? 3 : 5) : 3) * k;
       if (r.h24) g.setLineDash([2 * k, 5 * k]);
       g.beginPath(); g.moveTo(x * r0, y * r0); g.lineTo(x * r1, y * r1); g.stroke();
@@ -269,7 +273,7 @@
     const city = CITIES.find((c) => c.id === st.city);
     $('title').textContent = `${city.ko} 막차 지도`;
     $('titleEn').textContent = `${city.en} · LAST TRAIN MAP`;
-    $('note').textContent = `선 하나 = ${city.centerKo} 근처에서 출발해 바깥으로 가는 막차 한 편. 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`;
+    $('note').textContent = `선 하나 = ${city.centerKo} 근처에서 출발해 바깥으로 가는 막차 한 편. 가는 선은 막차가 떠나기 전까지, 굵은 선의 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`;
     $('credit').textContent = city.credit;
     document.title = `막차 대합실 · ${city.ko} 막차 지도`;
   }
@@ -286,11 +290,11 @@
   $('cities').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setCity(b.dataset.city); });
   $('slider').addEventListener('input', (e) => { st.t = +e.target.value; draw(); url(); });
 
-  // 재생: 1초에 24분 (22:00~02:30 = 약 11초)
+  // 재생: 1초에 72분 (22:00~04:00 = 5초)
   let lastTs = 0;
   function tick(ts) {
     if (!st.playing) return;
-    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * 24);
+    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * 72);
     lastTs = ts; draw();
     if (st.t >= T1) { setPlay(false); url(); return; }
     requestAnimationFrame(tick);
