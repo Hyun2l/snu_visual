@@ -64,12 +64,29 @@
 
 각 파일의 `metadata.sources` 에 다운로드 주소·버전이 있다.
 
+## 좌표를 붙인 지하철 (그림 아님)
+
+막차 파일에는 역 좌표가 없다. 공식 자료의 역 좌표와 노선 모양만 붙여 `data/international/metro.json` 에 두었다. 화면용 그림은 아니다.
+
+| 도시 | 역 | 노선 | 좌표 출처 |
+|---|---|---|---|
+| 런던 | 317 | Tube 11개 + DLR | TfL Route/Sequence API |
+| 뉴욕 | 491 | 29 | MTA 지하철 GTFS |
+| 도쿄 | 106 | 도에이 4개 | 도에이 GTFS (mdb-3176) |
+
+세 도시 모두 막차 파일의 역 id 와 좌표 파일의 역 id 가 빠짐없이 맞았다. 좌표를 짐작해서 채우지 않았다.
+
+- 다시 만들기: 저장소 루트에서 `python3 pipeline/international/build_world_metro.py`
+- 빠짐: 파리 GTFS(약 170MB)를 여기서 끝까지 받지 못했다. 싱가포르는 좌표 파일에 키가 필요하고, 키 없이 좌표를 지어 넣지 않았다. 도쿄메트로·홍콩·오사카는 원래 자료가 없다.
+- 다시 만들 때 필요한 원본은 `data/raw/international/` 에 둔다 (깃 제외). 런던은 TfL API. 뉴욕은 `nyc_subway_gtfs.zip`. 도에이는 `toei_train_gtfs.zip`. 파리는 `idfm_gtfs.zip` 이 있고, 역 일치가 80%를 넘을 때만 넣는다.
+
 ## 다시 만들기 (`pipeline/international/`, 표준 라이브러리만)
 
 저장소 루트에서 실행한다. 키는 `.env` 에서만 읽고 파일·커밋에 쓰지 않는다.
 
 | 스크립트 | 무엇 |
 |---|---|
+| `build_world_metro.py` | 런던·뉴욕·도에이 좌표와 막차를 붙여 `data/international/metro.json` 을 만든다 |
 | `txc_last_departures.py`, `txc_run_groups.py` | 런던 TfL TransXChange → 막차. 지하철: `python3 pipeline/international/txc_last_departures.py out.json tube data/raw/international/london/lul/tfl_1-*.xml` / 버스: `J=5 python3 pipeline/international/txc_run_groups.py out.json.gz bus "data/raw/international/london/bus/*.xml"` |
 | `sg_lta_collect.py`, `sg_train_gtfs.py` | 싱가포르 버스 첫차·막차 + MRT/LRT GTFS (`.env` 의 `LTA_DATAMALL_KEY` 필요) |
 | `nyc_subway_gtfs.py` | 뉴욕 지하철 GTFS → 막차 |
