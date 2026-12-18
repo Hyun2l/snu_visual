@@ -294,3 +294,4 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 .sideb{flex:none;width:32px;height:32px;margin-left:-6px;display:grid;place-items:center;border:0;background:transparent;color:var(--fg-3);cursor:pointer}
 .sideb:hover{color:var(--fg)}
 #app.side-off section > aside.scroll{display:none}
+@media (max-width:620px){.topbar{gap:6px!important;padding:0 10px!important}.route-t{font-size:14px;max-width:96px}.topr{gap:2px!important}.pillb{padding:0 6px}.pillb::after{left:6px;right:6px}.sideb{margin-left:-4px}}
