@@ -15,6 +15,8 @@
 - 엔진으로 직접 돌려 보려면 Pixelcore 스킬의 `assets/engine/` 을 `intro-px/engine/` 으로 복사한 뒤 `intro-px/live.html` 을 여세요 (엔진은 저장소에 넣지 않았어요). 장면 설계는 `intro-px/DECISIONS.md`, 코드는 `intro-px/main.js`.
 
 
+디자인 규칙(색·글꼴): [DESIGN.md](DESIGN.md)
+
 `makcha_web_sian.dc.html`(디자인 캔버스 시안)을 support.js 없이 도는 일반 웹으로 옮긴 것.
 
 ## 실행
