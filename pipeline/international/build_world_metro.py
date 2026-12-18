@@ -410,7 +410,8 @@ def toei():
 
 def paris():
     path = RAW / "idfm_gtfs.zip"
-    if not path.exists() or path.stat().st_size < 160_000_000:
+    # 전체 zip(약 170MB)이 아니어도 routes·stops·trips·shapes 만 들어 있으면 된다.
+    if not path.exists():
         print("paris: GTFS 가 아직 없어서 건너뜀")
         return None
     doc = load_gz("paris_idfm_metro_bus_last_departures_20261214.json.gz")
@@ -432,7 +433,12 @@ def paris():
         print(f"paris: stop_id 가 GTFS 와 안 맞음 ({hit}/{len(sample_ids)}). 예: {sample_ids[:3]} 건너뜀")
         return None
     metro = [route for route in routes_of(doc) if route.get("mode") == "subway"]
-    last, night = collect_last({"routes": metro}, lambda route: route["route"], lambda stop: stop["stop_id"])
+    # 막차 파일은 승강장(방향별) 단위다. 런던·뉴욕처럼 GTFS 의 parent_station(역)으로 묶는다.
+    def station_of(stop):
+        row = stops.get(stop["stop_id"])
+        parent = row.get("parent_station") if row else None
+        return parent if parent in stops else stop["stop_id"]
+    last, night = collect_last({"routes": metro}, lambda route: route["route"], station_of)
     shape_ids = defaultdict(set)
     route_ids = {row["route_id"] for row in routes}
     for trip in stream_rows(path, "trips.txt"):
@@ -475,13 +481,30 @@ def paris():
         return None
     return city(
         "paris", "파리",
-        "파리 메트로. 버스는 이 지도에 넣지 않았습니다. RER 도 아닙니다.",
+        "파리 메트로 16개 노선. RER·트램은 없습니다. 버스 막차는 bus_paris.json.gz 에 따로 있습니다.",
         "Île-de-France Mobilités GTFS. Licence Mobilités. 예정 시간표입니다.",
         lines, stations,
     )
 
 
 def main():
+    # 도시 이름을 주면 그 도시만 다시 만들고, 나머지는 지금 metro.json 에 있는 것을 그대로 둔다.
+    #   python3 pipeline/international/build_world_metro.py paris
+    import sys
+    makers = {"london": london, "nyc": nyc, "tokyo": toei, "paris": paris}
+    chosen = sys.argv[1:]
+    if chosen:
+        old = json.loads(OUT.read_text(encoding="utf-8"))["cities"] if OUT.exists() else []
+        fresh = {}
+        for name in chosen:
+            item = makers[name]()
+            if item and item["stations"]:
+                fresh[item["id"]] = item
+        kept = [fresh.pop(item["id"], item) for item in old]
+        built = kept + list(fresh.values())
+        OUT.write_text(json.dumps({"note": json.loads(OUT.read_text(encoding="utf-8"))["note"] if OUT.exists() else "", "cities": built}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print(f"wrote {OUT.relative_to(ROOT)} cities {[item['name'] for item in built]} bytes {OUT.stat().st_size}")
+        return
     built = []
     for maker in (london, nyc, toei, paris):
         item = maker()
