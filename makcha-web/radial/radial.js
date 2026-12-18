@@ -37,6 +37,7 @@
   const q = new URLSearchParams(location.search);
   // 비교 화면(compare.html) 안에 넣을 때: ?embed=1 → 지도만 보이고, 시각은 바깥 화면이 알려 준다 (postMessage)
   const EMBED = q.has('embed');
+  const AUTO = !EMBED && q.get('play') !== '0'; // 자동 재생 (비교 화면 안에서는 비교 화면이 시각을 보내 주므로 끔, play=0이면 멈춘 채로)
   if (EMBED) document.documentElement.classList.add('embed');
   const st = {
     city: CITIES.some((c) => c.id === q.get('city')) ? q.get('city') : 'seoul',
@@ -103,7 +104,10 @@
     if (st.t === null || st.t < T0) st.t = T0; else if (st.t > T1) st.t = T1;
   }
   const rad = (t) => R * 0.1 + (R * 0.9) * (Math.min(T1, Math.max(T0, t)) - T0) / (T1 - T0); // 시각 → 반지름
-  const RIM = () => rad(T1) + 14;   // 24시간 선이 닿는 바깥 테두리
+  const RIM = () => rad(T1) + 14;
+  const RING_A = Math.PI * 0.75; // 시간 눈금 글자를 쓰는 방향 (오른쪽 아래)
+  // 시간 눈금 글자: 글자 사이가 18px보다 좁으면 30분 → 1시간 → 2시간마다로 줄인다 (글자끼리 겹치지 않게)
+  const ringTimes = () => { let step = 30; while (step < 120 && (rad(T0 + step) - rad(T0)) * view.s < 18) step *= 2; const out = []; for (let t = T0 + step; t <= T1; t += step) out.push(t); return out; };   // 24시간 선이 닿는 바깥 테두리
   const hhmm = (t) => { const m = Math.round(t) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
   const alive = (r) => r.h24 || st.t < r.tin;     // 아직 도심에서 탈 수 있는 막차
   const ends = (r, k) => [r.h24 ? rad(T0) : rad(r.tin), r.h24 ? RIM() * 1 : rad(r.tout)];
@@ -116,8 +120,8 @@
     // 큰 화면: 아래 재생판(약 230px)을 피하려고 원을 조금 위로 올리고, 바깥 글자 자리(약 160px)를 남긴다
     OY = W < 820 ? -70 : -50;
     R0 = W < 820 ? W * 0.27 : Math.max(150, (Math.min(W / 2, H / 2) - 175) * 0.82);
-    FS = W < 820 ? 12 : 14; // 행선지 글자 크기 (휴대폰은 12px)
-    if (EMBED) { OY = 0; R0 = Math.max(70, (Math.min(W, H) / 2 - 110) / 0.97); FS = 12; } // 바깥 글자 자리만 남기고 꽉 차게
+    FS = W < 820 ? 11 : 12; // 행선지 글자 크기 (겹치지 않게 작게: 큰 화면 12px, 휴대폰 11px)
+    if (EMBED) { OY = 0; R0 = Math.max(70, (Math.min(W, H) / 2 - 110) / 0.97); FS = 11; } // 바깥 글자 자리만 남기고 꽉 차게
     draw();
   }
 
@@ -147,11 +151,11 @@
     for (let t = T0 + 30; t <= T1; t += 30) { g.strokeStyle = t % 60 ? C.line : C.line2; g.beginPath(); g.arc(0, 0, rad(t), 0, Math.PI * 2); g.stroke(); } // 30분 고리, 정시는 조금 진하게
     g.setLineDash([]);
     g.font = `700 ${11 * k}px ${NUM}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const a = Math.PI * 0.75; // 오른쪽 아래 대각선
-    for (let t = T0 + 30; t <= T1; t += 30) {
+    const a = RING_A; // 오른쪽 아래 대각선
+    for (const t of ringTimes()) {
       const r = rad(t);
       g.save(); g.translate(Math.sin(a) * r, -Math.cos(a) * r); g.rotate(a - Math.PI);
-      g.fillStyle = C.ink; g.fillRect(-20 * k, -7 * k, 40 * k, 14 * k);
+      g.fillStyle = C.ink; g.fillRect(-19 * k, -6 * k, 38 * k, 12 * k);
       g.fillStyle = C.fg4; g.fillText(hhmm(t), 0, 0); g.restore();
     }
     if (d?.h24.length) { // 24시간 노선이 닿는 바깥 테두리
@@ -216,11 +220,17 @@
     labels(d, k);
   }
 
-  // 바깥 끝: 노선 배지 + 행선지 (14px) + 도심 출발 시각 (11px). 선 방향을 따라 눕혀 쓰고, 왼쪽 절반은 뒤집지 않게.
+  // 바깥 끝: 노선 배지 + 행선지 (12px, 휴대폰·비교 화면 11px) + 도심 출발 시각 (11px). 선 방향을 따라 눕혀 쓰고, 왼쪽 절반은 뒤집지 않게.
   function labels(d, k) {
     const cell = 8, used = new Set();
     const cx = W / 2 + view.x, cy = H / 2 + OY + view.y;
     const key = (x, y) => `${Math.round(x / cell)},${Math.round(y / cell)}`;
+    // 시간 눈금 글자 자리는 미리 비워 둔다 (행선지 글자가 덮지 않게)
+    for (const t of ringTimes()) {
+      const px = cx + Math.sin(RING_A) * rad(t) * view.s, py = cy - Math.cos(RING_A) * rad(t) * view.s;
+      for (let p = -20; p <= 20; p += 4) used.add(key(px + 0.707 * p, py - 0.707 * p));
+    }
+    { const ny = cy - ((d.h24.length ? RIM() : rad(T1)) + 16) * view.s; for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) used.add(key(cx + i * cell, ny + j * cell)); } // '북' 글자 자리
     const list = [...d.all].sort((p, q) => alive(q) - alive(p) || (q.tin === Infinity ? -1 : 0) || q.tin - p.tin);
     for (const r of list) {
       const on = alive(r), x = Math.sin(r.da), y = -Math.cos(r.da);
@@ -233,10 +243,10 @@
       // 배지 폭: 글자 하나·둘은 동그라미(18px), 한글 두 글자(경의·수인…)는 알약 모양으로 넓게
       const bt = r.badge ? r.badge.slice(0, 2) : '', kor = /[가-힣]/.test(bt);
       g.font = `700 11px Pretendard, sans-serif`;
-      const bw = kor ? g.measureText(bt).width + 10 : 18, total = bw + 5 + w1 + w2;
+      const bw = kor ? g.measureText(bt).width + 8 : 15, total = bw + 4 + w1 + w2;
       // 겹침 검사 (화면 좌표)
       const sx = cx + x * r1 * view.s, sy = cy + y * r1 * view.s, cells = [];
-      for (let p = 0; p <= total; p += 4) cells.push(key(sx + x * p, sy + y * p));
+      for (let p = 0; p <= total; p += 4) for (const o of [-5, 0, 5]) cells.push(key(sx + x * p - y * o, sy + y * p + x * o)); // 글자 높이만큼 위아래도 검사
       if (sx < -200 || sy < -60 || sx > W + 200 || sy > H + 60 || cells.some((c) => used.has(c))) continue;
       // 비교 화면 안(작은 칸)에서는 글자 끝까지 칸 안에 들어가는 것만 쓴다 (가장자리에서 잘리지 않게)
       if (EMBED) {
@@ -251,19 +261,19 @@
       // 노선 배지 (노선 색 동그라미, 런던은 글자 없는 점)
       const bx = dir * bw / 2 * k;
       g.fillStyle = on ? r.color : OFF; g.beginPath();
-      if (kor) g.roundRect(bx - bw / 2 * k, -9 * k, bw * k, 18 * k, 9 * k);
-      else g.arc(bx, 0, (r.badge ? 9 : 6) * k, 0, Math.PI * 2);
+      if (kor) g.roundRect(bx - bw / 2 * k, -7.5 * k, bw * k, 15 * k, 7.5 * k);
+      else g.arc(bx, 0, (r.badge ? 7.5 : 5) * k, 0, Math.PI * 2);
       g.fill();
       if (r.badge) {
         g.fillStyle = on ? textOn(r.color) : C.fg4;
-        g.font = kor ? `700 ${11 * k}px Pretendard, sans-serif` : `700 ${(r.badge.length > 1 ? 11 : 12) * k}px ${NUM}`;
+        g.font = kor ? `700 ${11 * k}px Pretendard, sans-serif` : `700 ${11 * k}px ${NUM}`;
         g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(bt, bx, 0.5 * k);
       }
       // 행선지 + 출발 시각
       g.textAlign = flip ? 'right' : 'left'; g.textBaseline = 'middle';
       g.font = `700 ${FS * k}px Pretendard, sans-serif`; g.fillStyle = on ? C.fg : C.fg4;
-      g.fillText(dest, dir * (bw + 5) * k, 0);
-      if (tt) { g.font = `700 ${11 * k}px ${NUM}`; g.fillStyle = on ? C.fg3 : C.fg4; g.fillText(tt, dir * (bw + 5 + w1 + 6) * k, 0.5 * k); }
+      g.fillText(dest, dir * (bw + 4) * k, 0);
+      if (tt) { g.font = `700 ${11 * k}px ${NUM}`; g.fillStyle = on ? C.fg3 : C.fg4; g.fillText(tt, dir * (bw + 4 + w1 + 6) * k, 0.5 * k); }
       g.restore(); g.globalAlpha = 1;
     }
   }
@@ -303,6 +313,7 @@
 
   async function setCity(id, keepT) {
     st.city = id; if (!keepT) st.t = null; chips(); draw(); url();
+    if (!keepT && AUTO) { st.t = T0; setPlay(true); } // 도시 탭을 바꾸면 22:00부터 자동 재생
   }
 
   $('cities').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setCity(b.dataset.city); });
@@ -317,16 +328,21 @@
   }
   $('speed').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { rate = +b.dataset.rate; speedChips(); } });
   speedChips();
-  let lastTs = 0;
+  // 자동 재생: 04:00에 닿으면 잠깐(1.2초) 멈춰 보여 준 뒤 22:00부터 다시. 멈춤을 누를 때까지 계속 돈다
+  let lastTs = 0, endAt = 0;
   function tick(ts) {
     if (!st.playing) return;
-    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * BASE * rate);
+    if (lastTs) st.t = Math.min(T1, st.t + Math.min(ts - lastTs, 100) / 1000 * BASE * rate); // 다른 탭에 갔다 와도 한 번에 건너뛰지 않게
     lastTs = ts; draw();
-    if (st.t >= T1) { setPlay(false); url(); return; }
+    if (st.t >= T1) {
+      if (!endAt) endAt = ts;
+      if (ts - endAt > 1200) { st.t = T0; endAt = 0; lastTs = 0; }
+    }
     requestAnimationFrame(tick);
   }
   function setPlay(on) {
-    st.playing = on; lastTs = 0;
+    if (on && st.playing) return; // 이미 재생 중이면 그대로
+    st.playing = on; lastTs = 0; endAt = 0;
     $('playIcon').textContent = on ? '❚❚' : '▶';
     $('play').setAttribute('aria-label', on ? '멈춤' : '재생');
     if (on) { if (st.t >= T1) st.t = T0; requestAnimationFrame(tick); } else url();
@@ -398,6 +414,7 @@
     if (e.key === ' ') { e.preventDefault(); setPlay(!st.playing); }
   });
   chips(); resize();
+  if (AUTO) setPlay(true); // 화면을 켜면 바로 재생 시작
   Promise.all([document.fonts.load("600 11px Pretendard"), document.fonts.load("700 11px 'Zalando Sans Expanded'")]).catch(() => {}).then(draw);
   loadAll().then(draw).catch((e) => { console.error(e); raw = { cities: {} }; draw(); });
   setCity(st.city, true);

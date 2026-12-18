@@ -136,13 +136,15 @@
       if (d.half === Infinity) labels.push({ c, x: X(T1) - 4, y: Y(left / n) - 8, anchor: 'end', text: `${c.ko} · 밤새 운행`, hot, dim });
       else labels.push({ c, x: X(d.half), y: Y(0.5), anchor: 'start', text: `${c.ko} ${hhmm(d.half)}`, hot, dim, cut: true });
     }
-    // 절반 선 위 이름표가 겹치지 않게 위·아래로 번갈아 놓기
-    labels.filter((l) => l.cut).sort((a, b) => a.x - b.x).forEach((l, i) => {
+    // 절반 선 이름표: 곡선이 지나가지 않는 왼쪽 아래 빈 곳에 놓고, 가까운 이름표끼리는 한 줄씩 아래로 쌓기
+    let prevX = -Infinity, level = 0;
+    labels.filter((l) => l.cut).sort((a, b) => a.x - b.x).forEach((l) => {
       svg.append(el('circle', { cx: l.x, cy: l.y, r: 3.5, fill: l.c.color, 'fill-opacity': l.dim ? 0.25 : 1 }));
-      l.y += i % 2 ? 18 : -9; l.x += 5;
+      level = l.x - prevX < 100 ? level + 1 : 0; prevX = l.x;
+      l.anchor = 'end'; l.x -= 8; l.y += 18 + level * 16;
     });
-    for (const l of labels) {
-      svg.append(el('text', { x: l.x, y: l.y, fill: l.c.color, 'fill-opacity': l.dim ? 0.35 : 1, 'font-size': 12, 'font-weight': 700, 'text-anchor': l.anchor, 'data-city': l.c.id }, l.text));
+    for (const l of labels) { // 글자 둘레에 배경색 테두리를 둘러 선 위에서도 읽히게
+      svg.append(el('text', { x: l.x, y: l.y, fill: l.c.color, 'fill-opacity': l.dim ? 0.35 : 1, stroke: C.bg1, 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'font-size': 12, 'font-weight': 700, 'text-anchor': l.anchor, 'data-city': l.c.id }, l.text));
     }
     // 범례: 도시 이름 + 대표색 (누르면 그 도시 진하게)
     $('legend').innerHTML = list.map((c) => {
@@ -202,7 +204,7 @@
     if (st.on.has(id)) st.on.delete(id); else if (st.on.size < MAX) st.on.add(id); else return;
     // 버튼 순서(CITIES)대로 다시 정렬
     st.on = new Set(ids.filter((x) => st.on.has(x)));
-    all();
+    all(); setPlay(true); // 도시를 바꾸면 (멈춰 있었어도) 다시 자동 재생
   });
   $('slider').addEventListener('input', (e) => { st.t = +e.target.value; draw(); url(); });
   // 곡선을 누르거나 끌면 그 시각으로
@@ -234,16 +236,21 @@
   }
   $('speed').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { rate = +b.dataset.rate; speedChips(); } });
   speedChips();
-  let lastTs = 0;
+  // 자동 재생: 04:00에 닿으면 잠깐(1.2초) 멈춰 보여 준 뒤 22:00부터 다시. 멈춤을 누를 때까지 계속 돈다
+  let lastTs = 0, endAt = 0;
   function tick(ts) {
     if (!st.playing) return;
-    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * BASE * rate);
+    if (lastTs) st.t = Math.min(T1, st.t + Math.min(ts - lastTs, 100) / 1000 * BASE * rate); // 다른 탭에 갔다 와도 한 번에 건너뛰지 않게
     lastTs = ts; draw();
-    if (st.t >= T1) { setPlay(false); url(); return; }
+    if (st.t >= T1) {
+      if (!endAt) endAt = ts;
+      if (ts - endAt > 1200) { st.t = T0; endAt = 0; lastTs = 0; }
+    }
     requestAnimationFrame(tick);
   }
   function setPlay(on) {
-    st.playing = on; lastTs = 0;
+    if (on && st.playing) return; // 이미 재생 중이면 그대로
+    st.playing = on; lastTs = 0; endAt = 0;
     $('playIcon').textContent = on ? '❚❚' : '▶';
     $('play').setAttribute('aria-label', on ? '멈춤' : '재생');
     if (on) { if (st.t >= T1) st.t = T0; requestAnimationFrame(tick); } else url();
@@ -253,9 +260,11 @@
   addEventListener('resize', () => { layout(); chart(); draw(); });
 
   // ---- 9. 시작 ------------------------------------------------------------
+  const AUTO = new URLSearchParams(location.search).get('play') !== '0'; // play=0이면 멈춘 채로 (주소가 바뀌기 전에 먼저 읽기)
   all();
   Promise.all([document.fonts.load("700 11px 'Zalando Sans Expanded'"), document.fonts.load('700 12px Pretendard')]).catch(() => {}).then(() => { chart(); draw(); });
   fetch('../../data/international/radial_rays.json').then((r) => r.json()).then((j) => { raw = j; chart(); draw(); })
     .catch((e) => { console.error(e); });
+  if (AUTO) setPlay(true); // 화면을 켜면 바로 재생
   window.compare = { st, draw }; // 시험·발표 녹화용
 })();
