@@ -14,7 +14,9 @@
   data/out/last_trains*.json, data/out/stations.json        서울 1~8호선
   data/extra/line9/*.json                                   서울 9호선 (KRIC)
   data/international/*_last_departures_*.json.gz            해외 네 도시 막차
-  data/international/metro.json                             런던·뉴욕·도쿄 좌표·색
+  data/international/metro.json                             런던·뉴욕 좌표·색
+  data/raw/international/toei_train_gtfs.zip (gitignore)    도쿄 도에이 지하철 GTFS (열차별, CC BY 4.0)
+  data/raw/international/odpt/ (gitignore)                  도쿄메트로 열차 시간표·역 (ODPT, 원본은 재배포 안 함)
   data/raw/international/idfm_gtfs.zip (gitignore)          파리 좌표·색
 출력:
   data/international/radial_rays.json
@@ -244,7 +246,100 @@ def nyc():
                  lambda p, s, dr: p.get('last_trip_headsign') or '', lambda m: m == 'subway', lines)
 
 
+def trip_rays(cid, trips):
+    """열차 한 편씩 있는 자료(도쿄)용: trips = [(노선, 요일번호들, 행선지, [(역, lat, lon, 분)...순서대로])].
+    열차마다 도심에 가장 가까운 역 = 안쪽 끝, 그 뒤 정차역 중 가장 먼 역 = 바깥 끝.
+    (노선, 행선지)마다 안쪽 끝 출발이 가장 늦은 열차 = 그 행선지의 막차."""
+    c = CENTERS[cid]
+    days = [{}, {}, {}]
+    for line, dlist, dest, stops in trips:
+        pts = [(geo(c, la, lo), nm, t) for nm, la, lo, t in stops]
+        if len(pts) < MIN_STOPS:
+            continue
+        i = min(range(len(pts)), key=lambda k: pts[k][0][0])
+        after = pts[i:]
+        o = max(after, key=lambda p: p[0][0])
+        (din, _), nin, tin = pts[i]
+        (dout, aout), nout, tout = o
+        if dout < din + MIN_OUT_KM or tin < EARLIEST:
+            continue
+        ray = {'line': line, 'dest': dest or nout, 'from': nin, 'to': nout, 'tin': tin, 'tout': tout,
+               'a': round(aout, 4), 'km': round(dout, 1)}
+        for d in dlist:
+            k = (line, ray['dest'])
+            if k not in days[d] or tin > days[d][k]['tin']:
+                days[d][k] = ray
+    return [sorted(x.values(), key=lambda r: r['a']) for x in days]
+
+
 def tokyo():
+    """도에이 지하철 GTFS(열차별, 행선지 있음) + 도쿄메트로 ODPT 열차 시간표. 둘 다 로컬 원본(커밋 안 함).
+    없으면 예전 방식(도에이 막차 표, 방향별)으로."""
+    raw = os.path.join(ROOT, 'data', 'raw', 'international')
+    zp, tm = os.path.join(raw, 'toei_train_gtfs.zip'), os.path.join(raw, 'odpt', 'tokyometro_train_timetable.json')
+    if not (os.path.exists(zp) and os.path.exists(tm)):
+        return tokyo_old()
+    trips, lines, badges = [], {}, {}
+
+    def m(hms):  # '24:15:00' / '00:15' → 분 (04시 전은 다음날)
+        h, mm = (int(x) for x in hms.split(':')[:2])
+        return (h + 24 if h < 4 else h) * 60 + mm
+
+    # 1) 도에이 GTFS
+    z = zipfile.ZipFile(zp)
+    rd = lambda f: list(csv.DictReader(io.TextIOWrapper(z.open(f), encoding='utf-8-sig')))
+    stops = {r['stop_id']: r for r in rd('stops.txt')}
+    routes = {r['route_id']: r for r in rd('routes.txt')}
+    TOEI = {'浅草線': 'A', '三田線': 'I', '新宿線': 'S', '大江戸線': 'E'}
+    for r in routes.values():
+        if r['route_type'] == '0':
+            continue
+        lines[r['route_long_name']] = '#' + r['route_color'].upper()
+        badges[r['route_long_name']] = TOEI.get(r['route_long_name'], '')
+    svc = {}
+    for r in rd('calendar.txt'):
+        svc[r['service_id']] = [i for i, k in enumerate(('monday', 'saturday', 'sunday')) if r[k] == '1']
+    st = {}
+    for r in rd('stop_times.txt'):
+        st.setdefault(r['trip_id'], []).append(r)
+    for t in rd('trips.txt'):
+        if routes[t['route_id']]['route_type'] == '0':  # 노면전차(도덴 아라카와선)는 지하철이 아니라 뺌
+            continue
+        seq = sorted(st.get(t['trip_id'], []), key=lambda r: int(r['stop_sequence']))
+        pts = [(stops[r['stop_id']]['stop_name'], float(stops[r['stop_id']]['stop_lat']), float(stops[r['stop_id']]['stop_lon']),
+                m(r['departure_time'] or r['arrival_time'])) for r in seq
+               if r['stop_id'] in stops and (r['departure_time'] or r['arrival_time'])]  # 시각 빈 칸(통과)은 뺌
+        trips.append((routes[t['route_id']]['route_long_name'], svc.get(t['service_id'], []), t['trip_headsign'], pts))
+    n_toei = len(trips)
+
+    # 2) 도쿄메트로 ODPT (역 이름·좌표는 ODPT 역 목록, 다른 회사 행선지 이름도 거기서)
+    names, xy = {}, {}
+    for f in glob.glob(os.path.join(raw, 'odpt', 'station_*.json')):
+        for s in json.load(open(f, encoding='utf-8')):
+            names[s['owl:sameAs']] = s.get('dc:title') or s['owl:sameAs'].split('.')[-1]
+            if s.get('geo:lat'):
+                xy[s['owl:sameAs']] = (s['geo:lat'], s['geo:long'])
+    rw = {r['owl:sameAs']: r for r in json.load(open(os.path.join(raw, 'odpt', 'railway_TokyoMetro.json'), encoding='utf-8'))}
+    for r in rw.values():
+        lines[r['dc:title']] = r['odpt:color'].upper()
+        badges[r['dc:title']] = r.get('odpt:lineCode', '')
+    CAL = {'odpt.Calendar:Weekday': [0], 'odpt.Calendar:SaturdayHoliday': [1, 2],
+           'odpt.Calendar:Saturday': [1], 'odpt.Calendar:Holiday': [2]}
+    for x in json.load(open(tm, encoding='utf-8')):
+        line = rw[x['odpt:railway']]['dc:title']
+        pts = []
+        for o in x['odpt:trainTimetableObject']:
+            sid = o.get('odpt:departureStation') or o.get('odpt:arrivalStation')
+            tt = o.get('odpt:departureTime') or o.get('odpt:arrivalTime')
+            if sid in xy and tt:
+                pts.append((names[sid], xy[sid][0], xy[sid][1], m(tt)))
+        dest = names.get((x.get('odpt:destinationStation') or [''])[0], '')
+        trips.append((line, CAL.get(x['odpt:calendar'], []), dest, pts))
+    print(f'  도쿄 열차: 도에이 {n_toei}편 + 도쿄메트로 {len(trips) - n_toei}편')
+    return {'lines': lines, 'badges': badges, 'days': trip_rays('tokyo', trips), 'h24': [[], [], []]}
+
+
+def tokyo_old():
     c = metro_city('tokyo')
     xy = {s['id']: (s['lat'], s['lon']) for s in c['stations']}
     lines = {l['name']: l['color'] for l in c['lines']}
