@@ -15,9 +15,9 @@
     let bg = '<rect width="664" height="240" fill="' + INK + '"/>' + box(-520, -12, -700, 900, '#1C1D20');
     for (let y = -700; y < 900; y += 70) bg += box(-520, -12, y, y + 1.5, '#26272B');
     bg += box(-40, -20, -700, 900, '#2E2F33') + box(-12, -4, -700, 900, c);   // 점자 블록 줄, 안전선(노선색)
-    const [fx, fy] = P(-100, 380), [gx, gy] = P(-172, 380);
-    bg += '<g transform="matrix(.866,-.5,.866,.5,' + fx + ',' + fy + ')"><text font-family="Pretendard" font-weight="800" font-size="86" letter-spacing="-3" fill="#C2C1BB">' + esc(big) + '</text></g>';
-    if (small) bg += '<g transform="matrix(.866,-.5,.866,.5,' + gx + ',' + gy + ')"><text font-family="Pretendard" font-weight="700" font-size="22" fill="' + (last ? c : '#9A9993') + '">' + esc(small) + '</text></g>';
+    const [fx, fy] = P(-96, 405), [gx, gy] = P(-176, 405);
+    bg += '<g transform="matrix(.866,-.5,.866,.5,' + fx + ',' + fy + ')"><text font-family="Zalando Sans Expanded, Pretendard" font-weight="700" font-size="84" letter-spacing="-2" fill="#C2C1BB">' + esc(big) + '</text></g>';
+    if (small) bg += '<g transform="matrix(.866,-.5,.866,.5,' + gx + ',' + gy + ')"><text font-family="Pretendard" font-weight="700" font-size="32" fill="' + (last ? c : '#9A9993') + '">' + esc(small) + '</text></g>';
     for (const x0 of [0, 130]) {
       bg += box(x0, x0 + 100, -700, 900, '#0B0C0E');
       for (let y = -700; y < 900; y += 28) bg += box(x0 + 8, x0 + 92, y, y + 10, '#26272B');
