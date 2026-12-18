@@ -1377,7 +1377,7 @@
       '<button type="button"' + ev({ click: () => setState({ redit: null, rq2: '' }) }) + ' aria-label="고치기 그만두기" style="flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #323338; color: #C2C1BB; font-size: 12px; cursor: pointer">✕</button>';
   }
   // 예전 막차 영상 자리: 내 승강장 그림 (js/stage.js). 시간표 기준: 다음 열차가 출발 45초 전에 들어와 서 있다가 출발 시각에 떠난다
-  // 바닥에 이번 열차 출발 시각, 그 위에 '다음 ○○:○○' (막차면 '이번이 막차', 막차가 떠나면 '다음: 첫차')
+  // 바닥에 이번 열차 출발 시각, 그 위에 '다음 ○○:○○' (막차면 '이번이 막차', 막차가 떠나면 '다음 첫차 시각')
   function stageHtml(P, has) {
     const STG = window.MAKCHA_STAGE, g = (P.s || [])[0];
     if (!STG) return '';
@@ -1387,7 +1387,7 @@
     const dt = t0 == null ? null : t0 - now;
     STG.train(dt == null || dt > 0.75 ? null : { no: String(t0), status: dt > 0 ? '0' : '2', last: t0 === last, c });
     if (t0 == null) {
-      const ft = firstOn(id), small = ft != null ? '다음: 첫차 ' + CLOCK(ft) : '';
+      const ft = firstOn(id), small = ft != null ? '다음 ' + CLOCK(ft) : '';
       return STG.html({ c, last: false, big: P.ls, small, label: ON + ' 승강장. 막차 ' + P.ls + ' 끊김' + (small ? ', ' + small : '') });
     }
     const small = t0 === last ? '이번이 막차' : '다음 ' + CLOCK(t1) + (t1 === last ? ' 막차' : '');
