@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>막차 대합실 · 해외 메가맵</title>
+<link rel="stylesheet" href="world.css?v=3">
+</head>
+<body>
+<canvas id="map" tabindex="0" role="img" aria-label="해외 메가맵"></canvas>
+<div class="ui">
+  <button id="zin" aria-label="확대">+</button>
+  <button id="zout" aria-label="축소">−</button>
+  <button id="zall" aria-label="도시 전체 보기">전체</button>
+</div>
+<div class="layers" id="layers" aria-label="레이어"></div>
+<nav class="cities" id="cities" aria-label="도시"></nav>
+<p class="attr">© OpenStreetMap contributors</p>
+<script src="world.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "megamap-world-tools",
+  "private": true,
+  "description": "OSM → 해외 메가맵 픽셀 레이어·타일",
+  "scripts": {},
+  "dependencies": {
+    "osm-pbf-parser": "^2.3.0",
+    "sharp": "^0.35.6"
+  }
+}
