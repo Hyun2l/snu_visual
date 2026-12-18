@@ -15,6 +15,7 @@ button{font-family:'Pretendard',sans-serif}
 .chips button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg-1);color:var(--fg-2);font-size:12px;font-weight:600;cursor:pointer}
 .chips button[aria-selected="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
 .chips button:disabled{color:var(--fg-4);cursor:default;opacity:.6}
+.cmp{align-self:flex-start;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--fg-2);font-size:12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
 
 /* 오른쪽 위 확대·축소 */
 .zoom{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}

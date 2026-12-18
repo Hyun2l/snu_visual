@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>막차 대합실 · 다섯 도시 막차 비교</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css?v=120">
+<link rel="stylesheet" href="compare.css?v=2">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header class="head">
+  <div class="ttl">
+    <h1>다섯 도시 막차 비교</h1>
+    <p class="en num">LAST TRAIN · FIVE CITIES</p>
+  </div>
+  <div class="pick" role="group" aria-label="보일 도시">
+    <span class="lbl">보일 도시</span>
+    <div class="chips" id="cities"></div>
+    <a class="back" href="index.html">한 도시 크게 보기</a>
+  </div>
+</header>
+
+<main>
+  <section class="grid" id="grid" aria-label="도시별 막차 원형 지도"></section>
+
+  <section class="curve" aria-labelledby="curveTitle">
+    <div class="ch">
+      <h2 id="curveTitle">시간대별 유지율</h2>
+      <p>22:00에 도심에서 탈 수 있던 막차 중 아직 남은 비율 (평일). 점선은 절반(50%) 선.</p>
+    </div>
+    <svg id="chart" role="img" aria-label="도시별 유지율 곡선"></svg>
+  </section>
+
+  <p class="foot">같은 눈금 22:00~04:00 · 같은 원 크기. 가운데 = 각 도시 도심 기준점(서울시청, 도쿄역, 타임스스퀘어, 채링크로스, 노트르담). 출처: 서울 열린데이터광장 · 서울교통공사 · KRIC · 도쿄도 교통국 GTFS (CC BY 4.0) · 도쿄메트로 (ODPT) · MTA GTFS · Powered by TfL Open Data · Île-de-France Mobilités GTFS · 예정 시간표</p>
+</main>
+
+<section class="player" aria-label="공통 시간">
+  <button id="play" class="play" aria-label="재생"><span id="playIcon">▶</span></button>
+  <div class="clock num" id="clock">22:00</div>
+  <input type="range" id="slider" min="1320" max="1680" step="1" value="1320" aria-label="시각">
+</section>
+
+<script src="../js/data.js?v=1"></script>
+<script src="compare.js?v=2"></script>
+</body>
+</html>
