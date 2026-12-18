@@ -10,6 +10,13 @@
   document.title = `막차 대합실 · ${CITIES[CITY]} 메가맵`;
   document.getElementById('zall').setAttribute('aria-label', `${CITIES[CITY]} 전체 보기`);
   cv.setAttribute('aria-label', `${CITIES[CITY]} 메가맵. 끌어서 움직이고, 휠이나 두 손가락으로 확대·축소합니다. 키보드: 더하기·빼기로 확대, 화살표로 이동, 0은 도시 전체.`);
+  // 도쿄: 역명·심야 버스에 ODPT 자료를 썼으므로 ODPT 이용 안내(개발자 가이드라인)를 함께 적는다
+  if (CITY === 'tokyo') {
+    const at = document.querySelector('.attr');
+    at.innerHTML = '© OpenStreetMap contributors · 역명·심야 버스: <a href="https://www.odpt.org/" target="_blank" rel="noopener">공공교통 오픈데이터센터(ODPT)</a>'
+      + '<span class="odpt">교통사업자가 제공한 자료를 바탕으로 했지만 정확·완전하다고 보장되지 않습니다. 이 지도 내용은 교통사업자에게 직접 문의하지 마시고 '
+      + '<a href="https://github.com/Hyun2l/snu_visual/issues" target="_blank" rel="noopener">여기</a>로 알려 주세요.</span>';
+  }
   const nav = document.getElementById('cities');
   for (const [k, v] of [['seoul', '서울'], ...Object.entries(CITIES)]) {
     const a = document.createElement('a');

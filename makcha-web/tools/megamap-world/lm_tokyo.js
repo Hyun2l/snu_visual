@@ -29,7 +29,7 @@ module.exports = [
     s.rect(cx - 1, 6, 3, 34, '#e4eefa').rect(cx + 1, 6, 1, 34, '#b8c8e4').rect(cx, 0, 1, 6, '#e4eefa').p(cx, 0, '#ff6b6b');
     return s;
   } },
-  { ko: '도쿄역', re: /^(東京駅|Tokyo Station)$/, lat: 35.6812, lon: 139.7671, draw() {
+  { ko: '도쿄역', re: /^(東京駅|Tokyo Station|東京ステーションホテル)$/ /* OSM 에 역사 건물 이름이 없어 마루노우치 역사 안의 호텔 위치를 씀 */, lat: 35.6812, lon: 139.7671, draw() {
     const s = new S(124, 36), BR = '#b04a38', BRD = '#8a3428', W = '#efe8d6';
     s.rectF(0, 16, 124, 18, (X, Y, i, j) => (j % 6 === 5 ? W : i % 8 === 0 ? BRD : BR));
     s.win(0, 17, 124, 16, { sx: 4, sy: 6, wh: 2, lit: 0.85, seed: 3, off: '#5a2a22' });

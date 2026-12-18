@@ -135,7 +135,9 @@ function onNode(it) {
   if (!any) return;
   if (x < -MG || y < -MG || x > W + MG || y > H + MG) return;
   if ((t.railway === 'station' || t.railway === 'halt' || t.public_transport === 'station') && t.name)
-    meta.stations.push({ ...nm(t), x: +x.toFixed(1), y: +y.toFixed(1), rw: t.railway || '', st: t.station || '', sub: t.subway || '', net: t.network || '', op: t.operator || '' });
+    meta.stations.push({ ...nm(t), x: +x.toFixed(1), y: +y.toFixed(1), rw: t.railway || '', st: t.station || '', sub: t.subway || '', net: t.network || '', op: t.operator || '',
+      // 무엇이 서는 역인지 (버스터미널·배 선착장을 역명에서 빼려고)
+      mode: ['train', 'subway', 'light_rail', 'monorail', 'tram', 'bus', 'ferry'].filter((k) => t[k] === 'yes').join(','), am: t.amenity || '' });
   if (t.place && /^(city|borough|suburb|quarter|neighbourhood|town|village|island|islet)$/.test(t.place) && t.name)
     meta.places.push({ ...nm(t), x: +x.toFixed(1), y: +y.toFixed(1), place: t.place, pop: +t.population || 0 });
   if (poiOf(t)) meta.pois.push({ ...nm(t), wd: t.wikidata, x: +x.toFixed(1), y: +y.toFixed(1), area: 0, tags: pick(t) });

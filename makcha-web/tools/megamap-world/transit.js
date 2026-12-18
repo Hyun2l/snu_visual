@@ -39,20 +39,45 @@ function network({ city, F }) {
     }
     return false;
   };
-  const label = (s) => s.ko || s.en || s.name;
-  let st = [];
+  // 도쿄: ODPT 공식 한국어 역명 (같은 일본어 이름이 500px≈1.2km 안에 있으면)
+  const official = require('./odpt').stations(city).filter((o) => o.ko);
+  const tidy = (s) => (s || '').replace(/(駅|\s+역)$/, '').trim(); // "다케바시 역" → "다케바시"
+  const jaKey = (s) => tidy((s || '').replace(/[\s　]*[(（][^)）]*[)）]$/, '')); // 맞춰 보기용: 괄호 설명도 뺌
+  const label = (s) => {
+    const ja = jaKey(s.ja || s.name);
+    const o = ja && official.find((q) => jaKey(q.ja) === ja && (q.x - s.x) ** 2 + (q.y - s.y) ** 2 < 500 ** 2);
+    return tidy((o && o.ko) || s.ko || s.en || s.name);
+  };
+  // 철도역만: railway=station/halt, 또는 public_transport=station 이면서 열차가 서는 곳.
+  // 버스터미널·배 선착장(예: 도쿄 THE Access Narita, 파리 바토뷔스)은 뺀다.
+  const RAIL = /train|subway|light_rail|monorail|tram/;
+  const isRail = (s) => {
+    if (/^(bus_station|ferry_terminal)$/.test(s.am)) return false;
+    if (s.rw === 'station' || s.rw === 'halt') return !(s.mode && !RAIL.test(s.mode));
+    return RAIL.test(s.mode || '');
+  };
+  let st = [], dropped = 0;
   for (const s of meta.stations) {
     if (s.x < 0 || s.y < 0 || s.x > city.width || s.y > city.height) continue;
+    if (!isRail(s)) { dropped++; continue; }
     const lines = G.filter((g) => near(s, g)).map((g) => g.key);
-    if (lines.length) st.push({ x: s.x, y: s.y, name: label(s), lines: new Set(lines) });
+    if (lines.length) st.push({ x: s.x, y: s.y, name: label(s), raw: s.name, lines: new Set(lines) });
   }
-  // 같은 이름이 가까이 여러 개면 하나로
+  // 같은 역이 여러 점이면 하나로 (300px≈750m 안):
+  //  보이는 이름이 같거나 앞의 도시 이름만 다를 때 (London Waterloo ↔ Waterloo),
+  //  또는 OSM 원래 이름이 같을 때 (한 점만 한국어 이름이 있는 파리 Pont Neuf ↔ 퐁뇌프)
+  const key = (n) => n.replace(/^(London|런던)\s+/, '').toLowerCase();
+  const HANGUL = /[가-힣]/;
+  const better = (a, b) => (HANGUL.test(a) !== HANGUL.test(b) ? HANGUL.test(a) : a.length < b.length); // 한국어 우선, 그다음 짧은 쪽
   const merged = [];
   for (const s of st) {
-    const m = merged.find((q) => q.name === s.name && (q.x - s.x) ** 2 + (q.y - s.y) ** 2 < 150 ** 2);
-    if (m) { m.n++; m.x += (s.x - m.x) / m.n; m.y += (s.y - m.y) / m.n; s.lines.forEach((l) => m.lines.add(l)); }
-    else merged.push({ ...s, n: 1 });
+    const m = merged.find((q) => (key(q.name) === key(s.name) || q.raws.has(s.raw)) && (q.x - s.x) ** 2 + (q.y - s.y) ** 2 < 300 ** 2);
+    if (m) {
+      m.n++; m.x += (s.x - m.x) / m.n; m.y += (s.y - m.y) / m.n; s.lines.forEach((l) => m.lines.add(l)); m.raws.add(s.raw);
+      if (better(s.name, m.name)) m.name = s.name;
+    } else merged.push({ ...s, n: 1, raws: new Set([s.raw]) });
   }
+  console.log(`  역 아닌 곳 ${dropped}개 뺌, 합친 뒤 ${merged.length}개 (ODPT 한국어 역명 ${official.length}개 사용 가능)`);
   memo = { groups: G, stations: merged };
   console.log(`  lines ${G.length}, stations ${merged.length} (환승 ${merged.filter((s) => s.lines.size > 1).length})`);
   return memo;

@@ -10,7 +10,7 @@ const { cutLayer } = require('./tiles');
 
 const args = process.argv.slice(2);
 const city = CITIES[args[0]];
-const want = (args[1] && !args[1].startsWith('--') ? args[1] : '01,02,03,04,05,06,07').split(',');
+const want = (args[1] && !args[1].startsWith('--') ? args[1] : '01,02,03,04,05,06,07' + (city.id === 'tokyo' ? ',08,09' : '')).split(',');
 const PNG = args.includes('--png'), TILES = args.includes('--tiles');
 const ci = args.indexOf('--crop'), crops = ci >= 0 ? args[ci + 1].split(';').map((s) => s.split(',').map(Number)) : [];
 const OUT = path.join(require('./work').OUT, city.id);
@@ -22,6 +22,8 @@ const LAYERS = {
   '05': { name: '역명', show: true },
   '06': { name: '랜드마크 이름', show: true },
   '07': { name: '노란 네모 위치 표시', show: false },
+  '08': { name: '심야 버스', show: true }, // 도쿄만
+  '09': { name: '버스 노선 전체', show: false }, // 도쿄만
 };
 
 (async () => {
@@ -57,7 +59,9 @@ const LAYERS = {
       const levels = await cutLayer(cv.buf, cv.w, cv.h, TDIR, id, !!LAYERS[id].opaque);
       M.layers = M.layers.filter((l) => l.id !== id);
       M.layers.push({ id, name: LAYERS[id].name, off: [0, 0], show: LAYERS[id].show, w: cv.w, h: cv.h, levels });
-      M.layers.sort((a, b) => a.id.localeCompare(b.id));
+      // 뷰어는 이 순서대로 겹쳐 그린다: 배경 → 버스 전체 → 지하철 → 심야 버스 → 랜드마크·글자
+      const ORDER = ['01', '09', '02', '08', '03', '04', '05', '06', '07'];
+      M.layers.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
       fs.mkdirSync(path.dirname(man), { recursive: true });
       fs.writeFileSync(man, JSON.stringify(M));
     }
