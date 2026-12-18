@@ -1553,17 +1553,17 @@
       const m = distM(i, j); if (m <= MOVE_MAX_M && (!best || m < best.m)) best = { j, m, v };
     });
     const why = [];
-    if (g) why.push('막차 뒤 걸어서 300m 안에 N버스가 없어요 (가장 가까운 ' + g[2] + ')');
-    if (q) why.push('자정 넘어 타는 사람 하루 약 ' + q[0] + '명 · 500m 안 밤새 여는 곳 ' + q[1] + '곳' + (q[2] != null ? ' · 방범 CCTV ' + q[2] + '곳' : ''));
+    if (g) why.push('300m 안 N버스 없음 · 가장 가까운 ' + g[2]);
+    if (q) why.push('자정 이후 승차 하루 ' + q[0] + '명 · 500m 안 밤샘 영업 ' + q[1] + '곳' + (q[2] != null ? ' · CCTV ' + q[2] + '곳' : ''));
     const fare = window.MAKCHA_FARE ? window.MAKCHA_FARE(P.km, nowM) : { won: P.tx };   // 아래 택시 칸과 같은 요금
     const row = (icon, name, sub, cost, go) => '<' + (go ? 'button type="button"' + ev({ click: go }) : 'div') + ' style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-1); color: inherit; font: inherit; text-align: left' + (go ? '; cursor: pointer' : '') + '"><span class="mona" aria-hidden="true">' + icon + '</span><span style="flex: 1; min-width: 0"><b style="font-size: 14px">' + esc(name) + '</b><br><span style="font-size: 12px; color: var(--fg-2)">' + esc(sub) + '</span></span>' + (cost ? '<span style="font-size: 13px">' + esc(cost) + '</span>' : '') + '</' + (go ? 'button' : 'div') + '>';
     let o = '<div role="note" style="margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px solid #FF7A66">';
-    o += '<div style="font-size: 14px; font-weight: 700; color: #FF7A66">' + esc(ON + (g && q ? '은 막차 소외지역 · 밤에 한산한 역' : g ? '은 막차 소외지역' : '은 밤에 한산한 역') + '이에요. 사람 많은 역으로 옮기거나 택시를 추천해요') + '</div>';
+    o += '<div style="font-size: 14px; font-weight: 700; color: #FF7A66">' + esc(ON + ' · ' + (g && q ? '막차 소외지역 · 밤에 한산한 역' : g ? '막차 소외지역' : '밤에 한산한 역')) + '<br><span style="font-size: 12px; font-weight: 400; color: var(--fg-2)">사람 많은 역 이동 또는 택시 추천</span>' + '</div>';
     o += '<div style="margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--fg-2)">' + why.map(esc).join('<br>') + '</div>';
     o += '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px">';
-    if (best) o += row('🚶', ST[best.j][0] + '역으로 옮기기', '걸어서 약 ' + walkMin(best.m) + '분 · 자정 넘어 하루 약 ' + best.v[0] + '명' + (best.v[2] != null ? ' · 방범 CCTV ' + best.v[2] + '곳' : '') + (GAPBY.has(best.j) ? '' : ' · 근처에 N버스'), '', () => { setState({ from: best.j }); showToast('출발역을 ' + ST[best.j][0] + '(으)로 바꿨어요'); });
-    else o += '<div style="font-size: 12px; color: var(--fg-2)">걸어서 2km 안에 옮길 만한 역이 없어요. 아래 🚖 택시(' + WON(fare.won) + ')를 추천해요.</div>';
-    o += '</div><div style="margin-top: 8px; font-size: 11px; color: #83827C">승차 2026년 11월 평균 · 서울시 인허가 · 행정안전부 CCTV정보 · 직선거리</div></div>';
+    if (best) o += row('🚶', ST[best.j][0] + ' 이동', '도보 ' + walkMin(best.m) + '분 · 승차 하루 ' + best.v[0] + '명' + (best.v[2] != null ? ' · CCTV ' + best.v[2] + '곳' : '') + ' · N버스 있음', '', () => { setState({ from: best.j }); showToast('출발역: ' + ST[best.j][0]); });
+    else o += '<div style="font-size: 12px; color: var(--fg-2)">도보 2km 안 이동할 역 없음 · 아래 🚖 택시 ' + WON(fare.won) + ' 추천</div>';
+    o += '</div><div style="margin-top: 8px; font-size: 11px; color: #83827C">승차 2026년 11월 평균 · 서울시 인허가 · 행정안전부 CCTV · 직선거리</div></div>';
     return o;
   }
   function optsOf(P, has, nowM) {
