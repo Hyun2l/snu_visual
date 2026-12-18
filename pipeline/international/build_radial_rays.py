@@ -11,7 +11,8 @@
 뺍니다. 막차 대합실 주제가 "도심에서 집에 가는 막차"이기 때문입니다.
 
 입력 (모두 저장소 안 파일. 파리만 로컬 원본 하나가 더 필요):
-  data/out/last_trains*.json, data/out/stations.json        서울
+  data/out/last_trains*.json, data/out/stations.json        서울 1~8호선
+  data/extra/line9/*.json                                   서울 9호선 (KRIC)
   data/international/*_last_departures_*.json.gz            해외 네 도시 막차
   data/international/metro.json                             런던·뉴욕·도쿄 좌표·색
   data/raw/international/idfm_gtfs.zip (gitignore)          파리 좌표·색
@@ -134,12 +135,19 @@ def make_rays(city, recs, dest_xy=None):
 
 
 def seoul():
-    st = {s['name']: s for s in json.load(open(os.path.join(ROOT, 'data', 'out', 'stations.json'), encoding='utf-8'))}
+    # 1~8호선 = data/out (리드 폴더), 9호선 = data/extra/line9 (KRIC 파일, build_line9_kric.py)
+    dirs = [os.path.join(ROOT, 'data', 'out'), os.path.join(ROOT, 'data', 'extra', 'line9')]
+    dirs = [d for d in dirs if os.path.exists(os.path.join(d, 'stations.json'))]
+    st = {}
+    for d in dirs:
+        for s in json.load(open(os.path.join(d, 'stations.json'), encoding='utf-8')):
+            st.setdefault(s['name'], s)
     files = ['last_trains.json', 'last_trains_saturday.json', 'last_trains_holiday.json']
     days, miss = [], set()
     for fn in files:
         recs = []
-        for r in json.load(open(os.path.join(ROOT, 'data', 'out', fn), encoding='utf-8')):
+        rows = [r for d in dirs for r in json.load(open(os.path.join(d, fn), encoding='utf-8'))]
+        for r in rows:
             s = st.get(r['station'])
             if not s:
                 miss.add(r['station'])

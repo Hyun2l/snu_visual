@@ -25,7 +25,7 @@
 
 | 도시 | 입력 | 선 개수 (평일/토/일) |
 |---|---|---|
-| 서울 | `data/out/last_trains*.json` + `stations.json` | 40 / 43 / 43 |
+| 서울 | 1~8호선 `data/out/last_trains*.json` + `stations.json`, 9호선 `data/extra/line9/` (KRIC 파일, `pipeline/build_line9_kric.py`) | 46 / 47 / 47 |
 | 런던 | `data/international/london_tfl_metro_last_departures_*.json.gz` + `metro.json` 좌표 | 31 / 17 / 31 (+ 토요일 24시간 10) |
 | 뉴욕 | `nyc_mta_subway_last_departures_*.json.gz` + `metro.json` 좌표 | 13 / 2 / 2 (+ 24시간 36) |
 | 도쿄 | `tokyo_toei_metro_bus_last_departures_*.json.gz` + `metro.json` 좌표 | 6 / 6 / 6 |
@@ -38,7 +38,8 @@
 4. 10:00 이전 '막차 시각'은 원본 오류(첫차가 섞임)로 보고 버립니다 (도쿄 일부). 화면에서는 21:00 전에 도심을 떠나는 막차(뉴욕 낮 전용 급행)를 뺍니다.
 
 한계 (발표 때 정직하게):
-- 서울은 서울교통공사 구간만 기록돼 있어, 1·4호선 코레일 구간 막차(예: 동두천행)는 서울 시내 끝 역(청량리 등)에서 선이 멈춥니다. 9호선·신분당선은 없습니다.
+- 서울은 서울교통공사 구간만 기록돼 있어, 1·4호선 코레일 구간 막차(예: 동두천행)는 서울 시내 끝 역(청량리 등)에서 선이 멈춥니다. 신분당선은 없습니다.
+- 9호선은 KRIC 파일(기준일 2026-02-28)이라 분 단위이고, 원본에 토요일 표가 없어 토요일에도 휴일 표를 씁니다.
 - 도쿄는 도에이 4개 노선만 있습니다 (도쿄메트로 없음).
 - 모두 **예정 시간표**입니다. 화면 오른쪽 아래에 도시별 출처를 적습니다.
 
