@@ -5,9 +5,9 @@
 // 내 위치: 📍 진짜 위치(브라우저 위치, 저장·전송 안 함) 또는 데모 위치(내 역에서 남쪽으로 조금 떨어진 곳)에서 시작.
 // 🧭 걸으면서 보기(휴대폰): 위치 + 방향을 한 번에 켠다. 방향은 나침반 센서, 없으면 걸어온 방향(GPS)으로.
 //   화면 위쪽 = 내가 보는(가는) 쪽. 그 앞 ±20° 안의 역을 "앞쪽"으로 밝혀 알려 준다.
-import { S, $ } from "./util.js?v=20261218175139";
-import { stationLast, openCount } from "./data.js?v=20261218175139";
-import { meters } from "./geo.js?v=20261218175139";
+import { S, $ } from "./util.js?v=20261218183544";
+import { stationLast, openCount } from "./data.js?v=20261218183544";
+import { meters } from "./geo.js?v=20261218183544";
 
 const DMAX = 4000, K = 150, RINGS = [250, 500, 1000, 2000, 4000];
 const SWEEP_MS = 4000, WALK = 1.3, FAST = 20, FRONT = 0.35;      // FRONT: 앞쪽으로 치는 각도 ±20°                     // 걷기 1.3m/s, 데모는 20배 빠르게
@@ -62,7 +62,7 @@ export function setupRadar() {
   document.body.classList.add("radar"); if (TL) document.body.classList.add("timelapse");
   $("simpleNote").innerHTML = '<span class="k">● 점 색 = 호선 색</span><span class="k">○ 빈 점 = 막차 끝</span><span class="k"><span class="x">✕</span>막차 끝 + 심야버스 없음</span><span class="k">빨간 글씨 = 걸어서는 막차를 못 탐</span>';
   const touch = matchMedia("(pointer: coarse)").matches;
-  $("mapbox").insertAdjacentHTML("beforeend", `<div class="radarctl"><button type="button" id="rFollow" class="main">${touch ? "🧭 걸으면서 보기" : "📍 진짜 내 위치"}</button><button type="button" id="rWalk">🚶 가까운 역으로 걸어가기 (데모)</button><span id="rHint"></span></div>`);
+  $("mapbox").insertAdjacentHTML("beforeend", `<div class="radarctl"><button type="button" id="rFollow" class="primary">${touch ? "🧭 걸으면서 보기" : "📍 진짜 내 위치"}</button><button type="button" id="rWalk">🚶 가까운 역으로 걸어가기 (데모)</button><span id="rHint"></span></div>`);
   $("rWalk").onclick = () => {
     if (R.follow) stopFollow();
     const open = S.D.inScope.filter(n => stationLast(S.D, n) > S.t).sort((a, b) => dist(a) - dist(b));
@@ -174,7 +174,7 @@ function tick(now) {
   const k = Math.min(1, dt * 5);                                          // 화면은 살짝 늦게 따라와서 미끄러지듯
   R.view.lat += (R.me.lat - R.view.lat) * k; R.view.lon += (R.me.lon - R.view.lon) * k;
   const moving = Math.abs(R.me.lat - R.view.lat) + Math.abs(R.me.lon - R.view.lon) > 1e-7;
-  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261218175139").then(m => m.panel()); }
+  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261218183544").then(m => m.panel()); }
 }
 
 function dot(ctx, x, y, rad, lines) {                                     // 환승역은 호선 색을 조각으로
