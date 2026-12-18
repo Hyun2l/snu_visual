@@ -34,7 +34,7 @@
 
   // ---- 3. 자료 준비 (radial.js 와 같은 규칙) -------------------------------
   function lineInfo(city, line) {
-    if (city === 'seoul') { const l = MAP.lines.find((x) => x.id === line); return { color: l?.c || C.fg4 }; }
+    if (city === 'seoul') { const l = MAP.lines.find((x) => x.id === line); return { color: l?.c || raw.cities.seoul.lines?.[line] || C.fg4 }; }
     return { color: raw.cities[city].lines[line] || C.fg4 };
   }
   function spread(list) {

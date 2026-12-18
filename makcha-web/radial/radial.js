@@ -12,8 +12,8 @@
   const EARLY = T0;                                // 22시 전에 도심을 떠나는 '막차'는 눈금 밖이라 뺀다 (뉴욕 낮 전용 급행 1편)
   const CITIES = [
     { id: 'seoul', ko: '서울', en: 'SEOUL', centerKo: '서울시청',
-      note: '1~9호선. 1·4호선은 서울교통공사 구간만 기록돼 있어 코레일 구간 막차는 서울 시내 끝에서 멈춰 그립니다.',
-      credit: '서울 열린데이터광장 · 서울교통공사 막차 시간표 · KRIC 9호선 운행정보(2026-02-28) · 예정 시간표' },
+      note: '1~9호선 + 코레일 수도권 노선(경의중앙선·수인분당선·서해선·경춘선·경강선, 1·3·4호선 코레일 구간). 공항철도·신분당선 등 민자 노선은 없습니다.',
+      credit: '서울 열린데이터광장 · 서울교통공사 막차 시간표 · KRIC 9호선 운행정보(2026-02-28) · KRIC 한국철도공사 도시광역철도 운행정보(2026-05-31) · 예정 시간표' },
     { id: 'tokyo', ko: '도쿄', en: 'TOKYO', centerKo: '도쿄역',
       note: '도에이 지하철 4개 노선 + 닛포리·도네리 라이너 + 도쿄메트로 9개 노선. JR·사철은 없습니다. 직통 운행 행선지는 도쿄메트로·도에이 구간 끝까지만 그립니다.',
       credit: '도쿄도 교통국 GTFS (CC BY 4.0) · 도쿄메트로 열차 시간표 (공공교통 오픈데이터센터 ODPT) · 예정 시간표' },
@@ -57,7 +57,8 @@
   function lineInfo(city, line) {
     if (city === 'seoul') {
       const l = MAP.lines.find((x) => x.id === line); // js/data.js 의 노선 색 그대로
-      return { color: l?.c || C.fg4, badge: line, name: `${line}호선` };
+      const c = raw.cities.seoul;                     // 코레일 노선(경의중앙선 등)은 자료 파일의 색·이름·배지
+      return { color: l?.c || c.lines?.[line] || C.fg4, badge: c.badges?.[line] || line, name: c.names?.[line] || `${line}호선` };
     }
     const color = raw.cities[city].lines[line] || C.fg4;
     const fromData = raw.cities[city].badges?.[line];  // 자료 파일에 공식 노선 기호가 있으면 (도쿄: A·I·S·E, G·M·H·T·C·Y·Z·N·F)
@@ -225,7 +226,10 @@
       const dest = short(r.dest), w1 = g.measureText(dest).width / k;
       g.font = `700 ${11 * k}px ${NUM}`;
       const tt = r.h24 ? '' : hhmm(r.tin), w2 = tt ? g.measureText(tt).width / k + 6 : 0;
-      const bw = 18, total = bw + 5 + w1 + w2;
+      // 배지 폭: 글자 하나·둘은 동그라미(18px), 한글 두 글자(경의·수인…)는 알약 모양으로 넓게
+      const bt = r.badge ? r.badge.slice(0, 2) : '', kor = /[가-힣]/.test(bt);
+      g.font = `700 11px Pretendard, sans-serif`;
+      const bw = kor ? g.measureText(bt).width + 10 : 18, total = bw + 5 + w1 + w2;
       // 겹침 검사 (화면 좌표)
       const sx = cx + x * r1 * view.s, sy = cy + y * r1 * view.s, cells = [];
       for (let p = 0; p <= total; p += 4) cells.push(key(sx + x * p, sy + y * p));
@@ -237,10 +241,14 @@
       const dir = flip ? -1 : 1;                       // 글자가 쌓이는 방향
       // 노선 배지 (노선 색 동그라미, 런던은 글자 없는 점)
       const bx = dir * bw / 2 * k;
-      g.fillStyle = on ? r.color : OFF; g.beginPath(); g.arc(bx, 0, (r.badge ? 9 : 6) * k, 0, Math.PI * 2); g.fill();
+      g.fillStyle = on ? r.color : OFF; g.beginPath();
+      if (kor) g.roundRect(bx - bw / 2 * k, -9 * k, bw * k, 18 * k, 9 * k);
+      else g.arc(bx, 0, (r.badge ? 9 : 6) * k, 0, Math.PI * 2);
+      g.fill();
       if (r.badge) {
-        g.fillStyle = on ? textOn(r.color) : C.fg4; g.font = `700 ${(r.badge.length > 1 ? 11 : 12) * k}px ${NUM}`;
-        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r.badge.slice(0, 2), bx, 0.5 * k);
+        g.fillStyle = on ? textOn(r.color) : C.fg4;
+        g.font = kor ? `700 ${11 * k}px Pretendard, sans-serif` : `700 ${(r.badge.length > 1 ? 11 : 12) * k}px ${NUM}`;
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(bt, bx, 0.5 * k);
       }
       // 행선지 + 출발 시각
       g.textAlign = flip ? 'right' : 'left'; g.textBaseline = 'middle';
