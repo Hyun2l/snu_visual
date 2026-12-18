@@ -6,8 +6,10 @@
 //       서울 노선 색은 js/data.js 의 MAP, 해외 노선 색은 자료 파일 안의 공식 색.
 (() => {
   // ---- 1. 고정값 ----------------------------------------------------------
-  let T0 = 23 * 60, T1 = 25 * 60 + 30;            // 눈금 시작·끝 (분). 1440 이상은 자정 넘음. fit() 이 도시마다 바꾼다
-  const EARLY = 21 * 60;                           // 밤 9시 전에 도심을 떠나는 '막차'는 낮 전용 급행이라 뺀다 (뉴욕)
+  // 눈금: 모든 도시·요일이 같은 22:00~02:30 (원 크기·고리 간격도 같다 → 원끼리 바로 비교할 수 있다).
+  // 다섯 도시 막차가 22:16(서울 1호선 연천행)~02:17(파리 토요일)에 모두 들어간다. 1440 이상은 자정 넘음.
+  const T0 = 22 * 60, T1 = 26 * 60 + 30;
+  const EARLY = T0;                                // 22시 전에 도심을 떠나는 '막차'는 눈금 밖이라 뺀다 (뉴욕 낮 전용 급행 1편)
   const DAYS = [{ id: 0, ko: '평일' }, { id: 1, ko: '토요일' }, { id: 2, ko: '일요일·휴일' }];
   const CITIES = [
     { id: 'seoul', ko: '서울', en: 'SEOUL', centerKo: '서울시청',
@@ -91,16 +93,8 @@
   }
 
   // ---- 4. 그리기 ----------------------------------------------------------
-  // 이 도시·요일 막차가 원 전체에 펼쳐지도록 눈금을 30분 단위로 고른다 (최소 90분 폭)
-  function fit(d) {
-    let lo = 23 * 60, hi = 25 * 60 + 30;
-    if (d && d.rays.length >= 5) { // 막차가 몇 개 없으면(뉴욕) 기본 눈금 23:00~01:30
-      const tin = d.rays.map((r) => r.tin).sort((a, b) => a - b);
-      lo = Math.floor((tin[Math.floor(tin.length * 0.05)] - 5) / 30) * 30;
-      hi = Math.ceil((Math.max(...d.rays.map((r) => r.tout)) + 5) / 30) * 30;
-      if (hi - lo < 90) lo = hi - 90;
-    }
-    [T0, T1] = [lo, hi];
+  // 슬라이더 범위는 고정 눈금 그대로, 지금 시각은 그 안으로
+  function fit() {
     const sl = $('slider'); sl.min = T0; sl.max = T1;
     if (st.t === null || st.t < T0) st.t = T0; else if (st.t > T1) st.t = T1;
   }
@@ -117,7 +111,7 @@
     // 바깥에 행선지 글자가 들어갈 자리를 남긴다 (좁은 화면은 확대해서 보기)
     // 큰 화면: 아래 재생판(약 230px)을 피하려고 원을 조금 위로 올리고, 바깥 글자 자리(약 160px)를 남긴다
     OY = W < 820 ? -70 : -50;
-    R0 = W < 820 ? W * 0.27 : Math.max(160, Math.min(W / 2, H / 2) - 175);
+    R0 = W < 820 ? W * 0.27 : Math.max(150, (Math.min(W / 2, H / 2) - 175) * 0.82);
     FS = W < 820 ? 12 : 14; // 행선지 글자 크기 (휴대폰은 12px)
     draw();
   }
@@ -129,8 +123,8 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.fillStyle = C.ink; g.fillRect(0, 0, W, H);
     const d = prep(st.city, st.day);
-    R = R0 * (d && d.h24.length > 10 ? 0.75 : 1); // 밤새 다니는 선이 많으면(뉴욕) 바깥 글자 자리를 더 남긴다
-    fit(d);
+    R = R0; // 모든 도시 같은 크기
+    fit();
     g.save();
     g.translate(W / 2 + view.x, H / 2 + OY + view.y); g.scale(view.s, view.s);
     const k = 1 / view.s; // 확대해도 선 굵기·글자 크기는 그대로
@@ -145,7 +139,7 @@
   // 시간 눈금 동그라미 (15분마다, 30분 단위는 조금 진하게) + 대각선 시각 글자
   function rings(k, d) {
     g.lineWidth = k; g.setLineDash([3 * k, 5 * k]);
-    for (let t = T0 + 15; t <= T1; t += 15) { g.strokeStyle = t % 30 ? C.line : C.line2; g.beginPath(); g.arc(0, 0, rad(t), 0, Math.PI * 2); g.stroke(); }
+    for (let t = T0 + 30; t <= T1; t += 30) { g.strokeStyle = t % 60 ? C.line : C.line2; g.beginPath(); g.arc(0, 0, rad(t), 0, Math.PI * 2); g.stroke(); } // 30분 고리, 정시는 조금 진하게
     g.setLineDash([]);
     g.font = `700 ${11 * k}px ${NUM}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const a = Math.PI * 0.75; // 오른쪽 아래 대각선
@@ -294,11 +288,11 @@
   $('days').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { st.day = +b.dataset.day; st.t = null; chips(); draw(); url(); } });
   $('slider').addEventListener('input', (e) => { st.t = +e.target.value; draw(); url(); });
 
-  // 재생: 1초에 5분 (눈금이 90~150분이라 20~30초)
+  // 재생: 1초에 8분 (22:00~02:30 = 약 34초)
   let lastTs = 0;
   function tick(ts) {
     if (!st.playing) return;
-    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * 5);
+    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * 8);
     lastTs = ts; draw();
     if (st.t >= T1) { setPlay(false); url(); return; }
     requestAnimationFrame(tick);
