@@ -1454,15 +1454,14 @@
     // 막차 끊기면? 갈 수 있는 방법을 바로 아래에
     o += '<div style="margin-top: 24px; display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 16px; font-weight: 700">막차가 끊기면</span></div>';
     o += optsHtml(optsOf(P, has, has ? Math.max(NOW, lv + 1) : NOW));
-    o += nearRangeHtml();
-    o += '<button type="button"' + ev({ click: set({ screen: 'room' }) }) + ' style="margin-top: 14px; width: 100%; height: 46px; border-radius: 999px; border: 0; background: #F3F1E7; color: #111214; font-size: 16px; font-weight: 700; cursor: pointer">대합실 가기</button>' +
-      '<button type="button"' + ev({ click: set({ screen: 'first', zf: null }) }) + ' style="margin-top: 8px; width: 100%; height: 46px; border-radius: 999px; border: 1px solid #45464C; background: transparent; color: #F3F1E7; font-size: 16px; font-weight: 700; cursor: pointer">역 주변 장소 보기</button>';
+    o += '<button type="button"' + ev({ click: set({ screen: 'first', zf: null }) }) + ' style="margin-top: 14px; width: 100%; height: 46px; border-radius: 999px; border: 1px solid #45464C; background: transparent; color: #F3F1E7; font-size: 16px; font-weight: 700; cursor: pointer">역 주변 장소 보기</button>';
+    o += '<button type="button"' + ev({ click: set({ screen: 'room' }) }) + ' style="margin-top: 8px; width: 100%; height: 46px; border-radius: 999px; border: 0; background: #F3F1E7; color: #111214; font-size: 16px; font-weight: 700; cursor: pointer">대합실 가기</button>';
     o += '<div style="height: 1px; margin: 18px 0 10px; background: #28292D"></div>';
     // 막차 알림: 30분·10분·1분 전 세 번. 이미 지난 시각은 '지남'으로 보여 준다. 화면을 켜 둔 동안 차임·진동으로 울림 (위 setInterval)
     const alarmAt = ALARMS.map((m) => ({ m, t: lv - m, past: leftSec(lv) <= m * 60 }));
     const alarm = () => { const on = !S.alarmOn; setState({ alarmOn: on }); if (on) chime(); const next = alarmAt.filter((a) => !a.past); showToast(on ? (next.length ? next.map((a) => CLOCK(a.t) + '(' + a.m + '분 전)').join(' · ') + '에 소리·진동으로 알려 드릴게요 (이 화면을 켜 두세요)' : (lv > NOW ? '막차까지 ' + Math.round(lv - NOW) + '분 남았어요. 지금 출발하세요' : '막차가 이미 떠났어요. 아래 \'막차 끊기면?\'을 보세요')) : '막차 알림을 껐어요'); };
     const share = () => { const txt = '오늘 내 막차: ' + ON + ' ' + (has ? P.ls : '--:--') + ' → ' + dName + (has ? ' ' + P.as + ' 도착' : '') + ' (막차 대합실)'; const done = () => showToast('내 막차를 복사했어요. 친구에게 붙여 넣어 보내세요'); try { navigator.clipboard.writeText(txt).then(done, () => showToast(txt)); } catch (e) { showToast(txt); } };
-    o += '<div style="display: flex; justify-content: space-between; gap: 8px"><button type="button"' + ev({ click: alarm }) + ' aria-pressed="' + s.alarmOn + '" style="border: 0; background: transparent; padding: 4px 0; color: ' + (s.alarmOn ? '#F3F1E7' : '#C2C1BB') + '; font-size: 14px; cursor: pointer; text-align: left">' + '<span class="mona" aria-hidden="true" style="font-size: 16px; vertical-align: -2px">🔔</span> ' + (s.alarmOn ? '알림 켜짐 · 끄기' : '막차 30·10·1분 전에 알림') + '</button><button type="button"' + ev({ click: share }) + ' style="border: 0; background: transparent; padding: 4px 0; color: #C9C7BE; font-size: 14px; cursor: pointer; white-space: nowrap">친구에게 보내기</button></div>';
+    o += '<div style="display: flex; justify-content: space-between; gap: 8px"><button type="button"' + ev({ click: alarm }) + ' aria-pressed="' + s.alarmOn + '" style="border: 0; background: transparent; padding: 4px 0; color: ' + (s.alarmOn ? '#F3F1E7' : '#C2C1BB') + '; font-size: 14px; cursor: pointer; text-align: left">' + '<span class="mona" aria-hidden="true" style="font-size: 16px; vertical-align: -2px">🔔</span> ' + (s.alarmOn ? '막차 알림 끄기' : '막차 알림') + '</button><button type="button"' + ev({ click: share }) + ' style="border: 0; background: transparent; padding: 4px 0; color: #C9C7BE; font-size: 14px; cursor: pointer; white-space: nowrap">친구에게 보내기</button></div>';
     // 알림이 켜져 있으면 세 번의 알림 시각을 칩으로: 지난 건 흐리게, 다음 알림은 노랗게
     if (s.alarmOn && has) { const nextI = alarmAt.findIndex((a) => !a.past); o += '<div style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap">' + alarmAt.map((a, i) => '<span class="num" style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; ' + (a.past ? 'color: #83827C; background: #1F2023; text-decoration: line-through' : i === nextI ? 'color: #111214; background: #F3F1E7; font-weight: 700' : 'color: #F3F1E7; background: rgba(243,241,231,.12)') + '">' + a.m + '분 전 ' + CLOCK(a.t) + (a.past ? ' 지남' : '') + '</span>').join('') + '</div>'; }
     return o;
@@ -1518,18 +1517,7 @@
       .sort((x, y) => (y.p.lv - x.p.lv) || (x.arr - y.arr));
     return { rad, list };
   }
-  // 찾는 범위 고르기 (500m · 1km · 1.5km, 하나만)
-  function nearRangeHtml() {
-    const rad = S.nearR || NEAR_DEF;
-    const box = (m) => {
-      const on = rad === m;
-      return '<button type="button" role="radio" aria-checked="' + on + '"' + ev({ click: () => setState({ nearR: m }) }) +
-        ' style="height: 28px; padding: 0 12px; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700; ' +
-        (on ? 'border: 1px solid #F3F1E7; background: #111214; color: #F3F1E7' : 'border: 1px solid #3A4258; background: transparent; color: #9A9993') + '">' + radTxt(m) + '</button>';
-    };
-    return '<div role="radiogroup" aria-label="도착역 근처 역 찾는 범위" style="margin-top: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-size: 12px; color: #9A9993">도착역 근처</span>' + box(500) + box(1000) + box(1500) + '</div>' +
-      '<div style="margin-top: 4px; font-size: 11px; line-height: 1.5; color: #83827C">걷는 시간은 직선 거리의 1.3배를 보통 걸음(분당 67m)으로 어림했어요.</div>';
-  }
+
 
   // 막차가 끊긴 뒤 갈 수 있는 방법: N버스 · 택시 · 첫차 기다리기
   function optsOf(P, has, nowM) {

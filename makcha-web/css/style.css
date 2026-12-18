@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;background:var(--ink);font-family:MonaHome,'Zalan
 input{caret-color:var(--y)}
 #app{position:relative;width:100%;height:100vh;min-height:680px;overflow:hidden;background:var(--ink);font-family:MonaHome,'Zalando Sans Expanded','Pretendard',sans-serif;color:var(--fg)}
 .px{font-family:MonaHome,'Zalando Sans Expanded','Pretendard',sans-serif;font-weight:700}
-.lcd{font-family:'Zalando Sans Expanded','Pretendard',sans-serif;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.lcd{font-family:'Zalando Sans Expanded','Pretendard',sans-serif;font-weight:700;letter-spacing:-.01em}
 .ex{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--y);color:var(--on-y);font-weight:700;font-size:11px;line-height:1.4;vertical-align:middle}
 button{font-family:MonaHome,'Zalando Sans Expanded','Pretendard',sans-serif;transition:transform .1s ease,filter .15s ease,background .15s ease}
 button:active{transform:scale(.96)}
@@ -55,7 +55,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 /* ===== 편집 디자인 층 (어워즈 느낌): 큰 글자, 격자, 띠, 전체 메뉴, 화면 전환, 커서 ===== */
 
-.kicker{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--fg-3);font-variant-numeric:tabular-nums}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--fg-3)}
 .mega{font-size:56px;font-weight:700;letter-spacing:-.01em;line-height:.98}
 .big-h{display:block;font-size:clamp(40px,5.4vw,84px);font-weight:700;letter-spacing:-.01em;line-height:.98}
 .mask{overflow:hidden;padding-bottom:.08em}
@@ -193,7 +193,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 .sign3.blink{animation:blink3 1s steps(1) infinite}
 @keyframes blink3{50%{opacity:.25}}
 @media (prefers-reduced-motion: reduce){.me-spr.warpin,.sign3.blink{animation:none}}
-.num{font-family:'Zalando Sans Expanded','Pretendard',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.num{font-family:'Zalando Sans Expanded','Pretendard',sans-serif;font-weight:700}
 @media(max-width:1200px){header nav{display:none!important}}
 /* 머리줄: 화면이 좁아지면 차례로 접는다 (가운데 메뉴 → 제자리 → 숨김, 휴대폰에서는 로고 글자·소리 숨김). 숨긴 화면은 메뉴 버튼에서 모두 열린다 */
 @media (max-width:1240px){.topnav{position:static!important;transform:none!important;margin:0 auto}}
