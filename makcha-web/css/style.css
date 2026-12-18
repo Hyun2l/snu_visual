@@ -4,7 +4,7 @@
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.woff2) format("woff2"),url(../fonts/Pretendard-Medium.otf) format("opentype");font-weight:600;font-display:swap}
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.woff2) format("woff2"),url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:700 900;font-display:swap}
 /* 색 역할: 반전 흑백. 색은 지하철·버스 노선만 가진다. 화면은 먹 바탕(ink→bg-3), 선(line), 종이색 글자(fg→fg-4). 강조(y)는 종이색 판에 먹 글자(on-y)로 뒤집어 보인다. 상태색(ok/bad/info)만 예외. 이름 y 는 예전 노란색에서 남은 것 */
-:root{--ink:#111214;--bg-1:#18191C;--bg-2:#1F2023;--bg-3:#28292D;--line:#323338;--line-2:#45464C;--fg:#F3F1E7;--fg-soft:#E2E1DB;--fg-2:#C2C1BB;--fg-3:#9A9993;--fg-4:#83827C;--y:#F3F1E7;--on-y:#111214;--ok:#8FD19E;--bad:#FF7A66;--info:#C9C7BE;--ease:cubic-bezier(.77,0,.18,1)}
+:root{--ink:#111214;--bg-1:#18191C;--bg-2:#1F2023;--bg-3:#28292D;--line:#323338;--line-2:#45464C;--fg:#F3F1E7;--fg-soft:#E2E1DB;--fg-2:#C2C1BB;--fg-3:#9A9993;--fg-4:#83827C;--y:#F3F1E7;--on-y:#111214;--ok:#E2E1DB;--bad:#FF7A66;--info:#C9C7BE;--ease:cubic-bezier(.77,0,.18,1)}
 html,body{margin:0;height:100%;background:var(--ink);font-family:MonaHome,'Zalando Sans Expanded','Pretendard',sans-serif;font-variant-emoji:text}
 *{box-sizing:border-box;font-synthesis:none}
 ::selection{background:var(--y);color:var(--on-y)}

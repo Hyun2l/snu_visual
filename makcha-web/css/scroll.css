@@ -53,7 +53,7 @@ body.leave .stage{opacity:0}
   font-size:14px;font-weight:700;border-radius:24px}
 .loc-status:before{content:'';width:8px;height:8px;background:var(--y);animation:signal 1.2s ease-in-out infinite}
 .loc-status[data-state]:before{animation:none}
-.loc-status[data-state=found]:before{background:#8FD19E}
+.loc-status[data-state=found]:before{background:#E2E1DB}
 .loc-status.finished{opacity:0;transform:translate(-50%,6px)}
 @keyframes signal{50%{opacity:.32}}
 .place{bottom:calc(50% + clamp(48px,8vh,88px));transform:translate(-50%,12px);
