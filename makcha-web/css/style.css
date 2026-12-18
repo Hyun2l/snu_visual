@@ -5,15 +5,15 @@
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.woff2) format("woff2"),url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:700 900;font-display:swap}
 /* 색 역할: 반전 흑백. 색은 지하철·버스 노선만 가진다. 화면은 먹 바탕(ink→bg-3), 선(line), 종이색 글자(fg→fg-4). 강조(y)는 종이색 판에 먹 글자(on-y)로 뒤집어 보인다. 상태색(ok/bad/info)만 예외. 이름 y 는 예전 노란색에서 남은 것 */
 :root{--ink:#111214;--bg-1:#18191C;--bg-2:#1F2023;--bg-3:#28292D;--line:#323338;--line-2:#45464C;--fg:#F3F1E7;--fg-soft:#E2E1DB;--fg-2:#C2C1BB;--fg-3:#9A9993;--fg-4:#83827C;--y:#F3F1E7;--on-y:#111214;--ok:#8FD19E;--bad:#FF7A66;--info:#C9C7BE;--ease:cubic-bezier(.77,0,.18,1)}
-html,body{margin:0;height:100%;background:var(--ink);font-family:MonaHome,'Pretendard',sans-serif;font-variant-emoji:text}
+html,body{margin:0;height:100%;background:var(--ink);font-family:MonaHome,'Zalando Sans Expanded','Pretendard',sans-serif;font-variant-emoji:text}
 *{box-sizing:border-box;font-synthesis:none}
 ::selection{background:var(--y);color:var(--on-y)}
 input{caret-color:var(--y)}
-#app{position:relative;width:100%;height:100vh;min-height:680px;overflow:hidden;background:var(--ink);font-family:MonaHome,'Pretendard',sans-serif;color:var(--fg)}
-.px{font-family:MonaHome,'Pretendard',sans-serif;font-weight:700}
-.lcd{font-family:MonaHome,'Pretendard',sans-serif;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#app{position:relative;width:100%;height:100vh;min-height:680px;overflow:hidden;background:var(--ink);font-family:MonaHome,'Zalando Sans Expanded','Pretendard',sans-serif;color:var(--fg)}
+.px{font-family:MonaHome,'Zalando Sans Expanded','Pretendard',sans-serif;font-weight:700}
+.lcd{font-family:'Zalando Sans Expanded','Pretendard',sans-serif;font-weight:700;letter-spacing:-.01em}
 .ex{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--y);color:var(--on-y);font-weight:700;font-size:11px;line-height:1.4;vertical-align:middle}
-button{font-family:MonaHome,'Pretendard',sans-serif;transition:transform .1s ease,filter .15s ease,background .15s ease}
+button{font-family:MonaHome,'Zalando Sans Expanded','Pretendard',sans-serif;transition:transform .1s ease,filter .15s ease,background .15s ease}
 button:active{transform:scale(.96)}
 button:hover{filter:brightness(1.12)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--y);outline-offset:2px}
@@ -55,7 +55,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 /* ===== 편집 디자인 층 (어워즈 느낌): 큰 글자, 격자, 띠, 전체 메뉴, 화면 전환, 커서 ===== */
 
-.kicker{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--fg-3);font-variant-numeric:tabular-nums}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--fg-3)}
 .mega{font-size:56px;font-weight:700;letter-spacing:-.01em;line-height:.98}
 .big-h{display:block;font-size:clamp(40px,5.4vw,84px);font-weight:700;letter-spacing:-.01em;line-height:.98}
 .mask{overflow:hidden;padding-bottom:.08em}
@@ -119,13 +119,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .led{-webkit-mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 64%) 0 0/4px 4px;mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 64%) 0 0/4px 4px}
 .grid5 .cell span.led{-webkit-mask-size:6px 6px;mask-size:6px 6px;filter:none}
 /* 계단 모서리 (2px 단위 도트) */
-.pillb,.menub,.flowb,.zb,.tgrp{border-radius:0!important;clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
-.pillb{border:0;box-shadow:inset 0 0 0 2px var(--line-2)}
-.zb{border:0;box-shadow:inset 0 0 0 2px var(--line-2)}
-.tgrp{display:flex;height:34px;box-shadow:inset 0 0 0 2px var(--line-2)}
-.tgrp .pillb{clip-path:none;box-shadow:none}
-.tgrp .pillb+.pillb{box-shadow:inset 2px 0 0 var(--line-2)}
-.tgrp .pillb[aria-pressed=true]{background:var(--fg);color:#111214}
+.menub,.flowb{border-radius:0!important;clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
 /* 점 격자 바탕 */
 .hero,.fsmenu,section[data-k="flow"]{background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:6px 6px}
 .fsmenu{background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.2px)}
@@ -199,7 +193,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 .sign3.blink{animation:blink3 1s steps(1) infinite}
 @keyframes blink3{50%{opacity:.25}}
 @media (prefers-reduced-motion: reduce){.me-spr.warpin,.sign3.blink{animation:none}}
-.num{font-weight:700;font-variant-numeric:tabular-nums}
+.num{font-family:'Zalando Sans Expanded','Pretendard',sans-serif;font-weight:700}
 @media(max-width:1200px){header nav{display:none!important}}
 /* 머리줄: 화면이 좁아지면 차례로 접는다 (가운데 메뉴 → 제자리 → 숨김, 휴대폰에서는 로고 글자·소리 숨김). 숨긴 화면은 메뉴 버튼에서 모두 열린다 */
 @media (max-width:1240px){.topnav{position:static!important;transform:none!important;margin:0 auto}}
@@ -286,3 +280,18 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 /* 출발점은 키보드로 이동했을 때만 원형 테두리를 표시한다. */
 .origin-hit{outline:none;-webkit-tap-highlight-color:transparent}
 .origin-hit:focus-visible{stroke:var(--y);stroke-width:2;vector-effect:non-scaling-stroke}
+
+/* 미니멀 버튼: 테두리 없이 글자만. 마우스를 올리면 밑줄, 고른 것은 흰 밑줄로 남는다 */
+.tgrp{display:flex;gap:4px}
+.pillb{position:relative;height:34px;padding:0 10px;border:0;border-radius:0;background:transparent;color:var(--fg-2);font-weight:600}
+.pillb::after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:1.5px;background:var(--fg);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
+.pillb:hover{background:transparent;color:var(--fg)}
+.pillb:hover::after{transform:scaleX(1);transform-origin:left}
+.pillb[aria-pressed=true],.pillb[aria-expanded=true]{color:var(--fg)}
+.pillb[aria-pressed=true]::after,.pillb[aria-expanded=true]::after{transform:scaleX(1)}
+.zb{border:0;border-radius:50%;background:rgba(17,18,20,.85);font-size:18px}
+/* 사이드바 접기 */
+.sideb{flex:none;width:32px;height:32px;margin-left:-6px;display:grid;place-items:center;border:0;background:transparent;color:var(--fg-3);cursor:pointer}
+.sideb:hover{color:var(--fg)}
+#app.side-off section > aside.scroll{display:none}
+@media (max-width:620px){.topbar{gap:6px!important;padding:0 10px!important}.route-t{font-size:14px;max-width:96px}.topr{gap:2px!important}.pillb{padding:0 6px}.pillb::after{left:6px;right:6px}.sideb{margin-left:-4px}}
