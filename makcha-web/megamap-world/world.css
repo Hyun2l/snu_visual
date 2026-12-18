@@ -16,4 +16,9 @@ canvas:active{cursor:grabbing}
 .cities a:focus-visible{outline:2px solid #ffd267;outline-offset:2px}
 @media (max-width:640px){.cities{top:auto;left:12px;right:auto;bottom:calc(36px + env(safe-area-inset-bottom))}}
 .attr a{color:#ffe3a6}
-.attr .odpt{display:block;margin-top:3px;max-width:min(420px,calc(100vw - 90px));line-height:1.35;font-size:10px;color:#99a}
+.attr{max-width:calc(100vw - 84px);box-sizing:border-box}
+.attr summary{cursor:pointer;list-style:none}
+.attr summary::-webkit-details-marker{display:none}
+.attr summary::after{content:' ▸';color:#cca35b}
+.attr details[open] summary::after{content:' ▾'}
+.attr .odpt{display:block;margin-top:4px;max-width:420px;line-height:1.4;font-size:10px;color:#99a}
