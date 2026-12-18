@@ -290,11 +290,11 @@
   $('cities').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setCity(b.dataset.city); });
   $('slider').addEventListener('input', (e) => { st.t = +e.target.value; draw(); url(); });
 
-  // 재생: 1초에 72분 (22:00~04:00 = 5초)
+  // 재생: 1초에 108분 (22:00~04:00 = 약 3초)
   let lastTs = 0;
   function tick(ts) {
     if (!st.playing) return;
-    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * 72);
+    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * 108);
     lastTs = ts; draw();
     if (st.t >= T1) { setPlay(false); url(); return; }
     requestAnimationFrame(tick);
