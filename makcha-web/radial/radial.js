@@ -1,29 +1,36 @@
-// 막차 원형 지도: 도시 가운데에서 본 실제 방향(각도) × 막차 시각(반지름).
-// 눈금(가운데·바깥 시각)은 도시·요일마다 막차가 몰린 시간대에 맞춰 자동으로 정한다 (그 바깥 테두리 = 24시간 운행).
-// 선 길이 = 지금 시각부터 막차까지 (최대 45분). 재생하면 선이 줄어들다 꺼진다.
-// 자료: 서울 data/out/stations.json + last_trains*.json (노선 색은 js/data.js 의 MAP),
-//       해외 data/international/metro.json (공식 좌표 + 예정 막차).
+// 막차 원형 지도 (도쿄 막차 지도처럼): 선 하나 = 도심에서 바깥으로 나가는 막차 한 편.
+//   안쪽 끝 = 도심 쪽 역에서 그 막차가 떠나는 시각, 바깥 끝 = 가장 멀리 기록된 역에 닿는 시각 (반지름 = 시각).
+//   각도 = 도심에서 본 그 막차의 방향 (겹치지 않게 조금씩 벌림). 바깥 끝에 노선 배지 + 행선지.
+//   재생하면 도심 출발 시각이 지난 막차부터 꺼지고, 아직 달리는 열차는 점으로 바깥으로 나간다.
+// 자료: data/international/radial_rays.json (pipeline/international/build_radial_rays.py 가 만든다)
+//       서울 노선 색은 js/data.js 의 MAP, 해외 노선 색은 자료 파일 안의 공식 색.
 (() => {
   // ---- 1. 고정값 ----------------------------------------------------------
-  let T0 = 23 * 60, T1 = 26 * 60 + 30;            // 눈금 시작·끝 (분). 1440 이상은 자정 넘음. fit() 이 도시마다 바꾼다
-  const TAIL = 45;                                 // 선 길이: 막차 전 최대 45분 (지금 시각부터 막차까지)
+  let T0 = 23 * 60, T1 = 25 * 60 + 30;            // 눈금 시작·끝 (분). 1440 이상은 자정 넘음. fit() 이 도시마다 바꾼다
+  const EARLY = 21 * 60;                           // 밤 9시 전에 도심을 떠나는 '막차'는 낮 전용 급행이라 뺀다 (뉴욕)
   const DAYS = [{ id: 0, ko: '평일' }, { id: 1, ko: '토요일' }, { id: 2, ko: '일요일·휴일' }];
   const CITIES = [
-    { id: 'seoul', ko: '서울', en: 'SEOUL', center: [37.5663, 126.9779], centerKo: '서울시청',
-      note: '서울교통공사 1~8호선. 토요일·휴일은 평일보다 일찍 끊깁니다.',
+    { id: 'seoul', ko: '서울', en: 'SEOUL', centerKo: '서울시청',
+      note: '서울교통공사 1~8호선 구간만 기록돼 있어, 1·4호선 코레일 구간 막차는 서울 시내 끝에서 멈춰 그립니다.',
       credit: '서울 열린데이터광장 · 서울교통공사 막차 시간표 (예정)' },
-    { id: 'tokyo', ko: '도쿄', en: 'TOKYO', center: [35.6812, 139.7671], centerKo: '도쿄역',
-      note: '도에이 지하철 4개 노선만 있습니다. 도쿄메트로 9개 노선은 아직 없습니다.' },
-    { id: 'nyc', ko: '뉴욕', en: 'NEW YORK', center: [40.758, -73.9855], centerKo: '타임스스퀘어',
-      note: '대부분 24시간 운행이라 바깥 테두리에 남아 꺼지지 않습니다.' },
-    { id: 'london', ko: '런던', en: 'LONDON', center: [51.508, -0.1247], centerKo: '채링크로스',
-      note: '지하철 11개 노선 + DLR. 토요일 밤에는 Night Tube 5개 노선이 밤새 다닙니다.' },
-    { id: 'paris', ko: '파리', en: 'PARIS', center: [48.8534, 2.3488], centerKo: '노트르담 (파리 기준점)',
-      note: '메트로 16개 노선. 금·토 밤에는 한 시간쯤 더 다닙니다.' },
+    { id: 'tokyo', ko: '도쿄', en: 'TOKYO', centerKo: '도쿄역',
+      note: '도에이 지하철 4개 노선만 있습니다 (도쿄메트로 9개 노선은 아직 없음).',
+      credit: '도쿄도 교통국(도에이) GTFS · 예정 시간표' },
+    { id: 'nyc', ko: '뉴욕', en: 'NEW YORK', centerKo: '타임스스퀘어',
+      note: '대부분 밤새 다녀서 바깥 테두리의 "24시간" 선으로 남습니다.',
+      credit: 'MTA GTFS · 예정 시간표' },
+    { id: 'london', ko: '런던', en: 'LONDON', centerKo: '채링크로스',
+      note: '지하철 11개 노선 + DLR. 토요일 밤에는 Night Tube 노선이 밤새 다닙니다.',
+      credit: 'Powered by TfL Open Data · 예정 시간표' },
+    { id: 'paris', ko: '파리', en: 'PARIS', centerKo: '노트르담',
+      note: '메트로 16개 노선. 금·토 밤에는 한 시간쯤 더 다닙니다.',
+      credit: 'Île-de-France Mobilités GTFS · 예정 시간표' },
   ];
+  const TOEI = { '浅草線': 'A', '三田線': 'I', '新宿線': 'S', '大江戸線': 'E' }; // 도에이 공식 노선 기호
   const OFF = '#252C3C'; // 꺼진 노선 색 (디자인 규칙 1-4: 노선도 색)
   const css = (k) => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
-  const C = { ink: css('--ink'), line: css('--line'), line2: css('--line-2'), fg: css('--fg'), fg2: css('--fg-2'), fg3: css('--fg-3'), fg4: css('--fg-4'), bad: css('--bad') };
+  const C = { ink: css('--ink'), bg2: css('--bg-2'), line: css('--line'), line2: css('--line-2'), fg: css('--fg'), fg2: css('--fg-2'), fg3: css('--fg-3'), fg4: css('--fg-4'), bad: css('--bad') };
+  const NUM = "'Zalando Sans Expanded', Pretendard, sans-serif";
 
   // ---- 2. 상태 ------------------------------------------------------------
   const q = new URLSearchParams(location.search);
@@ -33,97 +40,85 @@
     t: q.has('t') ? +q.get('t') : null, // 처음 시각 (없으면 눈금 시작)
     playing: false,
   };
-  const data = {}; // 도시 id → { units, stations }
+  let raw = null;      // radial_rays.json 전체
+  const data = {};     // "도시|요일" → { rays, h24 } (그릴 준비가 된 선들)
   const view = { s: 1, x: 0, y: 0 };  // 확대 배율, 화면 가운데에서 원 중심까지 옮긴 거리(css px)
   const cv = document.getElementById('cv'), g = cv.getContext('2d');
-  let W = 0, H = 0, dpr = 1, R = 300, raf = 0;
+  let W = 0, H = 0, dpr = 1, R = 300, raf = 0, OY = 0, FS = 14, R0 = 300; // OY = 원 중심을 위아래로 옮기는 값
   const $ = (id) => document.getElementById(id);
 
   // ---- 3. 자료 읽기 -------------------------------------------------------
-  // 도심 기준점에서 역까지의 방향 (북쪽 = 0, 시계 방향). 가까운 거리라 평면으로 계산해도 충분하다.
-  function bearing([lat0, lon0], lat, lon) {
-    const dx = (lon - lon0) * Math.cos(lat0 * Math.PI / 180), dy = lat - lat0;
-    return Math.atan2(dx, dy);
+  async function loadAll() {
+    raw = await fetch('../../data/international/radial_rays.json').then((r) => r.json());
   }
 
-  // 역마다 노선별 막차 [평일, 토, 일]. 한 역에 노선이 여럿이면 각도를 조금씩 벌려 나란히 그린다.
-  function build(city, rows) {
-    // rows: [{ name, lat, lon, lines: [{ line, color, t:[3], h24:[3] }] }]
-    const stations = rows.map((r) => {
-      const a = bearing(city.center, r.lat, r.lon), n = r.lines.length;
-      const units = r.lines.map((l, i) => ({ ...l, a: a + (i - (n - 1) / 2) * 0.012 }));
-      return { name: r.name, a, units };
-    });
-    return { stations };
+  // 노선 색과 배지 글자
+  function lineInfo(city, line) {
+    if (city === 'seoul') {
+      const l = MAP.lines.find((x) => x.id === line); // js/data.js 의 노선 색 그대로
+      return { color: l?.c || C.fg4, badge: line, name: `${line}호선` };
+    }
+    const color = raw.cities[city].lines[line] || C.fg4;
+    const badge = city === 'tokyo' ? TOEI[line] || '' : city === 'london' ? '' : line.replace(/X$/, '');
+    return { color, badge, name: city === 'nyc' || city === 'paris' ? `${line} 노선` : line };
   }
 
-  async function loadSeoul(city) {
-    const [stations, ...days] = await Promise.all(
-      ['stations', 'last_trains', 'last_trains_saturday', 'last_trains_holiday'].map((f) => fetch(`../../data/out/${f}.json`).then((r) => r.json())));
-    const color = Object.fromEntries(MAP.lines.map((l) => [l.id, l.c])); // js/data.js 의 노선 색 그대로
-    const last = {}; // "역|노선" → [평일, 토, 휴일] (그 역·노선에서 가장 늦은 출발)
-    days.forEach((rows, d) => rows.forEach((r) => {
-      const k = `${r.station}|${r.line}`, v = (last[k] ||= [null, null, null]);
-      if (v[d] === null || r.t > v[d]) v[d] = r.t;
-    }));
-    const rows = stations.map((s) => ({
-      name: s.name, lat: s.lat, lon: s.lon,
-      lines: Object.keys(s.lines).filter((ln) => last[`${s.name}|${ln}`]).sort()
-        .map((ln) => ({ line: `${ln}호선`, color: color[ln] || C.fg4, t: last[`${s.name}|${ln}`], h24: [false, false, false] })),
-    })).filter((r) => r.lines.length);
-    return build(city, rows);
+  // 선끼리 너무 붙지 않게 각도를 벌린다 (실제 방향 순서는 그대로).
+  function spread(list) {
+    const n = list.length; if (n < 2) return;
+    const gap = Math.min(0.11, (Math.PI * 2) / n * 0.92);  // 최소 간격 (라디안, 약 6도)
+    list.sort((p, q) => p.a - q.a); list.forEach((r) => { r.da = r.a; });
+    for (let it = 0; it < 200; it++) {
+      let moved = false;
+      for (let i = 0; i < n; i++) {
+        const p = list[i], q = list[(i + 1) % n];
+        let d = q.da - p.da; if (i === n - 1) d += Math.PI * 2;
+        if (d < gap) { const m = (gap - d) / 2; p.da -= m; q.da += m; moved = true; }
+      }
+      if (!moved) break;
+    }
   }
 
-  let metro = null;
-  async function loadWorld(city) {
-    metro ||= await fetch('../../data/international/metro.json').then((r) => r.json());
-    const c = metro.cities.find((x) => x.id === city.id);
-    if (!c) return null; // 파리처럼 아직 좌표가 없는 도시
-    city.credit = c.credit;
-    const lines = Object.fromEntries(c.lines.map((l) => [l.name, l]));
-    const rows = c.stations.map((s) => ({
-      name: s.name, lat: s.lat, lon: s.lon,
-      lines: s.last.map((r) => ({ line: r.line, color: lines[r.line]?.color || C.fg4, t: r.t, h24: lines[r.line]?.night || [false, false, false] })),
-    }));
-    return build(city, rows);
-  }
-
-  async function load(id) {
-    if (id in data) return data[id];
-    const city = CITIES.find((c) => c.id === id);
-    data[id] = await (id === 'seoul' ? loadSeoul(city) : loadWorld(city)).catch((e) => { console.error(e); return null; });
-    return data[id];
+  function prep(city, day) {
+    const key = `${city}|${day}`;
+    if (data[key] || !raw?.cities[city]) return data[key] || null;
+    const c = raw.cities[city];
+    const rays = c.days[day].filter((r) => r.tin >= EARLY).map((r) => ({ ...r, ...lineInfo(city, r.line), h24: false }));
+    const h24 = c.h24[day].map((r) => ({ ...r, ...lineInfo(city, r.line), h24: true, tin: Infinity }));
+    const all = [...rays, ...h24];
+    spread(all);
+    return (data[key] = { rays, h24, all });
   }
 
   // ---- 4. 그리기 ----------------------------------------------------------
-  // 이 도시·요일 막차의 5%~95% 가 원 전체에 펼쳐지도록 눈금을 30분 단위로 고른다 (최소 90분 폭)
-  const fitted = {};
+  // 이 도시·요일 막차가 원 전체에 펼쳐지도록 눈금을 30분 단위로 고른다 (최소 90분 폭)
   function fit(d) {
-    const key = `${st.city}|${st.day}`;
-    if (!fitted[key]) {
-      const ts = d ? d.stations.flatMap((s) => s.units.map(lastOf)).filter((t) => t !== null && t !== undefined && t !== Infinity && t >= 20 * 60).sort((a, b) => a - b) : [];
-      let lo = 23 * 60, hi = 25 * 60 + 30;
-      if (ts.length) {
-        lo = Math.floor((ts[Math.floor(ts.length * 0.05)] - 10) / 30) * 30;
-        hi = Math.ceil((ts[Math.min(ts.length - 1, Math.floor(ts.length * 0.95))] + 10) / 30) * 30;
-        if (hi - lo < 90) hi = lo + 90;
-      }
-      if (d) fitted[key] = [lo, hi]; else { T0 = lo; T1 = hi; }
+    let lo = 23 * 60, hi = 25 * 60 + 30;
+    if (d && d.rays.length >= 5) { // 막차가 몇 개 없으면(뉴욕) 기본 눈금 23:00~01:30
+      const tin = d.rays.map((r) => r.tin).sort((a, b) => a - b);
+      lo = Math.floor((tin[Math.floor(tin.length * 0.05)] - 5) / 30) * 30;
+      hi = Math.ceil((Math.max(...d.rays.map((r) => r.tout)) + 5) / 30) * 30;
+      if (hi - lo < 90) lo = hi - 90;
     }
-    if (fitted[key]) [T0, T1] = fitted[key];
+    [T0, T1] = [lo, hi];
     const sl = $('slider'); sl.min = T0; sl.max = T1;
     if (st.t === null || st.t < T0) st.t = T0; else if (st.t > T1) st.t = T1;
   }
-  const rad = (t) => R * 0.08 + (R * 0.92) * (Math.min(T1, Math.max(T0, t)) - T0) / (T1 - T0); // 시각 → 반지름
+  const rad = (t) => R * 0.1 + (R * 0.9) * (Math.min(T1, Math.max(T0, t)) - T0) / (T1 - T0); // 시각 → 반지름
+  const RIM = () => rad(T1) + 14;   // 24시간 선이 닿는 바깥 테두리
   const hhmm = (t) => { const m = Math.round(t) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
-  // 이 요일의 막차 (24시간이면 Infinity, 운행이 없으면 null)
-  const lastOf = (u) => (u.h24[st.day] ? Infinity : u.t[st.day]);
+  const alive = (r) => r.h24 || st.t < r.tin;     // 아직 도심에서 탈 수 있는 막차
+  const ends = (r, k) => [r.h24 ? rad(T0) : rad(r.tin), r.h24 ? RIM() * 1 : rad(r.tout)];
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 3);
     W = cv.clientWidth; H = cv.clientHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    R = Math.min(W, H) * 0.46;
+    // 바깥에 행선지 글자가 들어갈 자리를 남긴다 (좁은 화면은 확대해서 보기)
+    // 큰 화면: 아래 재생판(약 230px)을 피하려고 원을 조금 위로 올리고, 바깥 글자 자리(약 160px)를 남긴다
+    OY = W < 820 ? -70 : -50;
+    R0 = W < 820 ? W * 0.27 : Math.max(160, Math.min(W / 2, H / 2) - 175);
+    FS = W < 820 ? 12 : 14; // 행선지 글자 크기 (휴대폰은 12px)
     draw();
   }
 
@@ -133,39 +128,48 @@
     raf = 0;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.fillStyle = C.ink; g.fillRect(0, 0, W, H);
-    const d = data[st.city];
+    const d = prep(st.city, st.day);
+    R = R0 * (d && d.h24.length > 10 ? 0.75 : 1); // 밤새 다니는 선이 많으면(뉴욕) 바깥 글자 자리를 더 남긴다
     fit(d);
     g.save();
-    g.translate(W / 2 + view.x, H / 2 + view.y); g.scale(view.s, view.s);
+    g.translate(W / 2 + view.x, H / 2 + OY + view.y); g.scale(view.s, view.s);
     const k = 1 / view.s; // 확대해도 선 굵기·글자 크기는 그대로
-    rings(k);
+    rings(k, d);
     passed(k);
     if (d) rays(d, k); else empty(k);
+    center(k);
     g.restore();
     stats(d);
   }
 
-  // 시간 눈금 동그라미 (15분마다, 30분 단위는 조금 진하게)
-  function rings(k) {
+  // 시간 눈금 동그라미 (15분마다, 30분 단위는 조금 진하게) + 대각선 시각 글자
+  function rings(k, d) {
     g.lineWidth = k; g.setLineDash([3 * k, 5 * k]);
     for (let t = T0 + 15; t <= T1; t += 15) { g.strokeStyle = t % 30 ? C.line : C.line2; g.beginPath(); g.arc(0, 0, rad(t), 0, Math.PI * 2); g.stroke(); }
     g.setLineDash([]);
-    g.fillStyle = C.fg4; g.font = `700 ${11 * k}px 'Zalando Sans Expanded', Pretendard, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const a = Math.PI * 0.75; // 오른쪽 아래 대각선에 시각 글자
+    g.font = `700 ${11 * k}px ${NUM}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const a = Math.PI * 0.75; // 오른쪽 아래 대각선
     for (let t = T0 + 30; t <= T1; t += 30) {
       const r = rad(t);
-      g.save(); g.translate(Math.cos(a - Math.PI / 2) * r, Math.sin(a - Math.PI / 2) * r); g.rotate(a - Math.PI);
+      g.save(); g.translate(Math.sin(a) * r, -Math.cos(a) * r); g.rotate(a - Math.PI);
       g.fillStyle = C.ink; g.fillRect(-20 * k, -7 * k, 40 * k, 14 * k);
       g.fillStyle = C.fg4; g.fillText(hhmm(t), 0, 0); g.restore();
     }
-    // 북쪽 표시와 가운데 기준점
-    g.fillStyle = C.fg4; g.font = `600 ${11 * k}px Pretendard, sans-serif`;
-    g.fillText('북', 0, -rad(T1) - 24 * k);
-    if (data[st.city]?.stations.some((s) => s.units.some((u) => u.h24[st.day]))) { // 24시간 노선이 있으면 테두리에 이름
-      g.save(); g.rotate(Math.PI * 0.75 - Math.PI); g.fillStyle = C.ink; g.fillRect(-22 * k, rad(T1) + 3 * k, 44 * k, 14 * k);
-      g.fillStyle = C.fg3; g.fillText('24시간', 0, rad(T1) + 10 * k); g.restore();
+    if (d?.h24.length) { // 24시간 노선이 닿는 바깥 테두리
+      g.lineWidth = k; g.strokeStyle = C.line2; g.beginPath(); g.arc(0, 0, RIM(), 0, Math.PI * 2); g.stroke();
+      g.save(); g.rotate(a - Math.PI); g.fillStyle = C.ink; g.fillRect(-22 * k, RIM() - 7 * k, 44 * k, 14 * k);
+      g.font = `600 ${11 * k}px Pretendard, sans-serif`; g.fillStyle = C.fg3; g.fillText('24시간', 0, RIM()); g.restore();
     }
-    g.beginPath(); g.arc(0, 0, 3 * k, 0, Math.PI * 2); g.fill();
+    g.font = `600 ${11 * k}px Pretendard, sans-serif`; g.fillStyle = C.fg4;
+    g.fillText('북', 0, -(d?.h24.length ? RIM() : rad(T1)) - 16 * k);
+  }
+
+  // 가운데: 도심 기준점과 이름
+  function center(k) {
+    const city = CITIES.find((c) => c.id === st.city);
+    g.fillStyle = C.fg2; g.beginPath(); g.arc(0, 0, 3 * k, 0, Math.PI * 2); g.fill();
+    g.font = `600 ${11 * k}px Pretendard, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
+    g.fillStyle = C.fg3; g.fillText(city.centerKo, 0, 7 * k);
   }
 
   // 지나간 시간: 가운데에서 지금 시각까지 원. 테두리만 빨강 (화면의 유일한 강조)
@@ -177,77 +181,92 @@
     g.lineWidth = 1.5 * k; g.strokeStyle = C.bad; g.stroke();
   }
 
-  // 켜진 노선: 지금 시각(또는 막차 45분 전)에서 막차 시각까지 선. 안쪽은 흐리고 바깥 끝이 진하다.
-  // 꺼진 노선: 막차 시각 자리에 짧고 어두운 표시만.
+  // 긴 행선지는 16글자에서 자른다 (전체 이름은 말풍선에)
+  const short = (t) => (t.length > 16 ? `${t.slice(0, 15)}…` : t);
+
+  // 밝은 노선 색(노랑 등) 위에는 어두운 글자, 나머지는 밝은 글자
+  function textOn(hex) {
+    const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, gg = (n >> 8) & 255, b = n & 255;
+    return (0.299 * r + 0.587 * gg + 0.114 * b) / 255 > 0.6 ? C.ink : C.fg;
+  }
+
   function rays(d, k) {
-    const on = [], off = [];
-    for (const s of d.stations) for (const u of s.units) {
-      const t = lastOf(u);
-      if (t === null || t === undefined) continue; // 이 요일엔 안 다님
-      (t > st.t ? on : off).push([u, t]);
-    }
     // 꺼진 것 먼저, 켜진 것을 위에
+    const list = [...d.all].sort((p, q) => alive(p) - alive(q));
     g.lineCap = 'round';
-    for (const [list, alive] of [[off, false], [on, true]]) for (const [u, t] of list) {
-      const r = t === Infinity ? rad(T1) + 10 * k : rad(t), x = Math.sin(u.a), y = -Math.cos(u.a);
-      const r0 = alive ? rad(Math.max(st.t, T0, (t === Infinity ? T1 : t) - TAIL)) : r - 8 * k;
-      if (alive) {
-        const gr = g.createLinearGradient(x * r0, y * r0, x * r, y * r);
-        gr.addColorStop(0, u.color + '00'); gr.addColorStop(0.6, u.color + 'aa'); gr.addColorStop(1, u.color);
-        g.strokeStyle = gr; g.lineWidth = 2.5 * k;
-      } else { g.strokeStyle = OFF; g.lineWidth = 1.5 * k; }
-      g.beginPath(); g.moveTo(x * r0, y * r0); g.lineTo(x * r, y * r); g.stroke();
-      g.fillStyle = alive ? u.color : OFF;
-      g.beginPath(); g.arc(x * r, y * r, (alive ? 3 : 1.5) * k, 0, Math.PI * 2); g.fill();
+    for (const r of list) {
+      const on = alive(r), [r0, r1] = ends(r, k), x = Math.sin(r.da), y = -Math.cos(r.da);
+      g.strokeStyle = on ? r.color : OFF; g.lineWidth = (on ? (r.h24 ? 3 : 5) : 3) * k;
+      if (r.h24) g.setLineDash([2 * k, 5 * k]);
+      g.beginPath(); g.moveTo(x * r0, y * r0); g.lineTo(x * r1, y * r1); g.stroke();
+      g.setLineDash([]);
+      if (!r.h24) { // 안쪽 끝 = 도심 출발 점
+        g.fillStyle = on ? r.color : OFF; g.beginPath(); g.arc(x * r0, y * r0, (on ? 4 : 2.5) * k, 0, Math.PI * 2); g.fill();
+        g.fillStyle = C.ink; g.beginPath(); g.arc(x * r0, y * r0, (on ? 1.8 : 1) * k, 0, Math.PI * 2); g.fill();
+      }
+      // 이미 떠난 막차가 아직 달리는 중이면, 지금 위치에 점 (도심에선 못 타지만 열차는 바깥으로 가는 중)
+      if (!on && st.t < r.tout) {
+        const rr = rad(st.t);
+        g.fillStyle = r.color; g.beginPath(); g.arc(x * rr, y * rr, 3.5 * k, 0, Math.PI * 2); g.fill();
+      }
     }
     labels(d, k);
   }
 
-  // 역 이름: 선 끝 바깥쪽에 방향을 따라 눕혀 쓴다. 겹치면 건너뛴다 (나중에 늦은 역부터 자리 차지).
+  // 바깥 끝: 노선 배지 + 행선지 (14px) + 도심 출발 시각 (11px). 선 방향을 따라 눕혀 쓰고, 왼쪽 절반은 뒤집지 않게.
   function labels(d, k) {
-    const cell = 7, used = new Set();
-    const hit = (pts) => pts.some(([x, y]) => used.has(`${Math.round(x / cell)},${Math.round(y / cell)}`));
-    const take = (pts) => pts.forEach(([x, y]) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) used.add(`${Math.round(x / cell) + i},${Math.round(y / cell) + j}`); });
-    const list = d.stations.map((s) => {
-      const ts = s.units.map(lastOf).filter((t) => t !== null && t !== undefined);
-      return ts.length ? { s, t: Math.max(...ts) } : null;
-    }).filter(Boolean).sort((a, b) => b.t - a.t);
-    g.font = `600 ${11 * k}px Pretendard, sans-serif`; g.textBaseline = 'middle';
-    const cx = W / 2 + view.x, cy = H / 2 + view.y;
-    for (const { s, t } of list) {
-      const r = (t === Infinity ? rad(T1) + 10 * k : rad(t)) + 6 * k, x = Math.sin(s.a), y = -Math.cos(s.a);
-      const w = g.measureText(s.name).width / k; // 화면 px
-      // 화면 좌표로 글자 자리 점들을 만들어 겹침 검사
-      const sx = cx + x * r * view.s, sy = cy + y * r * view.s, pts = [];
-      for (let p = 0; p <= w; p += 5) pts.push([sx + x * p, sy + y * p]);
-      if (sx < -50 || sy < -50 || sx > W + 50 || sy > H + 50 || hit(pts)) continue;
-      take(pts);
-      const alive = t > st.t;
-      g.save(); g.translate(x * r, y * r);
-      const ang = s.a - Math.PI / 2; // 바깥을 향하는 방향
-      const flip = Math.cos(ang) < 0; // 왼쪽 절반은 글자가 뒤집히지 않게
-      g.rotate(flip ? ang + Math.PI : ang); g.textAlign = flip ? 'right' : 'left';
-      g.fillStyle = alive ? C.fg2 : C.fg4; g.globalAlpha = alive ? 1 : 0.45;
-      g.fillText(s.name, 0, 0); g.restore(); g.globalAlpha = 1;
+    const cell = 8, used = new Set();
+    const cx = W / 2 + view.x, cy = H / 2 + OY + view.y;
+    const key = (x, y) => `${Math.round(x / cell)},${Math.round(y / cell)}`;
+    const list = [...d.all].sort((p, q) => alive(q) - alive(p) || (q.tin === Infinity ? -1 : 0) || q.tin - p.tin);
+    for (const r of list) {
+      const on = alive(r), x = Math.sin(r.da), y = -Math.cos(r.da);
+      const r1 = ends(r, k)[1] + 6 * k;
+      const ang = r.da - Math.PI / 2, flip = Math.cos(ang) < 0;
+      g.font = `700 ${FS * k}px Pretendard, sans-serif`;
+      const dest = short(r.dest), w1 = g.measureText(dest).width / k;
+      g.font = `700 ${11 * k}px ${NUM}`;
+      const tt = r.h24 ? '' : hhmm(r.tin), w2 = tt ? g.measureText(tt).width / k + 6 : 0;
+      const bw = 18, total = bw + 5 + w1 + w2;
+      // 겹침 검사 (화면 좌표)
+      const sx = cx + x * r1 * view.s, sy = cy + y * r1 * view.s, cells = [];
+      for (let p = 0; p <= total; p += 4) cells.push(key(sx + x * p, sy + y * p));
+      if (sx < -200 || sy < -60 || sx > W + 200 || sy > H + 60 || cells.some((c) => used.has(c))) continue;
+      // 글자 둘레 한 칸까지 차지해 옆 글자와 붙지 않게
+      for (let p = 0; p <= total; p += 4) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) used.add(key(sx + x * p + i * cell, sy + y * p + j * cell));
+      g.save(); g.translate(x * r1, y * r1); g.rotate(flip ? ang + Math.PI : ang);
+      g.globalAlpha = on ? 1 : 0.5;
+      const dir = flip ? -1 : 1;                       // 글자가 쌓이는 방향
+      // 노선 배지 (노선 색 동그라미, 런던은 글자 없는 점)
+      const bx = dir * bw / 2 * k;
+      g.fillStyle = on ? r.color : OFF; g.beginPath(); g.arc(bx, 0, (r.badge ? 9 : 6) * k, 0, Math.PI * 2); g.fill();
+      if (r.badge) {
+        g.fillStyle = on ? textOn(r.color) : C.fg4; g.font = `700 ${(r.badge.length > 1 ? 11 : 12) * k}px ${NUM}`;
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r.badge.slice(0, 2), bx, 0.5 * k);
+      }
+      // 행선지 + 출발 시각
+      g.textAlign = flip ? 'right' : 'left'; g.textBaseline = 'middle';
+      g.font = `700 ${FS * k}px Pretendard, sans-serif`; g.fillStyle = on ? C.fg : C.fg4;
+      g.fillText(dest, dir * (bw + 5) * k, 0);
+      if (tt) { g.font = `700 ${11 * k}px ${NUM}`; g.fillStyle = on ? C.fg3 : C.fg4; g.fillText(tt, dir * (bw + 5 + w1 + 6) * k, 0.5 * k); }
+      g.restore(); g.globalAlpha = 1;
     }
   }
 
   function empty(k) {
     g.fillStyle = C.fg3; g.font = `600 ${14 * k}px Pretendard, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(data[st.city] === null ? '이 도시는 아직 역 좌표 자료가 없어요' : '불러오는 중…', 0, -28 * k);
+    g.fillText(raw ? '이 도시는 막차 자료가 없어요' : '불러오는 중…', 0, -28 * k);
   }
 
-  // 아래 숫자: 지금 다니는 역 / 이 요일에 다니는 역, 유지율, 50% 시각
+  // 아래 숫자: 도심에서 아직 탈 수 있는 막차 / 전체, 유지율, 절반이 끊기는 시각
   function stats(d) {
     $('clock').textContent = hhmm(st.t);
     $('slider').value = st.t;
     if (!d) { $('stats').textContent = ''; return; }
-    const lasts = d.stations.map((s) => Math.max(-1, ...s.units.map(lastOf).filter((t) => t !== null && t !== undefined))).filter((t) => t >= 0);
-    const alive = lasts.filter((t) => t > st.t).length, n = lasts.length;
-    const sorted = lasts.slice().sort((a, b) => a - b), half = sorted[Math.floor(n / 2)];
-    const h24 = lasts.filter((t) => t === Infinity).length;
-    $('stats').innerHTML = `운행 중인 역 <b class="num">${alive}</b> / <span class="num">${n}</span> · 유지율 <b class="num">${n ? Math.round(alive / n * 100) : 0}%</b>`
-      + (h24 >= n / 2 ? ` · 24시간 역 <span class="num">${Math.round(h24 / n * 100)}%</span>` : ` · 절반이 끊기는 시각 <span class="num">${hhmm(half)}</span>`);
+    const n = d.all.length, on = d.all.filter(alive).length;
+    const tins = d.all.map((r) => r.tin).sort((a, b) => a - b), half = tins[Math.floor(n / 2)];
+    $('stats').innerHTML = `탈 수 있는 막차 <b class="num">${on}</b> / <span class="num">${n}</span> · 유지율 <b class="num">${n ? Math.round(on / n * 100) : 0}%</b>`
+      + (half === Infinity ? ` · 절반 넘게 <span class="num">24</span>시간 운행` : ` · 절반이 끊기는 시각 <span class="num">${hhmm(half)}</span>`);
   }
 
   // ---- 5. 화면 조각 -------------------------------------------------------
@@ -257,8 +276,8 @@
     const city = CITIES.find((c) => c.id === st.city);
     $('title').textContent = `${city.ko} 막차 지도`;
     $('titleEn').textContent = `${city.en} · LAST TRAIN MAP`;
-    $('note').textContent = `${city.note} 방향은 ${city.centerKo}에서 본 실제 방향, 바깥으로 갈수록 늦은 막차입니다.`;
-    $('credit').textContent = `${city.credit || ''} · 예정 시간표 기준`;
+    $('note').textContent = `선 하나 = ${city.centerKo} 근처에서 출발해 바깥으로 가는 막차 한 편. 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`;
+    $('credit').textContent = city.credit;
     document.title = `막차 대합실 · ${city.ko} 막차 지도`;
   }
 
@@ -269,7 +288,6 @@
 
   async function setCity(id, keepT) {
     st.city = id; if (!keepT) st.t = null; chips(); draw(); url();
-    await load(id); chips(); draw();
   }
 
   $('cities').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setCity(b.dataset.city); });
@@ -296,7 +314,7 @@
   // ---- 6. 확대·이동·역 말풍선 ---------------------------------------------
   const zoomAt = (f, sx, sy) => {
     const s = Math.min(8, Math.max(0.6, view.s * f)); f = s / view.s;
-    view.x = sx - W / 2 - (sx - W / 2 - view.x) * f; view.y = sy - H / 2 - (sy - H / 2 - view.y) * f;
+    view.x = sx - W / 2 - (sx - W / 2 - view.x) * f; view.y = sy - H / 2 - OY - (sy - H / 2 - OY - view.y) * f;
     view.s = s; draw();
   };
   $('zin').onclick = () => zoomAt(1.6, W / 2, H / 2);
@@ -320,24 +338,27 @@
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointerleave', () => { if (!pts.size) $('tip').hidden = true; });
 
-  // 마우스(또는 누른 곳)에서 가장 가까운 역의 노선별 막차
+  // 마우스(또는 누른 곳)에서 가장 가까운 막차 선
   function hover(mx, my, tap) {
-    const d = data[st.city]; if (!d) return;
-    const cx = W / 2 + view.x, cy = H / 2 + view.y;
+    const d = prep(st.city, st.day); if (!d) return;
+    const cx = W / 2 + view.x, cy = H / 2 + OY + view.y;
     let best = null, bd = tap ? 22 : 12;
-    for (const s of d.stations) for (const u of s.units) {
-      const t = lastOf(u); if (t === null || t === undefined) continue;
-      const r = (t === Infinity ? rad(T1) + 10 : rad(t)) * view.s;
-      const dist = Math.hypot(cx + Math.sin(u.a) * r - mx, cy - Math.cos(u.a) * r - my);
-      if (dist < bd) { bd = dist; best = s; }
+    for (const r of d.all) {
+      const [r0, r1] = ends(r, 1), x = Math.sin(r.da), y = -Math.cos(r.da);
+      // 점에서 선분까지 거리
+      const ax = cx + x * r0 * view.s, ay = cy + y * r0 * view.s, bx = cx + x * (r1 + 60) * view.s, by = cy + y * (r1 + 60) * view.s;
+      const L = Math.hypot(bx - ax, by - ay) || 1, u = Math.max(0, Math.min(1, ((mx - ax) * (bx - ax) + (my - ay) * (by - ay)) / (L * L)));
+      const dist = Math.hypot(ax + (bx - ax) * u - mx, ay + (by - ay) * u - my);
+      if (dist < bd) { bd = dist; best = r; }
     }
     const tip = $('tip');
     if (!best) { tip.hidden = true; return; }
-    tip.innerHTML = `<strong>${best.name}</strong>` + best.units.map((u) => {
-      const t = lastOf(u), gone = t !== Infinity && t !== null && t <= st.t;
-      const when = t === null || t === undefined ? '운행 없음' : t === Infinity ? '24시간' : hhmm(t);
-      return `<div class="row${gone ? ' gone' : ''}"><span class="sw" style="background:${u.color}"></span>${u.line}<span class="num">${when}</span></div>`;
-    }).join('');
+    const r = best, gone = !alive(r);
+    tip.innerHTML = `<strong>${r.dest}</strong>`
+      + `<div class="row"><span class="sw" style="background:${r.color}"></span>${r.name}</div>`
+      + (r.h24 ? `<div class="row">밤새 운행<span class="num">24h</span></div>`
+        : `<div class="row${gone ? ' gone' : ''}">${r.from} 출발<span class="num">${hhmm(r.tin)}</span></div>`
+        + `<div class="row">${r.to} 도착<span class="num">${hhmm(r.tout)}</span></div>`);
     tip.hidden = false;
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     tip.style.left = `${Math.min(W - tw - 8, mx + 14)}px`; tip.style.top = `${Math.min(H - th - 8, my + 14)}px`;
@@ -351,8 +372,7 @@
   });
   chips(); resize();
   Promise.all([document.fonts.load("600 11px Pretendard"), document.fonts.load("700 11px 'Zalando Sans Expanded'")]).catch(() => {}).then(draw);
+  loadAll().then(draw).catch((e) => { console.error(e); raw = { cities: {} }; draw(); });
   setCity(st.city, true);
-  // 다른 도시는 뒤에서 미리 읽어 둔다 (도시를 바꿀 때 바로 보이게)
-  setTimeout(() => CITIES.forEach((c) => load(c.id)), 800);
-  window.radial = { st, data, view, draw }; // 시험·발표 녹화용
+  window.radial = { st, data, view, draw, get raw() { return raw; } }; // 시험·발표 녹화용
 })();
