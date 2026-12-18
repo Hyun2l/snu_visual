@@ -16,6 +16,8 @@ export const S = {
   passed: 0,
   live: false,      // 🚇 지금 모드 (실제 시각·실시간 열차)
   zone: false,      // 🏘 동네 지도: 역마다 가장 가까운 구역을 면으로
+  radar: new URLSearchParams(location.search).get("보기") === "레이더",   // 📡 레이더 보기 (?보기=레이더)
+  get simple() { return this.radar; },   // 레이더는 단순한 화면(머리글·분포 막대·접힌 카드)을 함께 쓴다
   taxiTo: null,     // 🚕 택시 도착 역 (이 브라우저에 기억)
   me: null,         // 📍 근처 역을 누를 때 받은 내 위치 {lat, lon, acc} (저장·전송 안 함)
   week: "1",        // 요일: 1 평일, 2 토요일, 3 휴일

@@ -1,8 +1,9 @@
 // 지도 그리기: 노선, 역, 승객 점, 심야버스. (말풍선·열차는 bubbles.js)
-import { S, hash, roundRect } from "./util.js?v=20261214095607";
-import { busFor, ratePerMin, stationLast } from "./data.js?v=20261214095607";
-import { drawTrains, placeAll } from "./bubbles.js?v=20261214095607";
-import { drawLive } from "./live.js?v=20261214095607";
+import { S, hash, roundRect } from "./util.js?v=20261218174649";
+import { busFor, ratePerMin, stationLast } from "./data.js?v=20261218174649";
+import { drawTrains, placeAll } from "./bubbles.js?v=20261218174649";
+import { drawLive } from "./live.js?v=20261218174649";
+import { layoutRadar, drawRadar } from "./radar.js?v=20261218174649";
 
 let cv, ctx, font;
 const people = {};          // 역마다 승객 점 30개의 고정 위치
@@ -33,6 +34,7 @@ export function layout() {
   const ox = (S.W - (maxX - minX) * s) / 2, oy = 34 + (S.H - 64 - (maxY - minY) * s) / 2;
   for (const n in D.ST) S.P[n] = [ox + (D.ST[n].lon * KX - minX) * s, oy + (maxY - D.ST[n].lat) * s];
   S.pxPerKm = s / 111.32;                     // 위도 1도 ≈ 111km
+  if (S.radar) layoutRadar();
   buildZones();
   placeAll();
 }
@@ -79,6 +81,7 @@ export function stationAt(x, y) {
 }
 
 export function drawMap(now) {
+  if (S.radar) return drawRadar(ctx, font, now);
   const D = S.D, P = S.P, t = S.t;
   ctx.clearRect(0, 0, S.W, S.H);
   if (S.zone && zone) drawZones();

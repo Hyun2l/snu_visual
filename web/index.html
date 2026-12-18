@@ -91,6 +91,52 @@ select, input#pick { font: inherit; background: var(--night); color: var(--ink);
 .taxi b { color: var(--ink); font-weight: 600; }
 .taxi input { font: inherit; font-size: 13px; width: 100%; min-width: 0; box-sizing: border-box; }
 .taxi small { font-size: 11px; }
+/* 📡 레이더 보기 (단순한 화면 공통) */
+.headline, .simplenote, body.simple .mapnote:not(.simplenote), body.simple .maptop, body.simple aside > .card:nth-child(2), body.simple #online, body.simple .ticket, body.simple #bubbles, body.simple #nbusTag { display: none; }
+body.simple .headline { display: block; position: absolute; top: 16px; left: 18px; max-width: 400px; pointer-events: none; }
+body.simple .simplenote { display: block; }
+.headline .big { font-family: var(--mono); font-size: 60px; font-weight: 700; line-height: 1; letter-spacing: -1px; color: #ffe1a6; text-shadow: 0 0 24px rgba(255,176,64,.45); font-variant-numeric: tabular-nums; }
+.headline.hot .big { color: #fff3d6; }
+.headline.red .big { color: #ffd2cd; text-shadow: 0 0 24px rgba(255,90,78,.45); }
+.headline .big .x { font-size: 44px; margin-right: 10px; vertical-align: 6px; }
+.headline .big small { font-size: 18px; font-weight: 500; margin-left: 6px; color: var(--dim); letter-spacing: 0; text-shadow: none; }
+.headline .meter { height: 4px; width: 220px; border-radius: 2px; background: #ffc864; margin-top: 12px; overflow: hidden; box-shadow: 0 0 10px rgba(255,176,64,.4); }
+.headline .meter i { display: block; height: 100%; background: #222b40; transition: width .3s; }
+.headline.red .meter { box-shadow: none; }
+.headline .cap { font-size: 15px; color: #aab3c6; margin-top: 10px; line-height: 1.55; }
+.headline .cap b { color: var(--ink); font-weight: 600; }
+.headline .just { font-size: 12px; color: #8792aa; margin-top: 8px; }
+.headline .just b { color: #fff3d6; font-weight: 500; }
+.headline .sub { font-size: 13px; color: #aab3c6; margin-top: 6px; }
+.headline .sub b { color: #ffd2cd; }
+body.simple .mapbox { background: radial-gradient(120% 90% at 50% 55%, #141b2c 0%, #0a0f1b 70%); }
+body.simple canvas#curve { height: 46px; }
+body.simple .simplenote { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+@media (max-width: 860px) {
+  body.simple .mapbox { display: flex; flex-direction: column; }
+  body.simple .headline { position: static; order: -1; max-width: none; padding: 16px 16px 0; }
+  body.simple .simplenote { position: static; order: 2; padding: 0 12px 12px; }
+  body.simple .headline .big { font-size: 44px; }
+  body.simple .headline .cap { font-size: 14px; }
+  body.simple canvas#map { height: 400px; }
+  body.simple .opennow { display: none; }
+}
+body.radar .headline { max-width: 300px; }
+.radarctl { position: absolute; left: 18px; bottom: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; z-index: 3; }
+.radarctl button { font: inherit; font-size: 13px; color: #dfe6f2; background: #1b2336; border: 1px solid #2f3a55; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.radarctl button:hover { border-color: #78dcb4; }
+#rHint { font-size: 11.5px; color: #8792aa; }
+body.timelapse .headline, body.timelapse .radarctl { display: none; }
+@media (max-width: 860px) { .radarctl { position: static; order: 3; flex-direction: row; flex-wrap: wrap; padding: 6px 12px; } }
+.simplenote .k { display: inline-flex; align-items: center; gap: 6px; }
+.simplenote .sw { width: 22px; height: 3px; border-radius: 2px; display: inline-block; }
+.simplenote .sw.on { background: #ffc864; box-shadow: 0 0 6px rgba(255,176,64,.8); }
+.simplenote .sw.off { background: #222b40; height: 2px; }
+.x { color: var(--alarm); font-weight: 700; }
+.viewlink { font-size: 12px; color: var(--dim); text-decoration: none; border: 1px solid var(--rail); border-radius: 999px; padding: 2px 10px; }
+details.more { font-size: 13px; color: var(--dim); display: grid; gap: 6px; }
+details.more summary { cursor: pointer; font-size: 12px; }
+details.more[open] summary { margin-bottom: 6px; }
 .maptip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; background: var(--night); border: 1px solid var(--rail); color: var(--ink); font-size: 12px; padding: 4px 9px; border-radius: 8px; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.45); }
 .ambient b { color: var(--ink); font-weight: 500; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -135,6 +181,7 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
       <span id="online" class="pill live" hidden>● <span id="onlineN"></span></span>
       <span id="modePill" class="pill">데모 시계</span>
       <span class="time" id="clock">23:40</span>
+      <a class="viewlink" id="viewLink" href="?보기=레이더">📡 레이더</a>
     </div>
   </header>
   <div class="loaderr" id="loadError" hidden></div>
@@ -146,6 +193,8 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
       <div class="bubbles"><div class="nbus" id="nbusTag"></div></div>
       <div class="maptop"><span id="passed"></span><span class="maptools"><button type="button" id="zoneBtn" aria-pressed="false">🏘 동네</button><button type="button" id="liveBtn" hidden>🚇 실시간 열차</button></span></div>
       <div class="maptip" id="mapTip" hidden></div>
+      <div class="headline" id="headline"></div>
+      <div class="mapnote simplenote" id="simpleNote"><span class="k"><i class="sw on"></i>막차 남은 구간</span><span class="k"><i class="sw off"></i>막차 끝난 구간</span><span class="k"><span class="x">✕</span>막차 뒤 300m 안에 심야버스도 없는 역</span><span class="k">○ 내 역</span></div>
       <div class="mapnote">꺼진 선 = 막차 지난 구간 · ● 크기 = 자정 이용객 · 노란 점 = 근처 심야버스 · 빨간 ✕ = 심야버스도 없는 역</div>
     </div>
 
@@ -207,6 +256,6 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
   </div>
 </div>
 
-<script type="module" src="main.js?v=20261214095607"></script>
+<script type="module" src="main.js?v=20261218174649"></script>
 </body>
 </html>
