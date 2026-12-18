@@ -288,11 +288,11 @@
   $('days').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { st.day = +b.dataset.day; st.t = null; chips(); draw(); url(); } });
   $('slider').addEventListener('input', (e) => { st.t = +e.target.value; draw(); url(); });
 
-  // 재생: 1초에 8분 (22:00~02:30 = 약 34초)
+  // 재생: 1초에 12분 (22:00~02:30 = 약 23초)
   let lastTs = 0;
   function tick(ts) {
     if (!st.playing) return;
-    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * 8);
+    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * 12);
     lastTs = ts; draw();
     if (st.t >= T1) { setPlay(false); url(); return; }
     requestAnimationFrame(tick);
