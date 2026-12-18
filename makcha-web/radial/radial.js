@@ -49,6 +49,7 @@
   const data = {};     // "도시|요일" → { rays, h24 } (그릴 준비가 된 선들)
   const view = { s: 1, x: 0, y: 0 };  // 확대 배율, 화면 가운데에서 원 중심까지 옮긴 거리(css px)
   const cv = document.getElementById('cv'), g = cv.getContext('2d');
+  let ui = [];
   let W = 0, H = 0, dpr = 1, R = 300, raf = 0, OY = 0, FS = 14, R0 = 300; // OY = 원 중심을 위아래로 옮기는 값
   const $ = (id) => document.getElementById(id);
 
@@ -118,10 +119,15 @@
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     // 바깥에 행선지 글자가 들어갈 자리를 남긴다 (좁은 화면은 확대해서 보기)
     // 큰 화면: 아래 재생판(약 230px)을 피하려고 원을 조금 위로 올리고, 바깥 글자 자리(약 160px)를 남긴다
-    OY = W < 820 ? -70 : -50;
-    R0 = W < 820 ? W * 0.27 : Math.max(150, (Math.min(W / 2, H / 2) - 175) * 0.82);
+    // 화면 조각(제목·도시 버튼·확대 버튼·재생판·설명) 자리: 행선지 글자가 이 위로는 안 올라가게 기억해 둔다
+    ui = EMBED ? [] : ['.title', '.pick', '.zoom', '.player', '#note', '#credit'].map((q) => document.querySelector(q)?.getBoundingClientRect()).filter((r) => r && r.width);
+    // 원 크기: 위 제목(휴대폰은 도시 버튼) 아래 ~ 재생판 위 사이를 꽉 채운다
+    const top = Math.max(0, ...ui.filter((r) => r.top < H / 3 && r.left < W / 2 + 60 && r.right > W / 2 - 60).map((r) => r.bottom));
+    const bottom = Math.min(H, ...ui.filter((r) => r.top > H / 2 && r.left < W / 2 + 60 && r.right > W / 2 - 60).map((r) => r.top));
+    OY = (top + bottom) / 2 - H / 2;
+    R0 = W < 820 ? Math.min(W * 0.36, (bottom - top) / 2 - 40) : Math.max(150, Math.min((bottom - top) / 2 - 44, W / 2 - 230));
     FS = W < 820 ? 11 : 12; // 행선지 글자 크기 (겹치지 않게 작게: 큰 화면 12px, 휴대폰 11px)
-    if (EMBED) { OY = 0; R0 = Math.max(70, (Math.min(W, H) / 2 - 110) / 0.97); FS = 11; } // 바깥 글자 자리만 남기고 꽉 차게
+    if (EMBED) { OY = 0; R0 = Math.max(70, (Math.min(W, H) / 2 - 78) / 0.97); FS = 11; } // 비교 화면 칸: 바깥 글자 자리(약 80px)만 남기고 꽉 차게 // 바깥 글자 자리만 남기고 꽉 차게
     draw();
   }
 
@@ -225,6 +231,7 @@
     const cell = 8, used = new Set();
     const cx = W / 2 + view.x, cy = H / 2 + OY + view.y;
     const key = (x, y) => `${Math.round(x / cell)},${Math.round(y / cell)}`;
+    for (const r of ui) for (let x = r.left - 4; x <= r.right + 4; x += cell) for (let y = r.top - 4; y <= r.bottom + 4; y += cell) used.add(key(x, y)); // 화면 조각 자리
     // 시간 눈금 글자 자리는 미리 비워 둔다 (행선지 글자가 덮지 않게)
     for (const t of ringTimes()) {
       const px = cx + Math.sin(RING_A) * rad(t) * view.s, py = cy - Math.cos(RING_A) * rad(t) * view.s;
@@ -249,7 +256,7 @@
       for (let p = 0; p <= total; p += 4) for (const o of [-5, 0, 5]) cells.push(key(sx + x * p - y * o, sy + y * p + x * o)); // 글자 높이만큼 위아래도 검사
       if (sx < -200 || sy < -60 || sx > W + 200 || sy > H + 60 || cells.some((c) => used.has(c))) continue;
       // 비교 화면 안(작은 칸)에서는 글자 끝까지 칸 안에 들어가는 것만 쓴다 (가장자리에서 잘리지 않게)
-      if (EMBED) {
+      if (EMBED || W < 820) { // 작은 화면: 글자 끝까지 화면 안에 들어가는 것만 (가장자리에서 잘리지 않게)
         const ex = sx + x * total, ey = sy + y * total, pad = 6;
         if (Math.min(sx, ex) < pad || Math.max(sx, ex) > W - pad || Math.min(sy, ey) < pad + 8 || Math.max(sy, ey) > H - pad - 8) continue;
       }

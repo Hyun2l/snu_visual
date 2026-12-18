@@ -70,7 +70,7 @@ main{padding:0 24px}
 .player .speed{flex:none}
 @media (max-width:640px){.player{flex-wrap:wrap;justify-content:center}.player input{flex-basis:100%;order:3}.player .speed{order:4}}
 
-/* 숫자 흔들림 막기: 모든 숫자를 같은 폭(tabular)으로, 바뀌는 숫자는 고정 폭 칸(.slot)에 오른쪽 정렬 → 9→10, 99→100이 돼도 옆 글자·버튼이 안 움직임 */
-.num{font-variant-numeric:tabular-nums}
+/* 숫자 흔들림 막기: 바뀌는 숫자는 가장 긴 값이 들어가는 고정 폭 칸(.slot)에 넣는다 → 9→10, 99→100이 돼도 옆 글자·버튼이 안 움직임
+   (이 글꼴의 같은 폭 숫자(tabular-nums)는 0에 빗금이 생기고 띄어쓰기가 넓어져서 쓰지 않음) */
 .slot{display:inline-block;text-align:right}
-.slot.w4{min-width:4.5ch} /* "100%" 한 칸 */
+.slot.w4{min-width:4ch;text-align:left} /* "100%" 한 칸 */
