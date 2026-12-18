@@ -51,3 +51,8 @@ button{font-family:'Pretendard',sans-serif}
   .clock{font-size:28px}
 }
 @media (prefers-reduced-motion:reduce){button{transition:none}}
+
+/* 비교 화면 안에 넣었을 때(?embed=1): 지도만 */
+.embed .title,.embed .pick,.embed .zoom,.embed .player,.embed .note,.embed .credit{display:none}
+.embed,.embed body{background:transparent}
+.embed #cv{touch-action:pan-y;cursor:default}

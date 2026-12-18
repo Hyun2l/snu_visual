@@ -35,6 +35,9 @@
 
   // ---- 2. 상태 ------------------------------------------------------------
   const q = new URLSearchParams(location.search);
+  // 비교 화면(compare.html) 안에 넣을 때: ?embed=1 → 지도만 보이고, 시각은 바깥 화면이 알려 준다 (postMessage)
+  const EMBED = q.has('embed');
+  if (EMBED) document.documentElement.classList.add('embed');
   const st = {
     city: CITIES.some((c) => c.id === q.get('city')) ? q.get('city') : 'seoul',
     day: 0, // 평일만 보여 준다 (주말·공휴일 버튼은 뺌)
@@ -114,6 +117,7 @@
     OY = W < 820 ? -70 : -50;
     R0 = W < 820 ? W * 0.27 : Math.max(150, (Math.min(W / 2, H / 2) - 175) * 0.82);
     FS = W < 820 ? 12 : 14; // 행선지 글자 크기 (휴대폰은 12px)
+    if (EMBED) { OY = 0; R0 = Math.max(70, (Math.min(W, H) / 2 - 92) / 0.97); FS = 12; } // 바깥 글자 자리만 남기고 꽉 차게
     draw();
   }
 
@@ -177,7 +181,7 @@
   }
 
   // 긴 행선지는 16글자에서 자른다 (전체 이름은 말풍선에)
-  const short = (t) => (t.length > 16 ? `${t.slice(0, 15)}…` : t);
+  const short = (t) => { const n = EMBED ? 12 : 16; return t.length > n ? `${t.slice(0, n - 1)}…` : t; }; // 비교 화면 안에서는 더 짧게
 
   // 밝은 노선 색(노랑 등) 위에는 어두운 글자, 나머지는 밝은 글자
   function textOn(hex) {
@@ -287,6 +291,7 @@
   }
 
   function url() {
+    if (EMBED) return;
     const p = new URLSearchParams({ city: st.city, ...(st.t !== null && { t: Math.round(st.t) }) });
     history.replaceState(null, '', `?${p}`);
   }
@@ -324,7 +329,7 @@
   $('zin').onclick = () => zoomAt(1.6, W / 2, H / 2);
   $('zout').onclick = () => zoomAt(1 / 1.6, W / 2, H / 2);
   $('zfit').onclick = () => { Object.assign(view, { s: 1, x: 0, y: 0 }); draw(); };
-  cv.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)), e.offsetX, e.offsetY); }, { passive: false });
+  cv.addEventListener('wheel', (e) => { if (EMBED) return; e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)), e.offsetX, e.offsetY); }, { passive: false });
   const pts = new Map(); let last = null, moved = 0;
   cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; moved = 0; });
   cv.addEventListener('pointermove', (e) => {
@@ -370,6 +375,11 @@
 
   // ---- 7. 시작 ------------------------------------------------------------
   window.addEventListener('resize', resize);
+  // 비교 화면이 보내는 공통 시각 받기
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.data?.type !== 'radial-t') return;
+    st.t = e.data.t; draw();
+  });
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return;
     if (e.key === ' ') { e.preventDefault(); setPlay(!st.playing); }

@@ -14,6 +14,7 @@
   data/out/last_trains*.json, data/out/stations.json        서울 1~8호선
   data/extra/line9/*.json                                   서울 9호선 (KRIC)
   data/raw/kric/korail_*.xlsx, stations_*.xlsx (gitignore)  서울 코레일 수도권 노선 (KRIC 운행정보·역 좌표)
+  data/raw/kric/arex_*.xlsx, sinbundang_*.xlsx (gitignore)   서울 공항철도·신분당선 (KRIC 운행정보)
   data/international/*_last_departures_*.json.gz            해외 네 도시 막차
   data/international/metro.json                             런던·뉴욕 좌표·색
   data/raw/international/toei_train_gtfs.zip (gitignore)    도쿄 도에이 지하철 GTFS (열차별, CC BY 4.0)
@@ -160,7 +161,7 @@ def seoul():
     if miss:
         print('  서울 좌표 없는 역(제외):', len(miss))
     # 코레일 수도권 노선: 경의중앙선·수인분당선·서해선·경춘선·경강선은 새로, 1·3·4호선은 코레일 구간까지 이어 그린다.
-    kr = korail_rays(korail_trips())
+    kr = korail_rays(korail_trips() + combined_trips())
     if not any(kr):
         return {'lines': {}, 'days': days, 'h24': [[], [], []]}
     for d, rays in enumerate(days):
@@ -196,7 +197,8 @@ KORAIL_LINES = {
 }
 # 새로 들어오는 노선의 이름·색 (js/geo.js 의 GEO.meta 와 같은 값) + 배지 글자
 SEOUL_EXTRA = {'KJ': ('경의중앙선', '#77C4A3', '경의'), 'SB': ('수인분당선', '#F5A200', '수인'),
-               'WS': ('서해선', '#8FC31F', '서해'), 'GC': ('경춘선', '#0C8E72', '경춘'), 'GG': ('경강선', '#003DA5', '경강')}
+               'WS': ('서해선', '#8FC31F', '서해'), 'GC': ('경춘선', '#0C8E72', '경춘'), 'GG': ('경강선', '#003DA5', '경강'),
+               'AR': ('공항철도', '#0090D2', '공항'), 'DX': ('신분당선', '#D4003B', '신분')}
 # 원본 시간표의 줄인 역 이름 → 정식 이름 (앞 글자로 하나로 정해지지 않는 것만)
 KORAIL_ALIAS = {
     '1동대': '동대문', '4동대': '동대문', '1종로': '종로3가', '3종로': '종로3가', '종로5': '종로5가', '3을지': '을지로3가',
@@ -215,15 +217,19 @@ def _clean_st(n):
     return n[:-1] if n.endswith('역') and len(n) > 2 and n != '서울역' else n
 
 
-def korail_trips():
-    """코레일 원본 → [(노선 id, 요일번호들, 행선지, [(역, lat, lon, 분)...])]. 원본이 없으면 []."""
-    if not (os.path.exists(KORAIL_XLSX) and os.path.exists(KRIC_STATIONS)):
-        return []
+_FINDER = None
+
+
+def kric_finder():
+    """KRIC 전국 역사정보(위도·경도)로 '줄인 역 이름 + 노선' → (정식 이름, lat, lon) 을 찾는 함수. 원본이 없으면 None."""
+    global _FINDER
+    if _FINDER or not os.path.exists(KRIC_STATIONS):
+        return _FINDER
     import re
     import sys
     sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
     from xlsx_lite import read_rows
-    # 1) 역 좌표: (노선명, 이름) 과 이름만 두 가지로 찾는다. 위도·경도가 뒤바뀐 줄은 바로잡고, 수도권 밖은 버린다.
+    # 역 좌표: (노선명, 이름) 과 이름만 두 가지로 찾는다. 위도·경도가 뒤바뀐 줄은 바로잡고, 수도권 밖은 버린다.
     by_line, by_name = {}, {}
     for r in list(read_rows(KRIC_STATIONS))[1:]:
         if len(r) < 20 or not r[18] or not r[19]:
@@ -241,10 +247,13 @@ def korail_trips():
         nm = _clean_st(r[4])
         by_line.setdefault((r[1], nm), (lat, lon))
         by_name.setdefault(nm, (lat, lon))
+    # 원본 좌표가 틀린 역 바로잡기 (신분당선 판교·동천이 수원 쪽으로 찍혀 있음. 판교는 경강선 판교와 같은 값)
+    by_line[('신분당선', '판교')] = by_line.get(('경강선', '판교'), (37.394798, 127.111135))
+    by_line[('신분당선', '동천')] = (37.337876, 127.102527)
 
     def find(abbr, lines):
         """줄인 이름 → (정식 이름, lat, lon) 또는 None. 같은 노선 역을 먼저 본다 (양평: 5호선 ≠ 경의중앙선)."""
-        n = KORAIL_ALIAS.get(abbr, abbr)
+        n = KORAIL_ALIAS.get(abbr, _clean_st(abbr))
         cands = [n, re.sub(r'^\d', '', n), re.sub(r'\d$', '', re.sub(r'^\d', '', n))]
         cands += [c[1:] for c in cands if c.startswith('신') and len(c) > 2]   # 신수원 → 수원 (다른 노선과 같은 이름)
         for pool in ([(nm, p) for (ln, nm), p in by_line.items() if ln in lines], list(by_name.items())):
@@ -257,6 +266,18 @@ def korail_trips():
                 if len(hit) == 1:
                     return (hit[0], *names[hit[0]])
         return None
+    _FINDER = find
+    return find
+
+
+def korail_trips():
+    """코레일 원본 → [(노선 id, 요일번호들, 행선지, [(역, lat, lon, 분)...])]. 원본이 없으면 []."""
+    find = kric_finder()
+    if not (os.path.exists(KORAIL_XLSX) and find):
+        return []
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    from xlsx_lite import read_rows
 
     def mins(v):
         f = float(v)
@@ -284,6 +305,61 @@ def korail_trips():
         trips[key][3].append((hit[0], hit[1], hit[2], mins(t)))
     print(f'  코레일 열차 {len(trips)}편, 좌표 못 찾은 역 {len(miss)}개 (대구·경북 구간 등 제외): {sorted(miss)[:20]}')
     return list(trips.values())
+
+
+# 공항철도·신분당선: 한 줄 = 열차 한 편, 역·시각이 한 칸에 '+' 로 이어진 KRIC 운행정보 (9호선과 같은 꼴)
+KRIC_COMBINED = [
+    # (파일, 노선 id, 좌표 찾을 노선명, 원본 요일 → 요일번호들)
+    ('arex_20251231.xlsx', 'AR', ['공항철도선'], {'평일': [0], '휴일': [1, 2]}),
+    ('sinbundang_20260930.xlsx', 'DX', ['신분당선'], {'평일': [0], '토요일': [1], '공휴일': [2]}),
+]
+
+
+def combined_trips():
+    find = kric_finder()
+    if not find:
+        return []
+    import re
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    from xlsx_lite import read_rows
+    out = []
+    for fn, lid, lines, daymap in KRIC_COMBINED:
+        path = os.path.join(ROOT, 'data', 'raw', 'kric', fn)
+        if not os.path.exists(path):
+            continue
+        rows = list(read_rows(path))
+        head = next(i for i, r in enumerate(rows) if r and r[0] == '열차번호')
+        n = 0
+        for r in rows[head + 1:]:
+            if len(r) < 10 or not r[0] or r[6] not in daymap:
+                continue
+            codes = [p.split('-', 1) for p in str(r[7]).split('+') if '-' in p]   # '001-서울' / 'D19-광교'
+            name = {c: nm for c, nm in codes}
+
+            def times(cell):  # 'D19-10:17+D18-10:20' 또는 '001+06:00+002+06:45'
+                toks = str(cell).split('+')
+                if all('-' in t for t in toks if t):
+                    return dict(t.split('-', 1) for t in toks if '-' in t)
+                return dict(zip(toks[0::2], toks[1::2]))
+            dep, arr = times(r[9]), times(r[8])
+            stops = []
+            for c, nm in codes:
+                t = (dep.get(c) or '').strip()
+                if not re.match(r'^\d{1,2}:\d{2}', t):
+                    t = (arr.get(c) or '').strip()
+                if not re.match(r'^\d{1,2}:\d{2}', t):
+                    continue
+                hit = find(nm, lines)
+                if not hit:
+                    continue
+                h, m = (int(x) for x in t.split(':')[:2])
+                stops.append((hit[0], hit[1], hit[2], (h + 24 if h < 4 else h) * 60 + m))
+            d = find(r[4], lines)
+            out.append((lid, daymap[r[6]], d[0] if d else _clean_st(r[4]), stops))
+            n += 1
+        print(f'  {fn}: 열차 {n}편')
+    return out
 
 
 def korail_rays(trips):
