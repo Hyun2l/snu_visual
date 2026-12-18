@@ -12,8 +12,8 @@
   const EARLY = T0;                                // 22시 전에 도심을 떠나는 '막차'는 눈금 밖이라 뺀다 (뉴욕 낮 전용 급행 1편)
   const CITIES = [
     { id: 'seoul', ko: '서울', en: 'SEOUL', centerKo: '서울시청',
-      note: '1~9호선 + 코레일 수도권 노선(경의중앙선·수인분당선·서해선·경춘선·경강선, 1·3·4호선 코레일 구간). 공항철도·신분당선 등 민자 노선은 없습니다.',
-      credit: '서울 열린데이터광장 · 서울교통공사 막차 시간표 · KRIC 9호선 운행정보(2026-02-28) · KRIC 한국철도공사 도시광역철도 운행정보(2026-05-31) · 예정 시간표' },
+      note: '1~9호선 + 코레일 수도권 노선(경의중앙선·수인분당선·서해선·경춘선·경강선, 1·3·4호선 코레일 구간) + 공항철도·신분당선. 우이신설선 등 경전철은 없습니다.',
+      credit: '서울 열린데이터광장 · 서울교통공사 막차 시간표 · KRIC 9호선 운행정보(2026-02-28) · KRIC 한국철도공사·공항철도·신분당선 운행정보 · 예정 시간표' },
     { id: 'tokyo', ko: '도쿄', en: 'TOKYO', centerKo: '도쿄역',
       note: '도에이 지하철 4개 노선 + 닛포리·도네리 라이너 + 도쿄메트로 9개 노선. JR·사철은 없습니다. 직통 운행 행선지는 도쿄메트로·도에이 구간 끝까지만 그립니다.',
       credit: '도쿄도 교통국 GTFS (CC BY 4.0) · 도쿄메트로 열차 시간표 (공공교통 오픈데이터센터 ODPT) · 예정 시간표' },
@@ -196,21 +196,21 @@
     for (const r of list) {
       const on = alive(r), [r0, r1] = ends(r, k), x = Math.sin(r.da), y = -Math.cos(r.da);
       if (!r.h24) { // 가는 선: 가운데(22:00)부터 막차가 떠날 때까지 = 이 방향 열차가 아직 다니는 시간
-        g.strokeStyle = on ? r.color : OFF; g.lineWidth = 1.5 * k; g.globalAlpha = on ? 0.45 : 1;
+        g.strokeStyle = on ? r.color : OFF; g.lineWidth = 1 * k; g.globalAlpha = on ? 0.35 : 1;
         g.beginPath(); g.moveTo(x * rad(T0), y * rad(T0)); g.lineTo(x * r0, y * r0); g.stroke(); g.globalAlpha = 1;
       }
-      g.strokeStyle = on ? r.color : OFF; g.lineWidth = (on ? (r.h24 ? 3 : 5) : 3) * k;
+      g.strokeStyle = on ? r.color : OFF; g.lineWidth = (on ? (r.h24 ? 2 : 3) : 1.5) * k; // 선끼리 덜 겹치게 얇게
       if (r.h24) g.setLineDash([2 * k, 5 * k]);
       g.beginPath(); g.moveTo(x * r0, y * r0); g.lineTo(x * r1, y * r1); g.stroke();
       g.setLineDash([]);
       if (!r.h24) { // 안쪽 끝 = 도심 출발 점
-        g.fillStyle = on ? r.color : OFF; g.beginPath(); g.arc(x * r0, y * r0, (on ? 4 : 2.5) * k, 0, Math.PI * 2); g.fill();
-        g.fillStyle = C.ink; g.beginPath(); g.arc(x * r0, y * r0, (on ? 1.8 : 1) * k, 0, Math.PI * 2); g.fill();
+        g.fillStyle = on ? r.color : OFF; g.beginPath(); g.arc(x * r0, y * r0, (on ? 3 : 1.8) * k, 0, Math.PI * 2); g.fill();
+        g.fillStyle = C.ink; g.beginPath(); g.arc(x * r0, y * r0, (on ? 1.2 : 0.7) * k, 0, Math.PI * 2); g.fill();
       }
       // 이미 떠난 막차가 아직 달리는 중이면, 지금 위치에 점 (도심에선 못 타지만 열차는 바깥으로 가는 중)
       if (!on && st.t < r.tout) {
         const rr = rad(st.t);
-        g.fillStyle = r.color; g.beginPath(); g.arc(x * rr, y * rr, 3.5 * k, 0, Math.PI * 2); g.fill();
+        g.fillStyle = r.color; g.beginPath(); g.arc(x * rr, y * rr, 3 * k, 0, Math.PI * 2); g.fill();
       }
     }
     labels(d, k);
@@ -308,11 +308,19 @@
   $('cities').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setCity(b.dataset.city); });
   $('slider').addEventListener('input', (e) => { st.t = +e.target.value; draw(); url(); });
 
-  // 재생: 1초에 108분 (22:00~04:00 = 약 3초)
+
+  // 재생 속도 버튼: 기본(×1) = 1초에 75.6분 (22:00~04:00 약 5초). ×0.5 느리게, ×2·×4 빠르게
+  const BASE = 108 * 0.7, RATES = [0.5, 1, 2, 4];
+  let rate = 1;
+  function speedChips() {
+    $('speed').innerHTML = RATES.map((x) => `<button class="num" data-rate="${x}" aria-pressed="${x === rate}" aria-label="재생 속도 ${x}배">×${x}</button>`).join('');
+  }
+  $('speed').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { rate = +b.dataset.rate; speedChips(); } });
+  speedChips();
   let lastTs = 0;
   function tick(ts) {
     if (!st.playing) return;
-    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * 108);
+    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * BASE * rate);
     lastTs = ts; draw();
     if (st.t >= T1) { setPlay(false); url(); return; }
     requestAnimationFrame(tick);

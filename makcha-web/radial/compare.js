@@ -6,7 +6,6 @@
 (() => {
   // ---- 1. 고정값 (radial.js 와 같은 값) -----------------------------------
   const T0 = 22 * 60, T1 = 28 * 60;
-  const SPEED = 108; // 재생: 1초에 108분 (radial.js 와 같음)
   const MAX = 3;     // 한 번에 나란히 놓는 도시 수 (지도가 잘 보이게)
   const START = ['seoul', 'tokyo', 'paris'];
   // color = 유지율 곡선에서 도시를 구별하는 대표색 (곡선·이름표·카드 이름 앞 점에만 씀)
@@ -132,7 +131,7 @@
       }
       path += `H${X(T1)}`;
       const hot = st.hot === c.id, dim = st.hot && !hot;
-      svg.append(el('path', { d: path, fill: 'none', stroke: c.color, 'stroke-opacity': dim ? 0.25 : 1, 'stroke-width': hot ? 3 : 2, 'stroke-linejoin': 'round', 'data-city': c.id, class: 'cv' }));
+      svg.append(el('path', { d: path, fill: 'none', stroke: c.color, 'stroke-opacity': dim ? 0.25 : 1, 'stroke-width': hot ? 2.5 : 1.5, 'stroke-linejoin': 'round', 'data-city': c.id, class: 'cv' }));
       // 이름표: 절반 선을 지나는 곳 (24시간이 절반 넘는 뉴욕은 오른쪽 끝)
       if (d.half === Infinity) labels.push({ c, x: X(T1) - 4, y: Y(left / n) - 8, anchor: 'end', text: `${c.ko} · 밤새 운행`, hot, dim });
       else labels.push({ c, x: X(d.half), y: Y(0.5), anchor: 'start', text: `${c.ko} ${hhmm(d.half)}`, hot, dim, cut: true });
@@ -226,10 +225,19 @@
   $('legend').addEventListener('pointerleave', () => setHot(null));
 
   // 재생 (공통 타임라인: 모든 도시가 같은 시각)
+
+  // 재생 속도 버튼: 기본(×1) = 1초에 75.6분 (22:00~04:00 약 5초). ×0.5 느리게, ×2·×4 빠르게
+  const BASE = 108 * 0.7, RATES = [0.5, 1, 2, 4];
+  let rate = 1;
+  function speedChips() {
+    $('speed').innerHTML = RATES.map((x) => `<button class="num" data-rate="${x}" aria-pressed="${x === rate}" aria-label="재생 속도 ${x}배">×${x}</button>`).join('');
+  }
+  $('speed').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { rate = +b.dataset.rate; speedChips(); } });
+  speedChips();
   let lastTs = 0;
   function tick(ts) {
     if (!st.playing) return;
-    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * SPEED);
+    if (lastTs) st.t = Math.min(T1, st.t + (ts - lastTs) / 1000 * BASE * rate);
     lastTs = ts; draw();
     if (st.t >= T1) { setPlay(false); url(); return; }
     requestAnimationFrame(tick);
