@@ -62,3 +62,8 @@ button{font-family:'Pretendard',sans-serif}
 .speed button{height:24px;min-width:36px;padding:0 8px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--fg-3);font-size:11px;font-weight:700;cursor:pointer}
 .speed button[aria-pressed="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
 .player .speed{margin:6px 0 2px}
+
+/* 숫자 흔들림 막기: 모든 숫자를 같은 폭(tabular)으로, 바뀌는 숫자는 고정 폭 칸(.slot)에 오른쪽 정렬 → 9→10, 99→100이 돼도 옆 글자·버튼이 안 움직임 */
+.num{font-variant-numeric:tabular-nums}
+.slot{display:inline-block;text-align:right}
+.slot.w4{min-width:4.5ch} /* "100%" 한 칸 */

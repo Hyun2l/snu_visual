@@ -290,7 +290,7 @@
     if (!d) { $('stats').textContent = ''; return; }
     const n = d.all.length, on = d.all.filter(alive).length;
     const tins = d.all.map((r) => r.tin).sort((a, b) => a - b), half = tins[Math.floor(n / 2)];
-    $('stats').innerHTML = `탈 수 있는 막차 <b class="num">${on}</b> / <span class="num">${n}</span> · 유지율 <b class="num">${n ? Math.round(on / n * 100) : 0}%</b>`
+    $('stats').innerHTML = `탈 수 있는 막차 <b class="num slot" style="min-width:${String(n).length}ch">${on}</b> / <span class="num">${n}</span> · 유지율 <b class="num slot w4">${n ? Math.round(on / n * 100) : 0}%</b>`
       + (half === Infinity ? ` · 절반 넘게 <span class="num">24</span>시간 운행` : ` · 절반이 끊기는 시각 <span class="num">${hhmm(half)}</span>`);
   }
 

@@ -149,7 +149,7 @@
     // 범례: 도시 이름 + 대표색 (누르면 그 도시 진하게)
     $('legend').innerHTML = list.map((c) => {
       const d = prep(c.id);
-      return `<button data-city="${c.id}" aria-pressed="${st.hot === c.id}"><i class="dot" style="background:${c.color}"></i>${c.ko} <span class="num">${Math.round(share(d, st.t) * 100)}%</span></button>`;
+      return `<button data-city="${c.id}" aria-pressed="${st.hot === c.id}"><i class="dot" style="background:${c.color}"></i>${c.ko} <span class="num slot w4">${Math.round(share(d, st.t) * 100)}%</span></button>`;
     }).join('');
     // 지금 시각: 세로 빨간 선 + 도시마다 점
     const g = el('g', { id: 'now' }); svg.append(g);
@@ -186,7 +186,7 @@
       if (!d) { card.querySelector('.pct').textContent = ''; continue; }
       const n = d.all.length, on = d.all.filter((r) => alive(r, st.t)).length;
       card.querySelector('.pct').textContent = `${Math.round(on / n * 100)}%`;
-      card.querySelector('.sub').innerHTML = `탈 수 있는 막차 <b class="num">${on}</b> / <span class="num">${n}</span><br>`
+      card.querySelector('.sub').innerHTML = `탈 수 있는 막차 <b class="num slot" style="min-width:${String(n).length}ch">${on}</b> / <span class="num">${n}</span><br>`
         + (d.half === Infinity ? '절반 넘게 밤새 운행' : `절반이 끊기는 시각 <span class="num">${hhmm(d.half)}</span>`);
     }
     nowMark();

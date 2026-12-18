@@ -69,3 +69,8 @@ main{padding:0 24px}
 .speed button[aria-pressed="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
 .player .speed{flex:none}
 @media (max-width:640px){.player{flex-wrap:wrap;justify-content:center}.player input{flex-basis:100%;order:3}.player .speed{order:4}}
+
+/* 숫자 흔들림 막기: 모든 숫자를 같은 폭(tabular)으로, 바뀌는 숫자는 고정 폭 칸(.slot)에 오른쪽 정렬 → 9→10, 99→100이 돼도 옆 글자·버튼이 안 움직임 */
+.num{font-variant-numeric:tabular-nums}
+.slot{display:inline-block;text-align:right}
+.slot.w4{min-width:4.5ch} /* "100%" 한 칸 */
