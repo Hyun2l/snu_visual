@@ -224,7 +224,7 @@
   let navN = 0;
 
   // ---------- 상태 ----------
-  let S = { alertOpen: false, picked: false, screen: 'home', phase: 'load', p: 0, t: 0, rs: 0, from: START, pickFor: 'dest', pickBack: 'result', qt: null, qplay: false, zq: null, dest: START === NOWON ? IDX('강남') : NOWON, q: '', sel: 0, pickMap: false, nowM: NOW, zh: DEFZ, zr: null, zd: null, zm: null, menu: false, sound: false, alarmOn: false, gaps: false, toast: '', toastOn: false, art: '1', where: '1', look: LOOKS.load(), lookTmp: null, tpN: 0, alertPick: '', char2: 2, char1: 0, picker: false, pickTmp: -1, tab: 'st', draft: '', mine: [{ st: 'run', text: '지금 개찰구 뛰는 중', time: CLOCK(NOW - -1) }], myStatus: 'run', popup: -1, hover: -1, mx: -1, my: -1, whyStep: 1, bub: 0, loadT: 0, ht: null, hplay: false, paused: false, zhTouched: false, sec: 0, react: '', liked: {}, help: false, degraded: false, coach: 0 };
+  let S = { alertOpen: false, picked: false, screen: 'home', phase: 'load', p: 0, t: 0, rs: 0, from: START, pickFor: 'dest', pickBack: 'result', qt: null, qplay: false, zq: null, dest: START === NOWON ? IDX('강남') : NOWON, q: '', sel: 0, pickMap: false, nowM: NOW, zh: DEFZ, zr: null, zd: null, zm: null, menu: false, sound: false, alarmOn: false, gaps: false, quiet: false, toast: '', toastOn: false, art: '1', where: '1', look: LOOKS.load(), lookTmp: null, tpN: 0, alertPick: '', char2: 2, char1: 0, picker: false, pickTmp: -1, tab: 'st', draft: '', mine: [{ st: 'run', text: '지금 개찰구 뛰는 중', time: CLOCK(NOW - -1) }], myStatus: 'run', popup: -1, hover: -1, mx: -1, my: -1, whyStep: 1, bub: 0, loadT: 0, ht: null, hplay: false, paused: false, zhTouched: false, sec: 0, react: '', liked: {}, help: false, degraded: false, coach: 0 };
   const mountAt = Date.now();
   let t0 = Date.now();
   let lookAsked = false, alertAt = 0;
@@ -740,7 +740,9 @@
     const fs = 11 / scale;
     const labels = (z >= 2.2 ? ST.map((s) => s[0]).filter((n) => n !== '' + ON + '') : LABELS).map((n) => { const i = IDX(n); return { name: n, x: (Rails.points[i][0] + 6 / scale).toFixed(1), y: (Rails.points[i][1] + 14 / scale).toFixed(1), fs }; });
     const gap = opt.gaps ? GAP.filter((g) => MAP.stOff[g[0]] <= t).map((g) => { const r = 10 / scale; return { x: Rails.points[g[0]][0], y: Rails.points[g[0]][1], r: r.toFixed(2), w: (1.25 / scale).toFixed(2) }; }) : [];
-    return { gap, reach: opt.reach, litSt, lines, bus, nb, scale, labels, hereR: 8 / scale, k };
+    // 밤에 한산한 역 (js/nightside.js): 막차가 끊긴 뒤 승차도 적고 문 연 곳·CCTV도 적은 역
+    const quiet = opt.quiet ? ST.map((_, i) => i).filter((i) => Rails.points[i] && MAP.stOff[i] <= t && quietOf(i)).map((i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (7 / scale).toFixed(2), w: (1.5 / scale).toFixed(2) })) : [];
+    return { gap, quiet, reach: opt.reach, litSt, lines, bus, nb, scale, labels, hereR: 8 / scale, k };
   }
   const mk = ({k,scale}) => ({ k, rw: Math.max(3/scale, .8), gw: 8/scale, r0: 4/scale, r1: 3/scale, fs: 12/scale, off: 10/scale });
 
@@ -926,6 +928,7 @@
       }
     }
     if (o.extra) s += o.extra;
+    if (n.quiet && n.quiet.length) s += '<g data-k="quiet">' + n.quiet.map((q) => '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + q.r + '" fill="rgba(255,181,71,.18)" stroke="#FFB547" stroke-width="' + q.w + '"></circle>').join('') + '</g>';
     if (n.gap && n.gap.length) s += '<g data-k="gaps">' + n.gap.map((g) => '<rect x="' + (g.x - g.r / 2).toFixed(1) + '" y="' + (g.y - g.r / 2).toFixed(1) + '" width="' + g.r + '" height="' + g.r + '" fill="none" stroke="#FF5A5F" stroke-width="' + g.w + '"></rect><path d="M' + (g.x - g.r / 3).toFixed(1) + ' ' + (g.y - g.r / 3).toFixed(1) + 'L' + (g.x + g.r / 3).toFixed(1) + ' ' + (g.y + g.r / 3).toFixed(1) + 'M' + (g.x + g.r / 3).toFixed(1) + ' ' + (g.y - g.r / 3).toFixed(1) + 'L' + (g.x - g.r / 3).toFixed(1) + ' ' + (g.y + g.r / 3).toFixed(1) + '" stroke="#FF5A5F" stroke-width="' + g.w + '"></path>').join('') + '</g>';
     s += liveTrainsSvg(vbW);
     if (o.hHit) s += o.hHit.map((h) => '<path d="' + h.d + '" fill="none" stroke="transparent" stroke-width="' + h.w + '"' + ev({ mouseenter: h.enter, mouseleave: h.leave }) + ' style="cursor: pointer"></path>').join('');
@@ -974,7 +977,7 @@
       const autoZoom = inIntro && !s.zhTouched;
       // 세로 화면에서도 한강을 가운데 두면서 남쪽 빈 공간을 피한다.
       const base = autoZoom ? insideMap({...DEFZ, z:Mega.riverScale(innerWidth,innerHeight)/mapScale(1)}) : zh;
-      const nh = net(tH, base.z, { hideLit: revealOn, gaps: s.gaps && s.phase === 'map' });
+      const nh = net(tH, base.z, { hideLit: revealOn, gaps: s.gaps && s.phase === 'map', quiet: s.quiet && s.phase === 'map' });
       const hH = mapHandlers('zh', 'slice', 1, MAX_ZOOM);
       const hHit = s.phase === 'map' && !s.pickMap ? MAP.lines.map((l, i) => ({ d: l.s.map(SEG).join(''), w: (14 / nh.k).toFixed(1), enter: () => setState({ hover: i }), leave: () => setState({ hover: -1 }) })) : null;
       const stHit = s.pickMap ? ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nh.k).toFixed(1), name: x[0], pick: () => { if (moved) return; choose(i); } })) : null;
@@ -1024,11 +1027,20 @@
         out += '<div style="position: absolute; right: 24px; top: 116px; z-index: 12">' + zoomBtns(hH) + '</div>';
         out += '<div style="position: absolute; left: 24px; top: 116px; z-index: 12; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 8px; background: rgba(16,16,18,.88); border: 1px solid #323338; font-size: 12px; color: #C2C1BB">확대 ' + zh.z.toFixed(1) + '배</div>';
         if (s.phase === 'map' && GAP.length) {
-          // 막차도 N버스도 없는 역 보기: 지금 시각까지 막차가 끊긴 사각지대 역 수 (발표 '발견' 파트)
+          // 밤 인프라 부족한 곳: 막차도 N버스도 없는 역(✕) + 밤에 한산한 역(○), 지도 시각에 막차가 끊긴 역만
           const gone = GAP.filter((g) => MAP.stOff[g[0]] <= tH), far = gone.filter((g) => g[3]).length;
-          out += '<div style="position: absolute; left: 24px; top: 164px; z-index: 12; max-width: 330px; padding: 10px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid ' + (s.gaps ? '#FF5A5F' : '#323338') + '">' +
-            '<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #F3F1E7; cursor: pointer"><input type="checkbox"' + (s.gaps ? ' checked' : '') + ev({ change: (e) => setState({ gaps: e.target.checked }) }) + '> <span style="color: #FF5A5F">✕</span> 막차도 N버스도 없는 역</label>' +
-            (s.gaps ? '<div style="margin-top: 6px; font-size: 12px; line-height: 1.5; color: #C2C1BB"><b class="num" style="font-size: 16px; color: #FF7A66">' + gone.length + '</b>곳 · 막차가 끊겼는데 걸어서 300m 안에 N버스 정류장도 없어요' + (far ? ' (그중 ' + far + '곳은 500m 안에도 없음)' : '') + '<br><span style="color: #83827C">전체 ' + GAP.length + '곳 · 평일 막차·직선거리 기준 · 팀 분석(PR #15)</span></div>' : '') + '</div>';
+          const qGone = ST.map((_, i) => i).filter((i) => MAP.stOff[i] <= tH && quietOf(i));
+          const qAll = ST.filter((_, i) => quietOf(i)).length;
+          const both = qGone.filter((i) => GAPBY.has(i)).length;
+          const box = (on, onChange, mark, label) => '<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #F3F1E7; cursor: pointer"><input type="checkbox"' + (on ? ' checked' : '') + ev({ change: onChange }) + '> ' + mark + ' ' + label + '</label>';
+          out += '<div style="position: absolute; left: 24px; top: 164px; z-index: 12; max-width: 340px; padding: 10px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid ' + (s.gaps || s.quiet ? '#FF7A66' : '#323338') + '">' +
+            '<div style="margin-bottom: 6px; font-size: 12px; font-weight: 700; color: #9A9993">밤 인프라 부족한 곳</div>' +
+            box(s.gaps, (e) => setState({ gaps: e.target.checked }), '<span style="color: #FF5A5F">✕</span>', '막차도 N버스도 없는 역') +
+            (s.gaps ? '<div style="margin: 4px 0 8px; font-size: 12px; line-height: 1.5; color: #C2C1BB"><b class="num" style="font-size: 16px; color: #FF7A66">' + gone.length + '</b>곳 · 막차가 끊겼는데 걸어서 300m 안에 N버스 정류장도 없어요' + (far ? ' (그중 ' + far + '곳은 500m 안에도 없음)' : '') + '<br><span style="color: #83827C">전체 ' + GAP.length + '곳 · 평일 막차·직선거리 기준 · 팀 분석(PR #15)</span></div>' : '') +
+            '<div style="height: 6px"></div>' +
+            box(s.quiet, (e) => setState({ quiet: e.target.checked }), '<span style="display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #FFB547; background: rgba(255,181,71,.18)"></span>', '밤에 한산한 역') +
+            (s.quiet ? '<div style="margin-top: 4px; font-size: 12px; line-height: 1.5; color: #C2C1BB"><b class="num" style="font-size: 16px; color: #FFB547">' + qGone.length + '</b>곳 · 막차가 끊겼고 승차가 하루 ' + QUIET_RIDE + '명 미만에, 500m 안 문 연 곳이나 CCTV도 적어요' + (s.gaps && both ? '<br><b style="color: #F3F1E7">✕와 ○가 겹친 ' + both + '곳</b>이 밤에 가장 고립되는 역이에요' : '') + '<br><span style="color: #83827C">전체 ' + qAll + '곳 · 승차 2026년 11월 평균 · 서울시 인허가 · 행정안전부 CCTV정보</span></div>' : '') +
+            '</div>';
         }
         if (s.phase === 'map') {
           if (s.pickMap) out += '<div class="rise pickhint" style="position: absolute; left: 50%; top: 116px; transform: translateX(-50%); z-index: 12; display: flex; align-items: center; gap: 12px; padding: 12px 18px; white-space: nowrap; pointer-events: none; border-radius: 24px; background: #F3F1E7; color: #111214; font-size: 14px; font-weight: 700">지도에서 ' + (s.pickFor === 'from' ? '출발역' : '도착역') + '을 눌러 주세요</div>';
