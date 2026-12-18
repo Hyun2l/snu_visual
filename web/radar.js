@@ -1,20 +1,22 @@
-// 📡 레이더 보기 (시안, ?보기=레이더): 가운데가 "나". 바늘이 돌면서 주변 역을 비춘다.
+// 📡 레이더 보기 (첫 화면): 가운데가 "나". 바늘이 돌면서 주변 역을 비춘다.
 // 역은 실제 방향(북쪽이 위)과 거리에 놓이고, 점 색은 그 역 호선의 대표 색 (환승역은 색을 나눠 칠함).
 // 내가 걸으면 가운데가 움직이고, 모든 역이 부드럽게 미끄러지며 거리가 바뀐다.
 // 거리 눈금은 로그: 가까운 역은 넓게, 4km 밖은 안 보임.
 // 내 위치: 📍 진짜 위치(브라우저 위치, 저장·전송 안 함) 또는 데모 위치(내 역에서 남쪽으로 조금 떨어진 곳)에서 시작.
-import { S, $ } from "./util.js?v=20261218174649";
-import { stationLast, openCount } from "./data.js?v=20261218174649";
-import { meters } from "./geo.js?v=20261218174649";
+// 🧭 걸으면서 보기(휴대폰): 위치 + 방향을 한 번에 켠다. 방향은 나침반 센서, 없으면 걸어온 방향(GPS)으로.
+//   화면 위쪽 = 내가 보는(가는) 쪽. 그 앞 ±20° 안의 역을 "앞쪽"으로 밝혀 알려 준다.
+import { S, $ } from "./util.js?v=20261218175139";
+import { stationLast, openCount } from "./data.js?v=20261218175139";
+import { meters } from "./geo.js?v=20261218175139";
 
 const DMAX = 4000, K = 150, RINGS = [250, 500, 1000, 2000, 4000];
-const SWEEP_MS = 4000, WALK = 1.3, FAST = 20;                     // 걷기 1.3m/s, 데모는 20배 빠르게
+const SWEEP_MS = 4000, WALK = 1.3, FAST = 20, FRONT = 0.35;      // FRONT: 앞쪽으로 치는 각도 ±20°                     // 걷기 1.3m/s, 데모는 20배 빠르게
 let G = null;
 // 🎬 타임랩스 (?타임랩스=서초,사당): 출발역에서 도착역까지 직선으로 걷는 모습을, 걸은 거리만큼 시계를 돌리며 보여 준다.
 //   출발 시각은 도착역 막차 3분 전에 닿도록 자동 (또는 &출발=00:17). 녹화는 window.__tl.step() 으로 한 장씩.
 const TL = (() => { const q = new URLSearchParams(location.search), v = q.get("타임랩스"); if (!v) return null; const [from, to] = v.split(","); return { from, to, start: q.get("출발") }; })();
 const R = { me: null, view: null, target: null, real: false, trail: [], watch: null, lastPanel: 0, prev: 0, heading: null, arrived: null,
-  compass: { on: false, target: 0, cur: 0 } };   // 🧭 나침반: 폰이 향한 방위(라디안). 꺼져 있으면 0 = 북쪽이 위
+  compass: { on: false, target: 0, cur: 0, src: null, at: 0 }, follow: false, fix: null, course: null, front: [], hintTxt: "" };   // 🧭 나침반: 폰이 향한 방위(라디안). 꺼져 있으면 0 = 북쪽이 위
 
 const mPerLat = 110540, mPerLon = lat => 111320 * Math.cos(lat * Math.PI / 180);
 const rOf = d => G.R * Math.log1p(d / K) / Math.log1p(DMAX / K);
@@ -59,25 +61,18 @@ export function layoutRadar() {
 export function setupRadar() {
   document.body.classList.add("radar"); if (TL) document.body.classList.add("timelapse");
   $("simpleNote").innerHTML = '<span class="k">● 점 색 = 호선 색</span><span class="k">○ 빈 점 = 막차 끝</span><span class="k"><span class="x">✕</span>막차 끝 + 심야버스 없음</span><span class="k">빨간 글씨 = 걸어서는 막차를 못 탐</span>';
-  $("mapbox").insertAdjacentHTML("beforeend", '<div class="radarctl"><button type="button" id="rWalk">🚶 가까운 역으로 걸어가기</button><button type="button" id="rReal">📍 진짜 내 위치</button><button type="button" id="rCompass" hidden>🧭 나침반 켜기</button><span id="rHint">방향키 · 빈 곳 누르기 = 그쪽으로 걷기</span></div>');
+  const touch = matchMedia("(pointer: coarse)").matches;
+  $("mapbox").insertAdjacentHTML("beforeend", `<div class="radarctl"><button type="button" id="rFollow" class="main">${touch ? "🧭 걸으면서 보기" : "📍 진짜 내 위치"}</button><button type="button" id="rWalk">🚶 가까운 역으로 걸어가기 (데모)</button><span id="rHint"></span></div>`);
   $("rWalk").onclick = () => {
+    if (R.follow) stopFollow();
     const open = S.D.inScope.filter(n => stationLast(S.D, n) > S.t).sort((a, b) => dist(a) - dist(b));
     const n = open.find(x => x === S.selected) && dist(S.selected) < 3000 ? S.selected : open[0];
     if (n) R.target = { lat: S.D.ST[n].lat, lon: S.D.ST[n].lon, name: n };
   };
-  setupCompass();
-  $("rReal").onclick = () => {
-    if (!("geolocation" in navigator)) return ($("rHint").textContent = "이 브라우저는 위치를 못 줘요");
-    if (R.watch !== null) { navigator.geolocation.clearWatch(R.watch); R.watch = null; R.real = false; $("rReal").textContent = "📍 진짜 내 위치"; return; }
-    $("rHint").textContent = "위치 찾는 중…";
-    R.watch = navigator.geolocation.watchPosition(
-      p => { R.real = true; R.target = null; setMe({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }, true); $("rReal").textContent = "📍 따라가는 중 (끄기)"; $("rHint").textContent = `오차 ${Math.round(p.coords.accuracy)}m · 걸으면 따라 움직여요`; },
-      () => { $("rHint").textContent = "위치 권한이 없어서 데모 위치로 보여 줘요"; },
-      { enableHighAccuracy: true, maximumAge: 5000 });
-  };
+  $("rFollow").onclick = () => (R.follow ? stopFollow() : startFollow(touch));
   const step = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
   addEventListener("keydown", e => {
-    const s = step[e.key]; if (!s || e.target.closest("input,textarea")) return;
+    const s = step[e.key]; if (!s || R.follow || e.target.closest("input,textarea")) return;
     e.preventDefault(); R.target = null;
     setMe({ lat: R.me.lat + (s[1] * 30) / mPerLat, lon: R.me.lon + (s[0] * 30) / mPerLon(R.me.lat) }, R.real);
     R.trail.push({ ...R.me });
@@ -85,39 +80,63 @@ export function setupRadar() {
   $("map").addEventListener("click", e => {
     const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if (S.D.inScope.some(n => Math.hypot(S.P[n][0] - x, S.P[n][1] - y) < 16)) return;   // 역을 누르면 역 고르기
-    if (Math.hypot(x - G.cx, y - G.cy) > G.R) return;
+    if (R.follow || Math.hypot(x - G.cx, y - G.cy) > G.R) return;          // 진짜 위치를 따라갈 땐 데모 걷기 안 함
     R.target = { ...toLatLon(x, y) };
   });
 }
-// 🧭 나침반: 휴대폰(터치 화면 + 방향 센서)에서만 단추를 보여 준다. 컴퓨터는 늘 북쪽이 위.
-//   아이폰: 단추를 눌러 권한을 받아야 하고 webkitCompassHeading(북=0, 시계방향)을 준다.
+// 🧭 걸으면서 보기: 위치(watchPosition) + 방향(나침반 센서)을 단추 한 번으로 켠다.
+//   아이폰: 방향 권한은 단추를 누른 그 순간에만 물을 수 있어서 맨 먼저 묻는다. webkitCompassHeading(북=0, 시계방향).
 //   안드로이드: deviceorientationabsolute 의 alpha(반시계방향) → 360 - alpha.
-//   화면을 가로로 돌리면 그 각도만큼 보정. 센서는 https(또는 localhost)에서만 동작.
-function setupCompass() {
-  const b = $("rCompass"), touch = matchMedia("(pointer: coarse)").matches;
-  if (!("DeviceOrientationEvent" in window) || !touch) return;
-  b.hidden = false;
-  const onTurn = e => {
-    let deg = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : e.absolute && e.alpha !== null ? 360 - e.alpha : null;
-    if (deg === null) return;
-    deg += (screen.orientation && screen.orientation.angle) || window.orientation || 0;
-    R.compass.target = (deg * Math.PI) / 180; R.compass.got = true;
-  };
-  const evName = "ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation";
-  b.onclick = async () => {
-    if (R.compass.on) {
-      R.compass.on = false; removeEventListener(evName, onTurn); b.textContent = "🧭 나침반 켜기"; $("rHint").textContent = "북쪽이 위"; return;
-    }
-    try {
-      if (typeof DeviceOrientationEvent.requestPermission === "function" && (await DeviceOrientationEvent.requestPermission()) !== "granted")
-        return ($("rHint").textContent = "방향 권한이 없어서 북쪽이 위로 보여요");
-    } catch { return ($("rHint").textContent = "방향 센서를 못 켰어요"); }
-    R.compass.on = true; R.compass.got = false; addEventListener(evName, onTurn);
-    b.textContent = "🧭 나침반 끄기 (북쪽 위로)"; $("rHint").textContent = "폰을 든 방향이 화면 위쪽이에요";
-    setTimeout(() => { if (R.compass.on && !R.compass.got) $("rHint").textContent = "방향 센서 값이 안 와요 (이 기기엔 나침반이 없을 수 있어요)"; }, 2500);
-  };
-  window.__radarCompass = deg => { R.compass.on = deg !== null; R.compass.target = ((deg || 0) * Math.PI) / 180; };   // 확인용
+//   화면을 가로로 돌리면 그 각도만큼 보정. 센서·위치는 https(또는 localhost)에서만 동작.
+//   센서 값이 안 오면(나침반 없는 기기, 권한 거절) 걸어온 방향(GPS)으로 화면을 돌린다.
+const evName = "ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation";
+function onTurn(e) {
+  let deg = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : e.absolute && e.alpha !== null ? 360 - e.alpha : null;
+  if (deg === null) return;
+  deg += (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  R.compass.target = (deg * Math.PI) / 180; R.compass.src = "sensor"; R.compass.at = performance.now();
 }
+async function startFollow(touch) {
+  if (!("geolocation" in navigator)) return say("이 브라우저는 위치를 못 줘요");
+  if (!isSecureContext) return say("위치·나침반은 https 주소에서만 켜져요");
+  let sensor = touch && "DeviceOrientationEvent" in window;
+  if (sensor && typeof DeviceOrientationEvent.requestPermission === "function") {     // 아이폰
+    try { sensor = (await DeviceOrientationEvent.requestPermission()) === "granted"; } catch { sensor = false; }
+  }
+  R.follow = true; R.target = null; R.trail = []; R.fix = null; R.course = null;
+  R.compass.on = true; R.compass.src = null;
+  if (sensor) addEventListener(evName, onTurn);
+  $("rFollow").textContent = touch ? "🧭 걸으면서 보는 중 (끄기)" : "📍 따라가는 중 (끄기)";
+  say("위치 찾는 중…");
+  R.watch = navigator.geolocation.watchPosition(onFix, err => {
+    say(err.code === 1 ? "위치 권한이 없어요 · 설정에서 이 사이트 위치를 허용해 주세요" : "위치를 못 찾았어요 · 밖으로 나가면 잘 잡혀요");
+  }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
+}
+function stopFollow() {
+  if (R.watch !== null) navigator.geolocation.clearWatch(R.watch);
+  removeEventListener(evName, onTurn);
+  R.watch = null; R.follow = false; R.real = false; R.compass.on = false; R.compass.src = null;
+  $("rFollow").textContent = matchMedia("(pointer: coarse)").matches ? "🧭 걸으면서 보기" : "📍 진짜 내 위치";
+  say("");
+}
+function onFix(p) {
+  const c = p.coords, now = { lat: c.latitude, lon: c.longitude, acc: c.accuracy };
+  // 걸어온 방향: 기기가 주는 heading(움직일 때만) → 없으면 직전 위치에서 8m 넘게 움직였을 때 방위
+  if (c.heading !== null && !Number.isNaN(c.heading) && (c.speed || 0) > 0.6) R.course = (c.heading * Math.PI) / 180;
+  else if (R.fix && meters(R.fix.lat, R.fix.lon, now.lat, now.lon) > Math.max(8, Math.min(25, c.accuracy / 2)))
+    R.course = Math.atan2((now.lon - R.fix.lon) * mPerLon(now.lat), (now.lat - R.fix.lat) * mPerLat);
+  if (!R.fix || meters(R.fix.lat, R.fix.lon, now.lat, now.lon) > 8) {
+    R.fix = now; R.trail.push({ lat: now.lat, lon: now.lon }); if (R.trail.length > 60) R.trail.shift();
+  }
+  R.real = true; setMe(now, true);
+  if (!R.view || meters(R.view.lat, R.view.lon, now.lat, now.lon) > 3000) R.view = { ...R.me };   // 처음엔 바로 내 자리로
+  R.acc = c.accuracy;
+}
+function say(s) { R.msg = s; R.msgAt = performance.now(); }
+const WORD = ["북", "북동", "동", "남동", "남", "남서", "서", "북서"];
+const dirWord = rad => WORD[Math.round((((rad * 180) / Math.PI) % 360 + 360) % 360 / 45) % 8];
+window.__radarCompass = deg => { R.compass.on = deg !== null; R.compass.src = deg === null ? null : "sensor"; R.compass.at = performance.now(); R.compass.target = ((deg || 0) * Math.PI) / 180; };   // 확인용
+window.__radarFix = (lat, lon, acc = 5, heading = null, speed = 0) => { R.follow = true; R.compass.on = true; onFix({ coords: { latitude: lat, longitude: lon, accuracy: acc, heading, speed } }); };   // 확인용
 const dist = n => meters(R.me.lat, R.me.lon, S.D.ST[n].lat, S.D.ST[n].lon);
 
 // 타임랩스 한 걸음: 실제로 sec 초 걸은 만큼 움직이고, 시계도 그만큼 간다
@@ -134,7 +153,11 @@ function stepTL(sec) {
 }
 // 매 프레임: 걷기 → 화면 중심 따라가기(부드럽게) → 그리기
 function tick(now) {
-  const c = R.compass, goal = c.on ? c.target : 0;                        // 나침반 값은 흔들리니 부드럽게 따라감
+  const c = R.compass;
+  if (c.on && (c.src !== "sensor" || now - c.at > 3000)) {                  // 센서 값이 끊기면 걸어온 방향으로
+    c.src = R.course !== null ? "course" : null; if (R.course !== null) c.target = R.course;
+  }
+  const goal = c.on && c.src ? c.target : 0;                              // 나침반 값은 흔들리니 부드럽게 따라감
   let diff = ((goal - c.cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
   c.cur += diff * Math.min(1, ((now - (c.last || now)) / 1000) * 8); c.last = now;
   if (R.tl) { R.tl.now = now; return; }                                   // 타임랩스는 stepTL 로만 움직임
@@ -151,7 +174,7 @@ function tick(now) {
   const k = Math.min(1, dt * 5);                                          // 화면은 살짝 늦게 따라와서 미끄러지듯
   R.view.lat += (R.me.lat - R.view.lat) * k; R.view.lon += (R.me.lon - R.view.lon) * k;
   const moving = Math.abs(R.me.lat - R.view.lat) + Math.abs(R.me.lon - R.view.lon) > 1e-7;
-  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261218174649").then(m => m.panel()); }
+  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261218175139").then(m => m.panel()); }
 }
 
 function dot(ctx, x, y, rad, lines) {                                     // 환승역은 호선 색을 조각으로
@@ -200,6 +223,8 @@ export function drawRadar(ctx, font, now) {
   for (const p of R.trail) { const [x, y, d] = place(p.lat, p.lon); if (d < DMAX) { ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill(); } }
 
   // 역: 바늘이 막 지나간 역이 밝게 깜빡였다가 서서히 어두워짐
+  const face = R.compass.on && R.compass.src ? 0 : R.target && R.heading !== null ? R.heading - R.compass.cur : null;   // 화면에서 보는(가는) 쪽 각도
+  const off = (a, b) => Math.abs((((a - b) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
   const list = [];
   for (const n of D.inScope) {
     const st = D.ST[n], [x, y, d, a] = place(st.lat, st.lon);
@@ -207,7 +232,7 @@ export function drawRadar(ctx, font, now) {
     S.P[n] = [x, y];
     const lag = (((sw - a) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2), glow = Math.exp(-lag / 1.1);
     const sl = stationLast(D, n), open = sl !== null && sl > t, lines = Object.keys(st.lines || {}).filter(id => D.LINES.some(L => L.id === id)).sort();
-    list.push({ n, x, y, d, open, sl, glow });
+    list.push({ n, x, y, d, open, sl, glow, a });
     if (lag < 0.5 && open) {                                              // 바늘이 막 찾은 역: 파문
       const k = lag / 0.5, col = lineColor(lines[0] || "2");
       ctx.strokeStyle = col; ctx.globalAlpha = (1 - k) * 0.8; ctx.lineWidth = 1.5;
@@ -227,7 +252,12 @@ export function drawRadar(ctx, font, now) {
   }
 
   // 가까운 역 5곳 + 내 역에 이름표: 거리 · 걸어서 몇 분 · 막차까지 남은 시간
+  R.front = face === null ? [] : list.filter(o => o.open && o.d > 30 && off(o.a, face) < FRONT).sort((a, b) => a.d - b.d).slice(0, 2);
+  for (const o of R.front) {                                               // 앞쪽 역: 파란 고리로 밝힘
+    ctx.strokeStyle = "rgba(150,200,255,.95)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(o.x, o.y, 10, 0, 7); ctx.stroke();
+  }
   const small = S.W < 600, near = list.filter(o => o.open).sort((a, b) => a.d - b.d).slice(0, small ? 3 : 5);
+  for (const o of R.front) if (!near.includes(o)) near.push(o);
   const sel = list.find(o => o.n === S.selected); if (sel && !near.includes(sel)) near.push(sel);
   ctx.textBaseline = "middle";
   const boxes = [[cx - 60, cy + 20, 120]];                                     // "나" 글씨 자리
@@ -288,10 +318,10 @@ export function drawRadar(ctx, font, now) {
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(R.heading - R.compass.cur); ctx.fillStyle = "rgba(120,180,255,.9)";
     ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(6, -11); ctx.lineTo(-6, -11); ctx.closePath(); ctx.fill(); ctx.restore();
   }
-  if (R.compass.on) {                                                     // 폰이 보는 방향 = 화면 위쪽 부채꼴
-    const g2 = ctx.createRadialGradient(cx, cy, 4, cx, cy, 70);
-    g2.addColorStop(0, "rgba(120,180,255,.45)"); g2.addColorStop(1, "rgba(120,180,255,0)");
-    ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, 70, -Math.PI / 2 - 0.45, -Math.PI / 2 + 0.45); ctx.closePath(); ctx.fill();
+  if (face !== null) {                                                    // 보는(가는) 방향 부채꼴: 레이더 끝까지 옅게, 가운데는 진하게
+    const g2 = ctx.createRadialGradient(cx, cy, 4, cx, cy, Rr);
+    g2.addColorStop(0, "rgba(120,180,255,.42)"); g2.addColorStop(0.35, "rgba(120,180,255,.12)"); g2.addColorStop(1, "rgba(120,180,255,.03)");
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, Rr, face - Math.PI / 2 - FRONT, face - Math.PI / 2 + FRONT); ctx.closePath(); ctx.fill();
   }
   const pulse = ((now || 0) % 1600) / 1600;
   ctx.strokeStyle = `rgba(120,180,255,${0.6 * (1 - pulse)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 8 + pulse * 22, 0, 7); ctx.stroke();
@@ -314,8 +344,20 @@ export function drawRadar(ctx, font, now) {
     ctx.fillStyle = tight ? "rgba(95,70,20,.94)" : can ? "rgba(30,70,55,.92)" : "rgba(90,30,34,.92)"; ctx.beginPath(); ctx.roundRect(bx, by, w, 26, 13); ctx.fill();
     ctx.fillStyle = tight ? "#ffe2a6" : can ? "#bff5da" : "#ffc2bc"; ctx.textAlign = "center"; ctx.fillText(msg, cx, by + 13);
   }
-  const hint = document.getElementById("rHint");                            // 걷는 중 표시는 단추 아래 글씨로
-  if (hint && !R.real) hint.textContent = R.target ? `🚶 걷는 중 (${FAST}배 빠르게)` : "방향키 · 빈 곳 누르기 = 그쪽으로 걷기";
+  const hint = document.getElementById("rHint");                            // 단추 아래 한 줄: 지금 보는 쪽 · 앞쪽 역
+  if (hint) {
+    const nowMs = performance.now(), f = R.front[0];
+    const ahead = f ? `앞쪽 ${f.n} ${Math.round(f.d / 10) * 10}m · 막차 ${mmss(f.sl - t)} 남음` : "앞쪽 4km 안에 막차 남은 역 없음";
+    let txt;
+    if (R.msg && nowMs - R.msgAt < 5000) txt = R.msg;
+    else if (R.follow && !R.real) txt = "위치 찾는 중…";
+    else if (R.follow) txt = R.compass.src
+      ? `${R.compass.src === "sensor" ? "🧭 폰이 보는 쪽" : "🚶 걸어온 쪽"} ${dirWord(R.compass.target)} · ${ahead}` + (R.acc > 30 ? ` · 위치 오차 ${Math.round(R.acc)}m` : "")
+      : "방향 찾는 중 · 몇 걸음 걸으면 걸어온 쪽이 위로 와요";
+    else if (R.target) txt = `🚶 걷는 중 (${FAST}배 빠르게) · ${dirWord(R.heading)}쪽 · ${ahead}`;
+    else txt = "방향키 · 빈 곳 누르기 = 그쪽으로 걷기 (데모)";
+    if (txt !== R.hintTxt) hint.textContent = R.hintTxt = txt;
+  }
   if (R.tl) {                                                              // 영상용 제목 · 시계 · 진행
     const tl = R.tl, hmS = m => { const s2 = Math.floor(m * 60), h = Math.floor(s2 / 3600) % 24; return `${String(h).padStart(2, "0")}:${String(Math.floor(s2 / 60) % 60).padStart(2, "0")}:${String(s2 % 60).padStart(2, "0")}`; };
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
