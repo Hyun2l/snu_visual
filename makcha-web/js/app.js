@@ -1552,18 +1552,15 @@
       const v = NS[st[0]]; if (!v || v[0] < BUSY_RIDE || (v[2] != null && v[2] < FEW_CCTV)) return;
       const m = distM(i, j); if (m <= MOVE_MAX_M && (!best || m < best.m)) best = { j, m, v };
     });
-    const why = [];
-    if (g) why.push('300m 안 N버스 없음 · 가장 가까운 ' + g[2]);
-    if (q) why.push('자정 이후 승차 하루 ' + q[0] + '명 · 500m 안 밤샘 영업 ' + q[1] + '곳' + (q[2] != null ? ' · CCTV ' + q[2] + '곳' : ''));
+    // 이유는 한 줄: N버스 거리 + 자정 이후 승차 (가장 중요한 숫자 두 개만)
+    const why = [g ? '300m 안 N버스 없음' : '', q ? '자정 이후 승차 하루 ' + q[0] + '명' : ''].filter(Boolean).join(' · ');
     const fare = window.MAKCHA_FARE ? window.MAKCHA_FARE(P.km, nowM) : { won: P.tx };   // 아래 택시 칸과 같은 요금
-    const row = (icon, name, sub, cost, go) => '<' + (go ? 'button type="button"' + ev({ click: go }) : 'div') + ' style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-1); color: inherit; font: inherit; text-align: left' + (go ? '; cursor: pointer' : '') + '"><span class="mona" aria-hidden="true">' + icon + '</span><span style="flex: 1; min-width: 0"><b style="font-size: 14px">' + esc(name) + '</b><br><span style="font-size: 12px; color: var(--fg-2)">' + esc(sub) + '</span></span>' + (cost ? '<span style="font-size: 13px">' + esc(cost) + '</span>' : '') + '</' + (go ? 'button' : 'div') + '>';
     let o = '<div role="note" style="margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px solid #FF7A66">';
-    o += '<div style="font-size: 14px; font-weight: 700; color: #FF7A66">' + esc(ON + ' · ' + (g && q ? '막차 소외지역 · 밤에 한산한 역' : g ? '막차 소외지역' : '밤에 한산한 역')) + '<br><span style="font-size: 12px; font-weight: 400; color: var(--fg-2)">사람 많은 역 이동 또는 택시 추천</span>' + '</div>';
-    o += '<div style="margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--fg-2)">' + why.map(esc).join('<br>') + '</div>';
-    o += '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px">';
-    if (best) o += row('🚶', ST[best.j][0] + ' 이동', '도보 ' + walkMin(best.m) + '분 · 승차 하루 ' + best.v[0] + '명' + (best.v[2] != null ? ' · CCTV ' + best.v[2] + '곳' : '') + ' · N버스 있음', '', () => { setState({ from: best.j }); showToast('출발역: ' + ST[best.j][0]); });
-    else o += '<div style="font-size: 12px; color: var(--fg-2)">도보 2km 안 이동할 역 없음 · 아래 🚖 택시 ' + WON(fare.won) + ' 추천</div>';
-    o += '</div><div style="margin-top: 8px; font-size: 11px; color: #83827C">승차 2026년 11월 평균 · 서울시 인허가 · 행정안전부 CCTV · 직선거리</div></div>';
+    o += '<div style="font-size: 14px; font-weight: 700; color: #FF7A66">' + esc(ON + ' · ' + (g && q ? '막차 소외지역 · 밤에 한산한 역' : g ? '막차 소외지역' : '밤에 한산한 역')) + '</div>';
+    o += '<div style="margin-top: 2px; font-size: 12px; color: var(--fg-2)">' + esc(why) + '</div>';
+    if (best) o += '<button type="button"' + ev({ click: () => { setState({ from: best.j }); showToast('출발역: ' + ST[best.j][0]); } }) + ' style="margin-top: 10px; display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-1); color: inherit; font: inherit; text-align: left; cursor: pointer"><span class="mona" aria-hidden="true">🚶</span><b style="flex: 1; font-size: 14px">' + esc(ST[best.j][0]) + ' 이동</b><span style="font-size: 13px; color: var(--fg-2)">도보 ' + walkMin(best.m) + '분</span></button>';
+    else o += '<div style="margin-top: 8px; font-size: 13px">도보 2km 안 이동할 역 없음 → 🚖 택시 ' + WON(fare.won) + '</div>';
+    o += '</div>';
     return o;
   }
   function optsOf(P, has, nowM) {
