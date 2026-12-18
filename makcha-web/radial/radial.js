@@ -117,7 +117,7 @@
     OY = W < 820 ? -70 : -50;
     R0 = W < 820 ? W * 0.27 : Math.max(150, (Math.min(W / 2, H / 2) - 175) * 0.82);
     FS = W < 820 ? 12 : 14; // 행선지 글자 크기 (휴대폰은 12px)
-    if (EMBED) { OY = 0; R0 = Math.max(70, (Math.min(W, H) / 2 - 92) / 0.97); FS = 12; } // 바깥 글자 자리만 남기고 꽉 차게
+    if (EMBED) { OY = 0; R0 = Math.max(70, (Math.min(W, H) / 2 - 110) / 0.97); FS = 12; } // 바깥 글자 자리만 남기고 꽉 차게
     draw();
   }
 
@@ -238,6 +238,11 @@
       const sx = cx + x * r1 * view.s, sy = cy + y * r1 * view.s, cells = [];
       for (let p = 0; p <= total; p += 4) cells.push(key(sx + x * p, sy + y * p));
       if (sx < -200 || sy < -60 || sx > W + 200 || sy > H + 60 || cells.some((c) => used.has(c))) continue;
+      // 비교 화면 안(작은 칸)에서는 글자 끝까지 칸 안에 들어가는 것만 쓴다 (가장자리에서 잘리지 않게)
+      if (EMBED) {
+        const ex = sx + x * total, ey = sy + y * total, pad = 6;
+        if (Math.min(sx, ex) < pad || Math.max(sx, ex) > W - pad || Math.min(sy, ey) < pad + 8 || Math.max(sy, ey) > H - pad - 8) continue;
+      }
       // 글자 둘레 한 칸까지 차지해 옆 글자와 붙지 않게
       for (let p = 0; p <= total; p += 4) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) used.add(key(sx + x * p + i * cell, sy + y * p + j * cell));
       g.save(); g.translate(x * r1, y * r1); g.rotate(flip ? ang + Math.PI : ang);

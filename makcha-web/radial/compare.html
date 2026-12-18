@@ -6,7 +6,7 @@
 <title>막차 대합실 · 도시 막차 비교</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
 <link rel="stylesheet" href="../css/style.css?v=120">
-<link rel="stylesheet" href="compare.css?v=3">
+<link rel="stylesheet" href="compare.css?v=4">
 <link rel="icon" href="data:,">
 </head>
 <body>
@@ -28,8 +28,9 @@
   <section class="curve" aria-labelledby="curveTitle">
     <div class="ch">
       <h2 id="curveTitle">시간대별 유지율</h2>
-      <p>22:00에 도심에서 탈 수 있던 막차 중 아직 남은 비율 (평일). 점선은 절반(50%) 선.</p>
+      <p>22:00에 도심에서 탈 수 있던 막차 중 아직 남은 비율 (평일). 다섯 도시 모두 · 점선은 절반(50%) 선 · 이름표는 절반이 끊기는 시각.</p>
     </div>
+    <div class="legend" id="legend" aria-label="도시별 색"></div>
     <svg id="chart" role="img" aria-label="도시별 유지율 곡선"></svg>
   </section>
 
@@ -43,6 +44,6 @@
 </section>
 
 <script src="../js/data.js?v=1"></script>
-<script src="compare.js?v=4"></script>
+<script src="compare.js?v=5"></script>
 </body>
 </html>

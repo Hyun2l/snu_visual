@@ -9,12 +9,13 @@
   const SPEED = 108; // 재생: 1초에 108분 (radial.js 와 같음)
   const MAX = 3;     // 한 번에 나란히 놓는 도시 수 (지도가 잘 보이게)
   const START = ['seoul', 'tokyo', 'paris'];
+  // color = 유지율 곡선에서 도시를 구별하는 대표색 (곡선·이름표·카드 이름 앞 점에만 씀)
   const CITIES = [
-    { id: 'seoul', ko: '서울', center: '서울시청' },
-    { id: 'tokyo', ko: '도쿄', center: '도쿄역' },
-    { id: 'nyc', ko: '뉴욕', center: '타임스스퀘어' },
-    { id: 'london', ko: '런던', center: '채링크로스' },
-    { id: 'paris', ko: '파리', center: '노트르담' },
+    { id: 'seoul', ko: '서울', center: '서울시청', color: '#4DA3FF' }, // 서울 = 파랑
+    { id: 'tokyo', ko: '도쿄', center: '도쿄역', color: '#F06C9B' }, // 도쿄 = 벚꽃 분홍
+    { id: 'nyc', ko: '뉴욕', center: '타임스스퀘어', color: '#F5C04A' }, // 뉴욕 = 택시 노랑
+    { id: 'london', ko: '런던', center: '채링크로스', color: '#9D8CFF' }, // 런던 = 보라
+    { id: 'paris', ko: '파리', center: '노트르담', color: '#4FD1B0' }, // 파리 = 청록
   ];
   const OFF = '#252C3C'; // 꺼진 노선 색
   const css = (k) => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
@@ -79,7 +80,7 @@
     const grid = $('grid');
     if (!list.length) { grid.innerHTML = '<p class="empty">위에서 도시를 하나 이상 골라 주세요</p>'; grid.style.gridTemplateColumns = ''; return; }
     grid.innerHTML = list.map((c) => `<article class="card" data-city="${c.id}">
-      <div class="name"><b>${c.ko}</b><span>${c.center}</span><a class="open" href="index.html?city=${c.id}">크게 보기</a></div>
+      <div class="name"><b><i class="dot" style="background:${c.color}"></i>${c.ko}</b><span>${c.center}</span><a class="open" href="index.html?city=${c.id}">크게 보기</a></div>
       <iframe src="index.html?embed=1&city=${c.id}&t=${Math.round(st.t)}" title="${c.ko} 막차 원형 지도" loading="eager"></iframe>
       <div class="pct num"></div>
       <p class="sub"></p>
@@ -120,7 +121,7 @@
       svg.append(el('text', { x: m.l - 8, y: Y(v) + 4, fill: C.fg4, 'font-size': 11, 'font-family': NUM, 'text-anchor': 'end' }, `${v * 100}%`));
     }
     // 곡선 (계단 모양: 막차가 하나 끊길 때마다 한 칸 내려감)
-    const list = CITIES.filter((c) => st.on.has(c.id) && prep(c.id));
+    const list = CITIES.filter((c) => prep(c.id)); // 곡선은 고른 도시와 상관없이 다섯 도시 모두
     const labels = [];
     for (const c of list) {
       const d = prep(c.id), n = d.tins.length;
@@ -131,19 +132,24 @@
       }
       path += `H${X(T1)}`;
       const hot = st.hot === c.id, dim = st.hot && !hot;
-      svg.append(el('path', { d: path, fill: 'none', stroke: hot ? C.fg : dim ? C.line2 : C.fg3, 'stroke-width': hot ? 2.5 : 1.5, 'stroke-linejoin': 'round', 'data-city': c.id, class: 'cv' }));
+      svg.append(el('path', { d: path, fill: 'none', stroke: c.color, 'stroke-opacity': dim ? 0.25 : 1, 'stroke-width': hot ? 3 : 2, 'stroke-linejoin': 'round', 'data-city': c.id, class: 'cv' }));
       // 이름표: 절반 선을 지나는 곳 (24시간이 절반 넘는 뉴욕은 오른쪽 끝)
       if (d.half === Infinity) labels.push({ c, x: X(T1) - 4, y: Y(left / n) - 8, anchor: 'end', text: `${c.ko} · 밤새 운행`, hot, dim });
       else labels.push({ c, x: X(d.half), y: Y(0.5), anchor: 'start', text: `${c.ko} ${hhmm(d.half)}`, hot, dim, cut: true });
     }
     // 절반 선 위 이름표가 겹치지 않게 위·아래로 번갈아 놓기
     labels.filter((l) => l.cut).sort((a, b) => a.x - b.x).forEach((l, i) => {
-      svg.append(el('circle', { cx: l.x, cy: l.y, r: 3, fill: l.hot ? C.fg : l.dim ? C.line2 : C.fg3 }));
+      svg.append(el('circle', { cx: l.x, cy: l.y, r: 3.5, fill: l.c.color, 'fill-opacity': l.dim ? 0.25 : 1 }));
       l.y += i % 2 ? 18 : -9; l.x += 5;
     });
     for (const l of labels) {
-      svg.append(el('text', { x: l.x, y: l.y, fill: l.hot ? C.fg : l.dim ? C.fg4 : C.fg2, 'font-size': 12, 'font-weight': 700, 'text-anchor': l.anchor, 'data-city': l.c.id }, l.text));
+      svg.append(el('text', { x: l.x, y: l.y, fill: l.c.color, 'fill-opacity': l.dim ? 0.35 : 1, 'font-size': 12, 'font-weight': 700, 'text-anchor': l.anchor, 'data-city': l.c.id }, l.text));
     }
+    // 범례: 도시 이름 + 대표색 (누르면 그 도시 진하게)
+    $('legend').innerHTML = list.map((c) => {
+      const d = prep(c.id);
+      return `<button data-city="${c.id}" aria-pressed="${st.hot === c.id}"><i class="dot" style="background:${c.color}"></i>${c.ko} <span class="num">${Math.round(share(d, st.t) * 100)}%</span></button>`;
+    }).join('');
     // 지금 시각: 세로 빨간 선 + 도시마다 점
     const g = el('g', { id: 'now' }); svg.append(g);
     nowMark();
@@ -153,11 +159,13 @@
     const svg = $('chart'), H = svg.clientHeight, { X, m } = chartGeo;
     const Y = (v) => m.t + (H - m.t - m.b) * (1 - v);
     g.innerHTML = '';
+    for (const b of document.querySelectorAll('#legend button')) { // 범례 옆 숫자 = 지금 시각 유지율
+      const d = prep(b.dataset.city); if (d) b.querySelector('.num').textContent = `${Math.round(share(d, st.t) * 100)}%`;
+    }
     g.append(el('line', { x1: X(st.t), x2: X(st.t), y1: m.t, y2: H - m.b, stroke: C.bad, 'stroke-width': 1.5 }));
     for (const c of CITIES) {
-      if (!st.on.has(c.id)) continue;
       const d = prep(c.id); if (!d) continue;
-      g.append(el('circle', { cx: X(st.t), cy: Y(share(d, st.t)), r: st.hot === c.id ? 4.5 : 3.5, fill: C.fg, stroke: C.ink, 'stroke-width': 1.5 }));
+      g.append(el('circle', { cx: X(st.t), cy: Y(share(d, st.t)), r: st.hot === c.id ? 5 : 4, fill: c.color, stroke: C.ink, 'stroke-width': 1.5 }));
     }
   }
 
@@ -214,6 +222,8 @@
   $('grid').addEventListener('pointerleave', () => setHot(null));
   chartEl.addEventListener('pointerover', (e) => { const id = e.target.getAttribute?.('data-city'); if (id) setHot(id); });
   chartEl.addEventListener('pointerleave', () => setHot(null));
+  $('legend').addEventListener('pointerover', (e) => { const b = e.target.closest('button'); if (b) setHot(b.dataset.city); });
+  $('legend').addEventListener('pointerleave', () => setHot(null));
 
   // 재생 (공통 타임라인: 모든 도시가 같은 시각)
   let lastTs = 0;
