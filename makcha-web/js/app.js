@@ -282,8 +282,8 @@
   function realNow() {
     const d = new Date(), m = (d.getHours() * 60 + d.getMinutes() - 1260 + 1440) % 1440;
     if (m >= 1 && m <= 299) return [m, ''];
-    if (m > 299 && m < 510) return [299, '운행 종료 시간 · 01:59 기준'];
-    return [1, '막차 시간 전 · 21:01 기준'];
+    if (m > 299 && m < 510) return [299, '운행 종료 · 01:59 기준'];
+    return [1, '막차 전 · 21:01 기준'];
   }
   function goRealNow() {
     nowOn = true; const [t, note] = realNow(); NOW = t; nowNote = note;
@@ -1226,7 +1226,7 @@
     let s = '<div style="position: absolute; inset: 96px 0 0 0; z-index: 30; background: rgba(3,5,11,.55)"></div>';
     if (c === 1) s += box('left: 50%; bottom: 182px; transform: translateX(-50%)', '도착역부터 골라요', '‘목적지’ → 도착역 선택 → 내 막차');
     if (c === 2) s += box('left: 50%; bottom: 112px; transform: translateX(-50%)', '시간을 앞뒤로 움직여 봐요', '시간 막대 끌기 · 키보드 ← →');
-    if (c === 3) s += box('right: 24px; top: 160px', '노선을 눌러 봐요', '그 노선 막차 시각·남은 시간 · 휠: 확대 · ?: 단축키', true);
+    if (c === 3) s += box('right: 24px; top: 160px', '노선을 눌러 봐요', '그 노선 막차 시각·남은 시간 · 휠·핀치: 확대 · ?: 단축키', true);
     return s;
   }
 
