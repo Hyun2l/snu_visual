@@ -120,13 +120,24 @@
 
   // ---------- 장면 3~5: 서울 지도와 노선 ----------
   const filmCenter = MAP.proj(37.5764, 127.0148); // intro-px/main.js SEOUL
-  function drawCity(alpha, mz, focus, t, time) {
+  const closedLines = new Path2D(), runningLines = new Map();
+  for (const g of SEGS) {
+    let path = closedLines;
+    if (g.off > NOW) {
+      if (!runningLines.has(g.c)) runningLines.set(g.c, new Path2D());
+      path = runningLines.get(g.c);
+    }
+    if (g.path) g.path.forEach(([x,y],i) => i ? path.lineTo(x,y) : path.moveTo(x,y));
+    else { path.moveTo(g.x1,g.y1); path.lineTo(g.x2,g.y2); }
+  }
+  function drawCity(alpha, mz, focus, t, time, preload = false) {
     const HD = target.point;
     const base = Math.max(W / MW, H / MH);
     const s = base * mz;
     const fx = lerp(filmCenter[0], HD[0], focus);
     const fy = lerp(filmCenter[1], HD[1], focus);
     const ox = W / 2 - fx * s, oy = H / 2 - fy * s;
+    if (preload) return Mega.draw(null, W, H, s, ox, oy);
     const X = (x) => ox + x * s, Y = (y) => oy + y * s;
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -137,22 +148,22 @@
     ctx.fillRect(0, 0, W, H);
     ctx.lineCap = 'round';
     const lw = Math.max(0.7, 0.85 * base * Math.min(mz, 1.6)); // 확대해도 선은 너무 굵어지지 않게
-    const trace = g => {
-      if (!g.path) {
-        ctx.moveTo(X(g.x1), Y(g.y1));
-        ctx.lineTo(X(g.x2), Y(g.y2));
-        return;
+    // 고정된 시각의 노선을 한 번만 만들고 카메라 변환만 적용한다.
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(s, s);
+    ctx.strokeStyle = '#1F2638';
+    ctx.lineWidth = Math.max(0.6, lw * 0.6) / s;
+    ctx.stroke(closedLines);
+    for (const [w,a] of (Mega.original ? [[lw*2.4,0.22]] : [[lw*2.4,0.18],[lw,0.62]])) {
+      ctx.lineWidth = w / s;
+      ctx.globalAlpha = alpha * a;
+      for (const [color,path] of runningLines) {
+        ctx.strokeStyle = color;
+        ctx.stroke(path);
       }
-      g.path.forEach(([x,y],i) => i ? ctx.lineTo(X(x),Y(y)) : ctx.moveTo(X(x),Y(y)));
-    };
-    // 끝난 노선
-    ctx.strokeStyle = '#1F2638'; ctx.lineWidth = Math.max(0.6, lw * 0.6);
-    ctx.beginPath(); SEGS.forEach((g) => { if (g.off <= t) { trace(g); } }); ctx.stroke();
-    // 달리는 노선: 넓은 빛 + 심
-    (Mega.original ? [[lw * 2.4, 0.22]] : [[lw * 2.4, 0.18], [lw, 0.62]]).forEach(([w, a]) => {
-      ctx.lineWidth = w; ctx.globalAlpha = alpha * a;
-      SEGS.forEach((g) => { if (g.off > t) { ctx.strokeStyle = g.c; ctx.beginPath(); trace(g); ctx.stroke(); } });
-    });
+    }
+    ctx.restore();
     // 표시는 지도 변환과 같은 좌표를 쓴다. 역 위치로 옮기지 않는다.
     if (target.ready && focus > 0) {
       const x = Math.round(X(HD[0])), y = Math.round(Y(HD[1]));
@@ -193,17 +204,30 @@
   const pxEl = document.getElementById('px');
   let warmed = false, preparedKey, prepared = false, pxMode = pxEl ? 'wait' : 'off', pxSeen = false, pxT = null;
   if (Mega.original) document.querySelectorAll('a[href^="app.html"]').forEach(a => { a.search = '?map=B'; });
-  const CITY_P = 0.42, REST = 5200;
+  const CITY_P = 0.42, REST = 6400;
+  // 영상이 사라지는 동안에도 같은 카메라 시계를 유지한다.
+  const cityZoom = p => {
+    const u = seg(p, CITY_P, 1);
+    const start = zoomAt(CITY_P);
+    return start * Math.pow(5.2/start, 1 - Math.pow(1-u, 1.65));
+  };
+  const cityFocus = p => target.ready ? smooth(seg(p, CITY_P, 0.90)) : 0;
+  let nextWarm = 0;
+  function startCity() {
+    pxMode = 'city';
+    pxEl.classList.add('off');
+    setTimeout(() => pxEl.remove(), 900);
+  }
   addEventListener('message', (e) => {
     if (!pxEl || e.source !== pxEl.contentWindow || !e.data) return;
     if (e.data.type === 'px-alt' && pxMode === 'wait') {
       // 영상이 끝나기 전에 실제 타일을 준비하고, 마지막 불빛을 메가맵으로 녹인다.
       if (e.data.t > 2.5) prepared = true;
-      if (e.data.t > 6.45) pxEl.classList.add('off');
+      if (e.data.t >= 6.1) startCity();
       pxSeen = true;
       altEl.textContent = fmtAlt(e.data.km);
     }
-    if (e.data.type === 'px-done' && pxMode === 'wait') { pxMode = 'city'; pxT = null; pxEl.classList.add('off'); setTimeout(() => pxEl.remove(), 900); }
+    if (e.data.type === 'px-done' && pxMode === 'wait') startCity();
   });
   setTimeout(() => { if (pxMode === 'wait' && !pxSeen) { pxMode = 'off'; t0 = null; pxEl.remove(); } }, 4000);
   function frame(time) {
@@ -222,7 +246,7 @@
       if (pxT == null) pxT = time;
       const e2 = time - pxT;
       p = clamp(CITY_P + (1 - CITY_P) * e2 / REST);
-      if (e2 > REST + HOLD) go();
+      if (e2 >= REST) go();
     } else {
       p = clamp(el / AUTO);
       if (el > AUTO + HOLD) go();
@@ -234,7 +258,17 @@
     const t = clockAt(p);
     const cityA = smooth(seg(p, 0.3, 0.42));
     if (cityA < 1) drawEarth(seg(p, 0, 0.42), time); else { ctx.fillStyle = '#05070D'; ctx.fillRect(0, 0, W, H); }
-    if (cityA > 0) drawCity(cityA, zoomAt(p), focusAt(p), t, time);
+    if (pxMode === 'city') {
+      // 영상 끝의 정지 구간도 지도와 같은 비율로 확대한다.
+      const zoom = cityZoom(p);
+      if (pxEl.isConnected && !reduced) pxEl.style.transform = 'scale(' + zoom / zoomAt(CITY_P) + ')';
+      drawCity(1, zoom, cityFocus(p), t, time);
+      if (time >= nextWarm && p < 0.96) {
+        nextWarm = time + 250;
+        const ahead = clamp(p + (1-CITY_P)*850/REST);
+        drawCity(1, cityZoom(ahead), cityFocus(ahead), t, time, true);
+      }
+    } else if (cityA > 0) drawCity(cityA, zoomAt(p), focusAt(p), t, time);
     status.classList.toggle('finished', target.ready && p >= 0.68);
     place.classList.toggle('visible', target.ready && p >= 0.83);
     altEl.textContent = fmtAlt(pxMode === 'city' ? lerp(15.5, 0.3, smooth(seg(p, CITY_P, 0.96))) : altAt(p));   // 지구 장면이 끝난 높이(약 15km)에서 이어서
