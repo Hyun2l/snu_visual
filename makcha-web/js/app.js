@@ -665,7 +665,7 @@
     const s = S;
     const now = Date.now();
     if (s.screen === 'home') {
-      if (s.phase === 'load') { const lt = Math.min(1, (now - t0) / 350); if (lt >= 1) { lastReplayTick = now; setState({ phase: 'replay', loadT: 1 }); } else setState({ loadT: lt }); return; }
+      if (s.phase === 'load') { const lt = Math.min(1, (now - t0) / 2400); if (lt >= 1) { lastReplayTick = now; setState({ phase: 'replay', loadT: 1 }); } else setState({ loadT: lt }); return; }
       if (s.phase === 'replay') {
         // 프레임이 늦어져도 재생 길이는 유지하고, 숨긴 탭의 시간은 건너뛴다.
         const elapsed = Math.max(0, Math.min(500, now - lastReplayTick));
@@ -906,8 +906,16 @@
       const circle = '<circle class="reveal-radius" cx="' + FROMPT[0] + '" cy="' + FROMPT[1] + '" r="0"';
       s += '<g data-k="rev">';
       if (expanding) s += '<clipPath id="reveal-area">' + circle + '></circle></clipPath><g clip-path="url(#reveal-area)">';
-      s += '<g fill="none" stroke-width="' + (1.4 / n.scale) + '" stroke-linecap="square"' + (o.replay ? '' : ' filter="url(#halo)"') + '>';
-      s += spreadFrom(S.from).map(r => '<path d="' + (Rails.reveal.get(r.d) || r.d) + '" stroke="' + r.c + '"></path>').join('') + '</g>';
+      // 서울 전체의 운행 구간을 원으로 드러낸다. 이후 화면은 출발역 연결 기준 유지.
+      if (expanding) {
+        const paths = n.lines.filter(l => l.on).map(l => '<path d="' + l.on + '" stroke="' + l.c + '"></path>').join('');
+        s += '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+          '<g stroke-width="' + 8/n.scale + '" opacity=".32">' + paths + '</g>' +
+          '<g stroke-width="' + 3/n.scale + '" style="filter:brightness(1.45)">' + paths + '</g></g>';
+      } else {
+        s += '<g fill="none" stroke-width="' + (1.4 / n.scale) + '" stroke-linecap="square" filter="url(#halo)">';
+        s += spreadFrom(S.from).map(r => '<path d="' + (Rails.reveal.get(r.d) || r.d) + '" stroke="' + r.c + '"></path>').join('') + '</g>';
+      }
       if (expanding) s += '</g><g class="ring" fill="none" stroke="#F3F1E7">' + circle + ' stroke-width="2" vector-effect="non-scaling-stroke"></circle></g>';
       s += '</g>';
     }
