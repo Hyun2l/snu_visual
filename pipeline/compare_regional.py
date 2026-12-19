@@ -59,16 +59,27 @@ def main():
         cities[cid] = {'ko': ko, 'scope': scope,
                        'source': 'KRIC 철도산업정보센터 도시철도 운행정보 (data/out/regional)',
                        'days': {d: rules.metrics(vals[d]) for d in rules.DAYS}}
+    # 평일 vs 주말 (compare_cities.py main() 과 같은 계산)
+    for c in cities.values():
+        w, s, h = (c['days'][d] for d in rules.DAYS)
+        def diff(a, b):
+            return None if a['half_time_min'] is None or b['half_time_min'] is None else b['half_time_min'] - a['half_time_min']
+        c['weekend_vs_weekday'] = {
+            'half_time_shift_min': {'saturday': diff(w, s), 'sunday': diff(w, h)},
+            'share_at_01_00': {d: c['days'][d]['share_at']['01:00'] for d in rules.DAYS},
+        }
     doc = {
         'note': '지방 4개 도시. 규칙은 data/out/compare/city_metrics.json (pipeline/compare_cities.py) 과 같음. 예정 시간표 기준.',
+        'order': [c[0] for c in CITIES],
         'days': rules.DAY_KO,
         'curve_unit': '[분(자정 넘으면 24시 이상), 유지율 0~1], 21:00~05:00 5분 간격',
         'cities': cities,
     }
     with open(os.path.join(REG, 'city_metrics_regional.json'), 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
-    cols = ['city', 'day', 'units', 'last_first', 'p75_time', 'half_time', 'p25_time', 'last_last',
-            'peak_slot', 'peak_slot_share', 'share_23_00', 'share_00_00', 'share_01_00']
+    # 칸 구성은 data/out/compare/city_metrics.csv 와 똑같이
+    cols = ['city', 'day', 'units', 'all_night_share', 'last_first', 'p75_time', 'half_time', 'p25_time', 'last_last',
+            'peak_slot', 'peak_slot_share', 'share_23_00', 'share_00_00', 'share_01_00', 'share_02_00']
     with open(os.path.join(REG, 'city_metrics_regional.csv'), 'w', encoding='utf-8', newline='') as f:
         wr = csv.writer(f)
         wr.writerow(cols)
@@ -76,8 +87,9 @@ def main():
             for d in rules.DAYS:
                 m = cities[cid]['days'][d]
                 sa = m['share_at']
-                wr.writerow([cid, d, m['units'], m['last_first'], m['p75_time'], m['half_time'], m['p25_time'],
-                             m['last_last'], m['peak_slot'], m['peak_slot_share'], sa['23:00'], sa['00:00'], sa['01:00']])
+                wr.writerow([cid, d, m['units'], m['all_night_share'], m['last_first'], m['p75_time'] or '24h', m['half_time'] or '24h',
+                             m['p25_time'] or '24h', m['last_last'], m['peak_slot'], m['peak_slot_share'],
+                             sa['23:00'], sa['00:00'], sa['01:00'], sa['02:00']])
     for cid, ko, _ in CITIES:
         for d in rules.DAYS:
             m = cities[cid]['days'][d]
