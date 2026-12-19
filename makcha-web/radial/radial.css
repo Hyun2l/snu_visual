@@ -1,0 +1,69 @@
+/* 막차 원형 지도. 색은 css/style.css 의 무채색 토큰만 쓴다 (노선 색은 그림 안에서만). 강조 빨강(--bad)은 캔버스의 "지나간 시간" 원 테두리 한 곳. */
+html,body{overflow:hidden;overscroll-behavior:none;color:var(--fg);font-family:'Pretendard',sans-serif}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;cursor:grab;outline:none}
+#cv:active{cursor:grabbing}
+button{font-family:'Pretendard',sans-serif}
+
+/* 위 가운데 제목 */
+.title{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin:0;padding:10px 22px 9px;text-align:center;background:rgba(17,18,20,.86);border:1px solid var(--line);border-radius:12px;pointer-events:none;white-space:nowrap}
+.title h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.02em;color:var(--fg)}
+.title .en{margin:4px 0 0;font-size:11px;font-weight:500;letter-spacing:.32em;color:var(--fg-3)}
+
+/* 왼쪽 위 도시·요일 고르기: 고른 것은 반전 (--fg 바탕 + --ink 글자) */
+.pick{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg-1);color:var(--fg-2);font-size:12px;font-weight:600;cursor:pointer}
+.chips button[aria-selected="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
+.chips button:disabled{color:var(--fg-4);cursor:default;opacity:.6}
+.cmp{align-self:flex-start;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--fg-2);font-size:12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+
+/* 오른쪽 위 확대·축소 */
+.zoom{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
+.zoom button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg-1);color:var(--fg);font-size:22px;cursor:pointer;display:grid;place-items:center;padding:0}
+#zfit{font-size:11px;font-weight:600}
+
+/* 아래 가운데 시계·재생·시간 막대 */
+.player{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100vw - 24px));padding:12px 18px 10px;background:rgba(17,18,20,.9);border:1px solid var(--line);border-radius:14px}
+.player .row{display:flex;align-items:center;justify-content:center;gap:16px}
+.clock{font-size:44px;line-height:1;color:var(--fg);letter-spacing:-.01em;min-width:5.2ch;text-align:center}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--fg);color:var(--ink);font-size:16px;cursor:pointer;display:grid;place-items:center;padding:0}
+.stats{margin:2px 0 0;font-size:12px;color:var(--fg-3);text-align:center;line-height:1.5}
+.stats b{color:var(--fg);font-weight:700}
+
+/* 설명, 출처 */
+.note{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0;max-width:min(260px,calc(50vw - 250px));font-size:11px;line-height:1.5;color:var(--fg-3)}
+.credit{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0;max-width:min(260px,calc(50vw - 250px));font-size:11px;line-height:1.5;color:var(--fg-4);text-align:right}
+
+/* 역 정보 말풍선 */
+.tip{position:fixed;z-index:5;min-width:150px;max-width:240px;padding:8px 10px;background:var(--bg-1);border:1px solid var(--line-2);border-radius:8px;font-size:12px;line-height:1.5;color:var(--fg-2);pointer-events:none}
+.tip[hidden]{display:none}
+.tip strong{display:block;font-size:14px;font-weight:700;color:var(--fg)}
+.tip .row{display:flex;align-items:center;gap:6px}
+.tip .sw{width:10px;height:3px;border-radius:2px;flex:none}
+.tip .gone{color:var(--fg-4)}
+.tip .num{margin-left:auto;font-size:12px}
+
+/* 휴대폰: 아래쪽 설명·출처는 시계 위로 올리고 짧게 */
+@media (max-width:820px){
+  .title{top:auto;bottom:calc(186px + env(safe-area-inset-bottom));padding:6px 14px}
+  .title h1{font-size:18px}
+  .note,.credit{display:none}
+  .clock{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+
+/* 비교 화면 안에 넣었을 때(?embed=1): 지도만 */
+.embed .title,.embed .pick,.embed .zoom,.embed .player,.embed .note,.embed .credit{display:none}
+.embed,.embed body{background:transparent}
+.embed #cv{touch-action:pan-y;cursor:default}
+
+/* 재생 속도 버튼 (고른 것은 반전) */
+.speed{display:flex;gap:4px;justify-content:center}
+.speed button{height:24px;min-width:36px;padding:0 8px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--fg-3);font-size:11px;font-weight:700;cursor:pointer}
+.speed button[aria-pressed="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
+.player .speed{margin:6px 0 2px}
+
+/* 숫자 흔들림 막기: 바뀌는 숫자는 가장 긴 값이 들어가는 고정 폭 칸(.slot)에 넣는다 → 9→10, 99→100이 돼도 옆 글자·버튼이 안 움직임
+   (이 글꼴의 같은 폭 숫자(tabular-nums)는 0에 빗금이 생기고 띄어쓰기가 넓어져서 쓰지 않음) */
+.slot{display:inline-block;text-align:right}
+.slot.w4{min-width:4ch;text-align:left} /* "100%" 한 칸 */

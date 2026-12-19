@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>막차 대합실 · 막차 원형 지도</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css?v=120">
+<link rel="stylesheet" href="radial.css?v=8">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="cv" tabindex="0" role="img" aria-label="막차 원형 지도. 선 하나가 도심에서 바깥으로 가는 막차 한 편입니다. 가운데에서 멀수록 늦은 시각이고, 방향은 도심에서 본 대략의 방향입니다."></canvas>
+
+<header class="title">
+  <h1 id="title">서울 막차 지도</h1>
+  <p class="en num" id="titleEn">SEOUL · LAST TRAIN MAP</p>
+</header>
+
+<nav class="pick" aria-label="도시와 요일">
+  <div class="chips" id="cities" role="tablist" aria-label="도시"></div>
+  <a class="cmp" href="compare.html">도시 나란히 비교</a>
+</nav>
+
+<div class="zoom">
+  <button id="zin" aria-label="확대">+</button>
+  <button id="zout" aria-label="축소">−</button>
+  <button id="zfit" aria-label="전체 보기">전체</button>
+</div>
+
+<section class="player" aria-label="시간">
+  <div class="row">
+    <button id="play" class="play" aria-label="재생"><span id="playIcon">▶</span></button>
+    <div class="clock num" id="clock">23:00</div>
+  </div>
+  <input type="range" id="slider" min="1320" max="1680" step="1" value="1320" aria-label="시각">
+  <div class="speed" id="speed" role="group" aria-label="재생 속도"></div>
+  <p class="stats" id="stats"></p>
+</section>
+
+<p class="note" id="note"></p>
+<p class="credit" id="credit"></p>
+<div class="tip" id="tip" hidden></div>
+
+<script src="../js/data.js?v=1"></script>
+<script src="radial.js?v=25"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+/* 다섯 도시 막차 비교. 색은 css/style.css 의 무채색 토큰만 (노선 색은 원 그림 안에서만).
+   강조 빨강(--bad)은 "지나간 시간" 한 가지 뜻으로만: 원의 지나간 시간 테두리 + 곡선의 지금 시각 선. */
+html,body{height:auto;min-height:100%;color:var(--fg);font-family:'Pretendard',sans-serif}
+body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+button,a{font-family:'Pretendard',sans-serif}
+
+/* 위: 제목 + 도시 고르기 */
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:calc(20px + env(safe-area-inset-top)) 24px 12px}
+.ttl h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.02em}
+.ttl .en{margin:6px 0 0;font-size:11px;font-weight:500;letter-spacing:.32em;color:var(--fg-3)}
+.pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pick .lbl{font-size:12px;color:var(--fg-3)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button{height:32px;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg-1);color:var(--fg-3);font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chips button .box{width:12px;height:12px;border-radius:3px;border:1.5px solid currentColor;display:grid;place-items:center;font-size:11px;line-height:1}
+.chips button[aria-pressed="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
+.back{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--fg-2);font-size:12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+
+main{padding:0 24px}
+.lbl .num{font-size:11px}
+
+/* 도시 원 카드: 고른 도시 수만큼 한 줄에 나란히 */
+.grid{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:12px;max-width:1600px;margin:0 auto}
+.card{position:relative;background:var(--bg-1);border:1px solid var(--line);border-radius:14px;padding:12px 12px 14px;display:flex;flex-direction:column;align-items:center;transition:border-color .2s}
+.card.hot{border-color:var(--line-2)}
+.card iframe{width:100%;max-width:640px;aspect-ratio:1/1;display:block;border:0;border-radius:10px;background:var(--ink)} /* 안에 원형 지도(index.html?embed=1) 그대로 */
+.card .name{display:flex;align-items:baseline;justify-content:space-between;width:100%;margin-bottom:4px}
+.card .name b{font-size:16px;font-weight:700}
+.card .name span{font-size:11px;color:var(--fg-4)}
+.card .pct{font-size:28px;line-height:1;margin-top:6px}
+.card .sub{margin:6px 0 0;font-size:12px;color:var(--fg-3);text-align:center;line-height:1.5}
+.card .sub b{color:var(--fg);font-weight:700}
+.card .name a.open{margin-left:12px;font-size:12px;color:var(--fg-3);text-decoration:none;border-bottom:1px solid var(--line-2)}
+.card .name span{margin-left:auto}
+.chips button:disabled{opacity:.4;cursor:not-allowed}
+.empty{grid-column:1/-1;padding:60px 0;text-align:center;font-size:14px;color:var(--fg-3)}
+
+/* 유지율 곡선. 도시 대표색은 곡선·범례·카드 이름 앞 점에만 (도시 구별용) */
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.legend button{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg-2);font-size:12px;font-weight:600;cursor:default;display:inline-flex;align-items:center}
+.legend button .num{margin-left:6px;color:var(--fg);font-size:12px}
+.legend button[aria-pressed="true"]{border-color:var(--line-2);background:var(--bg-2)}
+.curve{max-width:1600px;margin:16px auto 0;background:var(--bg-1);border:1px solid var(--line);border-radius:14px;padding:16px 16px 8px}
+.ch h2{margin:0;font-size:16px;font-weight:700}
+.ch p{margin:4px 0 0;font-size:12px;color:var(--fg-3)}
+#chart{width:100%;height:260px;display:block;margin-top:8px;overflow:visible}
+
+.foot{max-width:1600px;margin:12px auto 0;font-size:11px;line-height:1.5;color:var(--fg-4)}
+
+/* 아래 고정: 공통 시간 (모든 도시가 같이 움직임) */
+.player{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(17,18,20,.92);border:1px solid var(--line);border-radius:14px;z-index:5}
+.player .clock{font-size:28px;line-height:1;min-width:4.6ch;text-align:center}
+.player input{flex:1}
+.play{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--fg);color:var(--ink);font-size:16px;cursor:pointer;display:grid;place-items:center;padding:0}
+
+/* 휴대폰: 여백·글자 조금 작게 (한 줄 칸 수는 compare.js 가 화면 폭으로 정함) */
+@media (max-width:640px){
+  .head,main{padding-left:12px;padding-right:12px}
+  .grid{gap:8px}
+  .card .pct{font-size:22px}
+  #chart{height:220px}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+
+/* 재생 속도 버튼 (고른 것은 반전) */
+.speed{display:flex;gap:4px;justify-content:center}
+.speed button{height:24px;min-width:36px;padding:0 8px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--fg-3);font-size:11px;font-weight:700;cursor:pointer}
+.speed button[aria-pressed="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
+.player .speed{flex:none}
+@media (max-width:640px){.player{flex-wrap:wrap;justify-content:center}.player input{flex-basis:100%;order:3}.player .speed{order:4}}
+
+/* 숫자 흔들림 막기: 바뀌는 숫자는 가장 긴 값이 들어가는 고정 폭 칸(.slot)에 넣는다 → 9→10, 99→100이 돼도 옆 글자·버튼이 안 움직임
+   (이 글꼴의 같은 폭 숫자(tabular-nums)는 0에 빗금이 생기고 띄어쓰기가 넓어져서 쓰지 않음) */
+.slot{display:inline-block;text-align:right}
+.slot.w4{min-width:4ch;text-align:left} /* "100%" 한 칸 */
