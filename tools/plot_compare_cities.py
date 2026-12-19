@@ -19,7 +19,7 @@ OUT = os.path.join(ROOT, 'docs', 'images', 'compare')
 # 디자인: makcha-web/DESIGN.md 를 따른다.
 # - 색은 무채색 토큰만. 도시를 색으로 나누지 않고, 서울만 밝고 굵게(--fg), 해외 도시는 흐린 회색(--fg-3).
 # - 빨강(--bad)은 "놓침·위급" 뜻이라 그래프에는 쓰지 않는다.
-# - 글꼴은 Pretendard (makcha-web/fonts 의 .otf). 글자 크기는 DESIGN.md 단계(11·12·14·16) 안에서 고른다.
+# - 글꼴은 Zalando Sans Expanded(영문·숫자) + Pretendard (makcha-web/fonts). 글자 크기는 DESIGN.md 단계(11·12·14·16) 안에서 고른다.
 INK, BG1, LINE, LINE2, FG4, FG3, FG2, FG = '#111214', '#18191C', '#323338', '#45464C', '#83827C', '#9A9993', '#C2C1BB', '#F3F1E7'
 COLOR = {cid: (FG if cid == 'seoul' else FG3) for cid in ('seoul', 'tokyo', 'singapore', 'london', 'paris', 'nyc')}
 NAME = {'seoul': 'Seoul', 'tokyo': 'Tokyo (Toei)', 'singapore': 'Singapore', 'london': 'London', 'paris': 'Paris', 'nyc': 'New York'}
@@ -27,11 +27,13 @@ DAYS = [('weekday', 'Weekday'), ('saturday', 'Saturday'), ('sunday', 'Sunday / h
 T0, T1 = 21 * 60, 29 * 60
 
 FONT_DIR = os.path.join(ROOT, 'makcha-web', 'fonts')
-for _f in ('Pretendard-Regular.otf', 'Pretendard-Medium.otf', 'Pretendard-SemiBold.otf'):
+# 화면과 같은 순서: 영문·숫자는 Zalando Sans Expanded, 없는 글자(한글)는 Pretendard 로 넘어간다.
+# Zalando 는 Google Fonts 원본 가변 글꼴 그대로라 matplotlib 은 기본 굵기(400)로 그린다.
+for _f in ('ZalandoSansExpanded[wght].ttf', 'Pretendard-Regular.otf', 'Pretendard-Medium.otf', 'Pretendard-SemiBold.otf'):
     font_manager.fontManager.addfont(os.path.join(FONT_DIR, _f))
 
 plt.rcParams.update({
-    'font.family': ['Pretendard'], 'font.size': 12, 'xtick.labelsize': 11, 'ytick.labelsize': 11,
+    'font.family': ['Zalando Sans Expanded', 'Pretendard'], 'font.size': 12, 'xtick.labelsize': 11, 'ytick.labelsize': 11,
     'figure.facecolor': INK, 'axes.facecolor': INK, 'savefig.facecolor': INK,
     'axes.edgecolor': LINE2, 'axes.labelcolor': FG3, 'text.color': FG2,
     'xtick.color': FG3, 'ytick.color': FG3, 'grid.color': LINE, 'grid.linewidth': 0.6,
@@ -75,9 +77,10 @@ def retention(d):
     for ax in axes[-1]:
         ax.set_xticks(list(range(T0, T1 + 1, 120)))
         ax.set_xticklabels([clock(t) for t in range(T0, T1 + 1, 120)])
-    fig.suptitle('Share of subway platforms (station × line × direction) with a train still to come, %  ·  '
-                 'bright line = Seoul, grey line = the city on the left', color=FG, fontsize=16, x=0.01, ha='left')
-    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    fig.suptitle('Share of subway platforms (station × line × direction) with a train still to come, %',
+                 color=FG, fontsize=16, x=0.01, y=0.995, ha='left')
+    fig.text(0.01, 0.955, 'bright line = Seoul, grey line = the city on the left', color=FG3, fontsize=12, ha='left')
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(os.path.join(OUT, 'retention.png'), dpi=150)
     plt.close(fig)
 
@@ -98,12 +101,12 @@ def concentration(d):
             bins[b] = bins.get(b, 0) + v
         xs = sorted(bins)
         ax.bar([x + 7.5 for x in xs], [bins[x] * 100 for x in xs], width=13, color=COLOR[cid])
-        ax.text(T1 - 5, 1.0, NAME[cid], color=FG, fontsize=12, fontweight='bold', va='top', ha='right',
+        ax.text(T1 - 5, 1.0, NAME[cid], color=COLOR[cid], fontsize=12, va='top', ha='right',
                 transform=ax.get_xaxis_transform())
         if c['all_night_share'] > 0:
-            note = 'all night: %d%% of platforms' % round(c['all_night_share'] * 100)
+            note = '%d%% run all night' % round(c['all_night_share'] * 100)
         else:
-            note = 'busiest 30 min (%s): %d%% of platforms' % (c['peak_slot'], round(c['peak_slot_share'] * 100))
+            note = '%d%% within %s' % (round(c['peak_slot_share'] * 100), c['peak_slot'])
         ax.text(T1 - 5, 0.62, note, color=FG2 if cid == 'seoul' else FG3, ha='right', va='top', fontsize=11,
                 transform=ax.get_xaxis_transform())
         ax.set_yticks([])

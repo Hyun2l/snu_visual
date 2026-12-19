@@ -2,7 +2,7 @@
 
 서울·도쿄·싱가포르·런던·파리·뉴욕의 지하철 막차를 같은 기준으로 세어, 밤에 노선망이 얼마나 빨리 꺼지는지 비교했습니다.
 
-- 만든 것: `pipeline/compare_cities.py` (표준 라이브러리), `tools/plot_compare_cities.py` (그래프, matplotlib 필요. 색·글꼴·글자 크기는 `makcha-web/DESIGN.md` 를 따름: 무채색, 서울만 밝게, Pretendard)
+- 만든 것: `pipeline/compare_cities.py` (표준 라이브러리), `tools/plot_compare_cities.py` (그래프, matplotlib 필요. 색·글꼴·글자 크기는 `makcha-web/DESIGN.md` 를 따름: 무채색, 서울만 밝게, Zalando Sans Expanded + Pretendard)
 - 결과: `data/out/compare/city_metrics.json` (지표 + 5분 간격 곡선), `city_metrics.csv` (도시 × 요일 한 줄씩)
 - 다시 만들기: `python3 pipeline/compare_cities.py && python3 tools/plot_compare_cities.py`
 
