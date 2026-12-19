@@ -1,9 +1,9 @@
 // 지도 그리기: 노선, 역, 승객 점, 심야버스. (말풍선·열차는 bubbles.js)
-import { S, hash, roundRect } from "./util.js?v=20261219200541";
-import { busFor, ratePerMin, stationLast } from "./data.js?v=20261219200541";
-import { drawTrains, placeAll } from "./bubbles.js?v=20261219200541";
-import { drawLive } from "./live.js?v=20261219200541";
-import { layoutRadar, drawRadar } from "./radar.js?v=20261219200541";
+import { S, hash, roundRect } from "./util.js?v=20261219203255";
+import { busFor, ratePerMin, stationLast } from "./data.js?v=20261219203255";
+import { drawTrains, placeAll } from "./bubbles.js?v=20261219203255";
+import { drawLive } from "./live.js?v=20261219203255";
+import { layoutRadar, drawRadar } from "./radar.js?v=20261219203255";
 
 let cv, ctx, font;
 const people = {};          // 역마다 승객 점 30개의 고정 위치

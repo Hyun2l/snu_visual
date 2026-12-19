@@ -5,9 +5,9 @@
 // 내 위치: 📍 진짜 위치(브라우저 위치, 저장·전송 안 함) 또는 데모 위치(내 역에서 남쪽으로 조금 떨어진 곳)에서 시작.
 // 🧭 걸으면서 보기(휴대폰): 위치 + 방향을 한 번에 켠다. 방향은 나침반 센서, 없으면 걸어온 방향(GPS)으로.
 //   화면 위쪽 = 내가 보는(가는) 쪽. 그 앞 ±20° 안의 역을 "앞쪽"으로 밝혀 알려 준다.
-import { S, $, fmt } from "./util.js?v=20261219200541";
-import { stationLast, fullLast, openCount } from "./data.js?v=20261219200541";
-import { meters } from "./geo.js?v=20261219200541";
+import { S, $, fmt } from "./util.js?v=20261219203255";
+import { stationLast, fullLast, openCount } from "./data.js?v=20261219203255";
+import { meters } from "./geo.js?v=20261219203255";
 
 const DMAX = 4000, K = 150, MIN_RINGS = [5, 10, 20, 40];       // 고리 = 걸어서 몇 분 거리
 const OK = "#5fe0a0", TIGHT = "#ffc864", MISS = "#ff6b5e";              // 여유 있음 · 빠듯(10분 미만) · 놓침
@@ -178,7 +178,7 @@ function tick(now) {
     for (const n of S.D.inScope) { const st = S.D.ST[n], d = meters(R.me.lat, R.me.lon, st.lat, st.lon); if (d < bd) { bd = d; best = n; } }
     if (best && best !== R.nearest) {
       R.nearest = best;
-      if (best !== S.selected) import("./panel.js?v=20261219200541").then(m => m.selectStation(best));
+      if (best !== S.selected) import("./panel.js?v=20261219203255").then(m => m.selectStation(best));
     }
   }
   const dt = Math.min(0.1, (now - (R.prev || now)) / 1000); R.prev = now;
@@ -194,7 +194,7 @@ function tick(now) {
   const k = Math.min(1, dt * 5);                                          // 화면은 살짝 늦게 따라와서 미끄러지듯
   R.view.lat += (R.me.lat - R.view.lat) * k; R.view.lon += (R.me.lon - R.view.lon) * k;
   const moving = Math.abs(R.me.lat - R.view.lat) + Math.abs(R.me.lon - R.view.lon) > 1e-7;
-  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261219200541").then(m => m.panel()); }
+  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261219203255").then(m => m.panel()); }
 }
 
 function dot(ctx, x, y, rad, lines) {                                     // 환승역은 호선 색을 조각으로
@@ -214,7 +214,7 @@ export function drawRadar(ctx, font, now) {
   const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Rr);
   bg.addColorStop(0, "rgba(40,70,60,.35)"); bg.addColorStop(1, "rgba(12,20,22,.6)");
   ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, Rr, 0, 7); ctx.fill();
-  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "10.5px " + mono;
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "11px " + mono;
   for (const m of MIN_RINGS) {
     const r = rOf(m * 60 * WALK); ctx.strokeStyle = m === 10 ? "rgba(120,220,180,.38)" : "rgba(120,220,180,.15)"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
@@ -287,7 +287,7 @@ export function drawRadar(ctx, font, now) {
   for (const o of near) {
     const isMe = o.n === S.selected, gap = isMe ? 17 : 13, s = o.open ? statusOf(o) : null;
     const chip = !o.open ? "" : s.sp < 0 ? "✕" : "+" + Math.floor(s.sp);
-    const nameFont = `700 ${isMe ? 13 : 12}px ` + font, chipFont = "700 11px " + mono;
+    const nameFont = `700 ${isMe ? 14 : 12}px ` + font, chipFont = "700 11px " + mono;
     ctx.font = nameFont; const wN = ctx.measureText(o.n).width;
     ctx.font = chipFont; const wC = chip ? ctx.measureText(chip).width + 10 : 0;
     const W = Math.ceil(wN + (chip ? 5 + wC : 0)), M = 4;
@@ -371,10 +371,10 @@ export function drawRadar(ctx, font, now) {
   if (R.tl) {                                                              // 영상용 제목 · 시계 · 진행
     const tl = R.tl, hmS = m => { const s2 = Math.floor(m * 60), h = Math.floor(s2 / 3600) % 24; return `${String(h).padStart(2, "0")}:${String(Math.floor(s2 / 60) % 60).padStart(2, "0")}:${String(s2 % 60).padStart(2, "0")}`; };
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-    ctx.font = "700 15px " + font; ctx.fillStyle = "#e6ebf3"; ctx.fillText(`🚶 ${tl.from} → ${tl.to}`, 20, 34);
-    ctx.font = "700 40px " + mono; ctx.fillStyle = "#ffd88a"; ctx.fillText(hmS(S.t), 20, 82);
+    ctx.font = "700 16px " + font; ctx.fillStyle = "#e6ebf3"; ctx.fillText(`🚶 ${tl.from} → ${tl.to}`, 20, 34);
+    ctx.font = "700 44px " + mono; ctx.fillStyle = "#ffd88a"; ctx.fillText(hmS(S.t), 20, 82);
     const left = lastOf(tl.to) - S.t;
-    ctx.font = "13px " + font; ctx.fillStyle = left > 0 ? "#bff5da" : "#ff8a80";
+    ctx.font = "14px " + font; ctx.fillStyle = left > 0 ? "#bff5da" : "#ff8a80";
     ctx.fillText(left > 0 ? `${tl.to} 막차까지 ${mmss(left)}` : `${tl.to} 막차 끝`, 20, 106);
     const pw = 220, prog = Math.min(1, tl.walked / tl.total);
     ctx.fillStyle = "#2a3348"; ctx.fillRect(20, 120, pw, 6); ctx.fillStyle = "#4da3ff"; ctx.fillRect(20, 120, pw * prog, 6);
