@@ -1,6 +1,6 @@
 // 레이더 보기(?보기=레이더)와 함께 쓰는 단순한 화면 조각: 왼쪽 위 머리글, 막차 분포 막대, 접힌 카드.
-import { S, $, fmt } from "./util.js?v=20261219195248";
-import { stationLast, openCount } from "./data.js?v=20261219195248";
+import { S, $, fmt } from "./util.js?v=20261219200254";
+import { stationLast, openCount } from "./data.js?v=20261219200254";
 
 const LAMP = "#ffc864";
 

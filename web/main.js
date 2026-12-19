@@ -1,11 +1,11 @@
 // 시작점: 데이터 읽기 → 지도·패널 준비 → 채팅 연결(설정돼 있으면) → 매 프레임 그리기
-import { S, $ } from "./util.js?v=20261219195248";
-import { loadData, lineOf, todayWeek } from "./data.js?v=20261219195248";
-import { initMap, layout, drawMap, stationAt } from "./map.js?v=20261219195248";
-import { enqueue, tickBubbles } from "./bubbles.js?v=20261219195248";
-import { initPanel, panel, tickPlay, enterNow, exitNow, onLeaveNow, selectStation, previewText } from "./panel.js?v=20261219195248";
-import { setupSimple } from "./simple.js?v=20261219195248";
-import { checkNear, geoAvailable, RADIUS_M, here, meters } from "./geo.js?v=20261219195248";
+import { S, $ } from "./util.js?v=20261219200254";
+import { loadData, lineOf, todayWeek } from "./data.js?v=20261219200254";
+import { initMap, layout, drawMap, stationAt } from "./map.js?v=20261219200254";
+import { enqueue, tickBubbles } from "./bubbles.js?v=20261219200254";
+import { initPanel, panel, tickPlay, enterNow, exitNow, onLeaveNow, selectStation, previewText } from "./panel.js?v=20261219200254";
+import { setupSimple } from "./simple.js?v=20261219200254";
+import { checkNear, geoAvailable, RADIUS_M, here, meters } from "./geo.js?v=20261219200254";
 
 const status = msg => { $("chatStatus").textContent = msg; };
 
@@ -21,7 +21,7 @@ $("dataPill").hidden = !S.D.isSample;
 { const u = new URL(location.href); u.searchParams.delete("보기"); $("viewLink").href = u.search || "?"; $("viewLink").hidden = S.radar; }   // 예전 지도(?보기=전체)에서만 레이더로 돌아가는 링크
 initMap($("map"));
 if (S.simple) setupSimple();
-if (S.radar) (await import("./radar.js?v=20261219195248")).setupRadar();
+if (S.radar) (await import("./radar.js?v=20261219200254")).setupRadar();
 initPanel();
 layout(); panel(); drawMap(0);
 
@@ -94,14 +94,14 @@ setWritable(false);
 
 async function startChat() {
   let cfg;
-  try { cfg = await import("./config.js?v=20261219195248"); } catch { cfg = {}; }
+  try { cfg = await import("./config.js?v=20261219200254"); } catch { cfg = {}; }
   if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) { status("채팅 설정 전이에요."); return; }
   try {   // 🚇 실시간 열차 버튼: 켜면 지금 모드(실제 시각 + 지금 달리는 열차), 끄면 데모 시계로
-    const live = await import("./live.js?v=20261219195248");
+    const live = await import("./live.js?v=20261219200254");
     live.initLive(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, on => (on ? enterNow() : exitNow()));
     onLeaveNow(() => live.setLiveOn(false));
   } catch {}
-  const { connectChat } = await import("./chat.js?v=20261219195248");
+  const { connectChat } = await import("./chat.js?v=20261219200254");
   const TEXT = { connecting: "연결 중…", need_code: "입장 코드를 넣어 주세요.", live: "ABS 14기끼리만 보는 대합실이에요.", offline: "연결이 끊겼어요. 새로고침해 주세요." };
   const REASON = { need_name: "이름을 먼저 적어 주세요.", rate_limited: "천천히요. 3초에 한 번 띄울 수 있어요.", invalid: "60자 안으로 써 주세요.", not_member: "입장 코드를 먼저 넣어 주세요.", empty: "", error: "띄우지 못했어요. 잠시 뒤 다시 시도해 주세요." };
   let chat;

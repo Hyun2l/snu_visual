@@ -5,9 +5,9 @@
 // 내 위치: 📍 진짜 위치(브라우저 위치, 저장·전송 안 함) 또는 데모 위치(내 역에서 남쪽으로 조금 떨어진 곳)에서 시작.
 // 🧭 걸으면서 보기(휴대폰): 위치 + 방향을 한 번에 켠다. 방향은 나침반 센서, 없으면 걸어온 방향(GPS)으로.
 //   화면 위쪽 = 내가 보는(가는) 쪽. 그 앞 ±20° 안의 역을 "앞쪽"으로 밝혀 알려 준다.
-import { S, $, fmt } from "./util.js?v=20261219195248";
-import { stationLast, fullLast, openCount } from "./data.js?v=20261219195248";
-import { meters } from "./geo.js?v=20261219195248";
+import { S, $, fmt } from "./util.js?v=20261219200254";
+import { stationLast, fullLast, openCount } from "./data.js?v=20261219200254";
+import { meters } from "./geo.js?v=20261219200254";
 
 const DMAX = 4000, K = 150, MIN_RINGS = [5, 10, 20, 40];       // 고리 = 걸어서 몇 분 거리
 const OK = "#5fe0a0", TIGHT = "#ffc864", MISS = "#ff6b5e";              // 여유 있음 · 빠듯(10분 미만) · 놓침
@@ -48,7 +48,7 @@ function setMe(p, real) {
 
 export function layoutRadar() {
   const narrow = S.W < 600;
-  const Rr = Math.min(S.H / 2 - 54, narrow ? S.W / 2 - 14 : S.W * 0.34);    // 예전보다 10% 크게
+  const Rr = Math.min(S.H / 2 - 54, narrow ? S.W / 2 - 6 : S.W * 0.357);   // 처음보다 약 15% 크게 (10% → 5% 더)
   G = { cx: narrow || !TL ? S.W / 2 : S.W - Rr - 40, cy: S.H / 2 + 14, R: Rr };
   if (TL && !R.tl && S.D.ST[TL.from] && S.D.ST[TL.to]) {
     const A = S.D.ST[TL.from], B = S.D.ST[TL.to], total = meters(A.lat, A.lon, B.lat, B.lon);
@@ -181,7 +181,7 @@ function tick(now) {
   const k = Math.min(1, dt * 5);                                          // 화면은 살짝 늦게 따라와서 미끄러지듯
   R.view.lat += (R.me.lat - R.view.lat) * k; R.view.lon += (R.me.lon - R.view.lon) * k;
   const moving = Math.abs(R.me.lat - R.view.lat) + Math.abs(R.me.lon - R.view.lon) > 1e-7;
-  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261219195248").then(m => m.panel()); }
+  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261219200254").then(m => m.panel()); }
 }
 
 function dot(ctx, x, y, rad, lines) {                                     // 환승역은 호선 색을 조각으로
