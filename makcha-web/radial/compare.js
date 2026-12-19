@@ -15,6 +15,11 @@
     { id: 'nyc', ko: '뉴욕', center: '타임스스퀘어', color: '#F5C04A' }, // 뉴욕 = 택시 노랑
     { id: 'london', ko: '런던', center: '채링크로스', color: '#9D8CFF' }, // 런던 = 보라
     { id: 'paris', ko: '파리', center: '노트르담', color: '#4FD1B0' }, // 파리 = 청록
+    // 지방 4개 도시 = 서울과 같은 파랑 계열 (국내는 파랑, 해외는 다른 색으로 한눈에 갈리게)
+    { id: 'busan', ko: '부산', center: '부산시청', color: '#8CC8FF' },
+    { id: 'daegu', ko: '대구', center: '대구시청', color: '#5C7CFA' },
+    { id: 'gwangju', ko: '광주', center: '광주시청', color: '#B4C6FF' },
+    { id: 'daejeon', ko: '대전', center: '대전시청', color: '#3A63C9' },
   ];
   const OFF = '#252C3C'; // 꺼진 노선 색
   const css = (k) => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
@@ -120,7 +125,7 @@
       svg.append(el('text', { x: m.l - 8, y: Y(v) + 4, fill: C.fg4, 'font-size': 11, 'font-family': NUM, 'text-anchor': 'end' }, `${v * 100}%`));
     }
     // 곡선 (계단 모양: 막차가 하나 끊길 때마다 한 칸 내려감)
-    const list = CITIES.filter((c) => prep(c.id)); // 곡선은 고른 도시와 상관없이 다섯 도시 모두
+    const list = CITIES.filter((c) => prep(c.id)); // 곡선은 고른 도시와 상관없이 모든 도시 (지방 4개 포함)
     const labels = [];
     for (const c of list) {
       const d = prep(c.id), n = d.tins.length;
@@ -263,7 +268,10 @@
   const AUTO = new URLSearchParams(location.search).get('play') !== '0'; // play=0이면 멈춘 채로 (주소가 바뀌기 전에 먼저 읽기)
   all();
   Promise.all([document.fonts.load("700 11px 'Zalando Sans Expanded'"), document.fonts.load('700 12px Pretendard')]).catch(() => {}).then(() => { chart(); draw(); });
-  fetch('../../data/international/radial_rays.json').then((r) => r.json()).then((j) => { raw = j; chart(); draw(); })
+  Promise.all([
+    fetch('../../data/international/radial_rays.json').then((r) => r.json()),
+    fetch('../../data/out/regional/radial_rays_regional.json').then((r) => r.json()).catch(() => null), // 지방 4개 도시
+  ]).then(([j, reg]) => { raw = j; if (reg) Object.assign(raw.cities, reg.cities); chart(); draw(); })
     .catch((e) => { console.error(e); });
   if (AUTO) setPlay(true); // 화면을 켜면 바로 재생
   window.compare = { st, draw }; // 시험·발표 녹화용

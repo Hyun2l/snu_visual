@@ -26,6 +26,19 @@
     { id: 'paris', ko: '파리', en: 'PARIS', centerKo: '노트르담',
       note: '메트로 16개 노선. 금·토 밤에는 한 시간쯤 더 다닙니다.',
       credit: 'Île-de-France Mobilités GTFS · 예정 시간표' },
+    // 지방 4개 도시 (자료: data/out/regional/radial_rays_regional.json, pipeline/build_radial_regional.py)
+    { id: 'busan', ko: '부산', en: 'BUSAN', centerKo: '부산시청',
+      note: '도시철도 1~4호선 + 부산김해경전철 + 동해선(부산~울산).',
+      credit: 'KRIC 철도산업정보센터 도시철도 운행정보 · 예정 시간표' },
+    { id: 'daegu', ko: '대구', en: 'DAEGU', centerKo: '대구시청',
+      note: '도시철도 1~3호선 + 대경선(구미~경산).',
+      credit: 'KRIC 철도산업정보센터 도시철도 운행정보 · 예정 시간표' },
+    { id: 'gwangju', ko: '광주', en: 'GWANGJU', centerKo: '광주시청',
+      note: '도시철도 1호선 한 개 노선.',
+      credit: 'KRIC 철도산업정보센터 도시철도 운행정보 · 예정 시간표' },
+    { id: 'daejeon', ko: '대전', en: 'DAEJEON', centerKo: '대전시청',
+      note: '도시철도 1호선 한 개 노선.',
+      credit: 'KRIC 철도산업정보센터 도시철도 운행정보 · 예정 시간표' },
   ];
   const TOEI = { '浅草線': 'A', '三田線': 'I', '新宿線': 'S', '大江戸線': 'E' }; // 도에이 공식 노선 기호
   const OFF = '#252C3C'; // 꺼진 노선 색 (디자인 규칙 1-4: 노선도 색)
@@ -56,6 +69,9 @@
   // ---- 3. 자료 읽기 -------------------------------------------------------
   async function loadAll() {
     raw = await fetch('../../data/international/radial_rays.json').then((r) => r.json());
+    // 지방 4개 도시는 따로 만든 파일을 읽어 같은 자리(raw.cities)에 붙인다
+    const reg = await fetch('../../data/out/regional/radial_rays_regional.json').then((r) => r.json()).catch(() => null);
+    if (reg) Object.assign(raw.cities, reg.cities);
   }
 
   // 노선 색과 배지 글자
@@ -68,7 +84,8 @@
     const color = raw.cities[city].lines[line] || C.fg4;
     const fromData = raw.cities[city].badges?.[line];  // 자료 파일에 공식 노선 기호가 있으면 (도쿄: A·I·S·E, G·M·H·T·C·Y·Z·N·F)
     const badge = fromData !== undefined ? fromData : city === 'tokyo' ? TOEI[line] || '' : city === 'london' ? '' : line.replace(/X$/, '');
-    return { color, badge, name: city === 'nyc' || city === 'paris' ? `${line} 노선` : line };
+    const named = raw.cities[city].names?.[line];      // 자료 파일에 노선 이름이 있으면 (지방: 1호선, 동해선 …)
+    return { color, badge, name: named || (city === 'nyc' || city === 'paris' ? `${line} 노선` : line) };
   }
 
   // 선끼리 너무 붙지 않게 각도를 벌린다 (실제 방향 순서는 그대로).

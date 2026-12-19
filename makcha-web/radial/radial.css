@@ -49,6 +49,7 @@ button{font-family:'Pretendard',sans-serif}
   .title h1{font-size:18px}
   .note,.credit{display:none}
   .clock{font-size:28px}
+  .pick{right:64px} /* 도시 버튼이 9개라 줄바꿈될 때 오른쪽 확대 버튼에 가리지 않게 */
 }
 @media (prefers-reduced-motion:reduce){button{transition:none}}
 
