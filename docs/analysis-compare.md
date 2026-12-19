@@ -2,7 +2,7 @@
 
 서울·도쿄·싱가포르·런던·파리·뉴욕의 지하철 막차를 같은 기준으로 세어, 밤에 노선망이 얼마나 빨리 꺼지는지 비교했습니다.
 
-- 만든 것: `pipeline/compare_cities.py` (표준 라이브러리), `tools/plot_compare_cities.py` (그래프, matplotlib 필요)
+- 만든 것: `pipeline/compare_cities.py` (표준 라이브러리), `tools/plot_compare_cities.py` (그래프, matplotlib 필요. 색·글꼴·글자 크기는 `makcha-web/DESIGN.md` 를 따름: 무채색, 서울만 밝게, Pretendard)
 - 결과: `data/out/compare/city_metrics.json` (지표 + 5분 간격 곡선), `city_metrics.csv` (도시 × 요일 한 줄씩)
 - 다시 만들기: `python3 pipeline/compare_cities.py && python3 tools/plot_compare_cities.py`
 
@@ -27,7 +27,7 @@
 
 ![retention](images/compare/retention.png)
 
-선 하나는 한 도시입니다. 그 시각에 아직 막차가 남아 있는 승강장(역 × 노선 × 방향)의 비율을 그렸고, 점은 50%가 되는 시각입니다.
+줄은 해외 도시, 칸은 요일입니다. 칸마다 밝고 굵은 선이 서울, 회색 선이 그 줄의 도시입니다. 그 시각에 아직 막차가 남아 있는 승강장(역 × 노선 × 방향)의 비율을 그렸고, 점은 50%가 되는 시각입니다.
 
 ![concentration](images/compare/concentration.png)
 

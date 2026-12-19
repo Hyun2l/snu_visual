@@ -10,20 +10,28 @@ import os
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # tools/ 한 단계 위 = 저장소 루트
 SRC = os.path.join(ROOT, 'data', 'out', 'compare', 'city_metrics.json')
 OUT = os.path.join(ROOT, 'docs', 'images', 'compare')
 
-# 색: makcha-web/DESIGN.md 무채색 토큰 + PR #61 원형 지도의 도시 대표색 (싱가포르는 #61에 없어 무채색)
+# 디자인: makcha-web/DESIGN.md 를 따른다.
+# - 색은 무채색 토큰만. 도시를 색으로 나누지 않고, 서울만 밝고 굵게(--fg), 해외 도시는 흐린 회색(--fg-3).
+# - 빨강(--bad)은 "놓침·위급" 뜻이라 그래프에는 쓰지 않는다.
+# - 글꼴은 Pretendard (makcha-web/fonts 의 .otf). 글자 크기는 DESIGN.md 단계(11·12·14·16) 안에서 고른다.
 INK, BG1, LINE, LINE2, FG4, FG3, FG2, FG = '#111214', '#18191C', '#323338', '#45464C', '#83827C', '#9A9993', '#C2C1BB', '#F3F1E7'
-COLOR = {'seoul': '#4DA3FF', 'tokyo': '#F06C9B', 'nyc': '#F5C04A', 'london': '#9D8CFF', 'paris': '#4FD1B0', 'singapore': FG2}
+COLOR = {cid: (FG if cid == 'seoul' else FG3) for cid in ('seoul', 'tokyo', 'singapore', 'london', 'paris', 'nyc')}
 NAME = {'seoul': 'Seoul', 'tokyo': 'Tokyo (Toei)', 'singapore': 'Singapore', 'london': 'London', 'paris': 'Paris', 'nyc': 'New York'}
 DAYS = [('weekday', 'Weekday'), ('saturday', 'Saturday'), ('sunday', 'Sunday / holiday')]
 T0, T1 = 21 * 60, 29 * 60
 
+FONT_DIR = os.path.join(ROOT, 'makcha-web', 'fonts')
+for _f in ('Pretendard-Regular.otf', 'Pretendard-Medium.otf', 'Pretendard-SemiBold.otf'):
+    font_manager.fontManager.addfont(os.path.join(FONT_DIR, _f))
+
 plt.rcParams.update({
-    'font.family': ['Noto Sans CJK KR', 'DejaVu Sans'], 'font.size': 11,
+    'font.family': ['Pretendard'], 'font.size': 12, 'xtick.labelsize': 11, 'ytick.labelsize': 11,
     'figure.facecolor': INK, 'axes.facecolor': INK, 'savefig.facecolor': INK,
     'axes.edgecolor': LINE2, 'axes.labelcolor': FG3, 'text.color': FG2,
     'xtick.color': FG3, 'ytick.color': FG3, 'grid.color': LINE, 'grid.linewidth': 0.6,
@@ -43,27 +51,33 @@ def xaxis(ax):
 
 
 def retention(d):
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.8), sharey=True)
-    for ax, (day, label) in zip(axes, DAYS):
-        for cid in reversed(d['order']):
-            c = d['cities'][cid]['days'][day]
-            xs = [p[0] for p in c['curve']]
-            ys = [p[1] * 100 for p in c['curve']]
-            ax.plot(xs, ys, color=COLOR[cid], lw=3 if cid == 'seoul' else 1.6, zorder=3 if cid == 'seoul' else 2,
-                    label=NAME[cid])
-            ht = c['half_time_min']
-            if ht is not None:
-                ax.plot([ht], [50], 'o', ms=5, color=COLOR[cid], mec=INK, mew=1.2, zorder=4)
-        ax.axhline(50, color=FG4, lw=0.8, ls=(0, (3, 3)))
-        ax.set_title(label, color=FG, fontsize=13, loc='left', pad=10)
-        xaxis(ax)
-        ax.grid(axis='y')
-        ax.set_ylim(0, 102)
-    axes[0].set_ylabel('Platforms still served (%)')
-    h, lab = axes[0].get_legend_handles_labels()
-    fig.legend(h[::-1], lab[::-1], loc='lower center', ncol=6, frameon=False, bbox_to_anchor=(0.5, -0.02))
-    fig.suptitle('Share of subway platforms (station × line × direction) with a train still to come', color=FG, fontsize=15, x=0.01, ha='left')
-    fig.tight_layout(rect=(0, 0.06, 1, 0.95))
+    # 줄 = 해외 도시 하나, 칸 = 요일. 칸마다 서울(밝고 굵게)과 그 도시(회색) 두 선만 그려서 색 없이도 구분된다.
+    others = [cid for cid in d['order'] if cid != 'seoul']
+    fig, axes = plt.subplots(len(others), 3, figsize=(15, 11), sharex=True, sharey=True)
+    for r, cid in enumerate(others):
+        for k, (day, label) in enumerate(DAYS):
+            ax = axes[r][k]
+            for who, lw, z in ((cid, 1.8, 2), ('seoul', 2.8, 3)):
+                c = d['cities'][who]['days'][day]
+                ax.plot([p[0] for p in c['curve']], [p[1] * 100 for p in c['curve']], color=COLOR[who], lw=lw, zorder=z)
+                ht = c['half_time_min']
+                if ht is not None:
+                    ax.plot([ht], [50], 'o', ms=5, color=COLOR[who], mec=INK, mew=1.2, zorder=4)
+            ax.axhline(50, color=FG4, lw=0.8, ls=(0, (3, 3)))
+            ax.grid(axis='y')
+            ax.set_ylim(0, 102)
+            ax.set_yticks([0, 50, 100])
+            if r == 0:
+                ax.set_title(label, color=FG, fontsize=14, loc='left', pad=8)
+            if k == 0:
+                ax.set_ylabel(NAME[cid], color=FG3, fontsize=12)
+        xaxis(axes[r][0])
+    for ax in axes[-1]:
+        ax.set_xticks(list(range(T0, T1 + 1, 120)))
+        ax.set_xticklabels([clock(t) for t in range(T0, T1 + 1, 120)])
+    fig.suptitle('Share of subway platforms (station × line × direction) with a train still to come, %  ·  '
+                 'bright line = Seoul, grey line = the city on the left', color=FG, fontsize=16, x=0.01, ha='left')
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(os.path.join(OUT, 'retention.png'), dpi=150)
     plt.close(fig)
 
@@ -83,20 +97,20 @@ def concentration(d):
             b = (t // 15) * 15
             bins[b] = bins.get(b, 0) + v
         xs = sorted(bins)
-        ax.bar([x + 7.5 for x in xs], [bins[x] * 100 for x in xs], width=13, color=COLOR[cid], alpha=0.95)
-        ax.text(T1 - 5, 1.0, NAME[cid], color=FG, fontsize=11, fontweight='bold', va='top', ha='right',
+        ax.bar([x + 7.5 for x in xs], [bins[x] * 100 for x in xs], width=13, color=COLOR[cid])
+        ax.text(T1 - 5, 1.0, NAME[cid], color=FG, fontsize=12, fontweight='bold', va='top', ha='right',
                 transform=ax.get_xaxis_transform())
         if c['all_night_share'] > 0:
             note = 'all night: %d%% of platforms' % round(c['all_night_share'] * 100)
         else:
             note = 'busiest 30 min (%s): %d%% of platforms' % (c['peak_slot'], round(c['peak_slot_share'] * 100))
-        ax.text(T1 - 5, 0.62, note, color=COLOR[cid], ha='right', va='top', fontsize=10,
+        ax.text(T1 - 5, 0.62, note, color=FG2 if cid == 'seoul' else FG3, ha='right', va='top', fontsize=11,
                 transform=ax.get_xaxis_transform())
         ax.set_yticks([])
         ax.spines['left'].set_visible(False)
         del n
     xaxis(axes[-1])
-    fig.suptitle('When weekday last trains leave (share of platforms per 15 min)', color=FG, fontsize=14, x=0.01,
+    fig.suptitle('When weekday last trains leave (share of platforms per 15 min)', color=FG, fontsize=16, x=0.01,
                  ha='left')
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(os.path.join(OUT, 'concentration.png'), dpi=150)
@@ -116,7 +130,7 @@ def weekend_shift(d):
         fin = [v for v in vals.values() if v is not None]
         if not fin:
             ax.text(22 * 60 + 35, y, 'never below 50%% (%d%% of platforms run all night)'
-                    % round(days['weekday']['all_night_share'] * 100), color=COLOR[cid], va='center', fontsize=10)
+                    % round(days['weekday']['all_night_share'] * 100), color=FG3, va='center', fontsize=11)
         pts = [(vals[day], y + dy[day]) for day in marks if vals[day] is not None]
         if len(pts) > 1:
             ax.plot([p[0] for p in pts], [p[1] for p in pts], color=COLOR[cid], lw=1.5, alpha=0.5)
@@ -126,7 +140,7 @@ def weekend_shift(d):
                 continue
             face = COLOR[cid] if day == 'weekday' else INK
             ax.plot([v], [y + dy[day]], mk, ms=8, color=COLOR[cid], mfc=face, mew=1.8, zorder=3)
-        ax.text(T0 + 2, y, NAME[cid], color=FG, va='center', fontsize=11, fontweight='bold')
+        ax.text(T0 + 2, y, NAME[cid], color=COLOR[cid], va='center', fontsize=12, fontweight='bold')
     for day, (mk, lab) in marks.items():
         ax.plot([], [], mk, color=FG2, mfc=FG2 if day == 'weekday' else INK, mew=1.8, ms=8, ls='', label=lab)
     ax.legend(loc='lower center', ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.32))
@@ -138,7 +152,7 @@ def weekend_shift(d):
     ax.set_xticks(ticks)
     ax.set_xticklabels(['%02d:%02d' % (t // 60 % 24, t % 60) for t in ticks])
     ax.set_xlim(T0 + 0, 27 * 60)
-    ax.set_title('Time when half of platforms have seen their last train', color=FG, fontsize=14, loc='left', pad=10)
+    ax.set_title('Time when half of platforms have seen their last train', color=FG, fontsize=16, loc='left', pad=10)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, 'weekend_shift.png'), dpi=150)
     plt.close(fig)
