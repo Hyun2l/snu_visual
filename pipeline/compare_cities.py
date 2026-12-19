@@ -33,8 +33,11 @@ SEOUL_WEEK = {'weekday': '1', 'saturday': '2', 'sunday': '3'}  # 서울 week 코
 # 곡선 범위: 21:00 ~ 05:00 (자정 넘은 시각은 24시 이상으로 셈), 5분 간격
 T0, T1, STEP = 21 * 60, 29 * 60, 5
 # 24시간 노선 역 판정: all_night_service 노선에서 마지막 시각이 이 시각 이후면 밤새 운행으로 봄.
-# (이보다 이른 역은 낮에만 서는 운행 패턴이라 그 시각에 끝난 것으로 둔다)
-ALL_NIGHT_FROM = 22 * 60
+# - 런던: Night Tube 노선 안에서도 밤에 안 다니는 구간이 있다. 밤에 다니는 역은 26~28시, 안 다니는 역은
+#   23~25시로 뚜렷이 갈려서 26:00 을 기준으로 쓴다 (그보다 이른 역은 그 시각이 진짜 막차).
+# - 뉴욕: 시간표가 다음 날로 넘어가는 지점이 노선마다 00시~03시로 달라 역별로 가를 수 없다.
+#   22:00 이후 값이면 밤새 운행으로 보고, 낮에만 서는 패턴(22:00 전)만 그 시각에 끝난 것으로 둔다.
+ALL_NIGHT_FROM = {'london': 26 * 60, 'nyc': 22 * 60}
 
 CITIES = [
     # id, 한국어 이름, 파일, 역 묶는 열, 범위 설명
@@ -61,7 +64,7 @@ def station_key(stop, how):
     return stop.get(how) or stop['stop_id']
 
 
-def load_foreign(fname, how):
+def load_foreign(cid, fname, how):
     """{day: [막차 시각(분) 또는 None(24시간)]}"""
     with gzip.open(os.path.join(INTL, fname)) as f:
         d = json.load(f)
@@ -80,7 +83,7 @@ def load_foreign(fname, how):
                 if not st.get('last_departure'):
                     continue
                 t = minutes(st['last_departure'])
-                if night and t >= ALL_NIGHT_FROM:
+                if night and t >= ALL_NIGHT_FROM[cid]:
                     t = None  # 밤새 운행
                 direction = st.get('direction', st.get('direction_id'))
                 k = (r['route'], direction, station_key(st, how))
@@ -210,7 +213,7 @@ def main():
         'note': '점검용: 5개 역 이상 가는 열차만 셌을 때 (그런 열차가 없는 종점 근처 단위는 빠짐). 비교 그래프에는 쓰지 않음.',
         'days': {day: {k: v for k, v in metrics(seoul_far(day, seqs)).items() if k != 'curve'} for day in DAYS}}
     for cid, ko, fname, how, scope in CITIES:
-        vals, rep, meta = load_foreign(fname, how)
+        vals, rep, meta = load_foreign(cid, fname, how)
         src = '; '.join(s.get('name') or s.get('title') or str(s)[:80] for s in meta.get('sources', []) if isinstance(s, dict)) or str(meta.get('sources'))[:200]
         cities[cid] = {'ko': ko, 'scope': scope, 'source': src, 'representative_dates': rep,
                        'days': {day: metrics(vals[day]) for day in DAYS}}

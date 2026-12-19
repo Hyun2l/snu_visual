@@ -59,10 +59,10 @@ def retention(d):
         xaxis(ax)
         ax.grid(axis='y')
         ax.set_ylim(0, 102)
-    axes[0].set_ylabel('Stations still served (%)')
+    axes[0].set_ylabel('Platforms still served (%)')
     h, lab = axes[0].get_legend_handles_labels()
     fig.legend(h[::-1], lab[::-1], loc='lower center', ncol=6, frameon=False, bbox_to_anchor=(0.5, -0.02))
-    fig.suptitle('Share of subway stations with a train still to come', color=FG, fontsize=15, x=0.01, ha='left')
+    fig.suptitle('Share of subway platforms (station × line × direction) with a train still to come', color=FG, fontsize=15, x=0.01, ha='left')
     fig.tight_layout(rect=(0, 0.06, 1, 0.95))
     fig.savefig(os.path.join(OUT, 'retention.png'), dpi=150)
     plt.close(fig)
@@ -87,16 +87,16 @@ def concentration(d):
         ax.text(T1 - 5, 1.0, NAME[cid], color=FG, fontsize=11, fontweight='bold', va='top', ha='right',
                 transform=ax.get_xaxis_transform())
         if c['all_night_share'] > 0:
-            note = 'all night: %d%% of stations' % round(c['all_night_share'] * 100)
+            note = 'all night: %d%% of platforms' % round(c['all_night_share'] * 100)
         else:
-            note = 'busiest 30 min (%s): %d%% of stations' % (c['peak_slot'], round(c['peak_slot_share'] * 100))
+            note = 'busiest 30 min (%s): %d%% of platforms' % (c['peak_slot'], round(c['peak_slot_share'] * 100))
         ax.text(T1 - 5, 0.62, note, color=COLOR[cid], ha='right', va='top', fontsize=10,
                 transform=ax.get_xaxis_transform())
         ax.set_yticks([])
         ax.spines['left'].set_visible(False)
         del n
     xaxis(axes[-1])
-    fig.suptitle('When weekday last trains leave (share of stations per 15 min)', color=FG, fontsize=14, x=0.01,
+    fig.suptitle('When weekday last trains leave (share of platforms per 15 min)', color=FG, fontsize=14, x=0.01,
                  ha='left')
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(os.path.join(OUT, 'concentration.png'), dpi=150)
@@ -115,7 +115,7 @@ def weekend_shift(d):
         vals = {day: days[day]['half_time_min'] for day in marks}
         fin = [v for v in vals.values() if v is not None]
         if not fin:
-            ax.text(22 * 60 + 35, y, 'never below 50%% (%d%% of stations run all night)'
+            ax.text(22 * 60 + 35, y, 'never below 50%% (%d%% of platforms run all night)'
                     % round(days['weekday']['all_night_share'] * 100), color=COLOR[cid], va='center', fontsize=10)
         pts = [(vals[day], y + dy[day]) for day in marks if vals[day] is not None]
         if len(pts) > 1:
@@ -138,7 +138,7 @@ def weekend_shift(d):
     ax.set_xticks(ticks)
     ax.set_xticklabels(['%02d:%02d' % (t // 60 % 24, t % 60) for t in ticks])
     ax.set_xlim(T0 + 0, 27 * 60)
-    ax.set_title('Time when half of stations have seen their last train', color=FG, fontsize=14, loc='left', pad=10)
+    ax.set_title('Time when half of platforms have seen their last train', color=FG, fontsize=14, loc='left', pad=10)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, 'weekend_shift.png'), dpi=150)
     plt.close(fig)
