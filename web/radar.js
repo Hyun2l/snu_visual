@@ -5,9 +5,9 @@
 // 내 위치: 📍 진짜 위치(브라우저 위치, 저장·전송 안 함) 또는 데모 위치(내 역에서 남쪽으로 조금 떨어진 곳)에서 시작.
 // 🧭 걸으면서 보기(휴대폰): 위치 + 방향을 한 번에 켠다. 방향은 나침반 센서, 없으면 걸어온 방향(GPS)으로.
 //   화면 위쪽 = 내가 보는(가는) 쪽. 그 앞 ±20° 안의 역을 "앞쪽"으로 밝혀 알려 준다.
-import { S, $, fmt } from "./util.js?v=20261219192913";
-import { stationLast, fullLast, openCount } from "./data.js?v=20261219192913";
-import { meters } from "./geo.js?v=20261219192913";
+import { S, $, fmt } from "./util.js?v=20261219194012";
+import { stationLast, fullLast, openCount } from "./data.js?v=20261219194012";
+import { meters } from "./geo.js?v=20261219194012";
 
 const DMAX = 4000, K = 150, RINGS = [250, 500, 1000, 2000, 4000];
 const SWEEP_MS = 4000, WALK = 1.3, FAST = 20, FRONT = 0.35;      // FRONT: 앞쪽으로 치는 각도 ±20°                     // 걷기 1.3m/s, 데모는 20배 빠르게
@@ -25,6 +25,7 @@ const lineColor = id => (S.D.LINES.find(L => L.id === id) || {}).color || "#8792
 // 막차 = 끝까지 가는 마지막 열차 (오른쪽 카드와 같은 기준). 중간에서 끝나는 늦은 열차는 카드의 "자세히"에만.
 const lastOf = n => { const f = fullLast(S.D, n); return f ? f.t : stationLast(S.D, n); };
 const spareTxt = m => { m = Math.floor(m); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
+const spare = (walk, left) => (walk > left ? "놓침" : "+" + spareTxt(left - walk));   // 여유(막차까지 남은 시간 - 걷는 시간), 못 타면 놓침
 const mmss = m => { const s = Math.max(0, Math.floor(m * 60)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
 
 // 나 기준 화면 위치: [x, y, 거리m, 방위(북=0, 시계방향)]
@@ -63,9 +64,9 @@ export function layoutRadar() {
 
 export function setupRadar() {
   document.body.classList.add("radar"); if (TL) document.body.classList.add("timelapse");
-  $("simpleNote").innerHTML = '<span class="k">● 점 색 = 호선 색</span><span class="k">○ 빈 점 = 막차 끝</span><span class="k"><span class="x">✕</span>막차 끝 + 심야버스 없음</span><span class="k">빨간 글씨 = 걸어서는 막차를 못 탐</span>';
+  $("simpleNote").innerHTML = '<span class="k">🚶 걷는 시간</span><span class="k">막차 시각</span><span class="k">+여유</span><span class="k" style="color:#ff8a80">놓침</span><span class="k">○ 막차 끝</span><span class="k"><span class="x">✕</span>심야버스도 없음</span>';
   const touch = matchMedia("(pointer: coarse)").matches;
-  $("mapbox").insertAdjacentHTML("beforeend", `<div class="radarctl"><button type="button" id="rFollow" class="primary">${touch ? "🧭 걸으면서 보기" : "📍 진짜 내 위치"}</button><button type="button" id="rWalk">🚶 가까운 역으로 걸어가기 (데모)</button><span id="rHint"></span></div>`);
+  $("mapbox").insertAdjacentHTML("beforeend", `<div class="radarctl"><button type="button" id="rFollow" class="primary">${touch ? "🧭 걸으며 보기" : "📍 내 위치"}</button><button type="button" id="rWalk">🚶 데모 걷기</button><span id="rHint"></span></div>`);
   $("rWalk").onclick = () => {
     if (R.follow) stopFollow();
     const open = S.D.inScope.filter(n => lastOf(n) > S.t).sort((a, b) => dist(a) - dist(b));
@@ -100,8 +101,8 @@ function onTurn(e) {
   R.compass.target = (deg * Math.PI) / 180; R.compass.src = "sensor"; R.compass.at = performance.now();
 }
 async function startFollow(touch) {
-  if (!("geolocation" in navigator)) return say("이 브라우저는 위치를 못 줘요");
-  if (!isSecureContext) return say("위치·나침반은 https 주소에서만 켜져요");
+  if (!("geolocation" in navigator)) return say("위치 사용 불가");
+  if (!isSecureContext) return say("https에서만 가능");
   let sensor = touch && "DeviceOrientationEvent" in window;
   if (sensor && typeof DeviceOrientationEvent.requestPermission === "function") {     // 아이폰
     try { sensor = (await DeviceOrientationEvent.requestPermission()) === "granted"; } catch { sensor = false; }
@@ -109,17 +110,17 @@ async function startFollow(touch) {
   R.follow = true; R.target = null; R.trail = []; R.fix = null; R.course = null;
   R.compass.on = true; R.compass.src = null;
   if (sensor) addEventListener(evName, onTurn);
-  $("rFollow").textContent = touch ? "🧭 걸으면서 보는 중 (끄기)" : "📍 따라가는 중 (끄기)";
+  $("rFollow").textContent = touch ? "🧭 끄기" : "📍 끄기";
   say("위치 찾는 중…");
   R.watch = navigator.geolocation.watchPosition(onFix, err => {
-    say(err.code === 1 ? "위치 권한이 없어요 · 설정에서 이 사이트 위치를 허용해 주세요" : "위치를 못 찾았어요 · 밖으로 나가면 잘 잡혀요");
+    say(err.code === 1 ? "위치 권한 필요" : "위치 못 찾음");
   }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
 }
 function stopFollow() {
   if (R.watch !== null) navigator.geolocation.clearWatch(R.watch);
   removeEventListener(evName, onTurn);
   R.watch = null; R.follow = false; R.real = false; R.compass.on = false; R.compass.src = null;
-  $("rFollow").textContent = matchMedia("(pointer: coarse)").matches ? "🧭 걸으면서 보기" : "📍 진짜 내 위치";
+  $("rFollow").textContent = matchMedia("(pointer: coarse)").matches ? "🧭 걸으며 보기" : "📍 내 위치";
   say("");
 }
 function onFix(p) {
@@ -177,7 +178,7 @@ function tick(now) {
   const k = Math.min(1, dt * 5);                                          // 화면은 살짝 늦게 따라와서 미끄러지듯
   R.view.lat += (R.me.lat - R.view.lat) * k; R.view.lon += (R.me.lon - R.view.lon) * k;
   const moving = Math.abs(R.me.lat - R.view.lat) + Math.abs(R.me.lon - R.view.lon) > 1e-7;
-  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261219192913").then(m => m.panel()); }
+  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261219194012").then(m => m.panel()); }
 }
 
 function dot(ctx, x, y, rad, lines) {                                     // 환승역은 호선 색을 조각으로
@@ -269,7 +270,7 @@ export function drawRadar(ctx, font, now) {
     const isMe = o.n === S.selected, gap = isMe ? 16 : 10;
     // 둘째 줄: 걸어서 몇 분 · 막차 시각 · 여유(= 막차까지 남은 시간 - 걷는 시간). 못 타면 "놓침"
     const w = Math.ceil(walk), last = o.sl === null ? "" : fmt(o.sl);
-    const sub = !o.open ? `막차 끝 (${last})` : `${small ? "🚶" : "걸어 "}${w}분 · 막차 ${last} · ${late ? "놓침" : "여유 " + spareTxt(left - walk)}`;
+    const sub = !o.open ? "막차 끝" : `🚶${w}분 · ${last} · ${spare(walk, left)}`;
     const dTxt = `${Math.round(o.d / 10) * 10}m`;                           // 거리는 이름 옆에 작게
     const nameFont = `700 ${isMe ? 13 : 12}px ` + font, subFont = "11px " + font, dFont = "10.5px " + font;
     ctx.font = dFont; const wD = ctx.measureText(dTxt).width;
@@ -336,19 +337,19 @@ export function drawRadar(ctx, font, now) {
   ctx.strokeStyle = `rgba(120,180,255,${0.6 * (1 - pulse)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 8 + pulse * 22, 0, 7); ctx.stroke();
   ctx.fillStyle = "#4da3ff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); ctx.stroke();
   ctx.font = "600 11px " + font; ctx.textAlign = "center"; ctx.fillStyle = "#bcd9ff";
-  ctx.fillText(R.real || R.tl ? "나" : "나 (데모 위치)", cx, cy + 20);
+  ctx.fillText(R.real || R.tl ? "나" : "나 (데모)", cx, cy + 20);
   if (R.arrived && (now || 0) - R.arrived.at < 4000) {                    // 도착 알림
     const o = list.find(o => o.n === R.arrived.name), ok = o && o.open;
     ctx.font = "700 14px " + font; ctx.fillStyle = ok ? "#9cf2c8" : "#ff8a80";
-    ctx.fillText(ok ? `${R.arrived.name} 도착! 막차 ${fmt(o.sl)}까지 ${spareTxt(o.sl - t)}` : `${R.arrived.name} 도착… 막차가 끝났어요`, cx, cy - 34);
+    ctx.fillText(ok ? `${R.arrived.name} 도착 · +${spareTxt(o.sl - t)}` : `${R.arrived.name} 도착 · 막차 끝`, cx, cy - 34);
   }
   // 요약: 지금 걸어가서 탈 수 있는 가장 가까운 막차
   {
     const goal = R.tl && list.find(o => o.n === R.tl.to);                 // 타임랩스: 목적지 기준
     const can = goal ? (goal.open && goal.d / WALK / 60 <= goal.sl - t ? goal : null) : list.filter(o => o.open && o.d / WALK / 60 <= o.sl - t).sort((a, b) => a.d - b.d)[0];
     const spare = can ? can.sl - t - can.d / WALK / 60 : 0, tight = can && spare < 2;
-    const msg = can ? `걸어서 탈 수 있는 막차: ${can.n} ${fmt(can.sl)} · 걸어 ${Math.ceil(can.d / WALK / 60)}분 · ` + (tight ? "지금 바로 가야 빠듯해요" : `여유 ${spareTxt(spare)}`)
-                    : list.some(o => o.open) ? "걸어서는 어느 역 막차도 못 타요 · 택시나 심야버스를 찾아야 해요" : "4km 안 막차가 모두 끝났어요";
+    const msg = can ? `${can.n} ${fmt(can.sl)} · 🚶${Math.ceil(can.d / WALK / 60)}분 · ` + (tight ? "지금 출발" : `+${spareTxt(spare)}`)
+                    : list.some(o => o.open) ? "걸어서 탈 막차 없음" : "4km 안 막차 끝";
     ctx.font = "600 13px " + font; const w = ctx.measureText(msg).width + 24, bx = cx - w / 2, by = cy - Rr - 46;
     ctx.fillStyle = tight ? "rgba(95,70,20,.94)" : can ? "rgba(30,70,55,.92)" : "rgba(90,30,34,.92)"; ctx.beginPath(); ctx.roundRect(bx, by, w, 26, 13); ctx.fill();
     ctx.fillStyle = tight ? "#ffe2a6" : can ? "#bff5da" : "#ffc2bc"; ctx.textAlign = "center"; ctx.fillText(msg, cx, by + 13);
@@ -357,21 +358,21 @@ export function drawRadar(ctx, font, now) {
   if (hint) {
     const nowMs = performance.now(), f = R.front[0];
     const fw = f && f.d / WALK / 60;
-    const ahead = f ? `앞쪽 ${f.n} · 걸어 ${Math.ceil(fw)}분 · 막차 ${fmt(f.sl)} · ${fw > f.sl - t ? "놓침" : "여유 " + spareTxt(f.sl - t - fw)}` : "앞쪽 4km 안에 막차 남은 역 없음";
+    const ahead = f ? `앞 ${f.n} 🚶${Math.ceil(fw)}분 · ${spare(fw, f.sl - t)}` : "앞쪽 역 없음";
     let txt;
     if (R.msg && nowMs - R.msgAt < 5000) txt = R.msg;
     else if (R.follow && !R.real) txt = "위치 찾는 중…";
     else if (R.follow) txt = R.compass.src
-      ? `${R.compass.src === "sensor" ? "🧭 폰이 보는 쪽" : "🚶 걸어온 쪽"} ${dirWord(R.compass.target)} · ${ahead}` + (R.acc > 30 ? ` · 위치 오차 ${Math.round(R.acc)}m` : "")
-      : "방향 찾는 중 · 몇 걸음 걸으면 걸어온 쪽이 위로 와요";
-    else if (R.target) txt = `🚶 걷는 중 (${FAST}배 빠르게) · ${dirWord(R.heading)}쪽 · ${ahead}`;
-    else txt = "방향키 · 빈 곳 누르기 = 그쪽으로 걷기 (데모)";
+      ? `${R.compass.src === "sensor" ? "🧭" : "🚶"} ${dirWord(R.compass.target)} · ${ahead}` + (R.acc > 30 ? ` · 오차 ${Math.round(R.acc)}m` : "")
+      : "방향 찾는 중 · 조금 걸어 보세요";
+    else if (R.target) txt = `🚶 ×${FAST} ${dirWord(R.heading)} · ${ahead}`;
+    else txt = "빈 곳 클릭 = 그쪽으로 걷기";
     if (txt !== R.hintTxt) hint.textContent = R.hintTxt = txt;
   }
   if (R.tl) {                                                              // 영상용 제목 · 시계 · 진행
     const tl = R.tl, hmS = m => { const s2 = Math.floor(m * 60), h = Math.floor(s2 / 3600) % 24; return `${String(h).padStart(2, "0")}:${String(Math.floor(s2 / 60) % 60).padStart(2, "0")}:${String(s2 % 60).padStart(2, "0")}`; };
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-    ctx.font = "700 15px " + font; ctx.fillStyle = "#e6ebf3"; ctx.fillText(`🚶 ${tl.from} → ${tl.to} 걸어서 (타임랩스)`, 20, 34);
+    ctx.font = "700 15px " + font; ctx.fillStyle = "#e6ebf3"; ctx.fillText(`🚶 ${tl.from} → ${tl.to}`, 20, 34);
     ctx.font = "700 40px " + mono; ctx.fillStyle = "#ffd88a"; ctx.fillText(hmS(S.t), 20, 82);
     const left = lastOf(tl.to) - S.t;
     ctx.font = "13px " + font; ctx.fillStyle = left > 0 ? "#bff5da" : "#ff8a80";
@@ -379,7 +380,7 @@ export function drawRadar(ctx, font, now) {
     const pw = 220, prog = Math.min(1, tl.walked / tl.total);
     ctx.fillStyle = "#2a3348"; ctx.fillRect(20, 120, pw, 6); ctx.fillStyle = "#4da3ff"; ctx.fillRect(20, 120, pw * prog, 6);
     ctx.font = "12px " + font; ctx.fillStyle = "#8792aa";
-    ctx.fillText(`${(tl.walked / 1000).toFixed(2)} / ${(tl.total / 1000).toFixed(2)}km · 걸은 시간 ${Math.round(tl.walked / WALK / 60)}분 (직선 거리 기준)`, 20, 144);
+    ctx.fillText(`${(tl.walked / 1000).toFixed(1)} / ${(tl.total / 1000).toFixed(1)}km · ${Math.round(tl.walked / WALK / 60)}분`, 20, 144);
   }
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
 }

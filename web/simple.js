@@ -1,6 +1,6 @@
 // 레이더 보기(?보기=레이더)와 함께 쓰는 단순한 화면 조각: 왼쪽 위 머리글, 막차 분포 막대, 접힌 카드.
-import { S, $, fmt } from "./util.js?v=20261219192913";
-import { stationLast, openCount } from "./data.js?v=20261219192913";
+import { S, $, fmt } from "./util.js?v=20261219194012";
+import { stationLast, openCount } from "./data.js?v=20261219194012";
 
 const LAMP = "#ffc864";
 
@@ -20,10 +20,10 @@ const noBus = (D, t) => D.inScope.filter(n => isGap(D, n) && stationLast(D, n) <
 export function headline() {
   const D = S.D, t = S.t, B = burst(D), open = openCount(D, t), x = noBus(D, t), pct = Math.round((1 - open / B.total) * 100);
   let big, cap, tone = "";
-  if (t < B.a) { big = `${open}<small>역</small>`; cap = `모든 역에 아직 막차가 있어요. ▶ 재생을 누르면 <b>${fmt(B.a)}</b>부터 한꺼번에 꺼져요.`; }
-  else if (t <= B.b) { big = `${open}<small>역 남음</small>`; cap = `<b>${fmt(B.a)}~${fmt(B.b)}, 단 ${B.min}분</b> 사이에 막차의 ${B.share}%가 끝나요.`; tone = "hot"; }
-  else if (open > 0) { big = `${open}<small>역 남음</small>`; cap = `막차의 ${B.share}%가 <b>${B.min}분 사이</b>에 끝났어요. 마지막 열차는 <b>${fmt(B.last)}</b>.`; }
-  else { big = `<span class="x">✕</span>${x}<small>역</small>`; cap = `<b>막차가 끝나면 300m 안에 심야버스도 없는 역.</b> ${B.total}역 중 ${Math.round(x / B.total * 100)}%, 여기서 놓치면 걸어서 나와야 해요.`; tone = "red"; }
+  if (t < B.a) { big = `${open}<small>역 운행 중</small>`; cap = `<b>${fmt(B.a)}</b>부터 막차가 몰려요`; }
+  else if (t <= B.b) { big = `${open}<small>역 남음</small>`; cap = `<b>${B.min}분</b> 사이 막차 ${B.share}% 끝 (${fmt(B.a)}~${fmt(B.b)})`; tone = "hot"; }
+  else if (open > 0) { big = `${open}<small>역 남음</small>`; cap = `마지막 열차 <b>${fmt(B.last)}</b>`; }
+  else { big = `<span class="x">✕</span>${x}<small>역</small>`; cap = `막차 뒤 300m 안 심야버스도 없는 역`; tone = "red"; }
   // 방금(3분 안) 꺼진 역: 자정 승차가 많은 순으로 3곳
   const just = D.inScope.filter(n => { const sl = stationLast(D, n); return sl !== null && sl <= t && t - sl < 3; })
     .sort((a, b) => ((D.ride[b] || {}).h0 || 0) - ((D.ride[a] || {}).h0 || 0)).slice(0, 3);
@@ -31,8 +31,8 @@ export function headline() {
   h.innerHTML = `<div class="big">${big}</div>`
     + `<div class="meter"><i style="width:${pct}%"></i></div>`
     + `<div class="cap">${cap}</div>`
-    + (just.length && open > 0 ? `<div class="just">방금 꺼짐 · ${just.map(n => `<b>${n}</b> ${fmt(stationLast(D, n))}`).join(" · ")}</div>` : "")
-    + (open > 0 && x ? `<div class="sub"><span class="x">✕</span> 심야버스도 없는 역 <b>${x}</b>곳</div>` : "");
+    + (just.length && open > 0 ? `<div class="just">방금 끝 · ${just.slice(0, 2).map(n => `<b>${n}</b> ${fmt(stationLast(D, n))}`).join(" · ")}</div>` : "")
+    + (open > 0 && x ? `<div class="sub"><span class="x">✕</span> 심야버스도 없음 <b>${x}</b>역</div>` : "");
 }
 
 // ── 시간 레일: 막차 시각을 2분 칸 막대로 (몰린 구간이 한눈에 솟아 보이게) ──
@@ -56,7 +56,7 @@ export function drawHist(c, W, H, T0, T1, t) {
 export function setupSimple() {
   document.body.classList.add("simple");
   const card = $("countdown").parentElement, det = document.createElement("details");
-  det.className = "more"; det.innerHTML = "<summary>자세히: 행선지 · 걷는 시간 · 택시비 · 심야버스</summary>";
+  det.className = "more"; det.innerHTML = "<summary>자세히</summary>";
   for (const id of ["dirs", "later", "walk", "ambient"]) det.appendChild($(id));
   det.appendChild(card.querySelector(".taxi"));
   card.appendChild(det);
