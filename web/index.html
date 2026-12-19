@@ -125,10 +125,16 @@ body.radar .headline { max-width: 300px; }
 .radarctl { position: absolute; left: 18px; bottom: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; z-index: 3; }
 .radarctl button { font: inherit; font-size: 13px; color: #dfe6f2; background: #1b2336; border: 1px solid #2f3a55; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
 .radarctl button:hover { border-color: #78dcb4; }
+body.radar .headline { display: none !important; }
+body.radar canvas#map { height: 660px; }
+.radarctl button.ico { width: 46px; height: 46px; padding: 0; font-size: 20px; display: grid; place-items: center; border-radius: 50%; }
+.radarctl button.ico.on { box-shadow: 0 0 0 3px rgba(95,224,160,.35), 0 0 18px rgba(95,224,160,.45); border-color: #5fe0a0; }
+#rHint:empty { display: none; }
+#rHint { background: rgba(10,16,24,.9); border: 1px solid #2f3a55; border-radius: 999px; padding: 4px 10px; color: #dfe6f2; }
 .radarctl button.primary { background: #1d4a3c; border-color: #4fc79a; color: #e9fff5; font-weight: 600; padding: 8px 16px; }
 #rHint { font-size: 11.5px; color: #8792aa; }
 body.timelapse .headline, body.timelapse .radarctl { display: none; }
-@media (max-width: 860px) { .radarctl { position: static; order: 3; flex-direction: row; flex-wrap: wrap; padding: 6px 12px; } }
+@media (max-width: 860px) { .radarctl { position: static; order: 3; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 6px 12px; } body.radar canvas#map { height: 430px; } }
 .simplenote .k { display: inline-flex; align-items: center; gap: 6px; }
 .simplenote .sw { width: 22px; height: 3px; border-radius: 2px; display: inline-block; }
 .simplenote .sw.on { background: #ffc864; box-shadow: 0 0 6px rgba(255,176,64,.8); }
@@ -257,6 +263,6 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
   </div>
 </div>
 
-<script type="module" src="main.js?v=20261219194012"></script>
+<script type="module" src="main.js?v=20261219195248"></script>
 </body>
 </html>

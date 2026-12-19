@@ -5,11 +5,13 @@
 // 내 위치: 📍 진짜 위치(브라우저 위치, 저장·전송 안 함) 또는 데모 위치(내 역에서 남쪽으로 조금 떨어진 곳)에서 시작.
 // 🧭 걸으면서 보기(휴대폰): 위치 + 방향을 한 번에 켠다. 방향은 나침반 센서, 없으면 걸어온 방향(GPS)으로.
 //   화면 위쪽 = 내가 보는(가는) 쪽. 그 앞 ±20° 안의 역을 "앞쪽"으로 밝혀 알려 준다.
-import { S, $, fmt } from "./util.js?v=20261219194012";
-import { stationLast, fullLast, openCount } from "./data.js?v=20261219194012";
-import { meters } from "./geo.js?v=20261219194012";
+import { S, $, fmt } from "./util.js?v=20261219195248";
+import { stationLast, fullLast, openCount } from "./data.js?v=20261219195248";
+import { meters } from "./geo.js?v=20261219195248";
 
-const DMAX = 4000, K = 150, RINGS = [250, 500, 1000, 2000, 4000];
+const DMAX = 4000, K = 150, MIN_RINGS = [5, 10, 20, 40];       // 고리 = 걸어서 몇 분 거리
+const OK = "#5fe0a0", TIGHT = "#ffc864", MISS = "#ff6b5e";              // 여유 있음 · 빠듯(10분 미만) · 놓침
+const SPAN = 60;                                                        // 여유 고리가 꽉 차는 시간(분)
 const SWEEP_MS = 4000, WALK = 1.3, FAST = 20, FRONT = 0.35;      // FRONT: 앞쪽으로 치는 각도 ±20°                     // 걷기 1.3m/s, 데모는 20배 빠르게
 let G = null;
 // 🎬 타임랩스 (?타임랩스=서초,사당): 출발역에서 도착역까지 직선으로 걷는 모습을, 걸은 거리만큼 시계를 돌리며 보여 준다.
@@ -25,6 +27,7 @@ const lineColor = id => (S.D.LINES.find(L => L.id === id) || {}).color || "#8792
 // 막차 = 끝까지 가는 마지막 열차 (오른쪽 카드와 같은 기준). 중간에서 끝나는 늦은 열차는 카드의 "자세히"에만.
 const lastOf = n => { const f = fullLast(S.D, n); return f ? f.t : stationLast(S.D, n); };
 const spareTxt = m => { m = Math.floor(m); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
+const statusOf = o => { const walk = o.d / WALK / 60, sp = o.sl - S.t - walk; return { walk, sp, col: sp < 0 ? MISS : sp < 10 ? TIGHT : OK }; };
 const spare = (walk, left) => (walk > left ? "놓침" : "+" + spareTxt(left - walk));   // 여유(막차까지 남은 시간 - 걷는 시간), 못 타면 놓침
 const mmss = m => { const s = Math.max(0, Math.floor(m * 60)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
 
@@ -45,8 +48,8 @@ function setMe(p, real) {
 
 export function layoutRadar() {
   const narrow = S.W < 600;
-  const Rr = Math.min(S.H / 2 - 52, narrow ? S.W / 2 - 16 : S.W * 0.31);
-  G = { cx: narrow ? S.W / 2 : S.W - Rr - 40, cy: S.H / 2 + 20, R: Rr };
+  const Rr = Math.min(S.H / 2 - 54, narrow ? S.W / 2 - 14 : S.W * 0.34);    // 예전보다 10% 크게
+  G = { cx: narrow || !TL ? S.W / 2 : S.W - Rr - 40, cy: S.H / 2 + 14, R: Rr };
   if (TL && !R.tl && S.D.ST[TL.from] && S.D.ST[TL.to]) {
     const A = S.D.ST[TL.from], B = S.D.ST[TL.to], total = meters(A.lat, A.lon, B.lat, B.lon);
     const hm = TL.start && TL.start.match(/^(\d+):(\d+)$/);
@@ -64,9 +67,9 @@ export function layoutRadar() {
 
 export function setupRadar() {
   document.body.classList.add("radar"); if (TL) document.body.classList.add("timelapse");
-  $("simpleNote").innerHTML = '<span class="k">🚶 걷는 시간</span><span class="k">막차 시각</span><span class="k">+여유</span><span class="k" style="color:#ff8a80">놓침</span><span class="k">○ 막차 끝</span><span class="k"><span class="x">✕</span>심야버스도 없음</span>';
+  $("simpleNote").innerHTML = `<span class="k"><i class="sw" style="background:${OK}"></i>여유</span><span class="k"><i class="sw" style="background:${TIGHT}"></i>빠듯</span><span class="k"><i class="sw" style="background:${MISS}"></i>놓침</span><span class="k">○ 끝</span><span class="k">+52 = 여유(분)</span><span class="k">◯ 🚶분</span>`;
   const touch = matchMedia("(pointer: coarse)").matches;
-  $("mapbox").insertAdjacentHTML("beforeend", `<div class="radarctl"><button type="button" id="rFollow" class="primary">${touch ? "🧭 걸으며 보기" : "📍 내 위치"}</button><button type="button" id="rWalk">🚶 데모 걷기</button><span id="rHint"></span></div>`);
+  $("mapbox").insertAdjacentHTML("beforeend", `<div class="radarctl"><button type="button" id="rFollow" class="ico primary" title="${touch ? "걸으며 보기 (위치 + 나침반)" : "내 위치"}" aria-label="${touch ? "걸으며 보기" : "내 위치"}">${touch ? "🧭" : "📍"}</button><button type="button" id="rWalk" class="ico" title="데모 걷기" aria-label="데모 걷기">🚶</button><span id="rHint"></span></div>`);
   $("rWalk").onclick = () => {
     if (R.follow) stopFollow();
     const open = S.D.inScope.filter(n => lastOf(n) > S.t).sort((a, b) => dist(a) - dist(b));
@@ -110,7 +113,7 @@ async function startFollow(touch) {
   R.follow = true; R.target = null; R.trail = []; R.fix = null; R.course = null;
   R.compass.on = true; R.compass.src = null;
   if (sensor) addEventListener(evName, onTurn);
-  $("rFollow").textContent = touch ? "🧭 끄기" : "📍 끄기";
+  $("rFollow").classList.add("on");
   say("위치 찾는 중…");
   R.watch = navigator.geolocation.watchPosition(onFix, err => {
     say(err.code === 1 ? "위치 권한 필요" : "위치 못 찾음");
@@ -120,7 +123,7 @@ function stopFollow() {
   if (R.watch !== null) navigator.geolocation.clearWatch(R.watch);
   removeEventListener(evName, onTurn);
   R.watch = null; R.follow = false; R.real = false; R.compass.on = false; R.compass.src = null;
-  $("rFollow").textContent = matchMedia("(pointer: coarse)").matches ? "🧭 걸으며 보기" : "📍 내 위치";
+  $("rFollow").classList.remove("on");
   say("");
 }
 function onFix(p) {
@@ -178,7 +181,7 @@ function tick(now) {
   const k = Math.min(1, dt * 5);                                          // 화면은 살짝 늦게 따라와서 미끄러지듯
   R.view.lat += (R.me.lat - R.view.lat) * k; R.view.lon += (R.me.lon - R.view.lon) * k;
   const moving = Math.abs(R.me.lat - R.view.lat) + Math.abs(R.me.lon - R.view.lon) > 1e-7;
-  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261219194012").then(m => m.panel()); }
+  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261219195248").then(m => m.panel()); }
 }
 
 function dot(ctx, x, y, rad, lines) {                                     // 환승역은 호선 색을 조각으로
@@ -199,16 +202,16 @@ export function drawRadar(ctx, font, now) {
   bg.addColorStop(0, "rgba(40,70,60,.35)"); bg.addColorStop(1, "rgba(12,20,22,.6)");
   ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, Rr, 0, 7); ctx.fill();
   ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "10.5px " + mono;
-  for (const d of RINGS) {
-    const r = rOf(d); ctx.strokeStyle = d === 1000 ? "rgba(120,220,180,.35)" : "rgba(120,220,180,.16)"; ctx.lineWidth = 1;
+  for (const m of MIN_RINGS) {
+    const r = rOf(m * 60 * WALK); ctx.strokeStyle = m === 10 ? "rgba(120,220,180,.38)" : "rgba(120,220,180,.15)"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
-    ctx.fillStyle = "rgba(150,230,200,.55)"; ctx.textAlign = "center"; ctx.fillText(d >= 1000 ? d / 1000 + "km" : d + "m", cx, cy + r - 7);
+    ctx.fillStyle = "rgba(150,230,200,.6)"; ctx.textAlign = "center"; ctx.fillText(m + "분", cx, cy + r - 7);
   }
   ctx.strokeStyle = "rgba(120,220,180,.12)";
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(a) * Rr, cy - Math.cos(a) * Rr); ctx.stroke(); }
   ctx.textAlign = "center"; ctx.font = "700 12px " + font; ctx.fillStyle = "rgba(150,230,200,.8)";
   { const na = -R.compass.cur;                                             // 북쪽 표시 (나침반을 켜면 돌아감)
-    ctx.fillText("북", cx + Math.sin(na) * (Rr + 13), cy - Math.cos(na) * (Rr + 13));
+    ctx.fillText("N", cx + Math.sin(na) * (Rr + 13), cy - Math.cos(na) * (Rr + 13));
     if (R.compass.on) { ctx.save(); ctx.translate(cx + Math.sin(na) * (Rr - 2), cy - Math.cos(na) * (Rr - 2)); ctx.rotate(na); ctx.fillStyle = "#ff6b5e";
       ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(5, 3); ctx.lineTo(-5, 3); ctx.closePath(); ctx.fill(); ctx.restore(); } }
 
@@ -247,6 +250,9 @@ export function drawRadar(ctx, font, now) {
     if (open) {
       if (glow > 0.3) { ctx.shadowColor = lineColor(lines[0] || "2"); ctx.shadowBlur = 14 * glow; }
       dot(ctx, x, y, rad, lines.length ? lines : ["?"]); ctx.shadowBlur = 0;
+      const s = statusOf({ d, sl }), k = Math.max(0, Math.min(1, s.sp / SPAN));   // 여유 고리: 꽉 찰수록 여유
+      ctx.globalAlpha = 0.55 + glow * 0.45; ctx.lineWidth = 2.2; ctx.strokeStyle = s.col;
+      ctx.beginPath(); ctx.arc(x, y, rad + 3.5, -Math.PI / 2, s.sp < 0 ? Math.PI * 1.5 : -Math.PI / 2 + Math.max(0.12, k) * Math.PI * 2); ctx.stroke();
     } else {
       ctx.strokeStyle = lines.length ? lineColor(lines[0]) : "#8792aa"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(x, y, rad - 1, 0, 7); ctx.stroke();
@@ -255,54 +261,39 @@ export function drawRadar(ctx, font, now) {
     ctx.globalAlpha = 1;
   }
 
-  // 가까운 역 5곳 + 내 역에 이름표: 거리 · 걸어서 몇 분 · 막차까지 남은 시간
+  // 가까운 역 + 앞쪽 역 + 내 역: 이름과 여유(분) 숫자 하나만
   R.front = face === null ? [] : list.filter(o => o.open && o.d > 30 && off(o.a, face) < FRONT).sort((a, b) => a.d - b.d).slice(0, 2);
-  for (const o of R.front) {                                               // 앞쪽 역: 파란 고리로 밝힘
-    ctx.strokeStyle = "rgba(150,200,255,.95)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(o.x, o.y, 10, 0, 7); ctx.stroke();
+  for (const o of R.front) {                                               // 앞쪽 역: 파란 고리
+    ctx.strokeStyle = "rgba(150,200,255,.95)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(o.x, o.y, 13, 0, 7); ctx.stroke();
   }
-  const small = S.W < 600, near = list.filter(o => o.open).sort((a, b) => a.d - b.d).slice(0, small ? 3 : 5);
+  const small = S.W < 600, near = list.filter(o => o.open).sort((a, b) => a.d - b.d).slice(0, small ? 4 : 6);
   for (const o of R.front) if (!near.includes(o)) near.push(o);
   const sel = list.find(o => o.n === S.selected); if (sel && !near.includes(sel)) near.push(sel);
   ctx.textBaseline = "middle";
-  const boxes = [[cx - 60, cy + 20, 120]];                                     // "나" 글씨 자리
+  const boxes = [[cx - 30, cy + 20, 60]];                                      // "나" 자리
   for (const o of near) {
-    const walk = o.d / WALK / 60, left = o.sl - t, late = walk > left;
-    const isMe = o.n === S.selected, gap = isMe ? 16 : 10;
-    // 둘째 줄: 걸어서 몇 분 · 막차 시각 · 여유(= 막차까지 남은 시간 - 걷는 시간). 못 타면 "놓침"
-    const w = Math.ceil(walk), last = o.sl === null ? "" : fmt(o.sl);
-    const sub = !o.open ? "막차 끝" : `🚶${w}분 · ${last} · ${spare(walk, left)}`;
-    const dTxt = `${Math.round(o.d / 10) * 10}m`;                           // 거리는 이름 옆에 작게
-    const nameFont = `700 ${isMe ? 13 : 12}px ` + font, subFont = "11px " + font, dFont = "10.5px " + font;
-    ctx.font = dFont; const wD = ctx.measureText(dTxt).width;
-    ctx.font = nameFont; const wN = ctx.measureText(o.n).width + 5 + wD;
-    ctx.font = subFont; const W = Math.ceil(Math.max(wN, ctx.measureText(sub).width)) + 4;   // 실제 글자 폭
-    const M = 4, fits = bx => bx >= M && bx + W <= S.W - M;
+    const isMe = o.n === S.selected, gap = isMe ? 17 : 13, s = o.open ? statusOf(o) : null;
+    const chip = !o.open ? "" : s.sp < 0 ? "✕" : "+" + Math.floor(s.sp);
+    const nameFont = `700 ${isMe ? 13 : 12}px ` + font, chipFont = "700 11px " + mono;
+    ctx.font = nameFont; const wN = ctx.measureText(o.n).width;
+    ctx.font = chipFont; const wC = chip ? ctx.measureText(chip).width + 10 : 0;
+    const W = Math.ceil(wN + (chip ? 5 + wC : 0)), M = 4;
+    const fits = bx => bx >= M && bx + W <= S.W - M;
     const clampX = bx => Math.max(M, Math.min(S.W - M - W, bx));
-    const free = (bx, y) => fits(bx) && !boxes.some(([x0, y0, w0]) => bx < x0 + w0 && x0 < bx + W && Math.abs(y0 - y) < 28);
-    const pref = o.x < cx + Rr * 0.45;
-    const cands = [                                                           // 옆 → 반대쪽 → 점 아래 → 점 위
-      [pref ? o.x + gap : o.x - gap - W, o.y, pref],
-      [pref ? o.x - gap - W : o.x + gap, o.y, !pref],
-      [clampX(o.x - W / 2), o.y + 26, null],
-      [clampX(o.x - W / 2), o.y - 30, null],
-    ];
-    let [bx, ly, right] = cands.find(([x, y]) => free(x, y)) || [clampX(o.x - W / 2), o.y + 26, null];
-    while (!free(bx, ly) && ly < o.y + 110) ly += 28;                         // 다 막히면 아래로
+    const free = (bx, y) => fits(bx) && !boxes.some(([x0, y0, w0]) => bx < x0 + w0 && x0 < bx + W && Math.abs(y0 - y) < 19);
+    const pref = o.x < cx + Rr * 0.3;
+    const cands = [[pref ? o.x + gap : o.x - gap - W, o.y], [pref ? o.x - gap - W : o.x + gap, o.y], [clampX(o.x - W / 2), o.y + 19], [clampX(o.x - W / 2), o.y - 19]];
+    let [bx, ly] = cands.find(([x, y]) => free(x, y)) || cands[2];
+    while (!free(bx, ly) && ly < o.y + 80) ly += 19;
     boxes.push([bx, ly, W]);
-    const shifted = right === null;
-    if (shifted && Math.abs(ly - o.y) > 40) {                                 // 멀어지면 가는 선으로 이어 주기
-      ctx.strokeStyle = "rgba(230,235,243,.35)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(o.x, o.y + (ly > o.y ? 8 : -8)); ctx.lineTo(Math.max(bx, Math.min(bx + W, o.x)), ly + (ly > o.y ? -16 : 16)); ctx.stroke();
+    ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(8,12,18,.9)";
+    ctx.font = nameFont; ctx.fillStyle = !o.open ? "#7d879b" : isMe ? "#fff" : "#e6ebf3";
+    ctx.strokeText(o.n, bx, ly); ctx.fillText(o.n, bx, ly);
+    if (chip) {                                                               // 여유 칩: 색 = 상태
+      const px = bx + wN + 5;
+      ctx.fillStyle = s.col; ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.roundRect(px, ly - 8, wC, 16, 8); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.font = chipFont; ctx.fillStyle = s.col; ctx.fillText(chip, px + 5, ly + 0.5);
     }
-    ctx.textAlign = "left";
-    ctx.font = nameFont; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(8,12,18,.9)"; ctx.fillStyle = isMe ? "#fff" : "#e6ebf3";
-    const tx = right || shifted ? bx : bx + W - wN;                           // 왼쪽에 둘 땐 점 쪽으로 붙이기
-    ctx.strokeText(o.n, tx, ly - 7); ctx.fillText(o.n, tx, ly - 7);
-    const nx = tx + wN - wD; ctx.font = dFont; ctx.fillStyle = "#9aa6bd";
-    ctx.strokeText(dTxt, nx, ly - 6); ctx.fillText(dTxt, nx, ly - 6);
-    ctx.font = subFont; ctx.fillStyle = late ? "#ff8a80" : "#ffd88a";
-    const tx2 = right || shifted ? bx : bx + W - ctx.measureText(sub).width;
-    ctx.strokeText(sub, tx2, ly + 8); ctx.fillText(sub, tx2, ly + 8);
   }
   if (sel) {                                                               // 내 역: 숨 쉬는 고리
     const p = 1 + 0.25 * Math.sin((now || 0) / 300);
@@ -337,36 +328,31 @@ export function drawRadar(ctx, font, now) {
   ctx.strokeStyle = `rgba(120,180,255,${0.6 * (1 - pulse)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 8 + pulse * 22, 0, 7); ctx.stroke();
   ctx.fillStyle = "#4da3ff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); ctx.stroke();
   ctx.font = "600 11px " + font; ctx.textAlign = "center"; ctx.fillStyle = "#bcd9ff";
-  ctx.fillText(R.real || R.tl ? "나" : "나 (데모)", cx, cy + 20);
+  ctx.fillText("나", cx, cy + 20);
+  if (R.real && R.acc > 30) { ctx.strokeStyle = "rgba(120,180,255,.35)"; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, Math.min(Rr, rOf(R.acc)), 0, 7); ctx.stroke(); ctx.setLineDash([]); }   // 위치 오차
   if (R.arrived && (now || 0) - R.arrived.at < 4000) {                    // 도착 알림
     const o = list.find(o => o.n === R.arrived.name), ok = o && o.open;
     ctx.font = "700 14px " + font; ctx.fillStyle = ok ? "#9cf2c8" : "#ff8a80";
-    ctx.fillText(ok ? `${R.arrived.name} 도착 · +${spareTxt(o.sl - t)}` : `${R.arrived.name} 도착 · 막차 끝`, cx, cy - 34);
+    ctx.fillText(ok ? `✓ ${R.arrived.name} +${Math.floor(o.sl - t)}` : `${R.arrived.name} ✕`, cx, cy - 34);
   }
-  // 요약: 지금 걸어가서 탈 수 있는 가장 가까운 막차
+  // 요약: 걸어서 탈 수 있는 가장 가까운 막차 → 위쪽 칩 하나 + 그 역까지 선
   {
-    const goal = R.tl && list.find(o => o.n === R.tl.to);                 // 타임랩스: 목적지 기준
-    const can = goal ? (goal.open && goal.d / WALK / 60 <= goal.sl - t ? goal : null) : list.filter(o => o.open && o.d / WALK / 60 <= o.sl - t).sort((a, b) => a.d - b.d)[0];
-    const spare = can ? can.sl - t - can.d / WALK / 60 : 0, tight = can && spare < 2;
-    const msg = can ? `${can.n} ${fmt(can.sl)} · 🚶${Math.ceil(can.d / WALK / 60)}분 · ` + (tight ? "지금 출발" : `+${spareTxt(spare)}`)
-                    : list.some(o => o.open) ? "걸어서 탈 막차 없음" : "4km 안 막차 끝";
-    ctx.font = "600 13px " + font; const w = ctx.measureText(msg).width + 24, bx = cx - w / 2, by = cy - Rr - 46;
-    ctx.fillStyle = tight ? "rgba(95,70,20,.94)" : can ? "rgba(30,70,55,.92)" : "rgba(90,30,34,.92)"; ctx.beginPath(); ctx.roundRect(bx, by, w, 26, 13); ctx.fill();
-    ctx.fillStyle = tight ? "#ffe2a6" : can ? "#bff5da" : "#ffc2bc"; ctx.textAlign = "center"; ctx.fillText(msg, cx, by + 13);
+    const goal = R.tl && list.find(o => o.n === R.tl.to);
+    const can = goal ? (goal.open && statusOf(goal).sp >= 0 ? goal : null) : list.filter(o => o.open && statusOf(o).sp >= 0).sort((a, b) => a.d - b.d)[0];
+    const s = can && statusOf(can), col = can ? s.col : MISS;
+    if (can) {
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.7; ctx.lineWidth = 2.5; ctx.setLineDash([2, 5]); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(can.x, can.y); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; ctx.globalAlpha = 1;
+    }
+    const msg = can ? `${can.n}  +${Math.floor(s.sp)}` : list.some(o => o.open) ? "🚶 ✕" : "막차 끝";
+    ctx.font = "700 14px " + font; const w = ctx.measureText(msg).width + 34, bx = cx - w / 2, by = cy - Rr - 48;
+    ctx.fillStyle = "rgba(10,16,24,.92)"; ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(bx, by, w, 28, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(bx + 14, by + 14, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#eef3fa"; ctx.textAlign = "left"; ctx.fillText(msg, bx + 25, by + 15);
   }
-  const hint = document.getElementById("rHint");                            // 단추 아래 한 줄: 지금 보는 쪽 · 앞쪽 역
+  const hint = document.getElementById("rHint");                            // 글은 잠깐 뜨는 알림(권한·오류)만
   if (hint) {
-    const nowMs = performance.now(), f = R.front[0];
-    const fw = f && f.d / WALK / 60;
-    const ahead = f ? `앞 ${f.n} 🚶${Math.ceil(fw)}분 · ${spare(fw, f.sl - t)}` : "앞쪽 역 없음";
-    let txt;
-    if (R.msg && nowMs - R.msgAt < 5000) txt = R.msg;
-    else if (R.follow && !R.real) txt = "위치 찾는 중…";
-    else if (R.follow) txt = R.compass.src
-      ? `${R.compass.src === "sensor" ? "🧭" : "🚶"} ${dirWord(R.compass.target)} · ${ahead}` + (R.acc > 30 ? ` · 오차 ${Math.round(R.acc)}m` : "")
-      : "방향 찾는 중 · 조금 걸어 보세요";
-    else if (R.target) txt = `🚶 ×${FAST} ${dirWord(R.heading)} · ${ahead}`;
-    else txt = "빈 곳 클릭 = 그쪽으로 걷기";
+    const txt = R.msg && performance.now() - R.msgAt < 5000 ? R.msg : R.follow && !R.real ? "📍…" : "";
     if (txt !== R.hintTxt) hint.textContent = R.hintTxt = txt;
   }
   if (R.tl) {                                                              // 영상용 제목 · 시계 · 진행
