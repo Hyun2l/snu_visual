@@ -5,9 +5,9 @@
 // 내 위치: 📍 진짜 위치(브라우저 위치, 저장·전송 안 함) 또는 데모 위치(내 역에서 남쪽으로 조금 떨어진 곳)에서 시작.
 // 🧭 걸으면서 보기(휴대폰): 위치 + 방향을 한 번에 켠다. 방향은 나침반 센서, 없으면 걸어온 방향(GPS)으로.
 //   화면 위쪽 = 내가 보는(가는) 쪽. 그 앞 ±20° 안의 역을 "앞쪽"으로 밝혀 알려 준다.
-import { S, $, fmt } from "./util.js?v=20261219200254";
-import { stationLast, fullLast, openCount } from "./data.js?v=20261219200254";
-import { meters } from "./geo.js?v=20261219200254";
+import { S, $, fmt } from "./util.js?v=20261219200541";
+import { stationLast, fullLast, openCount } from "./data.js?v=20261219200541";
+import { meters } from "./geo.js?v=20261219200541";
 
 const DMAX = 4000, K = 150, MIN_RINGS = [5, 10, 20, 40];       // 고리 = 걸어서 몇 분 거리
 const OK = "#5fe0a0", TIGHT = "#ffc864", MISS = "#ff6b5e";              // 여유 있음 · 빠듯(10분 미만) · 놓침
@@ -44,6 +44,7 @@ function toLatLon(x, y) {
 function setMe(p, real) {
   R.me = { lat: p.lat, lon: p.lon }; if (!R.view) R.view = { ...R.me };
   S.me = { lat: p.lat, lon: p.lon, acc: real ? p.acc || 0 : 0 };       // 패널의 "걸어서 몇 분"도 같이 바뀜
+  R.smeRef = S.me;
 }
 
 export function layoutRadar() {
@@ -168,6 +169,18 @@ function tick(now) {
   let diff = ((goal - c.cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
   c.cur += diff * Math.min(1, ((now - (c.last || now)) / 1000) * 8); c.last = now;
   if (R.tl) { R.tl.now = now; return; }                                   // 타임랩스는 stepTL 로만 움직임
+  if (S.me && S.me !== R.smeRef && !R.follow) {                            // 카드의 📍근처 역으로 받은 진짜 위치 → 레이더도 그 자리로
+    R.smeRef = S.me; R.me = { lat: S.me.lat, lon: S.me.lon }; R.target = null; R.real = true; R.acc = S.me.acc;
+  }
+  if (now - (R.nearAt || 0) > 500) {                                       // 가장 가까운 역을 카드에 표시 (가까운 역이 바뀔 때만)
+    R.nearAt = now;
+    let best = null, bd = Infinity;
+    for (const n of S.D.inScope) { const st = S.D.ST[n], d = meters(R.me.lat, R.me.lon, st.lat, st.lon); if (d < bd) { bd = d; best = n; } }
+    if (best && best !== R.nearest) {
+      R.nearest = best;
+      if (best !== S.selected) import("./panel.js?v=20261219200541").then(m => m.selectStation(best));
+    }
+  }
   const dt = Math.min(0.1, (now - (R.prev || now)) / 1000); R.prev = now;
   if (R.target) {
     const d = meters(R.me.lat, R.me.lon, R.target.lat, R.target.lon), go = WALK * FAST * dt;
@@ -181,7 +194,7 @@ function tick(now) {
   const k = Math.min(1, dt * 5);                                          // 화면은 살짝 늦게 따라와서 미끄러지듯
   R.view.lat += (R.me.lat - R.view.lat) * k; R.view.lon += (R.me.lon - R.view.lon) * k;
   const moving = Math.abs(R.me.lat - R.view.lat) + Math.abs(R.me.lon - R.view.lon) > 1e-7;
-  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261219200254").then(m => m.panel()); }
+  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261219200541").then(m => m.panel()); }
 }
 
 function dot(ctx, x, y, rad, lines) {                                     // 환승역은 호선 색을 조각으로
