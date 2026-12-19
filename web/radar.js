@@ -5,9 +5,9 @@
 // 내 위치: 📍 진짜 위치(브라우저 위치, 저장·전송 안 함) 또는 데모 위치(내 역에서 남쪽으로 조금 떨어진 곳)에서 시작.
 // 🧭 걸으면서 보기(휴대폰): 위치 + 방향을 한 번에 켠다. 방향은 나침반 센서, 없으면 걸어온 방향(GPS)으로.
 //   화면 위쪽 = 내가 보는(가는) 쪽. 그 앞 ±20° 안의 역을 "앞쪽"으로 밝혀 알려 준다.
-import { S, $ } from "./util.js?v=20261218183544";
-import { stationLast, openCount } from "./data.js?v=20261218183544";
-import { meters } from "./geo.js?v=20261218183544";
+import { S, $, fmt } from "./util.js?v=20261219192913";
+import { stationLast, fullLast, openCount } from "./data.js?v=20261219192913";
+import { meters } from "./geo.js?v=20261219192913";
 
 const DMAX = 4000, K = 150, RINGS = [250, 500, 1000, 2000, 4000];
 const SWEEP_MS = 4000, WALK = 1.3, FAST = 20, FRONT = 0.35;      // FRONT: 앞쪽으로 치는 각도 ±20°                     // 걷기 1.3m/s, 데모는 20배 빠르게
@@ -22,6 +22,9 @@ const mPerLat = 110540, mPerLon = lat => 111320 * Math.cos(lat * Math.PI / 180);
 const rOf = d => G.R * Math.log1p(d / K) / Math.log1p(DMAX / K);
 const dOf = r => K * Math.expm1((r / G.R) * Math.log1p(DMAX / K));
 const lineColor = id => (S.D.LINES.find(L => L.id === id) || {}).color || "#8792aa";
+// 막차 = 끝까지 가는 마지막 열차 (오른쪽 카드와 같은 기준). 중간에서 끝나는 늦은 열차는 카드의 "자세히"에만.
+const lastOf = n => { const f = fullLast(S.D, n); return f ? f.t : stationLast(S.D, n); };
+const spareTxt = m => { m = Math.floor(m); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
 const mmss = m => { const s = Math.max(0, Math.floor(m * 60)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
 
 // 나 기준 화면 위치: [x, y, 거리m, 방위(북=0, 시계방향)]
@@ -46,7 +49,7 @@ export function layoutRadar() {
   if (TL && !R.tl && S.D.ST[TL.from] && S.D.ST[TL.to]) {
     const A = S.D.ST[TL.from], B = S.D.ST[TL.to], total = meters(A.lat, A.lon, B.lat, B.lon);
     const hm = TL.start && TL.start.match(/^(\d+):(\d+)$/);
-    const t0 = hm ? (+hm[1] < 12 ? 1440 : 0) + +hm[1] * 60 + +hm[2] : stationLast(S.D, TL.to) - total / WALK / 60 - 3;
+    const t0 = hm ? (+hm[1] < 12 ? 1440 : 0) + +hm[1] * 60 + +hm[2] : lastOf(TL.to) - total / WALK / 60 - 3;
     R.tl = { from: TL.from, to: TL.to, total, t0, walked: 0 };
     S.selected = TL.to; S.t = t0; S.playing = false;
     setMe(A, false); R.view = { ...R.me }; R.target = { lat: B.lat, lon: B.lon, name: TL.to };
@@ -65,7 +68,7 @@ export function setupRadar() {
   $("mapbox").insertAdjacentHTML("beforeend", `<div class="radarctl"><button type="button" id="rFollow" class="primary">${touch ? "🧭 걸으면서 보기" : "📍 진짜 내 위치"}</button><button type="button" id="rWalk">🚶 가까운 역으로 걸어가기 (데모)</button><span id="rHint"></span></div>`);
   $("rWalk").onclick = () => {
     if (R.follow) stopFollow();
-    const open = S.D.inScope.filter(n => stationLast(S.D, n) > S.t).sort((a, b) => dist(a) - dist(b));
+    const open = S.D.inScope.filter(n => lastOf(n) > S.t).sort((a, b) => dist(a) - dist(b));
     const n = open.find(x => x === S.selected) && dist(S.selected) < 3000 ? S.selected : open[0];
     if (n) R.target = { lat: S.D.ST[n].lat, lon: S.D.ST[n].lon, name: n };
   };
@@ -174,7 +177,7 @@ function tick(now) {
   const k = Math.min(1, dt * 5);                                          // 화면은 살짝 늦게 따라와서 미끄러지듯
   R.view.lat += (R.me.lat - R.view.lat) * k; R.view.lon += (R.me.lon - R.view.lon) * k;
   const moving = Math.abs(R.me.lat - R.view.lat) + Math.abs(R.me.lon - R.view.lon) > 1e-7;
-  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261218183544").then(m => m.panel()); }
+  if ((moving || R.target) && now - R.lastPanel > 400) { R.lastPanel = now; import("./panel.js?v=20261219192913").then(m => m.panel()); }
 }
 
 function dot(ctx, x, y, rad, lines) {                                     // 환승역은 호선 색을 조각으로
@@ -231,7 +234,7 @@ export function drawRadar(ctx, font, now) {
     if (d > DMAX) { S.P[n] = [-9999, -9999]; continue; }
     S.P[n] = [x, y];
     const lag = (((sw - a) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2), glow = Math.exp(-lag / 1.1);
-    const sl = stationLast(D, n), open = sl !== null && sl > t, lines = Object.keys(st.lines || {}).filter(id => D.LINES.some(L => L.id === id)).sort();
+    const sl = lastOf(n), open = sl !== null && sl > t, lines = Object.keys(st.lines || {}).filter(id => D.LINES.some(L => L.id === id)).sort();
     list.push({ n, x, y, d, open, sl, glow, a });
     if (lag < 0.5 && open) {                                              // 바늘이 막 찾은 역: 파문
       const k = lag / 0.5, col = lineColor(lines[0] || "2");
@@ -264,9 +267,13 @@ export function drawRadar(ctx, font, now) {
   for (const o of near) {
     const walk = o.d / WALK / 60, left = o.sl - t, late = walk > left;
     const isMe = o.n === S.selected, gap = isMe ? 16 : 10;
-    const sub = !o.open ? "막차 끝" : small ? `${Math.round(o.d / 10) * 10}m · 🚶${Math.ceil(walk)}분 · ⏱${mmss(left)}` : `${Math.round(o.d / 10) * 10}m · 걸어 ${Math.ceil(walk)}분 · 막차 ${mmss(left)} 남음`;
-    const nameFont = `700 ${isMe ? 13 : 12}px ` + font, subFont = "11px " + font;
-    ctx.font = nameFont; const wN = ctx.measureText(o.n).width;
+    // 둘째 줄: 걸어서 몇 분 · 막차 시각 · 여유(= 막차까지 남은 시간 - 걷는 시간). 못 타면 "놓침"
+    const w = Math.ceil(walk), last = o.sl === null ? "" : fmt(o.sl);
+    const sub = !o.open ? `막차 끝 (${last})` : `${small ? "🚶" : "걸어 "}${w}분 · 막차 ${last} · ${late ? "놓침" : "여유 " + spareTxt(left - walk)}`;
+    const dTxt = `${Math.round(o.d / 10) * 10}m`;                           // 거리는 이름 옆에 작게
+    const nameFont = `700 ${isMe ? 13 : 12}px ` + font, subFont = "11px " + font, dFont = "10.5px " + font;
+    ctx.font = dFont; const wD = ctx.measureText(dTxt).width;
+    ctx.font = nameFont; const wN = ctx.measureText(o.n).width + 5 + wD;
     ctx.font = subFont; const W = Math.ceil(Math.max(wN, ctx.measureText(sub).width)) + 4;   // 실제 글자 폭
     const M = 4, fits = bx => bx >= M && bx + W <= S.W - M;
     const clampX = bx => Math.max(M, Math.min(S.W - M - W, bx));
@@ -290,6 +297,8 @@ export function drawRadar(ctx, font, now) {
     ctx.font = nameFont; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(8,12,18,.9)"; ctx.fillStyle = isMe ? "#fff" : "#e6ebf3";
     const tx = right || shifted ? bx : bx + W - wN;                           // 왼쪽에 둘 땐 점 쪽으로 붙이기
     ctx.strokeText(o.n, tx, ly - 7); ctx.fillText(o.n, tx, ly - 7);
+    const nx = tx + wN - wD; ctx.font = dFont; ctx.fillStyle = "#9aa6bd";
+    ctx.strokeText(dTxt, nx, ly - 6); ctx.fillText(dTxt, nx, ly - 6);
     ctx.font = subFont; ctx.fillStyle = late ? "#ff8a80" : "#ffd88a";
     const tx2 = right || shifted ? bx : bx + W - ctx.measureText(sub).width;
     ctx.strokeText(sub, tx2, ly + 8); ctx.fillText(sub, tx2, ly + 8);
@@ -331,14 +340,14 @@ export function drawRadar(ctx, font, now) {
   if (R.arrived && (now || 0) - R.arrived.at < 4000) {                    // 도착 알림
     const o = list.find(o => o.n === R.arrived.name), ok = o && o.open;
     ctx.font = "700 14px " + font; ctx.fillStyle = ok ? "#9cf2c8" : "#ff8a80";
-    ctx.fillText(ok ? `${R.arrived.name} 도착! 막차 ${mmss(o.sl - t)} 남음` : `${R.arrived.name} 도착… 막차가 끝났어요`, cx, cy - 34);
+    ctx.fillText(ok ? `${R.arrived.name} 도착! 막차 ${fmt(o.sl)}까지 ${spareTxt(o.sl - t)}` : `${R.arrived.name} 도착… 막차가 끝났어요`, cx, cy - 34);
   }
   // 요약: 지금 걸어가서 탈 수 있는 가장 가까운 막차
   {
     const goal = R.tl && list.find(o => o.n === R.tl.to);                 // 타임랩스: 목적지 기준
     const can = goal ? (goal.open && goal.d / WALK / 60 <= goal.sl - t ? goal : null) : list.filter(o => o.open && o.d / WALK / 60 <= o.sl - t).sort((a, b) => a.d - b.d)[0];
     const spare = can ? can.sl - t - can.d / WALK / 60 : 0, tight = can && spare < 2;
-    const msg = can ? `걸어서 탈 수 있는 막차: ${can.n} · 걸어 ${Math.ceil(can.d / WALK / 60)}분, ` + (tight ? "지금 바로 가야 빠듯해요" : `여유 ${Math.floor(spare)}분`)
+    const msg = can ? `걸어서 탈 수 있는 막차: ${can.n} ${fmt(can.sl)} · 걸어 ${Math.ceil(can.d / WALK / 60)}분 · ` + (tight ? "지금 바로 가야 빠듯해요" : `여유 ${spareTxt(spare)}`)
                     : list.some(o => o.open) ? "걸어서는 어느 역 막차도 못 타요 · 택시나 심야버스를 찾아야 해요" : "4km 안 막차가 모두 끝났어요";
     ctx.font = "600 13px " + font; const w = ctx.measureText(msg).width + 24, bx = cx - w / 2, by = cy - Rr - 46;
     ctx.fillStyle = tight ? "rgba(95,70,20,.94)" : can ? "rgba(30,70,55,.92)" : "rgba(90,30,34,.92)"; ctx.beginPath(); ctx.roundRect(bx, by, w, 26, 13); ctx.fill();
@@ -347,7 +356,8 @@ export function drawRadar(ctx, font, now) {
   const hint = document.getElementById("rHint");                            // 단추 아래 한 줄: 지금 보는 쪽 · 앞쪽 역
   if (hint) {
     const nowMs = performance.now(), f = R.front[0];
-    const ahead = f ? `앞쪽 ${f.n} ${Math.round(f.d / 10) * 10}m · 막차 ${mmss(f.sl - t)} 남음` : "앞쪽 4km 안에 막차 남은 역 없음";
+    const fw = f && f.d / WALK / 60;
+    const ahead = f ? `앞쪽 ${f.n} · 걸어 ${Math.ceil(fw)}분 · 막차 ${fmt(f.sl)} · ${fw > f.sl - t ? "놓침" : "여유 " + spareTxt(f.sl - t - fw)}` : "앞쪽 4km 안에 막차 남은 역 없음";
     let txt;
     if (R.msg && nowMs - R.msgAt < 5000) txt = R.msg;
     else if (R.follow && !R.real) txt = "위치 찾는 중…";
@@ -363,7 +373,7 @@ export function drawRadar(ctx, font, now) {
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     ctx.font = "700 15px " + font; ctx.fillStyle = "#e6ebf3"; ctx.fillText(`🚶 ${tl.from} → ${tl.to} 걸어서 (타임랩스)`, 20, 34);
     ctx.font = "700 40px " + mono; ctx.fillStyle = "#ffd88a"; ctx.fillText(hmS(S.t), 20, 82);
-    const left = stationLast(D, tl.to) - S.t;
+    const left = lastOf(tl.to) - S.t;
     ctx.font = "13px " + font; ctx.fillStyle = left > 0 ? "#bff5da" : "#ff8a80";
     ctx.fillText(left > 0 ? `${tl.to} 막차까지 ${mmss(left)}` : `${tl.to} 막차 끝`, 20, 106);
     const pw = 220, prog = Math.min(1, tl.walked / tl.total);
