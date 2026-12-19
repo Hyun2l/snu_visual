@@ -1,8 +1,9 @@
 // 오른쪽 내 역 카드, 아래 시간 레일, "열린 역" 곡선.
-import { S, $, fmt } from "./util.js?v=20261215225444";
-import { meters } from "./geo.js?v=20261215225444";
-import { taxiBetween, won } from "./taxi.js?v=20261215225444";
-import { busFor, firstTrain, fullLast, partialAfter, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=20261215225444";
+import { S, $, fmt } from "./util.js?v=20261219203255";
+import { meters } from "./geo.js?v=20261219203255";
+import { taxiBetween, won } from "./taxi.js?v=20261219203255";
+import { headline, drawHist } from "./simple.js?v=20261219203255";
+import { busFor, firstTrain, fullLast, partialAfter, nearestOpen, openCount, ratePerMin, stationLast } from "./data.js?v=20261219203255";
 
 const T0 = 1350, T1 = 1530;     // 22:30 ~ 01:30
 let curve = [];                 // 1분마다 열린 역 수
@@ -128,6 +129,7 @@ export function panel() {
   $("clock").textContent = fmt(t);
   $("slider").value = Math.min(T1, Math.max(T0, t));
   busTag();
+  if (S.simple) headline();
   drawCurve();
 }
 
@@ -214,9 +216,16 @@ function drawCurve() {
   c.beginPath(); c.moveTo(0, H);
   curve.forEach((v, i) => c.lineTo(x(i), y(v)));
   c.lineTo(W, H); c.closePath();
-  c.fillStyle = "rgba(243,184,75,.18)"; c.fill();
+  if (S.simple) {             // 레이더 보기: 곡선 대신 막차 분포 막대
+    drawHist(c, W, H, T0, T1, S.t);
+    const xi = (S.t - T0) / (T1 - T0) * W;
+    c.strokeStyle = "#e8ecf4"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(xi, 0); c.lineTo(xi, H); c.stroke();
+    $("openNow").textContent = `막차 남은 역 ${curve[Math.max(0, Math.min(curve.length - 1, Math.round(S.t - T0)))]} / ${N}`;
+    return;
+  }
+  c.fillStyle = S.simple ? "rgba(232,236,244,.12)" : "rgba(243,184,75,.18)"; c.fill();
   c.beginPath(); curve.forEach((v, i) => (i ? c.lineTo(x(i), y(v)) : c.moveTo(x(i), y(v))));
-  c.strokeStyle = "#f3b84b"; c.lineWidth = 1.5; c.stroke();
+  c.strokeStyle = S.simple ? "#c9d0de" : "#f3b84b"; c.lineWidth = 1.5; c.stroke();
   const i = Math.max(0, Math.min(curve.length - 1, Math.round(S.t - T0)));
   c.strokeStyle = "#e8ecf4"; c.lineWidth = 1; c.beginPath(); c.moveTo(x(i), 0); c.lineTo(x(i), H); c.stroke();
   $("openNow").textContent = `막차 남은 역 ${curve[i]} / ${N}`;
