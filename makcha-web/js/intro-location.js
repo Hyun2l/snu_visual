@@ -45,7 +45,7 @@ function introLocation() {
       const distance = Math.hypot(east, north) * 111200;
       if (distance < best) { best = distance; nearest = name; }
     }
-    if (!nearest || best > 5000) return example("가까운 수도권 역을 찾지 못했어요");
+    if (!nearest || best > 5000) return example("가까운 수도권 역 없음");
     const approx = accuracy > 500;
     try {
       sessionStorage.setItem('makcha-nearest', JSON.stringify({name:nearest, approx, at:Date.now()}));

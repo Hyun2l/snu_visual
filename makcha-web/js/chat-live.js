@@ -11,10 +11,10 @@ const KEEP = 60;                       // 화면에 들고 있을 최근 메시�
 const VERIFY_KEY = 'makcha-geo-verify'; // 📍 스위치 (이 브라우저에만 기억)
 const REASON = {
   need_name: '이름을 먼저 적어 주세요.',
-  rate_limited: '천천히요. 3초에 한 번 보낼 수 있어요.',
+  rate_limited: '3초에 한 번만 전송',
   invalid: '60자 안으로 써 주세요.',
-  not_member: '입장 코드를 먼저 넣어 주세요.',
-  error: '보내지 못했어요. 잠시 뒤 다시 해 주세요.',
+  not_member: '입장 코드 먼저 입력',
+  error: '전송 실패 · 잠시 후 다시',
 };
 
 let chat = null;
@@ -63,8 +63,8 @@ const L = window.MAKCHA_LIVE = {
       const s = stations && stations[station];
       const r = s ? await checkNear(s) : { error: 'unavailable' };
       if (r.near) { verified = true; note = '📍 ' + station + '에서 ' + r.dist + 'm, 현장 인증!'; }
-      else if (r.error === 'denied') note = '위치 권한이 꺼져 있어서 배지 없이 보냈어요.';
-      else if (r.error) note = '위치를 못 받아서 배지 없이 보냈어요.';
+      else if (r.error === 'denied') note = '위치 권한 꺼짐 · 배지 없이 전송';
+      else if (r.error) note = '위치 없음 · 배지 없이 전송';
       else note = station + '에서 ' + (r.dist >= 1000 ? (r.dist / 1000).toFixed(1) + 'km' : r.dist + 'm') + ' 떨어져 있어서 배지 없이 보냈어요. (' + RADIUS_M + 'm 안이면 📍)';
     }
     const r = await chat.send({ text, kind, station, line: L.lineOf(station), verified });
