@@ -126,6 +126,8 @@ body.radar .headline { max-width: 300px; }
 .radarctl button { font: inherit; font-size: 13px; color: #dfe6f2; background: #1b2336; border: 1px solid #2f3a55; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
 .radarctl button:hover { border-color: #78dcb4; }
 body.radar .headline { display: none !important; }
+body.radar #lastT, body.radar #countdown { display: none !important; }   /* 레이더가 막차·남은 시간을 보여 줌 */
+.herelbl { font-size: 13px; color: var(--dim); white-space: nowrap; }
 body.radar canvas#map { height: 660px; }
 .radarctl button.ico { width: 46px; height: 46px; padding: 0; font-size: 20px; display: grid; place-items: center; border-radius: 50%; }
 .radarctl button.ico.on { box-shadow: 0 0 0 3px rgba(95,224,160,.35), 0 0 18px rgba(95,224,160,.45); border-color: #5fe0a0; }
@@ -208,6 +210,7 @@ form.join input { font: inherit; flex: 1; min-width: 0; background: var(--night)
     <aside>
       <div class="card">
         <div class="row">
+          <label for="pick" class="herelbl">현재 위치 :</label>
           <input id="pick" list="stationList" type="search" autocomplete="off" placeholder="역 이름 검색 (예: 강)" aria-label="내 역 검색">
           <datalist id="stationList"></datalist>
           <button type="button" class="linkbtn" id="nearBtn" title="내 위치에서 가장 가까운 역 고르기 (위치는 저장 안 함)">📍 근처 역</button>
