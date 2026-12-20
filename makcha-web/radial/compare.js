@@ -29,11 +29,15 @@
 
   // ---- 2. 상태 (주소창에 저장: ?cities=seoul,tokyo&t=1440) ----------------
   const q = new URLSearchParams(location.search);
+  // 버스 막차 비교: ?mode=bus (자료 data/international/radial_bus.json, 서울과 해외 4개 도시)
+  const BUS = q.get('mode') === 'bus';
+  if (BUS) CITIES.splice(5); // 지방 도시는 정류장별 버스 막차 자료가 없다
   const ids = CITIES.map((c) => c.id);
   const st = {
     on: new Set((q.has('cities') ? q.get('cities').split(',').filter((x) => ids.includes(x)) : START).slice(0, MAX)),
     t: Math.min(T1, Math.max(T0, +(q.get('t') || T0))),
     playing: false,
+    basis: BUS && q.get('basis') === 'all' ? 'all' : 'core', // 버스 곡선 기준: 도심 노선 / 지도 전체 정류장
     hot: null, // 마우스를 올린 도시 (곡선을 진하게)
   };
   let raw = null;
@@ -41,6 +45,7 @@
 
   // ---- 3. 자료 준비 (radial.js 와 같은 규칙) -------------------------------
   function lineInfo(city, line) {
+    if (BUS) return { color: '#4B7FD6' };
     if (city === 'seoul') { const l = MAP.lines.find((x) => x.id === line); return { color: l?.c || raw.cities.seoul.lines?.[line] || C.fg4 }; }
     return { color: raw.cities[city].lines[line] || C.fg4 };
   }
@@ -66,10 +71,22 @@
     const all = [...rays, ...h24];
     spread(all);
     const tins = all.map((r) => r.tin).sort((a, b) => a - b);
-    return (data[city] = { all, tins, half: tins[Math.floor(tins.length / 2)] });
+    return (data[city] = { all, tins, half: tins[Math.floor(tins.length / 2)], early: c.early || 0, stops: c.stops });
   }
   const alive = (r, t) => r.h24 || t < r.tin;
   const share = (d, t) => d.tins.filter((x) => x > t).length / d.tins.length; // 시각 t 에 남은 비율
+  // 곡선에 쓸 값: 점 목록 [시각, 비율]. 도심 노선은 하나 끊길 때마다 계단, 정류장은 5분마다
+  function curveOf(d) {
+    const out = [];
+    if (st.basis === 'all') d.stops.share.forEach((v, i) => out.push([d.stops.from + i * d.stops.step, v]));
+    else { out.push([T0, 1]); d.tins.forEach((x, i) => { if (x <= T1) out.push([x, (d.tins.length - i - 1) / d.tins.length]); }); }
+    return out;
+  }
+  const valueAt = (d, t) => st.basis === 'all' ? d.stops.share[Math.min(d.stops.share.length - 1, Math.floor((t - d.stops.from) / d.stops.step))] : share(d, t);
+  const halfOf = (d) => st.basis === 'all' ? (curveOf(d).find(([, v]) => v < 0.5) || [Infinity])[0] : d.half;
+  // 흔들리지 않는 숫자: 글자마다 폭이 같은 칸에 넣고, 가장 긴 값(max, 예: '100%')보다 짧으면 앞을 안 보이는 글자로 채운다
+  const cell = (ch, off) => { const tag = /\d/.test(ch) ? 'i' : 'u'; return `<${tag}${off ? ' class="off"' : ''}>${ch}</${tag}>`; }; // .off = 자리만 차지하고 안 보임
+  const cells = (text, max = text) => `<span class="cells">${[...max.slice(0, Math.max(0, max.length - text.length))].map((ch) => cell(ch, true)).join('')}${[...text].map((ch) => cell(ch)).join('')}</span>`;
   const hhmm = (t) => { const m = Math.round(t) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 
   // ---- 4. 도시 고르기 버튼 + 카드 -----------------------------------------
@@ -84,8 +101,8 @@
     const grid = $('grid');
     if (!list.length) { grid.innerHTML = '<p class="empty">위에서 도시를 하나 이상 골라 주세요</p>'; grid.style.gridTemplateColumns = ''; return; }
     grid.innerHTML = list.map((c) => `<article class="card" data-city="${c.id}">
-      <div class="name"><b><i class="dot" style="background:${c.color}"></i>${c.ko}</b><span>${c.center}</span><a class="open" href="index.html?city=${c.id}">크게 보기</a></div>
-      <iframe src="index.html?embed=1&city=${c.id}&t=${Math.round(st.t)}" title="${c.ko} 막차 원형 지도" loading="eager"></iframe>
+      <div class="name"><b><i class="dot" style="background:${c.color}"></i>${c.ko}</b><span>${c.center}</span><a class="open" href="index.html?${BUS ? 'mode=bus&' : ''}city=${c.id}">크게 보기</a></div>
+      <iframe src="index.html?embed=1${BUS ? '&mode=bus' : ''}&city=${c.id}&t=${Math.round(st.t)}" title="${c.ko} 막차 원형 지도" loading="eager"></iframe>
       <div class="pct num"></div>
       <p class="sub"></p>
     </article>`).join('');
@@ -97,6 +114,20 @@
     const n = st.on.size, w = innerWidth;
     const cols = Math.max(1, Math.min(n, w < 760 ? 1 : MAX)); // 휴대폰은 한 줄에 하나씩 크게
     $('grid').style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    refit = true;
+  }
+  // 버스: 원형 지도 높이를 줄여 '버스 반영률' 까지 스크롤 없이 한 화면(아래 시계 위)에 들어오게 한다. 휴대폰은 세로로 쌓이니 그대로 둔다
+  let refit = true;
+  function fit() {
+    const maps = [...document.querySelectorAll('.card iframe')], cover = $('cover');
+    if (!refit || !maps.length || cover.hidden) return;
+    refit = false;
+    const wide = innerWidth >= 760;
+    $('grid').classList.toggle('fit', wide);
+    if (!wide) return;
+    const rest = cover.getBoundingClientRect().bottom + scrollY - maps[0].offsetHeight; // 지도를 뺀 나머지 높이
+    const room = document.querySelector('.player').getBoundingClientRect().top - 12 - rest;
+    $('grid').style.setProperty('--map', `${Math.round(Math.max(280, Math.min(640, room)))}px`);
   }
 
   // ---- 6. 유지율 곡선 (SVG) -----------------------------------------------
@@ -128,18 +159,15 @@
     const list = CITIES.filter((c) => prep(c.id)); // 곡선은 고른 도시와 상관없이 모든 도시 (지방 4개 포함)
     const labels = [];
     for (const c of list) {
-      const d = prep(c.id), n = d.tins.length;
-      let path = `M${X(T0)},${Y(1)}`, left = n;
-      for (const x of d.tins) {
-        if (x === Infinity || x > T1) break;
-        path += `H${X(x)}`; left -= 1; path += `V${Y(left / n)}`;
-      }
+      const pts = curveOf(prep(c.id)), half = halfOf(prep(c.id)), end = pts[pts.length - 1][1];
+      let path = `M${X(T0)},${Y(pts[0][1])}`;
+      for (const [x, v] of pts) path += `H${X(x)}V${Y(v)}`;
       path += `H${X(T1)}`;
       const hot = st.hot === c.id, dim = st.hot && !hot;
       svg.append(el('path', { d: path, fill: 'none', stroke: c.color, 'stroke-opacity': dim ? 0.25 : 1, 'stroke-width': hot ? 2.5 : 1.5, 'stroke-linejoin': 'round', 'data-city': c.id, class: 'cv' }));
       // 이름표: 절반 선을 지나는 곳 (24시간이 절반 넘는 뉴욕은 오른쪽 끝)
-      if (d.half === Infinity) labels.push({ c, x: X(T1) - 4, y: Y(left / n) - 8, anchor: 'end', text: `${c.ko} · 밤새 운행`, hot, dim });
-      else labels.push({ c, x: X(d.half), y: Y(0.5), anchor: 'start', text: `${c.ko} ${hhmm(d.half)}`, hot, dim, cut: true });
+      if (half === Infinity) labels.push({ c, x: X(T1) - 4, y: Y(end) - 8, anchor: 'end', text: `${c.ko} · 밤새 운행`, hot, dim });
+      else labels.push({ c, x: X(half), y: Y(0.5), anchor: 'start', text: `${c.ko} ${hhmm(half)}`, hot, dim, cut: true });
     }
     // 절반 선 이름표: 곡선이 지나가지 않는 왼쪽 아래 빈 곳에 놓고, 가까운 이름표끼리는 한 줄씩 아래로 쌓기
     let prevX = -Infinity, level = 0;
@@ -154,7 +182,7 @@
     // 범례: 도시 이름 + 대표색 (누르면 그 도시 진하게)
     $('legend').innerHTML = list.map((c) => {
       const d = prep(c.id);
-      return `<button data-city="${c.id}" aria-pressed="${st.hot === c.id}"><i class="dot" style="background:${c.color}"></i>${c.ko} <span class="num slot w4">${Math.round(share(d, st.t) * 100)}%</span></button>`;
+      return `<button data-city="${c.id}" aria-pressed="${st.hot === c.id}"><i class="dot" style="background:${c.color}"></i>${c.ko} <span class="num">${cells(`${Math.round(valueAt(d, st.t) * 100)}%`, '100%')}</span></button>`;
     }).join('');
     // 지금 시각: 세로 빨간 선 + 도시마다 점
     const g = el('g', { id: 'now' }); svg.append(g);
@@ -166,12 +194,12 @@
     const Y = (v) => m.t + (H - m.t - m.b) * (1 - v);
     g.innerHTML = '';
     for (const b of document.querySelectorAll('#legend button')) { // 범례 옆 숫자 = 지금 시각 유지율
-      const d = prep(b.dataset.city); if (d) b.querySelector('.num').textContent = `${Math.round(share(d, st.t) * 100)}%`;
+      const d = prep(b.dataset.city); if (d) b.querySelector('.num').innerHTML = cells(`${Math.round(valueAt(d, st.t) * 100)}%`, '100%');
     }
     g.append(el('line', { x1: X(st.t), x2: X(st.t), y1: m.t, y2: H - m.b, stroke: C.bad, 'stroke-width': 1.5 }));
     for (const c of CITIES) {
       const d = prep(c.id); if (!d) continue;
-      g.append(el('circle', { cx: X(st.t), cy: Y(share(d, st.t)), r: st.hot === c.id ? 5 : 4, fill: c.color, stroke: C.ink, 'stroke-width': 1.5 }));
+      g.append(el('circle', { cx: X(st.t), cy: Y(valueAt(d, st.t)), r: st.hot === c.id ? 5 : 4, fill: c.color, stroke: C.ink, 'stroke-width': 1.5 }));
     }
   }
 
@@ -180,27 +208,52 @@
   const draw = () => { if (!raf) raf = requestAnimationFrame(render); };
   function render() {
     raf = 0;
-    $('clock').textContent = hhmm(st.t);
+    $('clock').innerHTML = cells(hhmm(st.t));
     $('slider').value = st.t;
     for (const card of document.querySelectorAll('.card')) {
       const id = card.dataset.city, d = prep(id);
       card.classList.toggle('hot', st.hot === id);
       const fr = card.querySelector('iframe');           // 안의 원형 지도에 같은 시각 알려 주기 (공통 타임라인)
       fr.contentWindow?.postMessage({ type: 'radial-t', t: st.t }, location.origin);
-      card.querySelector('.open').href = `index.html?city=${id}&t=${Math.round(st.t)}`;
+      card.querySelector('.open').href = `index.html?${BUS ? 'mode=bus&' : ''}city=${id}&t=${Math.round(st.t)}`;
       if (!d) { card.querySelector('.pct').textContent = ''; continue; }
       const n = d.all.length, on = d.all.filter((r) => alive(r, st.t)).length;
-      card.querySelector('.pct').textContent = `${Math.round(on / n * 100)}%`;
-      card.querySelector('.sub').innerHTML = `탈 수 있는 막차 <b class="num slot" style="min-width:${String(n).length}ch">${on}</b> / <span class="num">${n}</span><br>`
-        + (d.half === Infinity ? '절반 넘게 밤새 운행' : `절반이 끊기는 시각 <span class="num">${hhmm(d.half)}</span>`);
+      card.querySelector('.pct').innerHTML = cells(`${Math.round(on / n * 100)}%`, '100%');
+      card.querySelector('.sub').innerHTML = `${BUS ? '도심에서 탈 수 있는 버스' : '탈 수 있는 막차'} <b class="num">${cells(String(on), String(n))}</b> / <span class="num">${n}</span><br>`
+        + (d.half === Infinity ? '절반 넘게 밤새 운행' : `절반이 끊기는 시각 <span class="num">${hhmm(d.half)}</span>`)
+        + (BUS && d.early ? ` · <span class="num">22</span>시 전에 이미 끊긴 노선 <span class="num">${d.early}</span>` : '');
     }
     nowMark();
+    fit();
   }
   function url() {
-    const p = new URLSearchParams({ cities: [...st.on].join(','), t: Math.round(st.t) });
+    const p = new URLSearchParams({ ...(BUS && { mode: 'bus', ...(st.basis === 'all' && { basis: 'all' }) }), cities: [...st.on].join(','), t: Math.round(st.t) });
     history.replaceState(null, '', `?${p}`);
   }
   function all() { chips(); cards(); chart(); draw(); url(); }
+
+  // 버스 반영률: 도시마다 비율과 빠진 이유 (자료 파일의 cover)
+  function covers() {
+    $('cover').hidden = false;
+    $('coverList').innerHTML = CITIES.map((c) => `<div><dt><i style="background:${c.color}"></i>${c.ko} <b class="num">약 ${raw.cover[c.id].pct}%</b></dt><dd>${raw.cover[c.id].why}</dd></div>`).join('');
+  }
+  // 지하철·버스에 따라 바뀌는 글
+  function texts() {
+    document.querySelectorAll('.mode a').forEach((a) => { if ((a.dataset.mode === 'bus') === BUS) a.setAttribute('aria-current', 'page'); });
+    if (!BUS) return;
+    document.title = '막지노선 · 도시 버스 막차 비교';
+    $('title').textContent = '도시 버스 막차 비교'; $('titleEn').textContent = 'LAST BUS · CITY COMPARE';
+    $('grid').setAttribute('aria-label', '도시별 버스 막차 원형 지도'); $('back').href = 'index.html?mode=bus';
+    $('basis').hidden = false;
+    $('basis').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.basis === st.basis));
+    $('curveNote').textContent = st.basis === 'all'
+      ? '메가맵 범위 안 모든 버스 정류장 중 아직 버스가 남은 비율 (평일). 지도 범위는 도시마다 조금 다릅니다 · 점선은 절반(50%) 선 · 이름표는 절반 아래로 내려가는 시각.'
+      : '22:00에 도심 2km 안에서 탈 수 있던 버스 노선 중 아직 남은 비율 (평일) · 점선은 절반(50%) 선 · 이름표는 절반이 끊기는 시각.';
+    $('foot').textContent = '선 하나 = 도심 기준점(서울시청, 도쿄역, 타임스스퀘어, 채링크로스, 노트르담) 2km 안에서 바깥으로 나가는 버스 노선 하나의 막차. 점선 = 밤새 다니는 노선. '
+      + '한계점: 서울은 2025년 3월 자료(해외는 2026년 12월~2027년 1월)이고 실제보다 이르게 적힌 노선이 있습니다. 도쿄는 자료를 구한 회사만 있어 도심 노선 수가 적습니다. 서울 공항버스는 공항 가는 방향만 세고, 시외버스는 뺐습니다. 실제 운행이 아니라 예정 시간표입니다. '
+      + '출처: 국가교통DB 대중교통 GTFS · 도쿄도 교통국 GTFS (CC BY 4.0) · 공공교통 오픈데이터센터(ODPT) · MTA · NJ TRANSIT · NICE · Bee-Line · Academy · Powered by TfL Open Data · Intalink · Metrobus · Green Line · Carousel · Île-de-France Mobilités';
+  }
+  $('basis').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { st.basis = b.dataset.basis; texts(); chart(); draw(); url(); } });
 
   // ---- 8. 조작 ------------------------------------------------------------
   $('cities').addEventListener('click', (e) => {
@@ -266,12 +319,12 @@
 
   // ---- 9. 시작 ------------------------------------------------------------
   const AUTO = new URLSearchParams(location.search).get('play') !== '0'; // play=0이면 멈춘 채로 (주소가 바뀌기 전에 먼저 읽기)
-  all();
+  texts(); all();
   Promise.all([document.fonts.load("700 11px 'Zalando Sans Expanded'"), document.fonts.load('700 12px Pretendard')]).catch(() => {}).then(() => { chart(); draw(); });
   Promise.all([
-    fetch('../../data/international/radial_rays.json').then((r) => r.json()),
-    fetch('../../data/out/regional/radial_rays_regional.json').then((r) => r.json()).catch(() => null), // 지방 4개 도시
-  ]).then(([j, reg]) => { raw = j; if (reg) Object.assign(raw.cities, reg.cities); chart(); draw(); })
+    fetch(`../../data/international/${BUS ? 'radial_bus' : 'radial_rays'}.json`).then((r) => r.json()),
+    BUS ? null : fetch('../../data/out/regional/radial_rays_regional.json').then((r) => r.json()).catch(() => null), // 지방 4개 도시
+  ]).then(([j, reg]) => { raw = j; if (raw.cover) { covers(); refit = true; } if (reg) Object.assign(raw.cities, reg.cities); chart(); draw(); })
     .catch((e) => { console.error(e); });
   if (AUTO) setPlay(true); // 화면을 켜면 바로 재생
   window.compare = { st, draw }; // 시험·발표 녹화용

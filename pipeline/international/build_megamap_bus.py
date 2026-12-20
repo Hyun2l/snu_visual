@@ -80,10 +80,12 @@ SOURCES = {
 }
 
 # 버스 반영률 (노선 수 기준, 2026-12-20 에 센 값). 화면 아래에 그대로 나온다.
+#   서울 = 서울시 공식 노선 목록(관광·한강버스, 시험 노선 제외) 693개 중 672개가 자료에 있음
 #   해외 = OpenStreetMap 에 등록된 지도 안 버스 노선(고속·관광버스 제외) 중 자료에 있는 것:
 #          도쿄 720/1,161 (회사로 맞춤) · 뉴욕 294/308 · 런던 634/655 · 파리 645/682 (노선 번호로 맞춤)
 #   OSM 에 등록되지 않은 노선은 셀 수 없어서 어림값이다 (특히 뉴욕의 민간버스).
 COVER = {
+    "seoul": {"pct": 97, "why": "시내·마을·공항버스가 거의 다 있어요. 새벽 자율주행버스와 출퇴근 맞춤버스 등은 받은 자료(2025년 3월)에 없어요."},
     "tokyo": {"pct": 62, "why": "버스 회사가 많고, 일부 회사는 시간표를 일반에 공개하지 않아 자료를 구하지 못했어요."},
     "newyork": {"pct": 95, "why": "MTA 등 큰 회사 버스는 거의 다 있어요. 일부 민간 통근버스와 셔틀은 자료를 구하지 못했어요."},
     "london": {"pct": 97, "why": "런던 시내버스는 거의 다 있어요. 시 밖에서 들어오는 작은 회사 버스는 일부만 있어요."},
@@ -176,7 +178,7 @@ def fill_gaps(times):
     return times
 
 
-NAME = {}  # 정류장 -> 이름
+NAME = {}  # 정류장 -> 이름 (build_radial_bus.py 가 말풍선에 쓴다)
 
 
 def trips_gtfs(path, day, is_bus=lambda kind: kind == "3" or kind.startswith("7") and len(kind) == 3):
@@ -217,6 +219,22 @@ def trips_gtfs(path, day, is_bus=lambda kind: kind == "3" or kind.startswith("7"
                 for i, ((_, stop, _, can_board), leave) in enumerate(zip(items, times))
                 if leave is not None and stop in where
             ]
+
+
+AIRPORT = re.compile("^(인천|김포)(국제)?공항")
+
+
+def trips_ktdb(path, day):
+    """국가교통DB GTFS 는 노선 종류 번호가 국제 표준과 다르다: 0 = 시내·마을버스, 5 = 공항버스 (시외 3 은 뺀다).
+
+    공항버스는 시내에서 타서 시내에서 내릴 수 없는데 자료에는 그 표시가 없다.
+    그래서 공항이거나, 그 뒤에 공항에 서는 정류장에서만 탈 수 있다고 본다 (공항에서 시내로 온 버스는 내리기만).
+    번호가 시내버스와 겹쳐도 섞이지 않게 노선 이름 앞에 '공항' 을 붙인다.
+    """
+    yield from trips_gtfs(path, day, lambda kind: kind == "0")
+    for line, calls in trips_gtfs(path, day, lambda kind: kind == "5"):
+        last = max((i for i, call in enumerate(calls) if AIRPORT.match(NAME[call[0]])), default=-1)
+        yield f"공항{line}", [(*call[:4], call[4] and i <= last) for i, call in enumerate(calls)]
 
 
 # --- 도큐 버스 (ODPT JSON) -----------------------------------------------------------
@@ -310,7 +328,7 @@ def trips_txc(path, day):
         print("   좌표 없는 정류장", len(lost), sorted(lost)[:5])
 
 
-TRIPS = {"gtfs": trips_gtfs, "odpt": trips_odpt, "txc": trips_txc}
+TRIPS = {"gtfs": trips_gtfs, "odpt": trips_odpt, "txc": trips_txc, "ktdb": trips_ktdb}
 
 
 def boardings(kind, path, day):

@@ -6,35 +6,43 @@
 <title>막지노선 · 도시 막차 비교</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
 <link rel="stylesheet" href="../css/style.css?v=120">
-<link rel="stylesheet" href="compare.css?v=8">
+<link rel="stylesheet" href="compare.css?v=13">
 <link rel="icon" href="data:,">
 </head>
 <body>
 <header class="head">
   <div class="ttl">
-    <h1>도시 막차 비교</h1>
-    <p class="en num">LAST TRAIN · CITY COMPARE</p>
+    <h1 id="title">도시 막차 비교</h1>
+    <p class="en num" id="titleEn">LAST TRAIN · CITY COMPARE</p>
   </div>
   <div class="pick" role="group" aria-label="보일 도시">
+    <div class="mode" role="group" aria-label="지하철·버스 고르기"><a href="compare.html" data-mode="train">지하철</a><a href="compare.html?mode=bus" data-mode="bus">버스</a></div>
     <span class="lbl">보일 도시 <span class="num">(최대 3)</span></span>
     <div class="chips" id="cities"></div>
-    <a class="back" href="index.html">한 도시 크게 보기</a>
+    <a class="back" id="back" href="index.html">한 도시 크게 보기</a>
   </div>
 </header>
 
 <main>
   <section class="grid" id="grid" aria-label="도시별 막차 원형 지도"></section>
 
+  <section class="cover" id="cover" aria-labelledby="coverTitle" hidden>
+    <h2 id="coverTitle">버스 반영률</h2>
+    <p>그 도시 버스 노선 가운데 시간표를 구해서 이 화면에 넣은 비율입니다.</p>
+    <dl id="coverList"></dl>
+  </section>
+
   <section class="curve" aria-labelledby="curveTitle">
     <div class="ch">
-      <h2 id="curveTitle">시간대별 유지율</h2>
-      <p>22:00에 도심에서 탈 수 있던 막차 중 아직 남은 비율 (평일). 아홉 도시 모두 (국내 = 파랑 계열) · 점선은 절반(50%) 선 · 이름표는 절반이 끊기는 시각.</p>
+      <div><h2 id="curveTitle">시간대별 유지율</h2>
+      <p id="curveNote">22:00에 도심에서 탈 수 있던 막차 중 아직 남은 비율 (평일). 아홉 도시 모두 (국내 = 파랑 계열) · 점선은 절반(50%) 선 · 이름표는 절반이 끊기는 시각.</p></div>
+      <div class="basis" id="basis" role="group" aria-label="곡선 기준" hidden><button data-basis="core">도심 노선</button><button data-basis="all">지도 전체 정류장</button></div>
     </div>
     <div class="legend" id="legend" aria-label="도시별 색"></div>
     <svg id="chart" role="img" aria-label="도시별 유지율 곡선"></svg>
   </section>
 
-  <p class="foot">같은 눈금 22:00~04:00 · 같은 원 크기. 가운데 = 각 도시 도심 기준점(서울시청, 도쿄역, 타임스스퀘어, 채링크로스, 노트르담, 부산·대구·광주·대전 각 시청). 출처: 서울 열린데이터광장 · 서울교통공사 · KRIC(9호선·코레일·지방 도시철도) · 도쿄도 교통국 GTFS (CC BY 4.0) · 도쿄메트로 (ODPT) · MTA GTFS · Powered by TfL Open Data · Île-de-France Mobilités GTFS · 예정 시간표</p>
+  <p class="foot" id="foot">같은 눈금 22:00~04:00 · 같은 원 크기. 가운데 = 각 도시 도심 기준점(서울시청, 도쿄역, 타임스스퀘어, 채링크로스, 노트르담, 부산·대구·광주·대전 각 시청). 출처: 서울 열린데이터광장 · 서울교통공사 · KRIC(9호선·코레일·지방 도시철도) · 도쿄도 교통국 GTFS (CC BY 4.0) · 도쿄메트로 (ODPT) · MTA GTFS · Powered by TfL Open Data · Île-de-France Mobilités GTFS · 예정 시간표</p>
 </main>
 
 <section class="player" aria-label="공통 시간">
@@ -45,6 +53,6 @@
 </section>
 
 <script src="../js/data.js?v=1"></script>
-<script src="compare.js?v=12"></script>
+<script src="compare.js?v=17"></script>
 </body>
 </html>
