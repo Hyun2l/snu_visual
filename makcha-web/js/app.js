@@ -954,8 +954,8 @@
       if (expanding) {
         const paths = n.lines.filter(l => l.on).map(l => '<path d="' + l.on + '" stroke="' + l.c + '"></path>').join('');
         s += '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-          '<g stroke-width="' + 8/n.scale + '" opacity=".32">' + paths + '</g>' +
-          '<g stroke-width="' + 3/n.scale + '" style="filter:brightness(1.45)">' + paths + '</g></g>';
+          '<g stroke-width="' + 6/n.scale + '" opacity=".14">' + paths + '</g>' +
+          '<g stroke-width="' + 2.2/n.scale + '" opacity=".9">' + paths + '</g></g>';
       } else {
         s += '<g fill="none" stroke-width="' + (1.4 / n.scale) + '" stroke-linecap="square" filter="url(#halo)">';
         s += spreadFrom(S.from).map(r => '<path d="' + (Rails.reveal.get(r.d) || r.d) + '" stroke="' + r.c + '"></path>').join('') + '</g>';
