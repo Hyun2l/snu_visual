@@ -25,8 +25,8 @@
   MAP.lines.forEach(l => l.s.forEach(g => SEGS.push({
     path: Rails.segments.get(g).path, off:g[4], c:l.c, name:l.name
   })));
-  (MAP.buses || []).forEach((b) => b.p.slice(1).forEach((q, i) => SEGS.push({ x1: b.p[i][0], y1: b.p[i][1], x2: q[0], y2: q[1], off: b.off, c: b.c, name: 'bus' })));
-  const liveCount = (t) => { const s = {}; SEGS.forEach((g) => { if (g.off > t && g.name !== 'bus') s[g.name] = 1; }); return Object.keys(s).length; };
+  // 시내버스는 낙성대를 지나는 노선 자료만 있어 그리지 않는다 (꺼지는 서울과 같게 지하철만)
+  const liveCount = (t) => { const s = {}; SEGS.forEach((g) => { if (g.off > t) s[g.name] = 1; }); return Object.keys(s).length; };
 
 
 
@@ -53,8 +53,7 @@
       if (!runningLines.has(g.c)) runningLines.set(g.c, new Path2D());
       path = runningLines.get(g.c);
     }
-    if (g.path) g.path.forEach(([x,y],i) => i ? path.lineTo(x,y) : path.moveTo(x,y));
-    else { path.moveTo(g.x1,g.y1); path.lineTo(g.x2,g.y2); }
+    g.path.forEach(([x,y],i) => i ? path.lineTo(x,y) : path.moveTo(x,y));
   }
   function drawCity(alpha, mz, focus, t, time, soft = 0, preload = false) {
     const HD = target.point;
