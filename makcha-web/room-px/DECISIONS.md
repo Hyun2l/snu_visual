@@ -1,4 +1,4 @@
-# Decisions — 막차 대합실: 낙성대 2호선 승강장, 00:30 (Pixelcore loop)
+# Decisions — 막지노선: 낙성대 2호선 승강장, 00:30 (Pixelcore loop)
 
 - **Deliverable:** loop — 8 s, seamless, backdrop of the app's 대합실 '승강장' tab (app.html room screen). Shipped as
   `img/platform.mp4` (+ `img/platform.png` poster). People are NOT in the art: the app draws them on top as sprites

@@ -1,4 +1,4 @@
-# Decisions — 막차 대합실 '첫차 기다리기' 띠: 눈 오는 새벽, 셔터 내린 역 입구 (Pixelcore loop)
+# Decisions — 막지노선 '첫차 기다리기' 띠: 눈 오는 새벽, 셔터 내린 역 입구 (Pixelcore loop)
 
 - **Deliverable:** loop — 8 s, seamless, a strip at the top of the '첫차 기다리기' panel. `img/dawn.mp4` + `.png`, shown at 2×.
 - **Budget:** 45 min.

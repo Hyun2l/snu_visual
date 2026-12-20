@@ -1,12 +1,11 @@
 
-// 막차 대합실 · 화면 로직
+// 막지노선 · 화면 로직
 // 시안(makcha_web_sian.dc.html)의 상태·계산을 그대로 옮기고, 화면은 render.js 로 그린다.
 (function () {
   const { ev, esc, patch } = window.UI;
 
   // ---------- 상수 ----------
-  let NOW = MAP.now || 210; // 지금 = 00:30 (21:00 기준 분). 발표용으로 고정, js/geo.js. 🚇 지금 모드를 켜면 실제 시각으로 바뀜
-  const DEMO_NOW = NOW;
+  let NOW = MAP.now || 190; // 지금 = 00:10 (21:00 기준 분). 발표용으로 고정, js/geo.js. 🚇 지금 모드를 켜면 실제 시각으로 바뀜
   const DUR = 15000;    // 21:00 → 지금, 인트로 약 15초 (노선이 많이 꺼지는 시각은 천천히, clockOf)
   const ALARMS = [30, 10, 1];   // 막차 몇 분 전에 알려 줄지 (30분·10분·1분 전 세 번)
   const W = MAP.w, H = MAP.h;
@@ -191,7 +190,7 @@
   const lerp = (a, b, f) => a + (b - a) * f;
   // 꺼지는 서울은 한강을 화면 가운데에 보여 주고, '어디까지 가세요?'를 누르면 출발역으로 날아간다
   const CTR = Mega.river;
-  const CAM = [[0, { z: 1, cx: CTR[0], cy: CTR[1] }], [180, { z: 1.1, cx: CTR[0], cy: CTR[1] }], [NOW, { z: 1.25, cx: CTR[0], cy: CTR[1] }]];
+  const CAM = [[0, { z: 1, cx: CTR[0], cy: CTR[1] }], [NOW - 30, { z: 1.1, cx: CTR[0], cy: CTR[1] }], [NOW, { z: 1.25, cx: CTR[0], cy: CTR[1] }]];
   const camAt = (t) => { for (let i = 1; i < CAM.length; i++) { if (t <= CAM[i][0]) { const [t0, a] = CAM[i - 1], [t1, b] = CAM[i]; const f = (t - t0) / (t1 - t0); const e = f * f * (3 - 2 * f); return { z: lerp(a.z, b.z, e), cx: lerp(a.cx, b.cx, e), cy: lerp(a.cy, b.cy, e) }; } } return CAM[CAM.length - 1][1]; };
   const DEFZ = { z: 1, cx: CTR[0], cy: CTR[1] };   // 첫 화면 지도는 한강 중심
   function pickCamera(from) {
@@ -264,7 +263,7 @@
   setInterval(() => {
     let P = null; try { P = myPlan(S.dest); } catch (e) { P = null; }
     const has = !!(P && P.s && P.s.length), left = has ? leftSec(P.lv) : 0;
-    const title = !has || S.phase === 'load' ? '막차 대합실' : left > 0 ? '⏳ ' + Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0') + ' · ' + ON + ' 막차 ' + P.ls : '🚫 막차 끊김 · ' + ON + ' ' + P.ls;
+    const title = !has || S.phase === 'load' ? '막지노선' : left > 0 ? '⏳ ' + Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0') + ' · ' + ON + ' 막차 ' + P.ls : '🚫 막차 끊김 · ' + ON + ' ' + P.ls;
     if (document.title !== title) document.title = title;
     if (!S.alarmOn || !has) return;
     ALARMS.forEach((m) => {
@@ -890,10 +889,9 @@
       +t.y - t.fs < r.bottom && +t.y + .3 * t.fs > r.top));
   }
 
-  // 낙성대 전용 MAP.rev 대신 선택한 역에서 운행 중인 선로를 따라 빛을 보낸다.
+  // 선택한 역에서 운행 중인 선로를 따라 빛을 보낸다.
   let spreadCache;
   function spreadFrom(origin) {
-    if (origin === ORIG && NOW === DEMO_NOW && DAY() === "wk") return MAP.rev;
     if (spreadCache?.origin === origin && spreadCache.time === NOW && spreadCache.day === DAY()) return spreadCache.rows;
     const edges = [], graph = new Map();
     const key = (x,y) => x.toFixed(1) + ',' + y.toFixed(1);
@@ -1082,7 +1080,7 @@
         const holdOff = () => { if (S.paused) setState({ paused: false }); };
         const skip = () => { if (S.phase === 'reveal') goPick(); else startReveal(); };
         out += '<div style="position: absolute; top: 14px; left: 20px; right: 20px; z-index: 15; display: flex; gap: 6px">' + bars.map((w) => '<div style="flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.22); overflow: hidden"><div style="width: ' + w + '%; height: 100%; background: var(--fg)"></div></div>').join('') + '</div>';
-        out += '<div style="position: absolute; top: 30px; left: 20px; right: 20px; z-index: 15; display: flex; align-items: center"><span class="px" style="font-size: 16px; color: var(--fg)">막차 대합실</span>' +
+        out += '<div style="position: absolute; top: 30px; left: 20px; right: 20px; z-index: 15; display: flex; align-items: center"><span class="px" style="font-size: 16px; color: var(--fg)">막지노선</span>' +
           '<button type="button"' + ev({ click: toggleSound }) + ' style="margin-left: auto; height: 32px; padding: 0 10px; border: 0; background: transparent; color: var(--fg-soft); font-size: 12px; cursor: pointer">' + (s.sound ? '♪ 소리 끄기' : '♪ 소리 켜기') + '</button>' +
           '<button type="button"' + ev({ click: skip }) + ' style="height: 32px; padding: 0 16px; border-radius: 999px; border: 0; background: rgba(22,22,25,.85); color: var(--fg); font-size: 12px; cursor: pointer">건너뛰기 ›</button></div>';
         out += '<button type="button" class="zone"' + ev({ click: () => { if (!held()) jump(Math.max(0, stepIdx - 1)); }, mousedown: holdOn, mouseup: holdOff, mouseleave: holdOff }) + ' style="left: 0; z-index: 14">이전 · 꾹 누르면 멈춤</button>';
@@ -1274,7 +1272,7 @@
         const go = (fn) => () => { setState({ menu: false }); fn(); };
         const items = navDefs.map(([k, label, fn]) => [SCR[k][0], label, go(fn), cur === k]).concat([['06', '화면 흐름도', go(set({ screen: 'flow' })), cur === 'flow']]);
         const utils = [['첫 화면 (우주에서 내려오기)', () => { location.href = 'index.html'; }], ['지도만 둘러보기', go(() => enterMap({ screen: 'home', p: 1, t: NOW }))], ['단축키 (?)', set({ help: true, menu: false })], ['연결 끊김 화면', set({ degraded: true, menu: false })], ['처음부터 다시', go(goHome)]];
-        out += '<div class="fsmenu" role="dialog" aria-label="메뉴"><div style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 28px; border-bottom: 1.5px solid rgba(255,255,255,.55)"><span class="px" style="font-size: 18px">막차 대합실</span><button type="button" class="menub dark"' + ev({ click: set({ menu: false }) }) + ' aria-label="메뉴 닫기">닫기 ✕</button></div>' +
+        out += '<div class="fsmenu" role="dialog" aria-label="메뉴"><div style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 28px; border-bottom: 1.5px solid rgba(255,255,255,.55)"><span class="px" style="font-size: 18px">막지노선</span><button type="button" class="menub dark"' + ev({ click: set({ menu: false }) }) + ' aria-label="메뉴 닫기">닫기 ✕</button></div>' +
           '<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 28px">' + items.map(([n, l, fn, on], i) => '<button type="button" class="fsitem' + (on ? ' on' : '') + '"' + ev({ click: fn }) + ' style="animation-delay: ' + (0.04 * i + 0.1).toFixed(2) + 's"><i>(' + n + ')</i><span>' + l.replace(/내 /g, '내&nbsp;') + '</span><b aria-hidden="true">→</b></button>').join('') + '</div>' +
           '<div style="display: flex; gap: 28px; flex-wrap: wrap; padding: 20px 28px 26px; border-top: 1.5px solid rgba(255,255,255,.55)">' + utils.map(([l, fn]) => '<button type="button" class="fsutil"' + ev({ click: fn }) + '>' + l + '</button>').join('') + '<span style="margin-left: auto; font-size: 12px">시각화 2조 · 발표 2026.12.22</span></div></div>';
       }
@@ -1561,7 +1559,7 @@
     // 막차 알림: 30분·10분·1분 전 세 번. 이미 지난 시각은 '지남'으로 보여 준다. 화면을 켜 둔 동안 차임·진동으로 울림 (위 setInterval)
     const alarmAt = ALARMS.map((m) => ({ m, t: lv - m, past: leftSec(lv) <= m * 60 }));
     const alarm = () => { const on = !S.alarmOn; setState({ alarmOn: on }); if (on) chime(); const next = alarmAt.filter((a) => !a.past); showToast(on ? (next.length ? next.map((a) => CLOCK(a.t) + '(' + a.m + '분 전)').join(' · ') + '에 알림 · 화면 켜 두기' : (lv > NOW ? '막차까지 ' + Math.round(lv - NOW) + '분 · 지금 출발' : '막차 이미 출발 · 아래 \'막차 끊기면?\' 확인')) : '막차 알림 끔'); };
-    const share = () => { const txt = '오늘 내 막차: ' + ON + ' ' + (has ? P.ls : '--:--') + ' → ' + dName + (has ? ' ' + P.as + ' 도착' : '') + ' (막차 대합실)'; const done = () => showToast('내 막차 복사됨'); try { navigator.clipboard.writeText(txt).then(done, () => showToast(txt)); } catch (e) { showToast(txt); } };
+    const share = () => { const txt = '오늘 내 막차: ' + ON + ' ' + (has ? P.ls : '--:--') + ' → ' + dName + (has ? ' ' + P.as + ' 도착' : '') + ' (막지노선)'; const done = () => showToast('내 막차 복사됨'); try { navigator.clipboard.writeText(txt).then(done, () => showToast(txt)); } catch (e) { showToast(txt); } };
     o += '<div style="display: flex; justify-content: space-between; gap: 8px"><button type="button"' + ev({ click: alarm }) + ' aria-pressed="' + s.alarmOn + '" style="border: 0; background: transparent; padding: 4px 0; color: ' + (s.alarmOn ? '#F3F1E7' : '#C2C1BB') + '; font-size: 14px; cursor: pointer; text-align: left">' + '<span class="mona" aria-hidden="true" style="font-size: 16px; vertical-align: -2px">🔔</span> ' + (s.alarmOn ? '막차 알림 끄기' : '막차 30·10·1분 전 알림') + '</button><button type="button"' + ev({ click: share }) + ' style="border: 0; background: transparent; padding: 4px 0; color: #C9C7BE; font-size: 14px; cursor: pointer; white-space: nowrap">친구에게 보내기</button></div>';
     // 알림이 켜져 있으면 세 번의 알림 시각을 칩으로: 지난 건 흐리게, 다음 알림은 노랗게
     if (s.alarmOn && has) { const nextI = alarmAt.findIndex((a) => !a.past); o += '<div style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap">' + alarmAt.map((a, i) => '<span class="num" style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; ' + (a.past ? 'color: #83827C; background: #1F2023; text-decoration: line-through' : i === nextI ? 'color: #111214; background: #F3F1E7; font-weight: 700' : 'color: #F3F1E7; background: rgba(243,241,231,.12)') + '">' + a.m + '분 전 ' + CLOCK(a.t) + (a.past ? ' 지남' : '') + '</span>').join('') + '</div>'; }

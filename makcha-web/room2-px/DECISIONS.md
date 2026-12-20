@@ -1,4 +1,4 @@
-# Decisions — 막차 대합실: 낙성대역 지하 대기실, 00:30 (Pixelcore loop)
+# Decisions — 막지노선: 낙성대역 지하 대기실, 00:30 (Pixelcore loop)
 
 - **Deliverable:** loop — 8 s, seamless, backdrop of the app's 대합실 '룸' tab. Shipped as `img/lounge.mp4` + `img/lounge.png`.
   People are NOT in the art: the app draws them as sprites scaled by the floor's perspective.

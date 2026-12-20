@@ -1,7 +1,7 @@
 # 막차 원형 지도 (`makcha-web/radial/`)
 
 서울·도쿄·뉴욕·런던·파리의 지하철 막차를 **시계처럼 둥근 지도**로 보여 주는 화면입니다.
-참고: 도쿄 막차 지도(tokyo-last-train-map.pages.dev)의 방식 — **선 하나 = 막차 한 편**, 동심원 = 시각. 색·글꼴은 막차 대합실 디자인 규칙을 따릅니다.
+참고: 도쿄 막차 지도(tokyo-last-train-map.pages.dev)의 방식 — **선 하나 = 막차 한 편**, 동심원 = 시각. 색·글꼴은 막지노선 디자인 규칙을 따릅니다.
 
 - 열기: 저장소 최상위에서 `python3 -m http.server 8771 --bind 127.0.0.1` → http://localhost:8771/makcha-web/radial/
 - 바로 그 자리: `?city=seoul|tokyo|nyc|london|paris&t=분` (평일 시간표만 보여 줍니다 / t 1440 이상은 자정 넘음, 예 1480 = 00:40)

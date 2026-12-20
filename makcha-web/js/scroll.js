@@ -1,7 +1,7 @@
-// 지구 영상(intro-px)에서 메가맵으로, 기기 위치로 한 번 더 확대한다.
+// 지구(intro-px)에서 메가맵으로, 기기 위치로 한 번 더 확대한다.
 (() => {
   'use strict';
-  const NOW = MAP.now || 210; // 지금 = 00:30 (21:00부터 지난 분), 앱과 같게 발표용 고정 (js/geo.js)
+  const NOW = MAP.now || 190; // 지금 = 00:10 (21:00부터 지난 분), 앱과 같게 발표용 고정 (js/geo.js)
   const P = 1 / Math.min(devicePixelRatio, innerWidth <= 600 ? 2 : 1.5);
   const MW = 876, MH = 753;   // 지도 좌표 크기 (data.js 기준)
   const target = introLocation();
@@ -45,7 +45,7 @@
   addEventListener('resize', resize); resize();
 
   // ---------- 서울 지도와 노선 ----------
-  const filmCenter = MAP.proj(37.5764, 127.0148); // intro-px/main.js SEOUL
+  const filmCenter = MAP.proj(37.5764, 127.0148); // intro-px/globe.js SEOUL
   const closedLines = new Path2D(), runningLines = new Map();
   for (const g of SEGS) {
     let path = closedLines;
@@ -108,7 +108,7 @@
   }
 
   // ---------- 시간 → 카메라 (스크롤 없이 자동으로) ----------
-  const START_ZOOM = 1.15 - .15 * .16 / .22;   // 영상 마지막 장면과 같은 크기
+  const START_ZOOM = 1.15 - .15 * .16 / .22;   // 지구 마지막 장면과 같은 크기
   const fmtAlt = (km) => km >= 100 ? Math.round(km).toLocaleString('ko-KR') + ' km' : km >= 1 ? km.toFixed(1) + ' km' : Math.round(km * 1000) + ' m';
 
   const altEl = document.getElementById('alt'), liveEl = document.getElementById('live'), clockEl = document.getElementById('clock');
@@ -117,13 +117,13 @@
   // 건너뛰기는 오른쪽 위 '건너뛰기' 버튼이나 Esc 키로만 (창을 누르기만 해도 넘어가 버리던 문제)
   document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); go(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') go(); });
-  // 순서: ① 영상을 다 받는다 ② 영상이 도는 6초 동안 내려갈 길의 지도 타일을 받는다 ③ 서울 지도로 이어서 내려간다.
-  // 한꺼번에 받으면 서로 밀려서 영상이 멈추고 지도가 흐려진다.
+  // 순서: ① 지구 자료(약 0.3MB)를 다 받는다 ② 지구가 도는 6.6초 동안 내려갈 길의 지도 타일을 받는다 ③ 서울 지도로 이어서 내려간다.
+  // 한꺼번에 받으면 서로 밀려서 지구가 멈추고 지도가 흐려진다.
   const pxEl = document.getElementById('px'), bar = document.getElementById('loadBar');
   let warmed = false, preparedKey, pxMode = 'wait', filmReady = false, pxT = null;
   if (Mega.original) document.querySelectorAll('a[href^="app.html"]').forEach(a => { a.search = '?map=B'; });
   const CITY_P = 0.42, REST = 6400;
-  // 영상이 사라지는 동안에도 같은 카메라 시계를 유지한다.
+  // 지구가 사라지는 동안에도 같은 카메라 시계를 유지한다.
   const cityZoom = p => {
     const u = seg(p, CITY_P, 1);
     const start = START_ZOOM;
@@ -163,22 +163,27 @@
     pxEl.classList.add('off');
     setTimeout(() => pxEl.remove(), 900);
   }
+  // 서울 지도 첫 화면과 크기가 같아지는 지구 반지름(CSS px): 지도에서 위도 1도 = 몇 px 인지로 구한다
+  function globeR() {
+    const a = MAP.proj(37.5764, 127.0148), b = MAP.proj(38.5764, 127.0148);
+    return Math.abs(b[1] - a[1]) * Math.max(W / MW, H / MH) * START_ZOOM * P * 180 / Math.PI;
+  }
   addEventListener('message', (e) => {
     if (e.source !== pxEl.contentWindow || !e.data || pxMode !== 'wait') return;
     const { type } = e.data;
     if (type === 'px-load') bar.style.transform = 'scaleX(' + e.data.f + ')';
-    if (type === 'px-ready' && !filmReady) { filmReady = true; bar.hidden = true; pxEl.contentWindow.postMessage('px-play', '*'); }
-    if (type === 'px-alt') { altEl.textContent = fmtAlt(e.data.km); if (e.data.t >= 6.1) startCity(); }
+    if (type === 'px-ready' && !filmReady) { filmReady = true; bar.hidden = true; pxEl.contentWindow.postMessage({ type: 'px-play', R: globeR() }, '*'); }
+    if (type === 'px-alt') { altEl.textContent = fmtAlt(e.data.km); }
     if (type === 'px-done' || type === 'px-fail') startCity();
   });
-  pxEl.contentWindow.postMessage('px-hello', '*');   // 이 파일보다 영상이 먼저 준비됐으면 다시 알려 달라고 한다
-  // 인터넷이 너무 느리면 영상은 건너뛰고 서울 지도부터 보여 준다
+  pxEl.contentWindow.postMessage('px-hello', '*');   // 이 파일보다 지구가 먼저 준비됐으면 다시 알려 달라고 한다
+  // 인터넷이 너무 느리면 지구는 건너뛰고 서울 지도부터 보여 준다
   setTimeout(() => { if (!filmReady) startCity(); }, 15000);
   function frame(time) {
     requestAnimationFrame(frame);
     warmPath(time);
     if (pxMode === 'wait') {
-      // 영상 뒤에 첫 지도 화면을 미리 그려 둔다 (타일이 새로 오면 다시)
+      // 지구 뒤에 첫 지도 화면을 미리 그려 둔다 (타일이 새로 오면 다시)
       const key = [W, H, Mega.revision].join('/');
       if (filmReady && key !== preparedKey) {
         preparedKey = key;
@@ -191,7 +196,7 @@
     const e2 = time - pxT, p = clamp(CITY_P + (1 - CITY_P) * e2 / REST);
     if (e2 >= REST) { prefetchApp(); go(); }
     ctx.fillStyle = '#05070D'; ctx.fillRect(0, 0, W, H);
-    // 영상 끝의 정지 구간도 지도와 같은 비율로 확대한다.
+    // 멈춘 지구 그림도 지도와 같은 비율로 확대한다.
     const zoom = cityZoom(p);
     if (pxEl.isConnected && !reduced) pxEl.style.transform = 'scale(' + zoom / START_ZOOM + ')';
     drawCity(1, zoom, cityFocus(p), NOW, time, softAt(p));

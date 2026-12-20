@@ -1,5 +1,5 @@
 // @ts-check
-// 막차 대합실 · 낙성대역 지하 대기실, 00:30 (Pixelcore loop, DECISIONS.md)
+// 막지노선 · 낙성대역 지하 대기실, 00:30 (Pixelcore loop, DECISIONS.md)
 // 넓고 낮은 홀을 정면에서 본다(한 점 투시). 뒷벽엔 매점과 출발 안내판, 왼쪽 벽엔 광고판, 오른쪽 벽엔 개찰구.
 // 사람과 글자는 그리지 않는다: 앱이 캐릭터를 얹는다. 빛은 칠하지 않는다: 다운라이트마다 실제 광원.
 import { createApp, setFrame, bakeScene, rampFrom, buildPalette, registerPalette, hexToLinear, materialId, STEP, litRamp, mixRamps, paletteBudget } from './engine/pixelcore.js';

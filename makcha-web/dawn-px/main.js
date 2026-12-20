@@ -1,5 +1,5 @@
 // @ts-check
-// 막차 대합실 · '첫차 기다리기' 띠: 눈 오는 새벽 1시, 셔터 내린 낙성대역 출구 (Pixelcore loop, DECISIONS.md)
+// 막지노선 · '첫차 기다리기' 띠: 눈 오는 새벽 1시, 셔터 내린 낙성대역 출구 (Pixelcore loop, DECISIONS.md)
 // 옆에서 본 거리: 먼 건물 → 역 출구(셔터 내림)·가로등·24시 가게 → 인도. 눈은 매 프레임 정수 px 로 떨어지고 8초에 딱 맞게 돈다.
 import { createApp, setFrame, bakeScene, rampFrom, buildPalette, registerPalette, hexToLinear, materialId, STEP, mixRamps } from './engine/pixelcore.js';
 

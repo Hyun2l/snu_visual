@@ -1,4 +1,4 @@
-# Decisions — 막차 대합실 도입부: 우주 → 지구 → 한국 → 서울
+# Decisions — 막지노선 도입부: 우주 → 지구 → 한국 → 서울
 
 - **Deliverable:** film — 7.2 s, one shot (a continuous descent), embedded in index.html as an iframe; when it ends it
   posts `px-done` and the old canvas takes over at Seoul (서울 → 낙성대 → app.html). Files: intro-px/{index.html, main.js, engine/, data/}.

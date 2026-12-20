@@ -1,6 +1,6 @@
 # AGENTS.md — 이 저장소에서 일하는 AI 에이전트 공통 규칙
 
-막차 대합실: 밤 11시~새벽 1시 반 서울 지하철 막차 지도 + 실시간 한마디. SNU ABS 14기 데이터 시각화 팀 과제.
+막지노선: 밤 11시~새벽 1시 반 서울 지하철 막차 지도 + 실시간 한마디. SNU ABS 14기 데이터 시각화 팀 과제.
 배포: https://hyun2l.github.io/snu_visual/makcha-web/ (GitHub Pages, `main` 이 그대로 올라감. 짧은 주소 `/snu_visual/` 도 여기로 이동)
 
 ## ⚠️ 화면 작업은 `makcha-web/` 에만 (2026-12-20부터)

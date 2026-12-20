@@ -1,4 +1,4 @@
-# Decisions — 막차 대합실 '내 막차' 띠: 막차가 떠나는 승강장 (Pixelcore loop)
+# Decisions — 막지노선 '내 막차' 띠: 막차가 떠나는 승강장 (Pixelcore loop)
 
 - **Deliverable:** loop — 8 s, seamless, a strip at the top of the '내 막차' panel behind the big LED time.
   Shipped as `img/lasttrain.mp4` + `.png`, shown at 2× (332×120).
