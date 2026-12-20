@@ -2,7 +2,9 @@
 
 밤 11시부터 새벽 1시 30분까지 서울 지하철 막차가 어떤 순서로 끝나는지 지도로 보여 주고, 같은 시간 역에 남은 사람들이 한마디를 나누는 웹 서비스입니다.
 
-**▶ [hyun2l.github.io/snu_visual](https://hyun2l.github.io/snu_visual/)** · SNU ABS 14기 데이터 시각화 팀 프로젝트
+**▶ [hyun2l.github.io/snu_visual/makcha-web](https://hyun2l.github.io/snu_visual/makcha-web/)** · SNU ABS 14기 데이터 시각화 팀 프로젝트
+
+> **팀원 안내:** 새 화면·기능은 **`makcha-web/` 에만** 올려 주세요. `web/` 은 첫 버전이라 서비스에 보이지 않습니다. 자세한 규칙은 [AGENTS.md](AGENTS.md) 맨 위에 있습니다.
 
 | 막차 직전 · 00:45 | 막차 뒤 · 01:05 |
 |---|---|
@@ -51,14 +53,15 @@
 <summary>실행·구조</summary>
 
 ```bash
-python3 -m http.server 8000        # http://localhost:8000/web/
+python3 -m http.server 8000        # http://localhost:8000/makcha-web/
 cp .env.example .env               # 서울 열린데이터광장 인증키 (데이터 다시 받을 때만)
 python3 pipeline/check_sources.py  # API 확인
 python3 pipeline/validate_out.py   # data/out 형식 검사
 ```
 
 ```
-web/        화면 (HTML·CSS·JS, 빌드 없음)
+makcha-web/ 서비스 화면 (HTML·CSS·JS, 빌드 없음). 새 기능은 모두 여기
+web/        첫 버전 (새 기능 금지, 채팅·위치·택시 요금 공용 코드)
 pipeline/   데이터 수집·정제 (Python 표준 라이브러리)
 data/out/   화면이 읽는 실데이터 JSON
 supabase/   채팅 DB 규칙, 실시간 열차 중계 함수, 테스트
@@ -72,7 +75,7 @@ docs/       데이터 계약, 가이드, 확인 결과
 <details>
 <summary>같이 작업하기</summary>
 
-- `main`은 곧 배포 사이트라 보호되어 있습니다. 작업마다 `이름/할일` 브랜치를 만들고 **PR**로 올립니다. 화면이 바뀌면 스크린샷을 붙입니다.
+- `main`은 곧 배포 사이트라 보호되어 있습니다. 작업마다 `이름/할일` 브랜치를 만들고 **PR**로 올립니다. 화면은 `makcha-web/` 에만 만들고, 바뀌면 스크린샷을 붙입니다.
 - AI 에이전트(Copilot 등)에게는 [AGENTS.md](AGENTS.md)를 먼저 읽게 합니다.
 - 처음이면 [처음 시작하기](docs/guide/00-start.md)부터 봅니다.
 
