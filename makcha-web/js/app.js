@@ -443,6 +443,8 @@
   if (location.hash === '#room') Object.assign(S, { screen: 'room', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 대합실 (확인용)
   if (location.hash === '#reach' || location.hash === '#radar') Object.assign(S, { screen: 'reach', rview: location.hash === '#radar' ? 'radar' : 'map', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 꺼지는 내 지도 · 레이더 (확인용)
   LOOKS.onReady(() => setState({}));   // 캐릭터 그림(img/chars.png)을 불러오면 다시 그림
+  // 동심원 도입부(intro-rings)에서 이어 오면 21:00 재생을 건너뛰고, 같은 카메라의 '지금' 지도에서 시작한다
+  if (location.hash === '#reveal') Object.assign(S, { phase: 'reveal', p: 1, t: NOW, loadT: 1, rs: Date.now() });
   if (location.hash === '#pick') Object.assign(S, { phase: 'pick', p: 1, t: NOW, loadT: 1, q: '', sel: 0, zh: pickCamera(S.from), zhTouched: true });
   // 도착역 고르기를 열면서, 지금 보던 자리에서 선택한 출발역까지 0.9초 동안 날아간다
   function goPick(extra) {

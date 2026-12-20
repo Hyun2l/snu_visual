@@ -1,52 +1,297 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<link rel="preload" href="megamap/tiles/v1/tiles.json" as="fetch" crossorigin>
-<link rel="preload" href="megamap/tiles/v1/01/0/0_0.webp" as="image">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>막지노선</title>
 <meta name="description" content="서울 지하철 막차 지도와 대합실. 지금 출발역에서 막차가 언제 끊기는지, 어디까지 갈 수 있는지, 놓치면 N버스·택시·첫차는 어떤지 보여 줘요.">
-<meta name="claude:search" content="서울 지하철 막차를 보여 주는 도트 픽셀 웹 앱. 우주에서 서울의 출발역까지 자동으로 내려온 뒤, 밤 9시부터 노선이 하나씩 꺼지는 지도와 도착역까지의 막차 시각, 놓쳤을 때의 N버스·택시·첫차 대안을 보여 준다. 어두운 밤 배경에 노란 LED 글씨, 승강장 대합실 그림과 채팅이 있는 데이터 시각화 프로젝트.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="css/scroll.css?v=131">
-<link rel="icon" href="data:,">
+<style>
+  @font-face{font-family:'Pretendard';src:url(fonts/Pretendard-Regular.woff2) format("woff2");font-weight:100 500;font-display:swap}
+  @font-face{font-family:'Pretendard';src:url(fonts/Pretendard-Medium.woff2) format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:'Pretendard';src:url(fonts/Pretendard-SemiBold.woff2) format("woff2");font-weight:700 900;font-display:swap}
+  :root{--ink:#111214;--bg-1:#18191C;--line:#323338;--line-2:#45464C;--fg-4:#83827C;--fg-3:#9A9993;--fg-2:#C2C1BB;--fg:#F3F1E7;--bad:#FF7A66}
+  *{box-sizing:border-box}
+  html{background:var(--ink);color:var(--fg);font-family:'Pretendard',sans-serif}
+  body{margin:0}
+  ::selection{background:var(--fg);color:var(--ink)}
+  .num{font-family:'Zalando Sans Expanded','Pretendard',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+  /* 스크롤 길이 = 밤의 길이. 무대는 붙박이 */
+  .night{height:520vh}
+  .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:20px 32px;z-index:2}
+  .logo{display:flex;gap:10px;align-items:center;color:var(--fg);text-decoration:none;font-weight:700;font-size:16px}
+  .logo b{display:grid;place-items:center;width:26px;height:26px;background:var(--fg);color:var(--ink);font-size:14px}
+  .skip{color:var(--fg-2);font-size:14px;text-decoration:none;padding:8px 12px;border:1px solid var(--line-2)}
+  .skip:hover,.skip:focus-visible{color:var(--ink);background:var(--fg);outline:none}
+  .copy{position:absolute;left:56px;top:50%;transform:translateY(-50%);width:min(420px,38vw);z-index:2;pointer-events:none;transition:opacity .4s}
+  .copy p{margin:0}
+  .from{font-size:14px;color:var(--fg-3);margin-bottom:20px!important}
+  .from b{color:var(--fg);font-weight:700}
+  h1{margin:0;font-size:44px;line-height:1.18;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+  h1 .n{font-size:1.6em;line-height:1.1;margin-right:.12em}
+  .sub{margin-top:20px!important;font-size:16px;line-height:1.6;color:var(--fg-2);max-width:34ch}
+  .clock{position:absolute;left:56px;bottom:40px;font-size:min(120px,13vw);line-height:.9;letter-spacing:-.02em;z-index:2;transition:opacity .4s}
+  .cut{position:absolute;left:58px;bottom:calc(40px + min(120px,13vw) + 14px);margin:0;font-size:14px;color:var(--bad);min-height:1.2em;z-index:2;transition:opacity .4s}
+  .hint{position:absolute;right:32px;bottom:40px;display:flex;gap:10px;align-items:center;color:var(--fg-3);font-size:14px;z-index:2;transition:opacity .4s}
+  .hint i{width:8px;height:8px;background:var(--fg);animation:blink 1.2s steps(2) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  #bg{opacity:0}
+  body.leave .stage{opacity:0;transition:opacity .5s}
+  @media (max-width:760px){
+    header{padding:16px 20px}
+    .copy{left:20px;right:20px;top:76px;transform:none;width:auto}
+    h1{font-size:28px}
+    .sub{font-size:14px;margin-top:12px!important}
+    .from{margin-bottom:12px!important}
+    .clock{left:20px;bottom:24px;font-size:64px}
+    .cut{left:22px;bottom:100px}
+    .hint{right:20px;bottom:104px}
+  }
+  @media (prefers-reduced-motion:reduce){.hint i{animation:none}}
+</style>
 </head>
-<body data-next="app.html js/app.js?v=132 js/conns.js?v=110 js/conns_we.js?v=110 css/style.css?v=131">
-  
+<body>
+<main class="night">
   <div class="stage">
-    <iframe id="px" src="intro-px/index.html?embed&amp;v=133" title="우주에서 한국과 서울로 내려가는 밤의 지구" tabindex="-1" aria-hidden="true"></iframe>
-    <canvas id="dots" aria-label="우주에서 현재 위치 또는 예시 역까지 내려가는 도트 지도" role="img"></canvas>
-    <div class="vignette" aria-hidden="true"></div>
-    <div id="loadBar" class="load-bar" aria-hidden="true"></div>
-
-    <header class="top">
-      <a class="logo" href="index.html"><span class="mark px">막</span><span class="px">막지노선</span></a>
-      <span class="tag">자동으로 내려가요</span>
-      <a class="skip" href="app.html">건너뛰기 →</a>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <canvas id="cv" role="img" aria-label="낙성대역을 가운데 둔 동심원. 역마다 실제 방향에 동그라미로 찍혀 있고, 밤이 깊어질수록 바깥 고리의 역부터 꺼진다."></canvas>
+    <header>
+      <a class="logo" href="index.html"><b>막</b>막지노선</a>
+      <a class="skip" id="skip" href="app.html#reveal">건너뛰기 →</a>
     </header>
-
-    <div id="locStatus" class="loc-status" role="status">내 위치를 찾고 있어요</div>
-    <div id="place" class="place" aria-hidden="true">
-      <span id="placeTag"></span>
-      <strong class="px" id="placeName"></strong>
+    <div class="copy" id="copy">
+      <p class="from"><b>낙성대</b>에서 출발하면</p>
+      <h1>지금 갈 수 있는 역<br><span class="n num" id="n">605</span>곳</h1>
+      <p class="sub" id="sub"></p>
     </div>
-
-    <div class="hud">
-      <div class="hud-row"><span>고도</span><b id="alt" class="lcd">36,000 km</b></div>
-      <div class="hud-row"><span>달리는 노선</span><b id="live" class="lcd">-</b></div>
-      <div id="clock" class="clock lcd">00:10</div>
-    </div>
-
+    <p class="cut" id="cut" aria-live="polite"></p>
+    <div class="clock num" id="clock">22:00</div>
+    <div class="hint" id="hint"><i></i>스크롤하면 밤이 깊어져요</div>
   </div>
+</main>
 
-  <script src="js/data.js?v=110"></script>
-  <script src="js/rail.js?v=110"></script>
-  <script src="js/geo.js?v=131"></script>
+<script src="js/data.js?v=110"></script>
+<script src="js/rail.js?v=110"></script>
+<script src="js/geo.js?v=131"></script>
 <script src="js/tracks.js?v=110"></script>
 <script src="js/mega.js?v=130"></script>
-  <script src="js/intro-location.js?v=111"></script>
-  <script src="js/scroll.js?v=133"></script>
+<script>
+(() => {
+  'use strict';
+  const ST = MAP.st, O = MAP.orig;
+  const ox = ST[O][1], oy = ST[O][2];
+  const LC = {}; MAP.lines.forEach(l => { LC[l.id] = l.c; });
+
+  // 낙성대 → 역마다 "늦어도 이때 출발하면 닿는다" (21:00부터 분, MAP.plans 미리 계산값)
+  const hash = (i) => { let h = Math.imul(i + 1, 2654435761) >>> 0; h ^= h >>> 15; return (Math.imul(h, 2246822519) >>> 0) / 4294967296; };
+  const S = [];
+  for (const k in MAP.plans) {
+    const i = +k, lv = MAP.plans[k].lv;
+    if (i === O || lv == null) continue;
+    const ls = MAP.stLines[i] || [];
+    S.push({ i, name: ST[i][0], lv, ang: Math.atan2(ST[i][2] - oy, ST[i][1] - ox),
+      c: LC[ls[0]] || '#C2C1BB', big: ls.length > 1 || !!MAP.labels[ST[i][0]], j: hash(i) });
+  }
+  const T0 = 55, T1 = MAP.now || 210;              // 스크롤 = 21:55 ~ 앱의 '지금'(00:30). 앱 첫 화면과 같은 시각에서 멈춘다
+  const PN = 0.8;                                  // 스크롤의 80%는 밤, 나머지 20%는 고리를 앱 지도로 펼치기
+  const LVMIN = Math.min(...S.map(s => s.lv)), LVMAX = Math.max(...S.map(s => s.lv));
+  const BIN = 10;                                  // 고리 하나 = 10분
+  const ringOf = (lv) => Math.floor((LVMAX - lv) / BIN);   // 0 = 가장 늦게 끊김 (안쪽)
+  const RINGS = ringOf(LVMIN) + 1;
+  const ringTime = (r) => LVMAX - r * BIN;
+  const CLOCK = (t) => { const m = 21 * 60 + Math.floor(t); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const bg = document.getElementById('bg'), bgx = bg.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, CX, CY, RMAX, mobile, RS, bgKey = '';
+  const mapXY = (i) => [W / 2 + (Rails.points[i][0] - Mega.river[0]) * RS, H / 2 + (Rails.points[i][1] - Mega.river[1]) * RS];
+  function paintBg() {   // 메가맵은 타일이 늦게 오므로 새 타일(revision)이 올 때만 다시 그린다
+    const key = W + '|' + H + '|' + Mega.revision;
+    if (key === bgKey) return;
+    bgKey = key;
+    const d = bg.width / W;
+    bgx.clearRect(0, 0, bg.width, bg.height);
+    Mega.draw(bgx, bg.width, bg.height, RS * d, bg.width / 2 - Mega.river[0] * RS * d, bg.height / 2 - Mega.river[1] * RS * d);
+  }
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; mobile = W <= 760;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bg.width = W * dpr; bg.height = H * dpr; bgKey = '';
+    // 앱 첫 화면(꺼지는 서울)과 같은 카메라: 한강 중심, Mega.riverScale 배율
+    RS = Mega.riverScale(W, H);
+    CX = mobile ? W / 2 : W * 0.64; CY = mobile ? H * 0.62 : H / 2;
+    RMAX = mobile ? Math.min(W * 0.6, H * 0.4) : Math.min(W * 0.4, H * 0.56);
+  }
+  // 역 표기는 레이더(web/radar.js)와 같게: 채운 동그라미, 환승역은 호선 색 조각, 끊긴 역은 빈 고리
+  const LINES = (i) => (MAP.stLines[i] || []).filter(id => LC[id]);
+  function stationDot(s, x, y, rad, alpha) {
+    const ls = LINES(s.i), n = ls.length;
+    ctx.globalAlpha = alpha;
+    if (n <= 1) { ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill(); }
+    else ls.forEach((id, k) => { ctx.fillStyle = LC[id]; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, rad, -Math.PI / 2 + k / n * Math.PI * 2, -Math.PI / 2 + (k + 1) / n * Math.PI * 2); ctx.closePath(); ctx.fill(); });
+    ctx.globalAlpha = 1;
+  }
+  const label = (text, x, y, color, size) => {
+    ctx.font = '700 ' + size + 'px Pretendard'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(17,18,20,.92)';
+    ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
+  };
+
+  let tNow = T0, tShown = T0, scale = 1, scaleShown = 1, intro = reduced ? 1 : 0, introStart = 0, uNow = 0, uShown = 0;
+  const ease = (e) => 1 - Math.pow(1 - e, 3);
+  const inout = (e) => e * e * (3 - 2 * e);
+  const ringR = (r) => (RMAX * 0.12 + r * (RMAX * 0.88 / RINGS)) * scaleShown;
+  const stR = (s) => ringR(ringOf(s.lv) + 0.3 + s.j * 0.4);
+  // 들어올 때: 역이 실제 지도 자리에서 출발해 제 고리로 모인다 (방향 = 실제 방향이라는 걸 보여 준다)
+  const DMAX = Math.max(...S.map(s => Math.hypot(ST[s.i][1] - ox, ST[s.i][2] - oy)));
+  const pos = (s) => {
+    const R = stR(s), rx = CX + Math.cos(s.ang) * R, ry = CY + Math.sin(s.ang) * R;
+    if (intro >= 1) {
+      if (uShown <= 0) return [rx, ry];
+      // 나갈 때: 고리 위 자리 → 앱 지도 위 실제 자리 (역마다 조금씩 늦게 출발)
+      const [ax, ay] = mapXY(s.i), e = inout(Math.min(1, Math.max(0, uShown * 1.3 - s.j * 0.3)));
+      return [rx + (ax - rx) * e, ry + (ay - ry) * e];
+    }
+    const m = RMAX * 1.05 / DMAX, mx = CX + (ST[s.i][1] - ox) * m, my = CY + (ST[s.i][2] - oy) * m;
+    const e = ease(Math.min(1, Math.max(0, intro * 1.4 - s.j * 0.4)));
+    return [mx + (rx - mx) * e, my + (ry - my) * e];
+  };
+  const copyBox = () => mobile ? null : [0, H * 0.22, 56 + Math.min(420, W * 0.38) + 24, H * 0.78];
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const t = tShown, ie = ease(intro), ue = inout(uShown);
+    const next = S.reduce((m, s) => s.lv > t && s.lv < m ? s.lv : m, Infinity);
+    const nextRing = next < Infinity ? ringOf(next) : -1;
+    // 시간 고리: 1px 실선, 라벨은 고리 아래쪽 안 (레이더와 같은 자리)
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
+    for (let r = 1; r <= RINGS; r++) {
+      const R = ringR(r);
+      if (R > Math.hypot(W, H)) break;
+      const alive = ringTime(r - 1) > t, isNext = r - 1 === nextRing;
+      ctx.globalAlpha = ie * (1 - ue);
+      ctx.strokeStyle = isNext ? '#83827C' : alive ? '#323338' : '#1C1D20';
+      ctx.beginPath(); ctx.arc(CX, CY, R, 0, 7); ctx.stroke();
+      if (isNext || (alive && r % 3 === 0 && CY + R < H - 20)) {
+        ctx.font = '500 11px "Zalando Sans Expanded", Pretendard';
+        ctx.fillStyle = isNext ? '#C2C1BB' : '#83827C';
+        ctx.fillText(isNext ? '다음 끊김 ' + CLOCK(next) : CLOCK(ringTime(r - 1)), CX, CY + R - 8);
+      }
+    }
+    ctx.globalAlpha = 1;
+    // 역: 살아 있으면 채운 동그라미, 방금 끊기면 빨간 파문, 그 뒤 빈 고리
+    let alive = 0; const cutNow = [];
+    for (const s of S) {
+      const [x, y] = pos(s), on = s.lv > t, since = t - s.lv, rad = s.big ? 4.5 : 3;
+      if (on) alive++; else if (since < 6) cutNow.push(s);
+      if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
+      if (on) stationDot(s, x, y, rad, ringOf(s.lv) === nextRing ? 1 : 0.8);
+      else {
+        ctx.lineWidth = 1.2; ctx.strokeStyle = s.c; ctx.globalAlpha = 0.28 * (1 - ue);
+        ctx.beginPath(); ctx.arc(x, y, rad - 0.5, 0, 7); ctx.stroke();
+        if (since < 6) {
+          const k = since / 6;
+          ctx.strokeStyle = '#FF7A66'; ctx.globalAlpha = (1 - k) * 0.9 * (1 - ue); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(x, y, rad + 2 + k * 14, 0, 7); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+    // 데스크톱: 왼쪽 글 뒤는 어둡게 눌러 글이 먼저 읽히게
+    const cbx = copyBox();
+    if (cbx && ue < 1) { ctx.globalAlpha = 1 - ue; const g = ctx.createLinearGradient(0, 0, cbx[2] + 80, 0); g.addColorStop(0, 'rgba(17,18,20,.94)'); g.addColorStop(.75, 'rgba(17,18,20,.8)'); g.addColorStop(1, 'rgba(17,18,20,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, cbx[2] + 80, H); ctx.globalAlpha = 1; }
+    // 역 이름: 다음에 끊길 고리는 모두, 나머지는 큰 역만. 겹치면 생략
+    if (ie > 0.9 && ue < 0.05) {
+      ctx.textAlign = 'left';
+      const boxes = [], cb = copyBox();
+      const cand = S.filter(s => s.lv > t && ((s.big && !mobile) || ringOf(s.lv) === nextRing))   // 좁은 화면은 다음 끊김 고리 이름만
+        .sort((a, b) => (ringOf(b.lv) === nextRing) - (ringOf(a.lv) === nextRing) || a.lv - b.lv);
+      for (const s of cand) {
+        const [px, y] = pos(s), x = px + 8, hot = ringOf(s.lv) === nextRing;
+        ctx.font = '700 12px Pretendard';
+        const w = ctx.measureText(s.name).width;
+        if (x < 8 || x + w > W - 8 || y < 70 || y > H - 24) continue;
+        if (cb && x < cb[2] && y > cb[1] && y < cb[3]) continue;
+        if (Math.hypot(x - CX, y - CY) < 40) continue;
+        if (boxes.some(b => x < b[0] + b[2] + 8 && x + w + 8 > b[0] && Math.abs(y - b[1]) < 16)) continue;
+        boxes.push([x, y, w]);
+        label(s.name, x, y, hot ? '#F3F1E7' : '#9A9993', 12);
+      }
+    }
+    // 가운데: 출발역 (레이더의 '나'처럼 채운 점 + 테두리 + 맥박). 펼칠 때는 지도 위 제자리로 간다
+    const [ax, ay] = mapXY(O), ox2 = CX + (ax - CX) * ue, oy2 = CY + (ay - CY) * ue;
+    const pulse = reduced ? 0 : (performance.now() % 2000) / 2000;
+    ctx.strokeStyle = 'rgba(243,241,231,' + (0.5 * (1 - pulse)) + ')'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ox2, oy2, 8 + pulse * 22, 0, 7); ctx.stroke();
+    ctx.fillStyle = '#F3F1E7'; ctx.strokeStyle = '#111214'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(ox2, oy2, 7, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.textAlign = 'center'; label('낙성대', ox2, oy2 + 24, '#F3F1E7', mobile ? 14 : 16);
+    return { alive, cutNow };
+  }
+
+  let last = '', running = false;
+  function frame(now) {
+    if (intro < 1) { introStart = introStart || now; intro = Math.min(1, (now - introStart) / 1800); }
+    tShown += (tNow - tShown) * (reduced ? 1 : 0.16);
+    if (Math.abs(tNow - tShown) < 0.05) tShown = tNow;
+    uShown += (uNow - uShown) * (reduced ? 1 : 0.12);
+    if (uShown > 0.01) { paintBg(); bg.style.opacity = inout(uShown); }
+    // 남은 가장 바깥 고리가 화면 끝에 오도록 확대: 줄어드는 세상으로 들어간다
+    const outer = ringOf(Math.max(LVMIN, Math.min(LVMAX, tShown))) + 1;
+    scale = Math.min(3.2, RINGS / Math.max(1, outer));
+    scaleShown += (scale - scaleShown) * (reduced ? 1 : 0.09);
+    const { alive, cutNow } = draw();
+    const unf = uShown > 0.15;
+    const key = Math.floor(tShown) + '|' + alive + '|' + cutNow.length + '|' + unf;
+    if (key !== last) {
+      last = key;
+      $('clock').textContent = CLOCK(Math.max(T0, tShown));
+      $('n').textContent = alive;
+      $('cut').textContent = cutNow.length ? '방금 끊김 · ' + cutNow.slice(0, 3).map(s => s.name).join(', ') + (cutNow.length > 3 ? ' 외 ' + (cutNow.length - 3) + '곳' : '') : '';
+      $('sub').textContent = alive >= S.length ? '고리 하나가 10분이에요. 바깥 고리에 있는 역일수록 막차가 일찍 끊겨요.'
+        : alive > 200 ? '바깥부터 꺼지고 있어요. 꺼진 고리만큼 갈 수 있는 서울이 줄어요.'
+        : alive > 30 ? '남은 역은 대부분 2호선과 4호선 둘레예요.'
+        : alive > 0 ? '이제 가까운 역 몇 곳만 남았어요.' : '낙성대 막차가 모두 떠났어요.';
+      if (unf) { $('sub').textContent = '지금 ' + CLOCK(T1) + '. 남은 역을 지도 위에 펼쳐 볼게요.'; $('cut').textContent = ''; }
+    }
+    $('copy').style.opacity = $('clock').style.opacity = 1 - inout(Math.max(0, uShown - 0.5) * 2);
+    if (uShown > 0.96 && uNow > 0.98) go();   // 스크롤 끝값은 소수점 때문에 1에 조금 못 미칠 수 있다
+    $('hint').style.opacity = tNow > T0 + 4 ? 0 : 1;
+    // 출발역 맥박 때문에 화면에 보이는 동안은 계속 그린다 (가볍다: 점 605개)
+    if (!reduced || intro < 1 || Math.abs(tNow - tShown) > 0.05 || Math.abs(uNow - uShown) > 0.002 || Math.abs(scale - scaleShown) > 0.002) requestAnimationFrame(frame); else running = false;
+  }
+  // 앱으로 넘기기: 앱은 '#reveal' 로 들어오면 21:00 재생을 건너뛰고 같은 지도 화면에서 시작한다
+  let leaving = false;
+  const APP = 'app.html' + (Mega.original ? '?map=B' : '') + '#reveal';
+  function go() {
+    if (leaving) return; leaving = true;
+    try { sessionStorage.setItem('makcha-intro', '1'); } catch (e) {}
+    document.body.classList.add('leave');
+    setTimeout(() => { location.href = APP; }, reduced ? 0 : 500);
+  }
+  $('skip').href = APP;
+  $('skip').addEventListener('click', (e) => { e.preventDefault(); go(); });
+  const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+  const night = document.querySelector('.night');
+  function onScroll() {
+    const p = Math.min(1, Math.max(0, scrollY / (night.offsetHeight - innerHeight)));
+    tNow = T0 + (T1 - T0) * Math.min(1, p / PN);
+    uNow = Math.max(0, (p - PN) / (1 - PN));
+    if (uNow > 0) Mega.warmRiver();   // 지도 타일을 미리 받아 둔다
+    kick();
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { size(); last = ''; kick(); });
+  size();
+  document.fonts.ready.then(() => { last = ''; kick(); });
+  onScroll();
+})();
+</script>
 </body>
 </html>
