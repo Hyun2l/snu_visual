@@ -326,7 +326,7 @@
     $('titleEn').textContent = `${city.en} · LAST TRAIN MAP`;
     $('note').textContent = `선 하나 = ${city.centerKo} 근처에서 출발해 바깥으로 가는 막차 한 편. 가는 선은 막차가 떠나기 전까지, 굵은 선의 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`;
     $('credit').textContent = city.credit;
-    document.title = `막차 대합실 · ${city.ko} 막차 지도`;
+    document.title = `막지노선 · ${city.ko} 막차 지도`;
   }
 
   function url() {

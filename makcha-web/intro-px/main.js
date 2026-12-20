@@ -1,5 +1,5 @@
 // @ts-check
-// 막차 대합실 도입부: 우주 → 지구 → 한국 → 서울 (Pixelcore film, DECISIONS.md)
+// 막지노선 도입부: 우주 → 지구 → 한국 → 서울 (Pixelcore film, DECISIONS.md)
 // 지구는 정사영(orthographic) 구. 붙여 넣은 그림이 아니라, 매 장면 화면 픽셀마다 경위도를 거꾸로 계산해
 // Natural Earth 육지 격자(data/land*.png)와 도시 불빛 밀도(data/lite*.png)를 읽고, 구의 법선을 G-버퍼에 써서
 // 빛(태양·달빛)은 엔진이 계산한다. 00:30 KST라 보이는 반구는 밤: 태양은 서쪽 가장자리 너머에 있다.

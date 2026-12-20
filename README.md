@@ -1,4 +1,4 @@
-# Makcha Lounge — Seoul Last-Train Map
+# 막지노선 — Seoul Last-Train Map
 
 밤 11시부터 새벽 1시 30분까지 서울 지하철 막차가 어떤 순서로 끝나는지 지도로 보여 주고, 같은 시간 역에 남은 사람들이 한마디를 나누는 웹 서비스입니다.
 

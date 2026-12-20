@@ -1,5 +1,5 @@
 // @ts-check
-// 막차 대합실 · '내 막차' 띠: 낙성대 2호선 막차가 떠나는 승강장 (Pixelcore loop, DECISIONS.md)
+// 막지노선 · '내 막차' 띠: 낙성대 2호선 막차가 떠나는 승강장 (Pixelcore loop, DECISIONS.md)
 // 옆에서 본 승강장: 맞은편 벽 → 선로 → 이쪽 승강장 끝. 열차는 매 프레임 그리고, 창문 빛이 열차와 함께 움직인다.
 import { createApp, setFrame, bakeScene, rampFrom, buildPalette, registerPalette, hexToLinear, materialId, STEP, mixRamps } from './engine/pixelcore.js';
 

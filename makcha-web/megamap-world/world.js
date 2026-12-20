@@ -7,7 +7,7 @@
   const BASE = `tiles/${CITY}/${VER}/`;
   const cv = document.getElementById('map');
   const g = cv.getContext('2d');
-  document.title = `막차 대합실 · ${CITIES[CITY]} 메가맵`;
+  document.title = `막지노선 · ${CITIES[CITY]} 메가맵`;
   document.getElementById('zall').setAttribute('aria-label', `${CITIES[CITY]} 전체 보기`);
   cv.setAttribute('aria-label', `${CITIES[CITY]} 메가맵. 끌어서 움직이고, 휠이나 두 손가락으로 확대·축소합니다. 키보드: 더하기·빼기로 확대, 화살표로 이동, 0은 도시 전체.`);
   // 도쿄: 역명·심야 버스에 ODPT 자료를 썼으므로 ODPT 이용 안내(개발자 가이드라인)를 함께 적는다

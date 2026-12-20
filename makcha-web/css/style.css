@@ -1,4 +1,4 @@
-/* 막차 대합실 · 화면 스타일 */
+/* 막지노선 · 화면 스타일 */
 /* 집 아이콘 외에는 프리텐다드. 코드에 적힌 굵기보다 한 단계 얇은 파일을 연결한다 (본문 400 은 작은 글자가 읽히도록 그대로) */
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.woff2) format("woff2"),url(../fonts/Pretendard-Regular.otf) format("opentype");font-weight:100 500;font-display:swap}
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.woff2) format("woff2"),url(../fonts/Pretendard-Medium.otf) format("opentype");font-weight:600;font-display:swap}

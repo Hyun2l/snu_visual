@@ -71,6 +71,6 @@ body.leave .stage{opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.loc-status:before{animation:none}.loc-status,.place,#px{transition:none}}
 
-/* 영상 받는 동안 아래쪽 진행 줄 */
+/* 지구 자료 받는 동안 아래쪽 진행 줄 */
 .load-bar{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:4;background:#F3F1E7;transform:scaleX(0);transform-origin:0 0;transition:transform .2s linear}
 .load-bar[hidden]{display:none}

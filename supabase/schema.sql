@@ -1,4 +1,4 @@
--- 막차 대합실 채팅 (Supabase)
+-- 막지노선 채팅 (Supabase)
 -- Supabase 대시보드 → SQL Editor 에 통째로 붙여 넣고 Run.
 -- 여러 번 실행해도 되게 만들었다.
 --
