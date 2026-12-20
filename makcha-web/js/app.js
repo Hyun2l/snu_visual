@@ -442,6 +442,7 @@
   if (location.hash === '#result') Object.assign(S, { picked: true, screen: 'result', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 내 막차 (확인용)
   if (location.hash === '#first') Object.assign(S, { screen: 'first', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 내 첫차 (확인용)
   if (location.hash === '#room') Object.assign(S, { screen: 'room', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 대합실 (확인용)
+  if (location.hash === '#reach' || location.hash === '#radar') Object.assign(S, { screen: 'reach', rview: location.hash === '#radar' ? 'radar' : 'map', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 꺼지는 내 지도 · 레이더 (확인용)
   LOOKS.onReady(() => setState({}));   // 캐릭터 그림(img/chars.png)을 불러오면 다시 그림
   if (location.hash === '#pick') Object.assign(S, { phase: 'pick', p: 1, t: NOW, loadT: 1, q: '', sel: 0, zh: pickCamera(S.from), zhTouched: true });
   // 도착역 고르기를 열면서, 지금 보던 자리에서 선택한 출발역까지 0.9초 동안 날아간다
@@ -1095,16 +1096,23 @@
     if (s.screen === 'reach') {
       const R = reachOf(s.from);
       const qt = s.qt == null ? NOW : s.qt;
+      const radar = s.rview === 'radar' && window.MAKCHA_RADAR && LATLON;
+      out += '<section data-k="reach"' + (radar ? ' class="radar-on"' : '') + ' style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; display: flex" aria-label="꺼지는 내 지도">';
+      out += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">' + reachHtml({ R, qt, openPick, choose }) + '</aside>';
+      out += '<div style="position: relative; flex: 1; min-width: 0; background: #111214">';
+      out += '<div class="rview" role="group" aria-label="보기 바꾸기">' + [['map', '지도'], ['radar', '레이더']].map(([k, l]) => '<button type="button"' + ev({ click: set({ rview: k }) }) + ' aria-pressed="' + ((radar ? 'radar' : 'map') === k) + '">' + l + '</button>').join('') + '</div>';
+      if (radar) {
+        radarSync(qt);
+        out += window.MAKCHA_RADAR.html(ev);
+      } else {
       const zq = s.zq || defZ('zq');
       const nq = net(qt, zq.z, { dimLines: false, reach: R });
       const hQ = mapHandlers('zq', 'meet', 1, MAX_ZOOM);
-      out += '<section data-k="reach" style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; display: flex" aria-label="꺼지는 내 지도">';
-      out += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">' + reachHtml({ R, qt, openPick, choose }) + '</aside>';
-      out += '<div style="position: relative; flex: 1; min-width: 0; background: #111214">';
       const fromMark = '<g transform="translate(' + FROMPT.join(' ') + ') scale(' + 1/nq.scale + ')"><text y="-12" text-anchor="middle" font-size="12" font-weight="700" fill="#F3F1E7" stroke="#111214" stroke-width="3" paint-order="stroke">' + esc(ON) + ' 출발</text></g>';
       out += mapWrap(hQ, mapSvg({ vb: vbStr(view(zq)), mode: 'meet', n: nq, extra: fromMark }));
       out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5">' + zoomBtns(hQ) + '</div>';
       out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid #323338; font-size: 12px; color: #C2C1BB"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 9px; height: 9px; background: #E2E1DB"></span>갈 수 있는 역</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 9px; height: 9px; background: #45464C"></span>막차 끊긴 역</span></div>';
+      }
       out += '</div></section>';
     }
 
@@ -1331,6 +1339,17 @@
     return o + '</div>';
   }
 
+  // 레이더(js/radar.js)에 역·시각·출발역을 넘긴다. 역 막차 = 끝까지 가는 마지막 열차 (js/radar-last.js, 요일별)
+  const radarLast = {};
+  let radarColors = null;
+  function radarSync(t) {
+    const day = DAY(), src = (window.RADAR_LAST || {})[day] || {};
+    const last = radarLast[day] || (radarLast[day] = ST.map((q) => (src[q[0]] == null ? null : src[q[0]])));
+    radarColors = radarColors || ST.map((_, i) => { const c = [...new Set(MAP.stLines[i].map(LC))]; return c.length ? c : ['#9A9993']; });
+    window.MAKCHA_RADAR.sync({ st: ST, ll: LATLON, colors: radarColors, last, t, from: S.from, walk: WALK_PER_MIN, redraw: () => setState({}),
+      pick: (i) => setState({ from: i, rOpen: false, rq: '', rsel: 0, zq: null }) });
+  }
+
   // ===== 2. 꺼지는 내 지도 (왼쪽 판) =====
   function reachHtml({ R, qt, openPick, choose }) {
     const s = S;
@@ -1339,7 +1358,7 @@
     const pct = all.length ? Math.round(live.length / all.length * 100) : 0;
     const tag = '';
     let o = '<div class="kicker">(02) 꺼지는 내 지도</div><h2 class="mega" style="margin: 6px 0 0; font-size: 28px">지금 떠나면 어디까지?</h2>';
-    o += '<p style="margin: 6px 0 14px; font-size: 14px; line-height: 1.5; color: #9A9993">불 켜진 역 = 갈 수 있는 역 · 막차 끊긴 역부터 꺼짐</p>';
+    o += '<p style="margin: 6px 0 14px; font-size: 14px; line-height: 1.5; color: #9A9993">' + (s.rview === 'radar' ? '주변 역까지 걸어가면 막차까지 몇 분 남나 · 역을 누르면 출발역 변경' : '불 켜진 역 = 갈 수 있는 역 · 막차 끊긴 역부터 꺼짐') + '</p>';
     o += reachFromHtml(tag);
     o += '<div class="lcd led" style="margin-top: 18px; font-size: 64px; line-height: 1; color: #F3F1E7">' + CLOCK(qt) + '</div>';
     o += '<p style="margin: 10px 0 8px; font-size: 16px; font-weight: 700; line-height: 1.45">' + (live.length ? CLOCK(qt) + ' ' + esc(ON) + ' 출발 → <span style="color: #F3F1E7">' + live.length + '개 역</span> 가능' : CLOCK(qt) + ' ' + esc(ON) + ' 출발 → 갈 수 있는 역 없음') + '</p>';
@@ -1374,6 +1393,7 @@
     o += '<div>' + groups.slice(0, 6).map((g) => row(g, false)).join('') + '</div>';
     o += '<div style="margin-top: 8px; font-size: 11px; line-height: 1.5; color: #83827C">주요 역: 23~01시 승차 많은 40곳 (2026.11 서울 열린데이터광장)</div>';
     o += '<div style="margin-top: 10px; font-size: 11px; line-height: 1.5; color: #83827C">시각 = ' + esc(ON) + ' 탑승 마감 · KRIC ' + DAYNAME[DAY()] + ' 시간표 · 환승 역별 5분 이상</div>';
+    if (s.rview === 'radar') o += '<div style="margin-top: 10px; font-size: 11px; line-height: 1.5; color: #83827C">레이더 시각 = 그 역에서 끝까지 가는 마지막 열차 · 1~8호선 서울 열린데이터광장, 그 밖 KRIC · 걷는 시간 = 직선거리 × 1.3, 분당 67m</div>';
     return o;
   }
 
