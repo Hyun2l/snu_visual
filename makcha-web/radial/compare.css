@@ -111,3 +111,11 @@ main{padding:0 24px}
   .fit + .cover dl{margin-top:8px}
   .fit + .cover dd{margin-top:2px;line-height:1.4}
 }
+
+/* 버스 선 색 설명: 막차 시간대 (radial.js 의 BANDS 와 같은 값). 글자에는 이 색을 쓰지 않는다 */
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:0 0 10px;font-size:12px;line-height:1;color:var(--fg-2)}
+.key[hidden]{display:none}
+.key span{display:inline-flex;align-items:center}
+.key i{width:8px;height:8px;margin-right:6px}
+.key b{font-weight:400}
+.key .lead{color:var(--fg-3)}

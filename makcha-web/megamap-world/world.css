@@ -49,14 +49,26 @@ button,a{font-family:inherit}
 .bus input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--fg)}
 .scale{display:flex;justify-content:space-between;font-size:11px;line-height:1;color:var(--fg-3)}
 .scale span{width:16px;display:flex;justify-content:center}
+/* 재생 속도 버튼 (고른 것은 반전. radial/ 과 같은 모양) */
+.speed{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:12px;color:var(--fg-3)}
+.speed span{margin-right:8px}
+.speed button{height:24px;min-width:36px;padding:0 8px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--fg-3);font-size:11px;font-weight:700;cursor:pointer}
+.speed button[aria-pressed="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
 .key{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;font-size:12px;line-height:1;color:var(--fg-2)}
 .key span[hidden]{display:none}
-.key span:not([hidden]){display:flex;align-items:center;gap:6px}
+.key span:not([hidden]){display:flex;align-items:center}
 .key .day{margin-left:auto;font-size:11px;color:var(--fg-3)}
-/* 점 색은 지도 위 버스 색 (world.js 의 C_NIGHT, C_ON, C_OFF 와 같은 값) */
-.key i{width:8px;height:8px;background:#4B7FD6}
-.key .night{width:10px;height:10px;background:#5AA0FF}
-.key b{font-size:11px;font-weight:400}
+/* 점 색 = 막차 시간대 (world.js 의 BANDS, C_NIGHT, C_OFF 와 같은 값). 글자에는 이 색을 쓰지 않는다 */
+.key i{width:8px;height:8px;margin-right:6px}
+.key .b0{background:#C24FB8}
+.key .b1{background:#7A5CF0}
+.key .b2{background:#2C9BF0}
+.key .b3{background:#10B08C}
+.key .b4{background:#F0C832}
+.key .night{width:10px;height:10px;background:#FFF3C4}
+.key .lead{color:var(--fg-3)}
+.key b{font-weight:400}
+.key #keyNoCnt{margin-left:6px}
 .key .no{background:none;border:1px solid var(--fg-2)}
 .key .gone{background:#252C3C;outline:1px solid var(--line-2)}
 

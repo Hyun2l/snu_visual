@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>막지노선 · 해외 메가맵</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="world.css?v=7">
+<link rel="stylesheet" href="world.css?v=10">
 </head>
 <body>
 <canvas id="map" tabindex="0" role="img" aria-label="해외 메가맵"></canvas>
@@ -25,11 +25,12 @@
   </div>
   <input id="busRange" type="range" step="1" aria-label="시각">
   <div class="scale num" aria-hidden="true"><span>21</span><span>22</span><span>23</span><span>00</span><span>01</span><span>02</span><span>03</span><span>04</span></div>
-  <p class="key"><span><i class="night"></i>밤새 다님</span><span><i class="yet"></i>막차 전</span><span><i class="gone"></i>끊김</span><span id="keyNo" hidden><i class="no"></i>시각 자료 없음 <b class="num" id="keyNoCnt"></b></span><span class="day">평일 예정 시간표</span></p>
+  <div class="speed" id="speed" role="group" aria-label="재생 속도"></div>
+  <p class="key"><span class="lead">막차 시각</span><span><i class="b0"></i><b class="num">22</b>시 전</span><span><i class="b1"></i><b class="num">22</b>시대</span><span><i class="b2"></i><b class="num">23</b>시대</span><span><i class="b3"></i><b class="num">0</b>시대</span><span><i class="b4"></i><b class="num">1</b>시 이후</span><span><i class="night"></i>밤새 다님</span><span><i class="gone"></i>끊김</span><span id="keyNo" hidden><i class="no"></i>시각 자료 없음 <b class="num" id="keyNoCnt"></b></span><span class="day">평일 예정 시간표</span></p>
   <p class="cover"><strong>버스 반영률 <span class="num" id="covPct"></span></strong> <span id="covWhy"></span></p>
   <details class="lim" id="lim"><summary id="limShort"></summary><p id="limFull"></p></details>
 </section>
 <div class="attr"></div>
-<script src="world.js?v=8"></script>
+<script src="world.js?v=11"></script>
 </body>
 </html>
