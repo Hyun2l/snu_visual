@@ -1,24 +1,101 @@
-html,body{margin:0;height:100%;background:#05070d;overflow:hidden;overscroll-behavior:none}
+/* 해외 메가맵: 지도는 제 색 그대로, 그 밖의 화면은 무채색 (../DESIGN.md) */
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.woff2) format("woff2");font-weight:100 500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.woff2) format("woff2");font-weight:700 900;font-display:swap}
+:root{--ink:#111214;--bg-1:#18191C;--bg-3:#28292D;--line:#323338;--line-2:#45464C;--fg-3:#9A9993;--fg-2:#C2C1BB;--fg-soft:#E2E1DB;--fg:#F3F1E7;--panel:rgba(24,25,28,.94);--dock:0px}
+*{box-sizing:border-box;font-synthesis:none}
+html,body{margin:0;height:100%;background:#05070d;color:var(--fg);font-family:'Pretendard',sans-serif;overflow:hidden;overscroll-behavior:none}
+.num{font-family:'Zalando Sans Expanded','Pretendard',sans-serif}
 canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:grab;outline:none}
 canvas:active{cursor:grabbing}
+button,a{font-family:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
 .ui{position:fixed;right:12px;bottom:calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
-.ui button,.layers label{font:600 14px/1 system-ui,sans-serif;color:#ffe3a6;background:#090f20f0;border:1px solid #cca35b;border-radius:2px}
-.ui button{width:44px;height:44px;font-size:20px;cursor:pointer;padding:0}
-#zall{font-size:12px;white-space:nowrap}
-.ui button:focus-visible,.layers input:focus-visible+span{outline:2px solid #ffd267;outline-offset:2px}
-.layers{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100vw - 24px)}
-.layers label{display:flex;align-items:center;gap:4px;padding:6px 8px;font-size:12px;cursor:pointer;user-select:none}
-.layers input{accent-color:#ffd267;margin:0}
-.attr{position:fixed;left:8px;bottom:calc(6px + env(safe-area-inset-bottom));margin:0;font:11px/1 system-ui,sans-serif;color:#aab;background:#05070dcc;padding:3px 5px}
+.ui button{width:44px;height:44px;padding:0;font-size:22px;line-height:1;color:var(--fg);background:var(--panel);border:1px solid var(--line-2);border-radius:8px;cursor:pointer}
+.ui button:hover{background:var(--bg-3)}
+.ui #zall{font-size:12px;font-weight:600;white-space:nowrap}
+
+.layers{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100vw - 330px)}
+.layers label{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;line-height:1;color:var(--fg-3);background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer;user-select:none}
+.layers label:has(input:checked){color:var(--fg);border-color:var(--line-2)}
+.layers label:has(input:focus-visible){outline:2px solid var(--fg);outline-offset:2px}
+.layers input{accent-color:var(--fg);margin:0;width:12px;height:12px}
+
 .cities{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:4px}
-.cities a{font:600 13px/1 system-ui,sans-serif;color:#ffe3a6;background:#090f20f0;border:1px solid #cca35b;border-radius:2px;padding:8px 10px;text-decoration:none}
-.cities a[aria-current]{background:#cca35b;color:#090f20}
-.cities a:focus-visible{outline:2px solid #ffd267;outline-offset:2px}
-@media (max-width:640px){.cities{top:auto;left:12px;right:auto;bottom:calc(36px + env(safe-area-inset-bottom))}}
-.attr a{color:#ffe3a6}
-.attr{max-width:calc(100vw - 84px);box-sizing:border-box}
+.cities a{font-size:14px;line-height:1;color:var(--fg-2);background:var(--panel);border:1px solid var(--line-2);border-radius:8px;padding:9px 12px;text-decoration:none}
+.cities a[aria-current]{background:var(--fg);border-color:var(--fg);color:var(--ink);font-weight:600}
+
+.bus{position:fixed;left:50%;bottom:calc(36px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100vw - 140px));padding:14px 16px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.bus[hidden]{display:none}
+.bus .top{display:flex;align-items:center;gap:16px}
+/* 숫자마다 폭이 같은 칸을 줘서 시계가 돌아도 옆 글자가 밀리지 않는다 */
+.clock{display:flex;flex:none;font-size:28px;font-weight:700;line-height:1}
+.clock i{width:.86em;text-align:center;font-style:normal}
+.clock b{width:.4em;text-align:center}
+/* 숫자 흔들림 막기: js 의 cells() 가 숫자 한 글자마다 같은 폭의 칸을 준다 (칸 폭 = 이 글꼴에서 가장 넓은 숫자) */
+.cells{display:inline-flex;white-space:nowrap}
+.cells i{width:.9em;text-align:center;font-style:normal}
+.cells u{text-decoration:none}
+.cells .off{visibility:hidden}
+.sum{margin:0;flex:1;min-width:0}
+.sum strong{display:block;font-size:14px;font-weight:600}
+.sum small{display:block;margin-top:5px;font-size:11px;color:var(--fg-3)}
+#busPlay{flex:none;width:68px;height:34px;padding:0;font-size:14px;color:var(--ink);background:var(--fg);border:0;border-radius:8px;cursor:pointer}
+.bus input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:6px 0 0;background:transparent;cursor:pointer}
+.bus input::-webkit-slider-runnable-track{height:2px;background:var(--line-2)}
+.bus input::-moz-range-track{height:2px;background:var(--line-2)}
+.bus input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-7px;border-radius:50%;background:var(--fg)}
+.bus input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--fg)}
+.scale{display:flex;justify-content:space-between;font-size:11px;line-height:1;color:var(--fg-3)}
+.scale span{width:16px;display:flex;justify-content:center}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;font-size:12px;line-height:1;color:var(--fg-2)}
+.key span[hidden]{display:none}
+.key span:not([hidden]){display:flex;align-items:center;gap:6px}
+.key .day{margin-left:auto;font-size:11px;color:var(--fg-3)}
+/* 점 색은 지도 위 버스 색 (world.js 의 C_NIGHT, C_ON, C_OFF 와 같은 값) */
+.key i{width:8px;height:8px;background:#4B7FD6}
+.key .night{width:10px;height:10px;background:#5AA0FF}
+.key b{font-size:11px;font-weight:400}
+.key .no{background:none;border:1px solid var(--fg-2)}
+.key .gone{background:#252C3C;outline:1px solid var(--line-2)}
+
+.cover{margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line);font-size:12px;line-height:1.5;color:var(--fg-2);word-break:keep-all}
+.cover strong{color:var(--fg)}
+.lim{margin-top:4px;font-size:11px;line-height:1.5;color:var(--fg-3)}
+.lim summary{cursor:pointer;list-style:none}
+.lim summary::-webkit-details-marker{display:none}
+.lim summary::after{content:' ▸'}
+.lim[open] summary::after{content:' ▾'}
+.lim p{margin:4px 0 0}
+
+.attr{position:fixed;left:8px;bottom:calc(6px + env(safe-area-inset-bottom));max-width:calc(100vw - 84px);padding:4px 6px;font-size:11px;line-height:1;color:var(--fg-3);background:var(--panel);z-index:1}
+.attr a{color:var(--fg-soft)}
 .attr summary{cursor:pointer;list-style:none}
 .attr summary::-webkit-details-marker{display:none}
-.attr summary::after{content:' ▸';color:#cca35b}
+.attr summary::after{content:' ▸'}
 .attr details[open] summary::after{content:' ▾'}
-.attr .odpt{display:block;margin-top:4px;max-width:420px;line-height:1.4;font-size:10px;color:#99a}
+.attr .src{display:block;margin-top:6px;max-width:420px;line-height:1.5}
+.attr .src:empty{display:none}
+
+@media (max-width:900px){
+  .layers{max-width:calc(100vw - 24px)}
+  .bus{left:12px;right:12px;width:auto;transform:none;bottom:calc(32px + env(safe-area-inset-bottom));padding:12px}
+  .bus .top{gap:10px}
+  .ui{bottom:calc(36px + var(--dock) + env(safe-area-inset-bottom))}
+  .cities{top:auto;left:12px;right:auto;bottom:calc(36px + var(--dock) + env(safe-area-inset-bottom))}
+}
+@media (max-width:640px){
+  .clock{font-size:22px}
+  .bus .top{gap:10px}
+  #busPlay{width:60px}
+  .sum small{font-size:10.5px;letter-spacing:-.02em;white-space:nowrap}
+  .layers label{padding:7px 8px}
+}
+@media (max-width:380px){
+  .clock{font-size:18px}
+  .sum strong{font-size:12px}
+  .bus .top{gap:8px}
+  #busPlay{width:52px;font-size:12px}
+  .sum small{font-size:10px}
+}

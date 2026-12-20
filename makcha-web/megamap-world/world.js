@@ -10,15 +10,13 @@
   document.title = `막지노선 · ${CITIES[CITY]} 메가맵`;
   document.getElementById('zall').setAttribute('aria-label', `${CITIES[CITY]} 전체 보기`);
   cv.setAttribute('aria-label', `${CITIES[CITY]} 메가맵. 끌어서 움직이고, 휠이나 두 손가락으로 확대·축소합니다. 키보드: 더하기·빼기로 확대, 화살표로 이동, 0은 도시 전체.`);
-  // 도쿄: 역명·심야 버스에 ODPT 자료를 썼으므로 ODPT 이용 안내(개발자 가이드라인)를 함께 적는다
-  if (CITY === 'tokyo') {
-    const at = document.querySelector('.attr');
-    // 휴대폰에서 아래쪽 도시 버튼을 가리지 않게, 한 줄만 보이고 누르면 펼쳐진다
-    at.innerHTML = '<details><summary>© OpenStreetMap contributors · ODPT 자료 안내</summary>'
-      + '<span class="odpt">역명·심야 버스: <a href="https://www.odpt.org/" target="_blank" rel="noopener">공공교통 오픈데이터센터(ODPT)</a>. '
-      + '교통사업자가 제공한 자료를 바탕으로 했지만 정확·완전하다고 보장되지 않습니다. 이 지도 내용은 교통사업자에게 직접 문의하지 마시고 '
-      + '<a href="https://github.com/Hyun2l/snu_visual/issues" target="_blank" rel="noopener">여기</a>로 알려 주세요.</span></details>';
-  }
+  // 자료 안내: 한 줄만 보이고 누르면 펼쳐진다 (휴대폰에서 아래쪽 버튼을 가리지 않게)
+  // 도쿄는 역명·심야 버스에 ODPT 자료를 썼으므로 ODPT 이용 안내(개발자 가이드라인)를 함께 적는다
+  const ODPT = '역명·심야 버스: <a href="https://www.odpt.org/" target="_blank" rel="noopener">공공교통 오픈데이터센터(ODPT)</a>. '
+    + '교통사업자가 제공한 자료를 바탕으로 했지만 정확·완전하다고 보장되지 않습니다. 이 지도 내용은 교통사업자에게 직접 문의하지 마시고 '
+    + '<a href="https://github.com/Hyun2l/snu_visual/issues" target="_blank" rel="noopener">여기</a>로 알려 주세요.';
+  document.querySelector('.attr').innerHTML = '<details><summary>© OpenStreetMap contributors · 자료 안내</summary>'
+    + `${CITY === 'tokyo' ? `<span class="src">${ODPT}</span>` : ''}<span class="src" id="busSrc"></span></details>`;
   const nav = document.getElementById('cities');
   for (const [k, v] of [['seoul', '서울'], ...Object.entries(CITIES)]) {
     const a = document.createElement('a');
@@ -75,12 +73,14 @@
 
   function render() {
     raf = 0;
+    if (!M) return; // 버스 자료가 지도 정보(tiles.json)보다 먼저 오면 기다린다
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = '#05070d'; g.fillRect(0, 0, W, H);
     g.imageSmoothingEnabled = view.s < 1; // 원본보다 크게 볼 땐 도트를 또렷하게
     const z = clamp(M.levels - 1 + Math.ceil(Math.log2(view.s) - 1e-6), 0, M.levels - 1);
     const left = view.x - W / 2 / view.s, top = view.y - H / 2 / view.s;
     for (const L of M.layers) {
+      if (L.id === '02') drawBus(left, top); // 버스 점은 지하철 노선·글자 아래에 깐다
       if (!L.on) continue;
       const lv = L.levels[z], f = lv.w / L.w; // 지도 px → 이 단계 px
       const ts = M.tile, sc = view.s / f;      // 이 단계 px → 화면 px
@@ -107,6 +107,97 @@
       }
     }
   }
+
+  // ── 버스 막차: 정류장마다 점 하나. 시계가 그 정류장의 막차 시각을 지나면 꺼진다 ──
+  // 자료: bus/<도시>.json (pipeline/international/build_megamap_bus.py). t = 0시부터 센 분, -1 = 밤새 다님
+  const Q = new URLSearchParams(location.search);
+  const T0 = 21 * 60, T1 = 28 * 60, SPEED = 14, HOLD = 2500; // 21시 → 새벽 4시, 1초에 14분, 끝에서 잠깐 멈췄다 다시
+  const C_NODATA = '#C2C1BB'; // 시각 자료 없음: 회색 테두리 (DESIGN.md --fg-2)
+  const C_ON = '#4B7FD6', C_NIGHT = '#5AA0FF', C_OFF = '#252C3C'; // DESIGN.md 1-4 지도 위 버스 색
+  const bus = { d: null, gap: null, on: true, t: Q.has('t') ? clamp(+Q.get('t') || T0, T0, T1) : T0, play: Q.get('play') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches, hold: 0 };
+  const alive = (t) => t < 0 || t >= bus.t;
+
+  function drawBus(left, top) {
+    if (!bus.d || !bus.on) return;
+    const { x, y, t } = bus.d, n = x.length, now = Math.floor(bus.t);
+    const css = view.s / dpr; // 지도 1px 이 화면에서 몇 CSS px 인지
+    const base = clamp(css * 14, 1.8, 7) * dpr, edge = base >= 4 * dpr ? Math.round(dpr) : 0;
+    // 시각 자료가 없는 정류장: 맨 아래에 회색 테두리로만. 시계와 상관없이 그대로 있고 % 에도 안 들어간다
+    if (bus.gap) {
+      const size = Math.max(Math.round(3 * dpr), Math.round(base)), line = Math.max(1, Math.round(dpr * 0.75)), h = size / 2; // 멀리서도 네모 테두리로 보이게 조금 크게
+      g.fillStyle = C_NODATA; g.globalAlpha = base >= 4 * dpr ? 0.85 : 0.45; // 멀리서는 흐리게: 파란 점이 먼저 보이도록
+      for (let i = 0; i < bus.gap.x.length; i++) {
+        const sx = Math.round((bus.gap.x[i] - left) * view.s - h), sy = Math.round((bus.gap.y[i] - top) * view.s - h);
+        if (sx < -size || sy < -size || sx > W || sy > H) continue;
+        g.fillRect(sx, sy, size, line); g.fillRect(sx, sy + size - line, size, line);
+        g.fillRect(sx, sy + line, line, size - line * 2); g.fillRect(sx + size - line, sy + line, line, size - line * 2);
+      }
+      g.globalAlpha = 1;
+    }
+    // 꺼진 점 → 아직 남은 점 → 밤새 다니는 점 순서로 칠해서, 켜진 점이 위에 오게
+    for (const [color, pick, r] of [[C_OFF, (v) => v >= 0 && v < now, base], [C_ON, (v) => v >= now, base], [C_NIGHT, (v) => v < 0, base * 1.3]]) {
+      const size = Math.max(1, Math.round(r)), h = size / 2, hit = [];
+      for (let i = 0; i < n; i++) {
+        if (!pick(t[i])) continue;
+        const sx = (x[i] - left) * view.s - h, sy = (y[i] - top) * view.s - h;
+        if (sx > -size && sy > -size && sx < W && sy < H) hit.push(Math.round(sx), Math.round(sy));
+      }
+      if (edge) { g.fillStyle = '#05070d'; for (let i = 0; i < hit.length; i += 2) g.fillRect(hit[i] - edge, hit[i + 1] - edge, size + edge * 2, size + edge * 2); }
+      g.fillStyle = color;
+      for (let i = 0; i < hit.length; i += 2) g.fillRect(hit[i], hit[i + 1], size, size);
+    }
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const two = (v) => String(v).padStart(2, '0');
+  // 흔들리지 않는 숫자: 글자마다 폭이 같은 칸에 넣고, 가장 긴 값(max, 예: '100%')보다 짧으면 앞을 안 보이는 글자로 채운다
+  const cell = (ch, off) => { const tag = /\d/.test(ch) ? 'i' : 'u'; return `<${tag}${off ? ' class="off"' : ''}>${ch}</${tag}>`; }; // .off = 자리만 차지하고 안 보임
+  const cells = (text, max = text) => `<span class="cells">${[...max.slice(0, Math.max(0, max.length - text.length))].map((ch) => cell(ch, true)).join('')}${[...text].map((ch) => cell(ch)).join('')}</span>`;
+  function busPanel() {
+    const m = Math.floor(bus.t), hhmm = two(Math.floor(m / 60) % 24) + two(m % 60);
+    document.querySelectorAll('#busClock i').forEach((el, i) => { el.textContent = hhmm[i]; }); // 숫자마다 칸이 정해져 있어 안 흔들린다
+    $('busRange').value = m;
+    $('busRange').setAttribute('aria-valuetext', `${hhmm.slice(0, 2)}시 ${hhmm.slice(2)}분`);
+    const all = bus.d.t.length, left = bus.d.t.reduce((a, t) => a + alive(t), 0);
+    $('busPct').innerHTML = cells(`${Math.round(left / all * 100)}%`, '100%');
+    $('busCnt').innerHTML = cells(left.toLocaleString('en-US'), all.toLocaleString('en-US'));
+    $('busAll').textContent = all.toLocaleString('en-US');
+  }
+  function busState() {
+    $('busPlay').textContent = bus.play ? '멈추기' : '재생';
+    $('bus').hidden = !bus.on || !bus.d;
+    dock();
+  }
+  // 휴대폰: 아래 패널 높이만큼 도시·확대 버튼을 위로 올린다
+  const dock = () => document.body.style.setProperty('--dock', `${$('bus').hidden ? 0 : $('bus').offsetHeight + 8}px`);
+  let prev = 0;
+  function tick(ts) {
+    const dt = Math.min(ts - prev, 100); prev = ts;
+    if (bus.play && bus.on && bus.d) {
+      const was = Math.floor(bus.t);
+      if (bus.t >= T1) { bus.hold += dt; if (bus.hold > HOLD) { bus.t = T0; bus.hold = 0; } } else bus.t = Math.min(T1, bus.t + dt / 1000 * SPEED);
+      if (Math.floor(bus.t) !== was) { busPanel(); draw(); }
+    }
+    requestAnimationFrame(tick);
+  }
+  $('lim').ontoggle = dock;
+  $('busPlay').onclick = () => { bus.play = !bus.play; if (bus.play && bus.t >= T1) bus.t = T0; bus.hold = 0; busState(); busPanel(); draw(); };
+  $('busRange').min = T0; $('busRange').max = T1;
+  $('busRange').oninput = (e) => { bus.t = +e.target.value; bus.play = false; bus.hold = 0; busState(); busPanel(); draw(); };
+
+  const load = (f) => fetch(`bus/${f}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  // 도쿄만: 버스는 서지만 시각 자료를 못 구한 정류장 (makcha-web/tools/megamap-world/busgap.js)
+  Promise.all([load(CITY), CITY === 'tokyo' ? load('tokyo_nodata') : null]).then(([d, gap]) => {
+    bus.d = d; bus.gap = gap;
+    if (gap) { $('busKnown').hidden = false; $('keyNo').hidden = false; $('keyNoCnt').textContent = gap.x.length.toLocaleString('en-US'); }
+    // 반영률: 이 도시 버스 노선 가운데 시간표를 구해 넣은 비율과 빠진 이유
+    $('covPct').textContent = `약 ${d.cover.pct}%`; $('covWhy').textContent = d.cover.why;
+    // 한계점: 빠진 자료를 작은 글씨로. 한 줄 요약은 늘 보이고, 누르면 전부 펼쳐진다
+    $('limShort').textContent = `한계점: ${d.limit}`;
+    $('limFull').textContent = `${d.limits.join(' ')} 실제 운행이 아니라 예정 시간표이고, 예약해야 오는 버스와 내리기만 하는 곳은 뺐습니다.`;
+    $('busSrc').textContent = `버스 막차: ${d.credit} 들어 있는 버스: ${d.operators.join(', ')}. 기준 날짜 ${d.date}(수).`;
+    busPanel(); busState(); draw(); requestAnimationFrame((ts) => { prev = ts; tick(ts); });
+  }).catch(() => { bus.on = false; busState(); });
 
   function zoomAt(f, sx, sy) {
     const mx = view.x + (sx - W / 2) / view.s, my = view.y + (sy - H / 2) / view.s;
@@ -153,8 +244,12 @@
 
   fetch(BASE + 'tiles.json').then((r) => r.json()).then((m) => {
     M = m;
+    const lab = document.createElement('label');
+    lab.innerHTML = '<input type="checkbox" checked><span>버스 막차</span>';
+    lab.firstChild.onchange = (e) => { bus.on = e.target.checked; busState(); draw(); };
+    document.getElementById('layers').append(lab);
     for (const L of M.layers) {
-      L.on = L.show;
+      L.on = L.show && L.id !== '08'; // 도쿄 심야 버스 선은 시각과 상관없이 늘 켜져 있어, 시계와 헷갈리지 않게 처음엔 끈다
       empty[L.id] = L.levels.map((lv) => new Set(lv.empty));
       const lab = document.createElement('label');
       lab.innerHTML = `<input type="checkbox" ${L.on ? 'checked' : ''}><span>${L.name}</span>`;
@@ -175,6 +270,6 @@
     view.s = +(q.get('s') || 1); limit(); draw();
   }
   window.addEventListener('hashchange', goHash);
-  window.addEventListener('resize', resize);
-  window.megamap = { view, get M() { return M; }, cache };
+  window.addEventListener('resize', () => { resize(); dock(); });
+  window.megamap = { view, bus, get M() { return M; }, cache };
 })();
