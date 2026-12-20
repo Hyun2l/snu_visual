@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<video id="v" src="film.mp4?v=129" muted playsinline autoplay preload="auto" aria-label="우주에서 한국과 서울로 내려가는 도트 지구"></video>
+<video id="v" poster="poster.jpg?v=130" muted playsinline preload="auto" aria-label="우주에서 한국과 서울로 내려가는 도트 지구"></video>
 <script>
   // OpenArt 영상 시간표 → 고도 표시, 끝나면 'px-done'
   const H = 270, KEYS = [[0, 34], [1.2, 38], [3.0, 150], [5.4, 2600], [6.1, 77800]];
@@ -39,7 +39,30 @@
   };
   v.addEventListener('playing', () => requestAnimationFrame(tick), { once: true });
   v.addEventListener('ended', () => { done = true; post({ type: 'px-done' }); });
-  v.play().catch(() => {});
+  // 다 받은 뒤에 튼다. 받으면서 틀면 느린 인터넷에서 중간중간 멈춘다 (기다리는 동안은 첫 장면 그림)
+  const FILM = 'film.mp4?v=130', embed = parent !== window;
+  let ready = false, failed = false;
+  const fail = () => { failed = true; post({ type: 'px-fail' }); };
+  const play = () => v.play().catch(fail);
+  v.addEventListener('error', () => { if (v.src) fail(); });
+  (async () => {
+    try {
+      const res = await fetch(FILM);
+      if (!res.ok) throw Error(res.status);
+      const total = +res.headers.get('content-length') || 0, parts = [];
+      let got = 0;
+      for (const rd = res.body.getReader(); ;) {
+        const { done: end, value } = await rd.read();
+        if (end) break;
+        parts.push(value); got += value.length;
+        if (total) post({ type: 'px-load', f: Math.min(1, got / total) });
+      }
+      v.src = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+    } catch { v.src = FILM; }
+    v.addEventListener('canplaythrough', () => { ready = true; post({ type: 'px-ready' }); if (!embed) play(); }, { once: true });
+    v.load();
+  })();
+  addEventListener('message', (e) => { if (e.source !== parent) return; if (e.data === 'px-play') play(); if (e.data === 'px-hello' && failed) fail(); else if (e.data === 'px-hello' && ready) post({ type: 'px-ready' }); });
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Pixelcore 지구에서 메가맵으로, 기기 위치로 한 번 더 확대한다.
+// 지구 영상(intro-px)에서 메가맵으로, 기기 위치로 한 번 더 확대한다.
 (() => {
   'use strict';
   const NOW = MAP.now || 210; // 지금 = 00:30 (21:00부터 지난 분), 앱과 같게 발표용 고정 (js/geo.js)
@@ -36,89 +36,15 @@
   const smooth = (e) => e * e * (3 - 2 * e);
   const seg = (p, a, b) => clamp((p - a) / (b - a));
   const CLOCK = (t) => { const m = 21 * 60 + Math.round(t); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-  const hash = (x, y) => { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
-  const vnoise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
-  const fbm = (x, y) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < 5; i++) { s += a * vnoise(x * f, y * f); f *= 2; a *= 0.5; } return s; };
-
-  // ---------- 밤의 지구: 위경도 무늬를 미리 만든다 (땅, 불빛) ----------
-  // 지구는 돌지 않고, 한반도 자리(K)가 화면 오른쪽 위에 오도록 고정. 카메라가 K로 내려간다.
-  const KX = 0.30, KY = -0.28;
-  const TW = 768, TH = 384;
-  const LAND = new Float32Array(TW * TH), LIT = new Float32Array(TW * TH);
-  const tex = (lon, lat) => [(lon / (2 * Math.PI) + 0.5) * TW, (0.5 - lat / Math.PI) * TH];
-  const KZ = Math.sqrt(1 - KX * KX - KY * KY);
-  const [ktx, kty] = tex(Math.atan2(KX, KZ), -Math.asin(KY));
-  // 다른 큰 도시 불빛 몇 곳 (K 둘레)
-  const CITIES = [[ktx, kty, 3.2, 1.3], [ktx - 40, kty + 6, 4, 0.8], [ktx + 26, kty - 14, 3, 0.7], [ktx - 70, kty - 18, 5, 0.75], [ktx + 10, kty + 30, 3.5, 0.6], [ktx - 120, kty + 40, 6, 0.6], [ktx - 18, kty + 16, 2.5, 0.6], [ktx + 4, kty + 12, 2, 0.55]];
-  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
-    const i = y * TW + x;
-    const dk = Math.hypot(x - ktx, (y - kty) * 1.4);
-    let land = fbm(x / 70, y / 70) + (dk < 14 ? 0.3 : 0) - (Math.abs(y - TH / 2) > TH * 0.42 ? 0.2 : 0);
-    land = clamp((land - 0.5) * 9);
-    LAND[i] = land;
-    let lit = 0;
-    if (land > 0.3) {
-      lit = clamp((fbm(x / 9 + 50, y / 9) - 0.55) * 3) * 0.55;
-      if (hash(x, y) > 0.992) lit = Math.max(lit, 0.6 + hash(y, x) * 0.4);
-    }
-    // 도시는 흐린 덩어리가 아니라 반짝이는 점들의 무리: 가운데일수록 점이 빽빽하고 밝다
-    CITIES.forEach(([cx, cy, r, s]) => { const d = Math.hypot(x - cx, y - cy); const g = Math.exp(-(d * d) / (2 * r * r)); const sp = hash(x * 3 + 11, y * 7 + 5); if (sp < g * 1.1) lit += s * (0.45 + 0.55 * g) * (0.6 + 0.4 * hash(x, y * 13)); else lit += s * g * 0.12; });
-    LIT[i] = clamp(lit, 0, 1.4);
-  }
-  const sample = (A, fx, fy) => { fx = ((fx % TW) + TW) % TW; fy = clamp(fy, 0, TH - 1.001); const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = (x0 + 1) % TW, y1 = Math.min(TH - 1, y0 + 1), u = fx - x0, v = fy - y0; return lerp(lerp(A[y0 * TW + x0], A[y0 * TW + x1], u), lerp(A[y1 * TW + x0], A[y1 * TW + x1], u), v); };
-
   // ---------- 화면 크기 ----------
-  let W = 0, H = 0, img = null;
+  let W = 0, H = 0;
   function resize() {
     W = Math.ceil(innerWidth / P); H = Math.ceil(innerHeight / P);
     cv.width = W; cv.height = H; cv.style.width = W * P + 'px'; cv.style.height = H * P + 'px';
-    img = ctx.createImageData(W, H);
   }
   addEventListener('resize', resize); resize();
 
-  // ---------- 장면 1~2: 우주와 지구 (점마다 계산) ----------
-  function drawEarth(e, time) {
-    const d = img.data;
-    const zoom = Math.pow(16, Math.pow(e, 1.7));
-    const r = Math.min(W, H) * 0.38 * zoom;
-    const f = smooth(e);
-    const fx = KX * f, fy = KY * f;                  // 카메라가 바라보는 구 위 자리
-    const ox = W * lerp(0.58, 0.5, f), oy = H * lerp(0.46, 0.5, f);
-    const tw = Math.floor(time / 140);
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const u = (x - ox) / r + fx, v = (y - oy) / r + fy;
-        const d2 = u * u + v * v;
-        let R = 4, G = 6, B = 12;
-        if (d2 < 1) {
-          const z = Math.sqrt(1 - d2);
-          const [tx, ty] = tex(Math.atan2(u, z), -Math.asin(v));
-          const land = sample(LAND, tx, ty), lit = sample(LIT, tx, ty);
-          const shade = 0.35 + 0.65 * z;
-          R = lerp(6, 16, land) * shade; G = lerp(12, 20, land) * shade; B = lerp(30, 28, land) * shade;
-          // 가장자리 대기
-          const rim = Math.pow(1 - z, 3) * 70; R += rim * 0.25; G += rim * 0.5; B += rim * 1.4;
-          if (lit > 0.04) {
-            const fl = 0.85 + 0.15 * hash(x + tw, y);
-            const L = lit * fl;
-            R += 255 * L; G += 150 * L; B += 40 * L;
-            if (L > 0.85) { R += 60; G += 70; B += 40; }
-          }
-        } else if (d2 < 1.16) {
-          const a = Math.pow((1.16 - d2) / 0.16, 2.2);
-          R += 20 * a; G += 60 * a; B += 160 * a;
-        } else {
-          const h = hash(x, y);
-          if (h > 0.9955) { const s = 120 + 135 * hash(x + tw * 7, y) * (h - 0.9955) / 0.0045; R += s; G += s; B += s * 1.05; }
-        }
-        const i = (y * W + x) * 4;
-        d[i] = R > 255 ? 255 : R; d[i + 1] = G > 255 ? 255 : G; d[i + 2] = B > 255 ? 255 : B; d[i + 3] = 255;
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-  }
-
-  // ---------- 장면 3~5: 서울 지도와 노선 ----------
+  // ---------- 서울 지도와 노선 ----------
   const filmCenter = MAP.proj(37.5764, 127.0148); // intro-px/main.js SEOUL
   const closedLines = new Path2D(), runningLines = new Map();
   for (const g of SEGS) {
@@ -130,19 +56,19 @@
     if (g.path) g.path.forEach(([x,y],i) => i ? path.lineTo(x,y) : path.moveTo(x,y));
     else { path.moveTo(g.x1,g.y1); path.lineTo(g.x2,g.y2); }
   }
-  function drawCity(alpha, mz, focus, t, time, preload = false) {
+  function drawCity(alpha, mz, focus, t, time, soft = 0, preload = false) {
     const HD = target.point;
     const base = Math.max(W / MW, H / MH);
     const s = base * mz;
     const fx = lerp(filmCenter[0], HD[0], focus);
     const fy = lerp(filmCenter[1], HD[1], focus);
     const ox = W / 2 - fx * s, oy = H / 2 - fy * s;
-    if (preload) return Mega.draw(null, W, H, s, ox, oy);
+    if (preload) return Mega.draw(null, W, H, s, ox, oy, null, soft);
     const X = (x) => ox + x * s, Y = (y) => oy + y * s;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.imageSmoothingEnabled = true;
-    Mega.draw(ctx, W, H, s, ox, oy);
+    Mega.draw(ctx, W, H, s, ox, oy, null, soft);
     // 밤이 깊을수록 도시가 어두워진다
     ctx.fillStyle = 'rgba(5,7,13,' + (0.03 + 0.14 * (t / NOW)).toFixed(3) + ')';
     ctx.fillRect(0, 0, W, H);
@@ -182,100 +108,97 @@
   }
 
   // ---------- 시간 → 카메라 (스크롤 없이 자동으로) ----------
-  const AUTO = 11000, HOLD = 2300;   // 내려가는 데 11초, 다 내려가서 2.3초 머문 뒤 앱으로
-  const clockAt = () => NOW;
-  function zoomAt(p) {
-    if (p < 0.36) return lerp(0.5, 1, smooth(seg(p, 0.3, 0.36)));
-    if (p < 0.58) return lerp(1, 1.15, seg(p, 0.36, 0.58));
-    return lerp(1.15, 5.2, smooth(seg(p, 0.58, 0.96)));
-  }
-  const focusAt = (p) => target.ready ? smooth(seg(p, 0.57, 0.90)) : 0;
-  const altAt = (p) => p < 0.4 ? Math.exp(lerp(Math.log(36000), Math.log(60), Math.pow(seg(p, 0, 0.4), 1.3))) : p < 0.58 ? lerp(60, 12, seg(p, 0.4, 0.58)) : lerp(12, 0.3, smooth(seg(p, 0.58, 0.96)));
+  const START_ZOOM = 1.15 - .15 * .16 / .22;   // 영상 마지막 장면과 같은 크기
   const fmtAlt = (km) => km >= 100 ? Math.round(km).toLocaleString('ko-KR') + ' km' : km >= 1 ? km.toFixed(1) + ' km' : Math.round(km * 1000) + ' m';
 
   const altEl = document.getElementById('alt'), liveEl = document.getElementById('live'), clockEl = document.getElementById('clock');
-  let t0 = null, leaving = false;
+  let leaving = false;
   const go = () => { if (leaving) return; leaving = true; try { sessionStorage.setItem('makcha-intro', '1'); } catch (e) {} document.body.classList.add('leave'); setTimeout(() => { location.href = Mega.original ? 'app.html?map=B' : 'app.html'; }, 600); };
   // 건너뛰기는 오른쪽 위 '건너뛰기' 버튼이나 Esc 키로만 (창을 누르기만 해도 넘어가 버리던 문제)
   document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); go(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') go(); });
-  // Pixelcore 지구 장면(intro-px)이 먼저 우주 → 지구 → 한국 → 서울을 보여 주고 'px-done'을 보내면
-  // 여기서 서울 지도(p = 0.42)부터 위치 지점까지 이어서 내려간다. 4초 안에 소식이 없으면(WebGL2 없음 등) 예전 지구로.
-  const pxEl = document.getElementById('px');
-  let warmed = false, preparedKey, prepared = false, pxMode = pxEl ? 'wait' : 'off', pxSeen = false, pxT = null;
+  // 순서: ① 영상을 다 받는다 ② 영상이 도는 6초 동안 내려갈 길의 지도 타일을 받는다 ③ 서울 지도로 이어서 내려간다.
+  // 한꺼번에 받으면 서로 밀려서 영상이 멈추고 지도가 흐려진다.
+  const pxEl = document.getElementById('px'), bar = document.getElementById('loadBar');
+  let warmed = false, preparedKey, pxMode = 'wait', filmReady = false, pxT = null;
   if (Mega.original) document.querySelectorAll('a[href^="app.html"]').forEach(a => { a.search = '?map=B'; });
   const CITY_P = 0.42, REST = 6400;
   // 영상이 사라지는 동안에도 같은 카메라 시계를 유지한다.
   const cityZoom = p => {
     const u = seg(p, CITY_P, 1);
-    const start = zoomAt(CITY_P);
+    const start = START_ZOOM;
     return start * Math.pow(5.2/start, 1 - Math.pow(1-u, 1.65));
   };
   const cityFocus = p => target.ready ? smooth(seg(p, CITY_P, 0.90)) : 0;
-  let nextWarm = 0;
+  // 움직이는 동안은 한 단계 거친 타일(용량 약 1/4), 멈춰 갈 때부터 선명한 타일
+  const SHARP_P = 0.8, softAt = p => p < SHARP_P ? 1 : 0;
+  // 화면에 보일 차례대로 한 곳씩 받는다: 시작 화면 → 도착 화면(거친 → 선명) → 사이 길
+  const STEPS = [CITY_P, 1, .5, .58, .66, .74, .8, .88, .94];
+  let nextWarm = 0, step = 0, warmedFor = null;
+  function warmPath(time) {
+    if (!filmReady || time < nextWarm) return;
+    nextWarm = time + 120;
+    // 위치를 찾거나 창 크기가 바뀌면 내려갈 길이 달라지니 처음부터. 받은 곳은 다시 보지 않는다
+    const key = [W, H, target.ready, target.point].join('/');
+    if (key !== warmedFor) { warmedFor = key; step = 0; }
+    for (; step < STEPS.length; step++) {
+      const p = STEPS[step];
+      if (drawCity(1, cityZoom(p), cityFocus(p), NOW, time, 1, true)) return;
+      if (p >= SHARP_P && drawCity(1, cityZoom(p), cityFocus(p), NOW, time, 0, true)) return;
+    }
+    if (!warmed) { warmed = true; Mega.warmRiver(); prefetchApp(); }
+  }
+  // 다음 화면(app.html) 파일은 도입부가 쓸 것을 다 받은 뒤에 미리 받는다
+  let fetched = false;
+  function prefetchApp() {
+    if (fetched) return;
+    fetched = true;
+    for (const href of (document.body.dataset.next || '').split(' ')) if (href) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href }));
+  }
   function startCity() {
+    if (pxMode === 'city') return;
     pxMode = 'city';
+    filmReady = true;
+    bar.hidden = true;
     pxEl.classList.add('off');
     setTimeout(() => pxEl.remove(), 900);
   }
   addEventListener('message', (e) => {
-    if (!pxEl || e.source !== pxEl.contentWindow || !e.data) return;
-    if (e.data.type === 'px-alt' && pxMode === 'wait') {
-      // 영상이 끝나기 전에 실제 타일을 준비하고, 마지막 불빛을 메가맵으로 녹인다.
-      if (e.data.t > 2.5) prepared = true;
-      if (e.data.t >= 6.1) startCity();
-      pxSeen = true;
-      altEl.textContent = fmtAlt(e.data.km);
-    }
-    if (e.data.type === 'px-done' && pxMode === 'wait') startCity();
+    if (e.source !== pxEl.contentWindow || !e.data || pxMode !== 'wait') return;
+    const { type } = e.data;
+    if (type === 'px-load') bar.style.transform = 'scaleX(' + e.data.f + ')';
+    if (type === 'px-ready' && !filmReady) { filmReady = true; bar.hidden = true; pxEl.contentWindow.postMessage('px-play', '*'); }
+    if (type === 'px-alt') { altEl.textContent = fmtAlt(e.data.km); if (e.data.t >= 6.1) startCity(); }
+    if (type === 'px-done' || type === 'px-fail') startCity();
   });
-  setTimeout(() => { if (pxMode === 'wait' && !pxSeen) { pxMode = 'off'; t0 = null; pxEl.remove(); } }, 4000);
+  pxEl.contentWindow.postMessage('px-hello', '*');   // 이 파일보다 영상이 먼저 준비됐으면 다시 알려 달라고 한다
+  // 인터넷이 너무 느리면 영상은 건너뛰고 서울 지도부터 보여 준다
+  setTimeout(() => { if (!filmReady) startCity(); }, 15000);
   function frame(time) {
+    requestAnimationFrame(frame);
+    warmPath(time);
     if (pxMode === 'wait') {
-      const key = [W,H,Mega.revision].join('/');
-      if (prepared && key !== preparedKey) {
+      // 영상 뒤에 첫 지도 화면을 미리 그려 둔다 (타일이 새로 오면 다시)
+      const key = [W, H, Mega.revision].join('/');
+      if (filmReady && key !== preparedKey) {
         preparedKey = key;
-        ctx.fillStyle = '#05070D';
-        ctx.fillRect(0,0,W,H);
-        drawCity(1,zoomAt(CITY_P),0,NOW,time);
+        ctx.fillStyle = '#05070D'; ctx.fillRect(0, 0, W, H);
+        drawCity(1, START_ZOOM, 0, NOW, time, 1);
       }
-      clockEl.textContent = CLOCK(NOW); liveEl.textContent = liveCount(NOW) + '개'; requestAnimationFrame(frame); return; }
-    if (t0 == null) t0 = time;
-    let el = time - t0, p;
-    if (pxMode === 'city') {
-      if (pxT == null) pxT = time;
-      const e2 = time - pxT;
-      p = clamp(CITY_P + (1 - CITY_P) * e2 / REST);
-      if (e2 >= REST) go();
-    } else {
-      p = clamp(el / AUTO);
-      if (el > AUTO + HOLD) go();
+      return;
     }
-    if (!warmed && p >= .98) {
-      warmed = true;
-      Mega.warmRiver();
-    }
-    const t = clockAt(p);
-    const cityA = smooth(seg(p, 0.3, 0.42));
-    if (cityA < 1) drawEarth(seg(p, 0, 0.42), time); else { ctx.fillStyle = '#05070D'; ctx.fillRect(0, 0, W, H); }
-    if (pxMode === 'city') {
-      // 영상 끝의 정지 구간도 지도와 같은 비율로 확대한다.
-      const zoom = cityZoom(p);
-      if (pxEl.isConnected && !reduced) pxEl.style.transform = 'scale(' + zoom / zoomAt(CITY_P) + ')';
-      drawCity(1, zoom, cityFocus(p), t, time);
-      if (time >= nextWarm && p < 0.96) {
-        nextWarm = time + 250;
-        const ahead = clamp(p + (1-CITY_P)*850/REST);
-        drawCity(1, cityZoom(ahead), cityFocus(ahead), t, time, true);
-      }
-    } else if (cityA > 0) drawCity(cityA, zoomAt(p), focusAt(p), t, time);
+    if (pxT == null) pxT = time;
+    const e2 = time - pxT, p = clamp(CITY_P + (1 - CITY_P) * e2 / REST);
+    if (e2 >= REST) { prefetchApp(); go(); }
+    ctx.fillStyle = '#05070D'; ctx.fillRect(0, 0, W, H);
+    // 영상 끝의 정지 구간도 지도와 같은 비율로 확대한다.
+    const zoom = cityZoom(p);
+    if (pxEl.isConnected && !reduced) pxEl.style.transform = 'scale(' + zoom / START_ZOOM + ')';
+    drawCity(1, zoom, cityFocus(p), NOW, time, softAt(p));
     status.classList.toggle('finished', target.ready && p >= 0.68);
     place.classList.toggle('visible', target.ready && p >= 0.83);
-    altEl.textContent = fmtAlt(pxMode === 'city' ? lerp(15.5, 0.3, smooth(seg(p, CITY_P, 0.96))) : altAt(p));   // 지구 장면이 끝난 높이(약 15km)에서 이어서
-    liveEl.textContent = liveCount(t) + '개';
-    clockEl.textContent = CLOCK(t);
-    
-    requestAnimationFrame(frame);
+    altEl.textContent = fmtAlt(lerp(15.5, 0.3, smooth(seg(p, CITY_P, 0.96))));   // 지구 장면이 끝난 높이(약 15km)에서 이어서
   }
+  clockEl.textContent = CLOCK(NOW); liveEl.textContent = liveCount(NOW) + '개';
   requestAnimationFrame(frame);
 })();

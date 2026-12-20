@@ -51,13 +51,15 @@ const Mega = (() => {
     refresh();
   });
 
-  function draw(ctx, w, h, scale, ox, oy, only) {
-    if (!matrix) return;
+  // soft: 한 단계 거친 타일로 그리기 (빠르게 움직이는 도입부). 돌려주는 값 = 아직 안 온 타일 수
+  function draw(ctx, w, h, scale, ox, oy, only, soft = 0) {
+    if (!matrix) return 1;
+    let missing = 0;
     const transform = new DOMMatrix().translate(ox, oy).scale(scale).multiply(matrix);
     const inv = transform.inverse();
     const corners = [[0,0],[w,0],[0,h],[w,h]].map(([x,y]) => inv.transformPoint({x,y}));
     const last = layers[0].levels.length - 1;
-    const z = Math.max(0, Math.min(last, last + Math.round(Math.log2(transform.a))));
+    const z = Math.max(0, Math.min(last, last + Math.round(Math.log2(transform.a) - soft)));
     if (ctx) {
       ctx.save();
       // 미세한 기울기는 전체 지도에 한 번 적용한다.
@@ -76,6 +78,7 @@ const Mega = (() => {
         for (let x=Math.max(0,Math.min(...xs)); x<=Math.min(lv.cols-1,Math.max(...xs)); x++) {
           if (l.empty[z].has(x+'_'+y)) continue;
           const img = tile(l,z,x,y);
+          if (!img) missing++;
           if (!ctx) continue;
           if (!img && !preview) continue;
           const x0=x*size, y0=y*size, x1=Math.min(x0+size,lv.w), y1=Math.min(y0+size,lv.h);
@@ -100,6 +103,7 @@ const Mega = (() => {
       }
     }
     ctx?.restore();
+    return missing;
   }
 
   // SVG와 같은 화면 영역에 캔버스를 놓고 카메라가 움직일 때만 다시 그린다.
