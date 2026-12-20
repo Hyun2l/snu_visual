@@ -2039,7 +2039,7 @@
   }
 
   // ===== 6. 다른 도시: 해외 메가맵(megamap-world)과 도시 비교(radial/compare)를 머리줄 아래에 그대로 띄운다 =====
-  const WORLD = [['map', '밤 지도', 'megamap-world/?city=london'], ['cmp', '막차 비교', 'radial/compare.html?mode=bus&cities=seoul,tokyo,london']];
+  const WORLD = [['map', '밤 지도', 'megamap-world/index.html?city=london'], ['cmp', '막차 비교', 'radial/compare.html?mode=bus&cities=seoul,tokyo,london']];
   function worldHtml({ set }) {
     const cur = WORLD.find(([k]) => k === S.wview) || WORLD[0];
     return '<section data-k="world" class="world" aria-label="다른 도시">' +
