@@ -116,7 +116,7 @@
   // 건너뛰기는 오른쪽 위 '건너뛰기' 버튼이나 Esc 키로만 (창을 누르기만 해도 넘어가 버리던 문제)
   document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); go(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') go(); });
-  // 순서: ① 지구 자료(약 0.3MB)를 다 받는다 ② 지구가 도는 6.6초 동안 내려갈 길의 지도 타일을 받는다 ③ 서울 지도로 이어서 내려간다.
+  // 순서: ① 지구 자료(약 0.9MB)를 다 받는다 ② 지구가 도는 7.4초 동안 내려갈 길의 지도 타일을 받는다 ③ 서울 지도로 이어서 내려간다.
   // 한꺼번에 받으면 서로 밀려서 지구가 멈추고 지도가 흐려진다.
   const pxEl = document.getElementById('px'), bar = document.getElementById('loadBar');
   let warmed = false, preparedKey, pxMode = 'wait', filmReady = false, pxT = null;
@@ -163,6 +163,7 @@
     setTimeout(() => pxEl.remove(), 900);
   }
   // 서울 지도 첫 화면과 크기가 같아지는 지구 반지름(CSS px): 지도에서 위도 1도 = 몇 px 인지로 구한다
+  let lastKm = 15.5;
   function globeR() {
     const a = MAP.proj(37.5764, 127.0148), b = MAP.proj(38.5764, 127.0148);
     return Math.abs(b[1] - a[1]) * Math.max(W / MW, H / MH) * START_ZOOM * P * 180 / Math.PI;
@@ -172,7 +173,7 @@
     const { type } = e.data;
     if (type === 'px-load') bar.style.transform = 'scaleX(' + e.data.f + ')';
     if (type === 'px-ready' && !filmReady) { filmReady = true; bar.hidden = true; pxEl.contentWindow.postMessage({ type: 'px-play', R: globeR() }, '*'); }
-    if (type === 'px-alt') { altEl.textContent = fmtAlt(e.data.km); }
+    if (type === 'px-alt') { lastKm = e.data.km; altEl.textContent = fmtAlt(lastKm); }
     if (type === 'px-done' || type === 'px-fail') startCity();
   });
   pxEl.contentWindow.postMessage('px-hello', '*');   // 이 파일보다 지구가 먼저 준비됐으면 다시 알려 달라고 한다
@@ -201,7 +202,7 @@
     drawCity(1, zoom, cityFocus(p), NOW, time, softAt(p));
     status.classList.toggle('finished', target.ready && p >= 0.68);
     place.classList.toggle('visible', target.ready && p >= 0.83);
-    altEl.textContent = fmtAlt(lerp(15.5, 0.3, smooth(seg(p, CITY_P, 0.96))));   // 지구 장면이 끝난 높이(약 15km)에서 이어서
+    altEl.textContent = fmtAlt(lerp(lastKm, 0.3, smooth(seg(p, CITY_P, 0.96))));   // 지구 장면이 끝난 높이에서 이어서
   }
   clockEl.textContent = CLOCK(NOW); liveEl.textContent = liveCount(NOW) + '개';
   requestAnimationFrame(frame);
