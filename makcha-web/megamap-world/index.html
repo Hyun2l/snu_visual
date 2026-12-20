@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>막지노선 · 해외 메가맵</title>
-<link rel="stylesheet" href="world.css?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
+<link rel="stylesheet" href="world.css?v=7">
 </head>
 <body>
 <canvas id="map" tabindex="0" role="img" aria-label="해외 메가맵"></canvas>
@@ -15,7 +16,20 @@
 </div>
 <div class="layers" id="layers" aria-label="레이어"></div>
 <nav class="cities" id="cities" aria-label="도시"></nav>
-<p class="attr">© OpenStreetMap contributors</p>
-<script src="world.js?v=4"></script>
+<section class="bus" id="bus" aria-label="버스 막차" hidden>
+  <div class="top">
+    <span class="clock num" id="busClock" aria-hidden="true"><i>2</i><i>1</i><b>:</b><i>0</i><i>0</i></span>
+    <p class="sum"><strong>버스가 남은 정류장 <span class="num" id="busPct">0%</span></strong>
+      <small><span id="busKnown" hidden>자료 있는 </span><span class="num" id="busAll">0</span>곳 중 <span class="num" id="busCnt">0</span>곳</small></p>
+    <button id="busPlay">멈추기</button>
+  </div>
+  <input id="busRange" type="range" step="1" aria-label="시각">
+  <div class="scale num" aria-hidden="true"><span>21</span><span>22</span><span>23</span><span>00</span><span>01</span><span>02</span><span>03</span><span>04</span></div>
+  <p class="key"><span><i class="night"></i>밤새 다님</span><span><i class="yet"></i>막차 전</span><span><i class="gone"></i>끊김</span><span id="keyNo" hidden><i class="no"></i>시각 자료 없음 <b class="num" id="keyNoCnt"></b></span><span class="day">평일 예정 시간표</span></p>
+  <p class="cover"><strong>버스 반영률 <span class="num" id="covPct"></span></strong> <span id="covWhy"></span></p>
+  <details class="lim" id="lim"><summary id="limShort"></summary><p id="limFull"></p></details>
+</section>
+<div class="attr"></div>
+<script src="world.js?v=8"></script>
 </body>
 </html>
