@@ -492,10 +492,10 @@
     const f = (MAP.first || [])[0];
     return f ? Object.assign({ day: 'wk' }, f) : null;
   }
-  // 평일 / 주말·공휴일 고르기. 오늘에 해당하는 쪽에 '오늘' 표시
+  // 평일 / 주말·공휴일 고르기. 처음에는 오늘 날짜에 맞는 쪽이 자동으로 골라져 있다
   function dayToggle() {
     const cur = S.screen === 'first' ? firstDay() : DAY(), today = S.screen === 'first' ? null : autoDay();
-    const b = (k) => '<button type="button"' + ev({ click: () => setState({ day: S.screen === 'first' ? k : k === today ? null : k }) }) + ' aria-pressed="' + (cur === k) + '" style="height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid ' + (cur === k ? '#F3F1E7' : '#28292D') + '; background: transparent; color: ' + (cur === k ? '#F3F1E7' : '#6E6D68') + '">' + DAYNAME[k] + (k === today ? ' · 오늘' : '') + '</button>';
+    const b = (k) => '<button type="button"' + ev({ click: () => setState({ day: S.screen === 'first' ? k : k === today ? null : k }) }) + ' aria-pressed="' + (cur === k) + '" style="height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid ' + (cur === k ? '#F3F1E7' : '#28292D') + '; background: transparent; color: ' + (cur === k ? '#F3F1E7' : '#6E6D68') + '">' + DAYNAME[k] + '</button>';
     return '<div role="group" aria-label="시간표 요일" style="display: flex; gap: 6px; margin-top: 8px">' + b('wk') + b('we') + '</div>';
   }
   const TT = {};
@@ -1198,7 +1198,7 @@
         '<div class="topr" style="margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 10px">' +
         timeMenu() +
         // 시간표 요일: 누를 때마다 평일 ↔ 주말·공휴일. 모든 화면(꺼지는 서울·내 지도·내 막차·띠)이 이 요일을 따른다
-        (() => { const d = S.screen === 'first' ? firstDay() : DAY(), o = d === 'wk' ? 'we' : 'wk', t = S.screen === 'first' ? null : autoDay(); return '<button type="button" class="pillb"' + ev({ click: () => setState({ day: S.screen === 'first' ? o : o === t ? null : o }) }) + ' aria-label="시간표 요일 ' + DAYNAME[d] + ', 눌러서 ' + DAYNAME[o] + '로 바꾸기"' + (d !== t ? ' style="border-color: #F3F1E7; color: #F3F1E7"' : '') + '>' + DAYNAME[d] + (d === t ? ' · 오늘' : '') + '</button>'; })() +
+        (() => { const d = S.screen === 'first' ? firstDay() : DAY(), o = d === 'wk' ? 'we' : 'wk', t = S.screen === 'first' ? null : autoDay(); return '<button type="button" class="pillb"' + ev({ click: () => setState({ day: S.screen === 'first' ? o : o === t ? null : o }) }) + ' aria-label="시간표 요일 ' + DAYNAME[d] + (d === t ? ' (오늘 날짜로 자동)' : '') + ', 눌러서 ' + DAYNAME[o] + '로 바꾸기"' + (d !== t ? ' style="border-color: #F3F1E7; color: #F3F1E7"' : '') + '>' + DAYNAME[d] + '</button>'; })() +
         '<button type="button" class="snd"' + ev({ click: toggleSound }) + ' aria-label="' + (s.sound ? '소리 끄기' : '소리 켜기') + '" style="width: 36px; height: 36px; border: 0; background: transparent; color: ' + (s.sound ? '#F3F1E7' : '#83827C') + '; font-size: 18px; cursor: pointer">♪</button>' +
         '<button type="button" class="menub ic"' + ev({ click: set({ menu: true }) }) + ' aria-label="메뉴 열기" aria-expanded="' + s.menu + '"><span aria-hidden="true" style="display: inline-flex; flex-direction: column; gap: 3px"><i></i><i></i><i></i></span></button></div></div>' +
         (s.picked ? approachHtml(P.s || []) : '') + '</header>';
