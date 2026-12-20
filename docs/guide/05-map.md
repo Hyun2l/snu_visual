@@ -1,5 +1,7 @@
 # 5번 지도 화면
 
+> **2026-12-20부터 화면 작업은 `makcha-web/` 에만 합니다.** 아래는 첫 버전 `web/` 을 만들 때의 기록입니다. 규칙: [AGENTS.md](../../AGENTS.md)
+
 이슈 #5 · 먼저 읽기: [00-start](00-start.md), [데이터 계약](../data-contract.md), 프로토타입 [`makcha-demo/index.html`](../../makcha-demo/index.html)
 
 

@@ -1,7 +1,17 @@
 # AGENTS.md — 이 저장소에서 일하는 AI 에이전트 공통 규칙
 
 막차 대합실: 밤 11시~새벽 1시 반 서울 지하철 막차 지도 + 실시간 한마디. SNU ABS 14기 데이터 시각화 팀 과제.
-배포: https://hyun2l.github.io/snu_visual/ (GitHub Pages, `main` 이 그대로 올라감)
+배포: https://hyun2l.github.io/snu_visual/makcha-web/ (GitHub Pages, `main` 이 그대로 올라감. 짧은 주소 `/snu_visual/` 도 여기로 이동)
+
+## ⚠️ 화면 작업은 `makcha-web/` 에만 (2026-12-20부터)
+우리 서비스 화면은 **막차웹 `makcha-web/` 하나**다. `web/` 은 11월에 만든 첫 버전이라 **새 기능을 넣지 않는다.**
+
+- 새 화면·기능·디자인은 모두 `makcha-web/` 에 만든다. 디자인은 `makcha-web/DESIGN.md` 를 따른다.
+- `web/` 은 **지우지도 않는다.** `makcha-web/` 이 `web/chat.js`, `web/config.js`, `web/geo.js`, `web/taxi.js` 를 불러 쓰고, `makcha-web/tools/radar_last.mjs` 가 `web/data.js` 를 쓴다.
+- `web/` 을 고쳐도 되는 때는 위 공용 파일의 **버그 수정**뿐이다. 이때 PR 제목 앞에 `[web 공용]` 을 붙이고, `makcha-web` 에서도 되는지 확인한다.
+- `web/` 을 바꾼 PR 은 자동 확인(`화면 폴더 확인`)이 빨간불이 된다. `[web 공용]` 이 있으면 통과한다.
+- **합치는 사람**은 합치기 전에 바뀐 파일 목록을 본다. 새 기능이 `web/` 에 있으면 합치지 말고 `makcha-web/` 으로 옮겨 달라고 한다.
+- 예: 레이더(#68)는 `web/` 에 들어가서 서비스에 안 보였다. 지금은 `makcha-web` 의 02 꺼지는 내 지도 안에 있다 (`makcha-web/js/radar.js`).
 
 사람별 할 일은 `docs/agents/<이름 브랜치>.md` 에 있다. 이 파일은 모두가 지키는 규칙이다.
 
@@ -19,7 +29,8 @@
 | `data/out/` | 실데이터 JSON (화면이 읽음) | 리드가 수집해서 올림 |
 | `data/fixtures/` | 가짜 데이터 (계약과 같은 모양) | 건드리지 않기 |
 | `data/manual/` | 원본에서 뽑은/손으로 모은 데이터 (N버스 정류장) | 심야버스 담당 |
-| `web/` | 화면 (HTML/CSS/JS, 빌드 없음, ES 모듈) | 화면 담당 |
+| **`makcha-web/`** | **서비스 화면. 새 기능은 모두 여기** (HTML/CSS/JS, 빌드 없음) | 화면 담당 |
+| `web/` | 첫 버전 (새 기능 금지). 채팅·위치·택시 요금 공용 코드만 막차웹이 빌려 씀 | 화면 담당 |
 | `supabase/` | 채팅 DB 규칙·테스트 | 리드 |
 | `docs/` | 계약, 가이드, 공지, 분석 결과 | 각자 자기 문서 |
 | `makcha-demo/` | 첫 프로토타입 (참고용, 고치지 않기) | — |
@@ -28,10 +39,11 @@
 
 ## 실행 명령
 ```bash
-python3 -m http.server 8000          # 화면: http://localhost:8000/web/  (파일 더블클릭으로는 안 열림)
+python3 -m http.server 8000          # 화면: http://localhost:8000/makcha-web/  (파일 더블클릭으로는 안 열림)
 python3 pipeline/validate_out.py     # data/out 이 계약을 지키는지 (data/fixtures 로도 가능)
 python3 pipeline/check_sources.py    # 공공데이터 API 가 살아 있는지
-python3 tools/bump_version.py        # web/ 의 JS 를 고쳤으면 커밋 전에 꼭
+python3 tools/bump_version.py        # web/ 공용 파일을 고쳤을 때만, 커밋 전에
+node makcha-web/tools/radar_last.mjs # 막차 자료가 바뀌었으면 레이더 자료 다시 만들기
 ```
 Windows 는 `python3` 대신 `python`.
 
@@ -50,7 +62,7 @@ gh pr create                                    # 또는 GitHub 웹에서 PR 열
 - **한 PR = 한 가지 일.** 제목 한 줄, 본문에 무엇을·어떻게 확인했는지. 화면이 바뀌면 **스크린샷**(휴대폰·데스크톱)을 붙인다.
 - 리드(현호)가 보고 합친다. 합치면 자동 배포되고, 브랜치는 지운다.
 - 작업이 길어지면 중간에 `git pull origin main` 으로 최신을 받는다. 예전 이름 브랜치(`LEE`, `Min` …)는 더 쓰지 않는다.
-- `web/` 의 JS 를 고쳤으면 커밋 전에 `python3 tools/bump_version.py`.
+- `makcha-web/` 의 JS·CSS 를 고쳤으면 `app.html`·`index.html` 에서 그 파일의 `?v=숫자` 를 올린다. `web/` 공용 파일을 고쳤을 때만 `python3 tools/bump_version.py`.
 - 새 폴더·새 파일은 만들어도 된다. 다른 사람 담당 파일을 크게 바꿨으면 PR 설명에 한 줄 적어서 담당자가 보게 한다. **이것 때문에 커밋을 멈추지 않는다.**
 - 커밋 메시지는 한국어 한 줄. AI 공동 작성 표시(Co-Authored-By 등)는 넣어도 되고 빼도 된다.
 - 커밋 작성자는 사용자 본인 이름이어야 한다 (`git config user.name` 이 "Claude" 등이면 사용자에게 본인 이름으로 바꾸자고 말한다).

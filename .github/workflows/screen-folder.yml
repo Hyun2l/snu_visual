@@ -1,0 +1,29 @@
+# web/ (첫 버전)에 새 기능이 들어가면 빨간불로 알려 준다. 규칙은 AGENTS.md 맨 위
+name: 화면 폴더 확인
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  check:
+    name: 화면 폴더 확인
+    runs-on: ubuntu-latest
+    steps:
+      - name: web/ 을 바꿨는지 보기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.pull_request.title }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          changed=$(printf '%s\n' "$files" | grep '^web/' || true)
+          if [ -z "$changed" ]; then echo "web/ 을 바꾸지 않았어요."; exit 0; fi
+          printf '%s\n' "$changed"
+          case "$TITLE" in
+            *"[web 공용]"*) echo "[web 공용] 수정으로 통과"; exit 0 ;;
+          esac
+          echo "::error::web/ 은 첫 버전이라 서비스에 보이지 않아요. 새 화면·기능은 makcha-web/ 에 넣어 주세요. 공용 파일 버그 수정이면 PR 제목 앞에 [web 공용] 을 붙여 주세요."
+          exit 1
