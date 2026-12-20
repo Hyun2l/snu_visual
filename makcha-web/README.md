@@ -11,8 +11,12 @@
 ## 지구 장면 (`intro-px/`)
 
 - 우주 → 지구 → 한국 → 서울. **영상이 아니라** `intro-px/globe.js` 가 화면 해상도에 맞춰 바로 그려요(WebGL2). 그래서 큰 화면이나 레티나에서도 깨지지 않아요. 느린 기기에서는 해상도를 조금 낮춰 끊김을 줄여요.
-- 자료: Natural Earth 10m 육지·강·도시(공개 자료, public domain) → `tools/geo/globe.py` 가 `intro-px/data/*.webp` 로 만들어요. 북한은 실제 야경처럼 불빛을 줄였어요.
-- **받는 순서 (2026-12-20)**: 지구 자료(약 0.3MB)를 다 받은 뒤 시작 → 지구가 도는 동안 내려갈 길의 지도 타일 → 그다음 `app.html` 파일. 15초 안에 자료를 못 받거나 WebGL2 를 못 쓰면 서울 지도부터 보여요.
+- 자료 (모두 `tools/geo/globe.py` 가 `intro-px/data/*.webp` 로 만들어요. 원본은 `data/raw/` 에 두고 커밋하지 않아요)
+  - 불빛: NASA Black Marble 2016. 위성이 찍은 실제 야경이라 지어낸 불빛이 없어요. (NASA Earth Observatory, 공개 자료)
+  - 땅·바다: NASA Blue Marble (GIBS, 공개 자료) · 해안선: Natural Earth 10m (public domain)
+  - 수도권 길 불빛: T-Data 버스 노선·정류장을 이은 길이에요. 위성 사진은 한 점이 500m라 가까이 가면 흐려져서, 실제 길을 따라 켜요. 경기·인천 일부는 500m 안의 이웃 정류장을 이은 **추정 길**이에요.
+  - 구름과 별은 분위기용 그림이에요(그날 날씨나 실제 별자리가 아니에요).
+- **받는 순서 (2026-12-20)**: 지구 자료(약 0.9MB)를 다 받은 뒤 시작 → 지구가 도는 동안 내려갈 길의 지도 타일 → 그다음 `app.html` 파일. 15초 안에 자료를 못 받거나 WebGL2 를 못 쓰면 서울 지도부터 보여요.
 - 끝나면 `px-done` 을 보내고 `js/scroll.js` 가 같은 크기·같은 속도로 서울 지도에서 이어받아요. 한 순간만 보려면 `intro-px/index.html?t=3.2` 처럼 초를 붙이세요.
 - 예전 Pixelcore 도트판은 `intro-px/live.html`·`main.js`·`data/*.png`(`tools/geo/earth.py`)에 남아 있어요. 엔진은 저장소에 없어요.
 
