@@ -24,6 +24,7 @@ main{padding:0 24px}
 .card{position:relative;background:var(--bg-1);border:1px solid var(--line);border-radius:14px;padding:12px 12px 14px;display:flex;flex-direction:column;align-items:center;transition:border-color .2s}
 .card.hot{border-color:var(--line-2)}
 .card iframe{width:100%;max-width:640px;aspect-ratio:1/1;display:block;border:0;border-radius:10px;background:var(--ink)} /* 안에 원형 지도(index.html?embed=1) 그대로 */
+.grid.fit iframe{max-width:none;aspect-ratio:auto;height:var(--map,400px)} /* 버스: 높이는 compare.js 의 fit() 이 정함 */
 .card .name{display:flex;align-items:baseline;justify-content:space-between;width:100%;margin-bottom:4px}
 .card .name b{font-size:16px;font-weight:700}
 .card .name span{font-size:11px;color:var(--fg-4)}
@@ -70,7 +71,43 @@ main{padding:0 24px}
 .player .speed{flex:none}
 @media (max-width:640px){.player{flex-wrap:wrap;justify-content:center}.player input{flex-basis:100%;order:3}.player .speed{order:4}}
 
-/* 숫자 흔들림 막기: 바뀌는 숫자는 가장 긴 값이 들어가는 고정 폭 칸(.slot)에 넣는다 → 9→10, 99→100이 돼도 옆 글자·버튼이 안 움직임
+/* 숫자 흔들림 막기: js 의 cells() 가 숫자 한 글자마다 같은 폭의 칸을 준다 (칸 폭 = 이 글꼴에서 가장 넓은 숫자)
    (이 글꼴의 같은 폭 숫자(tabular-nums)는 0에 빗금이 생기고 띄어쓰기가 넓어져서 쓰지 않음) */
-.slot{display:inline-block;text-align:right}
-.slot.w4{min-width:4ch;text-align:left} /* "100%" 한 칸 */
+.cells{display:inline-flex;white-space:nowrap}
+.cells i{width:.9em;text-align:center;font-style:normal}
+.cells u{text-decoration:none}
+.cells .off{visibility:hidden}
+
+/* 지하철 ↔ 버스 고르기 (고른 것은 반전) */
+.mode{display:inline-flex;align-self:flex-start;border:1px solid var(--line-2);border-radius:999px;background:var(--bg-1);padding:2px}
+.mode a{height:28px;padding:0 14px;border-radius:999px;color:var(--fg-2);font-size:12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.mode a[aria-current]{background:var(--fg);color:var(--ink)}
+
+/* 버스 곡선: 도심 노선 ↔ 지도 전체 정류장 */
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.basis{display:inline-flex;gap:4px}
+.basis[hidden]{display:none}
+.basis button{height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--fg-3);font-size:12px;font-weight:600;cursor:pointer}
+.basis button[aria-pressed="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
+
+/* 버스 반영률: 도시마다 비율과 빠진 이유 */
+.cover{max-width:1600px;margin:16px auto 0;background:var(--bg-1);border:1px solid var(--line);border-radius:14px;padding:16px}
+.cover[hidden]{display:none}
+.cover h2{margin:0;font-size:16px;font-weight:700}
+.cover p{margin:4px 0 0;font-size:12px;color:var(--fg-3)}
+.cover dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin:14px 0 0}
+.cover dt{font-size:13px;font-weight:700;color:var(--fg-2)}
+.cover dt i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.cover dt b{margin-left:4px;font-size:16px;color:var(--fg)}
+.cover dd{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--fg-3);word-break:keep-all}
+@media (max-width:640px){main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}} /* 맨 아래 글이 시계에 가리지 않게 */
+/* 높이가 낮은 노트북 창: 여백을 줄여 원형 지도와 반영률이 한 화면에 들어오게 */
+@media (min-width:760px) and (max-height:820px){
+  .fit .card{padding:8px 12px 8px}
+  .fit .card .sub{margin-top:4px;line-height:1.4}
+  .fit + .cover{margin-top:10px;padding:10px 16px}
+  .fit + .cover p{display:inline;margin-left:8px}
+  .fit + .cover h2{display:inline}
+  .fit + .cover dl{margin-top:8px}
+  .fit + .cover dd{margin-top:2px;line-height:1.4}
+}
