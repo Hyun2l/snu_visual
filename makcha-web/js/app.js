@@ -7,7 +7,7 @@
   // ---------- 상수 ----------
   let NOW = MAP.now || 210; // 지금 = 00:30 (21:00 기준 분). 발표용으로 고정, js/geo.js. 🚇 지금 모드를 켜면 실제 시각으로 바뀜
   const DEMO_NOW = NOW;
-  const DUR = 11000;    // 21:00 → 지금, 인트로 약 11초 (앞부분은 더 빨리)
+  const DUR = 15000;    // 21:00 → 지금, 인트로 약 15초 (노선이 많이 꺼지는 시각은 천천히, clockOf)
   const ALARMS = [30, 10, 1];   // 막차 몇 분 전에 알려 줄지 (30분·10분·1분 전 세 번)
   const W = MAP.w, H = MAP.h;
   const ST = MAP.st, ORIG = MAP.orig;
@@ -567,6 +567,26 @@
     }
     return best;
   }
+  // N버스 카드를 눌렀을 때 지도에 그릴 노선. 정류장 좌표(js/night-stops.js)를 차례로 이은 선이라 실제 도로와 조금 다를 수 있다
+  const nbKey = () => S.from + '-' + S.dest;
+  const nbOn = () => S.nbv === nbKey();
+  function nbShape(P) {
+    const pt = (r) => MAP.proj(r[3], r[4]), stops = window.NIGHT_STOPS || {};
+    if (P.direct) {
+      // 타는 정류장 → 내리는 정류장 구간만
+      const { no, a, b } = P.direct, rows = stops[no].slice(a.j, b.j + 1), pts = rows.map(pt);
+      return { nos: [no], count: rows.length - 1, pts, lines: [pts], a, b };
+    }
+    const lines = P.n ? P.n[0].map((no) => stops[no] ? stops[no].map(pt) : (MAP.nb.find((b) => b.no === no) || { p: [] }).p).filter((p) => p.length) : [];
+    return lines.length ? { nos: P.n[0], pts: [].concat(...lines), lines } : null;
+  }
+  function nbToggle(P) {
+    if (nbOn()) return setState({ nbv: null, zr: null });
+    const g = nbShape(P);
+    if (!g) return;
+    setState({ nbv: nbKey(), zr: insideMap(boxOf([FROMPT, Rails.points[S.dest]].concat(g.pts))) });
+    beep(660);
+  }
   // 갈아타는 데 드는 분: 서울교통공사 환승 거리(js/xfer.js)를 보통 걸음 1.0m/s(분당 60m)로 걷고,
   // 계단·승강장 찾기·개찰 여유 3분을 더해 올림. 최소 5분. 자료 없는 역(코레일·민자 노선 환승)은 7분.
   // 한 역에 환승 통로가 여럿이면 가장 긴 것을 쓴다 (어느 노선끼리 갈아타든 넉넉하게)
@@ -662,6 +682,28 @@
 
   // ---------- 시간 흐름 ----------
   let lastReplayTick = 0;
+  // 재생 시계: 1분마다 꺼지는 구간 수를 세어, 많이 꺼지는 시각일수록 천천히 흐르게 한다.
+  // 재생 시간의 1/4은 21:00~지금에 고르게, 3/4은 꺼지는 구간 수만큼 나눈다 (요일마다 막차가 달라 따로 계산)
+  const replayClock = {};
+  function clockSum() {
+    const day = DAY();
+    if (replayClock[day]) return replayClock[day];
+    syncDay();
+    const cnt = new Float64Array(NOW), sum = [0];
+    MAP.lines.forEach((l) => l.s.forEach((g) => { const m = Math.floor(g[4]); if (m >= 0 && m < NOW) cnt[m]++; }));
+    // 앞뒤 12분을 부드럽게 섞어 시계가 갑자기 빨라지거나 느려지지 않게
+    const soft = Array.from(cnt, (_, i) => { let a = 0, b = 0; for (let k = -12; k <= 12; k++) { const w = Math.exp(-k * k / 50); if (i + k >= 0 && i + k < NOW) { a += cnt[i + k] * w; b += w; } } return a / b; });
+    const all = soft.reduce((a, b) => a + b, 0) || 1;
+    soft.forEach((n, i) => sum.push(sum[i] + 0.25 / NOW + 0.75 * n / all));
+    return (replayClock[day] = sum.map((v) => v / sum[NOW]));
+  }
+  function clockOf(p) {
+    const c = clockSum();
+    if (p >= 1) return NOW;
+    let i = 0; while (c[i + 1] <= p) i++;
+    return i + (p - c[i]) / (c[i + 1] - c[i]);
+  }
+  function progressOf(t) { const c = clockSum(), i = Math.min(NOW - 1, Math.floor(t)); return c[i] + (c[i + 1] - c[i]) * (t - i); }
   function tick() {
     const s = S;
     const now = Date.now();
@@ -673,7 +715,7 @@
         lastReplayTick = now;
         if (s.paused || document.hidden) return;
         const p = Math.min(1, s.p + elapsed / DUR);
-        const t = p < 0.3 ? 180 * (1 - Math.pow(1 - p / 0.3, 1.6)) : 180 + (NOW - 180) * (1 - Math.pow(1 - (p - 0.3) / 0.7, 2)); // 21:00~24:00은 앞 30%에 빨리, 자정 넘어서는 천천히
+        const t = clockOf(p);
         if (p >= 1) startReveal(); else setState({ p, t });
         return;
       }
@@ -757,6 +799,9 @@
   function routeBox(P) {
     const pts = [FROMPT, [ST[S.dest][1], ST[S.dest][2]]];
     (P.s || []).forEach((g) => g[7].forEach((k) => pts.push([ST[k][1], ST[k][2]])));
+    return boxOf(pts);
+  }
+  function boxOf(pts) {
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     const z = Math.max(1, Math.min(4, Math.min(W / ((x1 - x0) * 1.5 + 60), H / ((y1 - y0) * 1.5 + 60))));
@@ -1032,7 +1077,7 @@
         const stepIdx = s.phase === 'reveal' ? 3 : tH < 50 ? 0 : tH < 110 ? 1 : 2;
         const bars = [0, 1, 2, 3].map((i) => { let f = 0; if (i < 3) { const [a, b] = STEPS[i]; f = s.phase === 'reveal' ? 1 : Math.max(0, Math.min(1, (tH - a) / (b - a))); } else f = s.phase === 'reveal' ? Math.min(1, (Date.now() - s.rs) / 4800) : 0; return (f * 100).toFixed(1); });
         const held = () => { const h = holdAt && Date.now() - holdAt > 350; holdAt = 0; return h; };
-        const jump = (i) => { if (i >= 3) { startReveal(); return; } const t = STEPS[i][0] + 0.01; const p = 1 - Math.pow(1 - t / NOW, 1 / 3); setState({ phase: 'replay', p, t }); };
+        const jump = (i) => { if (i >= 3) { startReveal(); return; } const t = STEPS[i][0] + 0.01; setState({ phase: 'replay', p: progressOf(t), t }); };
         const holdOn = () => { holdAt = Date.now(); setState({ paused: true }); };
         const holdOff = () => { if (S.paused) setState({ paused: false }); };
         const skip = () => { if (S.phase === 'reveal') goPick(); else startReveal(); };
@@ -1136,8 +1181,22 @@
 
     if (s.screen === 'result' || isGone) {
       const zr = insideMap(s.zr || (has && !isGone ? routeBox(P) : defZ('zr')));
-      const nr = net(nowM, zr.z, { dimLines: true, hl: isGone && P.n ? P.n[0] : null });
+      const bus = nbOn() ? nbShape(P) : null;   // N버스 카드를 눌러 노선을 보는 중
+      const nr = net(nowM, zr.z, { dimLines: true, hl: !bus && isGone && P.n ? P.n[0] : null });
       const rk = mk(nr);
+      let rD = routeD, rW = walkD, rKey = D + '-' + (P.walk?.at ?? ''), rM = marks(rk);
+      if (bus) {
+        const own = (k, p, label, dy) => ({ x: p[0], y: p[1], r: k.r0, c: '#F3F1E7', label, lx: p[0] + 1.3 * k.off, ly: p[1] + dy * k.off, anchor: 'start', tc: '#F3F1E7', fs: k.fs });
+        LEGS = bus.lines.map((p) => ({ d: PL(p), c: '#5AA0FF' }));
+        LEGS_D = rD = LEGS.map((g) => g.d).join(''); LEGS_ST = new Set();
+        rKey = 'nb-' + bus.nos.join('-') + '-' + nbKey(); rW = '';
+        rM = [own(rk, FROMPT, ON, 2), own(rk, destPt, dName, 2)];
+        if (bus.a) {
+          const p0 = bus.pts[0], p1 = bus.pts[bus.pts.length - 1];
+          rW = PL([FROMPT, p0]) + PL([p1, destPt]);   // 역 ↔ 정류장은 걷기 (직선, 점선)
+          rM = rM.concat([Object.assign(own(rk, p0, bus.nos[0] + ' 승차', -.7), { r: rk.r1, c: '#5AA0FF' }), Object.assign(own(rk, p1, '하차', -.7), { r: rk.r1, c: '#5AA0FF' })]);
+        }
+      }
       const hR = mapHandlers('zr', 'meet', 1, MAX_ZOOM, zr);
       out += '<section data-k="panel" style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; display: flex" aria-label="' + (isGone ? '막차가 떠난 뒤' : '내 막차') + '">';
       out += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">';
@@ -1145,9 +1204,10 @@
       else out += goneHtml({ P, has, dName, lv, nowM, left, set });
       out += '</aside><div class="rmap" style="position: relative; flex: 1; min-width: 0; background: var(--ink)">';
       const rHit = s.redit ? ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nr.k).toFixed(1), name: x[0], pick: () => { if (!moved) reditPick(i); } })) : null;
-      out += mapWrap(hR, mapSvg({ vb: vbStr(view(zr)), mode: 'meet', n: nr, route: routeD, walk: walkD, routeKey: D + "-" + (P.walk?.at ?? ""), k: rk, marks: marks(rk), stHit: rHit }));
+      out += mapWrap(hR, mapSvg({ vb: vbStr(view(zr)), mode: 'meet', n: nr, route: rD, walk: rW, routeKey: rKey, k: rk, marks: rM, stHit: rHit }));
       out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 12px">' + zoomBtns(hR) + '</div>';
-      if (isGone) out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid #323338; font-size: 12px; color: #C2C1BB"><span style="width: 22px; height: 0; border-top: 3px dashed #5AA0FF"></span> 타야 할 N버스 (시각 ' + EX + ')</div>';
+      if (bus) out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid #323338; font-size: 12px; color: #C2C1BB"><span style="width: 22px; height: 0; border-top: 3px solid #5AA0FF"></span> ' + esc(bus.nos.join(' → ')) + (bus.count ? ' · 정류장 ' + bus.count + '개 이동' : ' 전체 노선') + ' · 정류장을 이은 선</div>';
+      else if (isGone && P.n) out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid #323338; font-size: 12px; color: #C2C1BB"><span style="width: 22px; height: 0; border-top: 3px solid #5AA0FF"></span> 타야 할 N버스 (시각 ' + EX + ')</div>';
       out += '</div></section>';
     }
 
@@ -1239,7 +1299,7 @@
     const box = (pos, title, body, last) => '<div class="rise" role="dialog" aria-label="처음 쓰는 분 안내" style="position: absolute; ' + pos + '; z-index: 31; width: 340px; padding: 18px 20px; border-radius: 12px; background: var(--fg); color: var(--on-y)"><div style="font-size: 12px; color: #83827C">' + c + ' / 3</div><div style="margin-top: 6px; font-size: 18px; font-weight: 700">' + title + '</div><div style="margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--line-2)">' + body + '</div><div style="margin-top: 14px; display: flex; gap: 8px; justify-content: flex-end">' +
       (last ? '' : '<button type="button"' + ev({ click: () => setState({ coach: 0 }) }) + ' style="height: 34px; padding: 0 12px; border: 0; background: transparent; color: var(--fg-4); font-size: 14px; cursor: pointer">건너뛰기</button>') +
       '<button type="button"' + ev({ click: () => setState({ coach: S.coach >= 3 ? 0 : S.coach + 1 }) }) + ' style="height: 34px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--on-y); color: var(--fg); font-size: 14px; font-weight: 700; cursor: pointer">' + (last ? '다 봤어요' : '다음') + '</button></div></div>';
-    let s = '<div style="position: absolute; inset: 96px 0 0 0; z-index: 30; background: rgba(3,5,11,.55)"></div>';
+    let s = '<div style="position: absolute; inset: var(--hd, 96px) 0 0 0; z-index: 30; background: rgba(3,5,11,.55)"></div>';
     if (c === 1) s += box('left: 50%; bottom: 182px; transform: translateX(-50%)', '도착역부터 골라요', '‘목적지’ → 도착역 선택 → 내 막차');
     if (c === 2) s += box('left: 50%; bottom: 112px; transform: translateX(-50%)', '시간을 앞뒤로 움직여 봐요', '시간 막대 끌기 · 키보드 ← →');
     if (c === 3) s += box('right: 24px; top: 160px', '노선을 눌러 봐요', '그 노선 막차 시각·남은 시간 · 휠·핀치: 확대 · ?: 단축키', true);
@@ -1287,7 +1347,7 @@
       else if (e.key === 'ArrowUp') { e.preventDefault(); setState({ sel: Math.max(0, sel - 1) }); }
       else if (e.key === 'Enter' && results[sel]) choose(results[sel].i);
     };
-    let o = '<div' + ev({ click: () => enterMap() }) + ' style="position: absolute; inset: 96px 0 0 0; z-index: 20; display: grid; place-items: center; background: rgba(5,7,13,.35)">';
+    let o = '<div' + ev({ click: () => enterMap() }) + ' style="position: absolute; inset: var(--hd, 96px) 0 0 0; z-index: 20; display: grid; place-items: center; background: rgba(5,7,13,.35)">';
     o += '<div class="rise"' + ev({ click: (e) => e.stopPropagation() }) + ' role="dialog" aria-label="' + (isFrom ? '출발역' : '도착역') + ' 고르기" style="position: relative; width: 440px; max-width: calc(100% - 32px); padding: 48px 14px 14px; border-radius: 16px; background: #1F2023; border: 1px solid #323338; box-shadow: 0 24px 60px rgba(0,0,0,.55)">';
     o += '<button type="button"' + ev({ click: () => setState({ phase: 'map', pickMap: true }) }) + ' aria-label="창 닫고 지도에서 역 고르기" title="닫고 지도에서 고르기 (Esc)" style="position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--fg-3); font-size: 18px; cursor: pointer">✕</button>';
     // 지금 고르는 칸은 입력칸, 다른 칸은 누르면 그 칸으로 옮겨 간다
@@ -1610,7 +1670,7 @@
     if (P.direct) {
       const {no,a,b} = P.direct, r = NB[no];
       const times = r ? '노선 '+r.f+'~'+r.l+' · '+r.hw+' 간격' : '노선 시간 확인 필요';
-      opts.unshift({icon:'<span class="mona" aria-hidden="true">🚌</span>',name:no,cost:'',fold:'nb',
+      opts.unshift({icon:'<span class="mona" aria-hidden="true">🚌</span>',name:no,cost:'',on:nbOn(),go:()=>nbToggle(P),hint:'지도에서 노선 보기',
         sub:a.name+' ('+a.ars+') 승차 → '+b.name+' ('+b.ars+') 하차',
         sub2:times+' · 정류장 시각 미확인'});
     } else if (P.n) {
@@ -1619,6 +1679,7 @@
       const nx = nbNext(nRoutes[0], nowM + 5);
       const info = nRoutes.map((no) => { const r = NB[no]; return r ? no + ' ' + (r.air ? '공항버스' : r.f + '~' + r.l + ' · ' + r.hw + ' 간격') : no; }).join(' / ');
       opts.push({ icon: '<span class="mona" aria-hidden="true">🚌</span>', fold: 'nb', name: 'N버스 ' + nRoutes.join(' → '), sub: info, sub2: nx ? '' : '오늘 운행 종료', cost: '2,500원' });
+      if (nbShape(P)) Object.assign(opts[opts.length - 1], { fold: null, on: nbOn(), go: () => nbToggle(P), hint: '지도에서 노선 보기' });
     }
     // 택시비: web/ 와 같은 서울시 요금표 (js/taxi-fare.js). 타는 시각에 따라 할증이 달라진다
     const fare = window.MAKCHA_FARE ? window.MAKCHA_FARE(P.km, nowM) : { won: P.tx, label: '심야 할증 포함' };
@@ -1630,7 +1691,7 @@
     return opts;
   }
   const optsHtml = (opts) => '<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px">' +
-    opts.map((x) => { const shut = x.fold && !(S.open || {})[x.fold]; if (x.fold) x.go = () => setState({ open: Object.assign({}, S.open, { [x.fold]: !shut ? false : true }) }); return '<' + (x.go ? 'button type="button"' + (x.fold ? ' aria-expanded="' + !shut + '"' : '') + ev({ click: x.go }) : 'div') + ' style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #18191C; border: 1px solid #323338; color: #F3F1E7; font-family: inherit; text-align: left; cursor: ' + (x.go ? 'pointer' : 'default') + '"><span class="px" style="width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 8px; background: #28292D; color: #F3F1E7; font-size: 14px">' + x.icon + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(x.name) + (x.badge ? ' <span style="display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 8px; font-size: 12px; color: #14161C; background: #E2E1DB">' + esc(x.badge) + '</span>' : '') + (x.fold ? ' <span aria-hidden="true" style="color: #9A9993">' + (shut ? '▸' : '▾') + '</span>' : '') + '</span>' + (shut ? '' : '<span style="display: block; margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(x.sub) + (x.real ? ' ' + REAL : '') + '</span>') + (!shut && x.sub2 ? '<span style="display: block; margin-top: 2px; font-size: 12px; color: ' + (x.go && !x.fold ? '#F3F1E7' : '#9A9993') + '">' + esc(x.sub2) + '</span>' : '') + '</span><span style="text-align: right; font-size: 16px; font-weight: 700; white-space: nowrap">' + x.cost + '</span></' + (x.go ? 'button' : 'div') + '>'; }).join('') + '</div>';
+    opts.map((x) => { const shut = x.hint ? !x.on : x.fold && !(S.open || {})[x.fold]; if (x.fold) x.go = () => setState({ open: Object.assign({}, S.open, { [x.fold]: !shut ? false : true }) }); return '<' + (x.go ? 'button type="button"' + (x.fold || x.hint ? ' aria-expanded="' + !shut + '"' : '') + ev({ click: x.go }) : 'div') + ' style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #18191C; border: 1px solid ' + (x.on ? '#F3F1E7' : '#323338') + '; color: #F3F1E7; font-family: inherit; text-align: left; cursor: ' + (x.go ? 'pointer' : 'default') + '"><span class="px" style="width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 8px; background: #28292D; color: #F3F1E7; font-size: 14px">' + x.icon + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(x.name) + (x.badge ? ' <span style="display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 8px; font-size: 12px; color: #14161C; background: #E2E1DB">' + esc(x.badge) + '</span>' : '') + (x.fold || x.hint ? ' <span aria-hidden="true" style="color: #9A9993">' + (shut ? '▸' : '▾') + '</span>' : '') + '</span>' + (shut ? (x.hint ? '<span style="display: block; margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(x.hint) + '</span>' : '') : '<span style="display: block; margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(x.sub) + (x.real ? ' ' + REAL : '') + '</span>') + (!shut && x.sub2 ? '<span style="display: block; margin-top: 2px; font-size: 12px; color: ' + (x.go && !x.fold ? '#F3F1E7' : '#9A9993') + '">' + esc(x.sub2) + '</span>' : '') + '</span><span style="text-align: right; font-size: 16px; font-weight: 700; white-space: nowrap">' + x.cost + '</span></' + (x.go ? 'button' : 'div') + '>'; }).join('') + '</div>';
 
   // ===== 4. 막차가 떠난 뒤 =====
   function goneHtml({ P, has, dName, lv, nowM, left, set }) {

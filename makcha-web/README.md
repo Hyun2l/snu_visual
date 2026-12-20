@@ -12,6 +12,7 @@
 
 - 우주 → 지구 → 한국 → 서울은 Pixelcore(WebGL2 도트 엔진)로 만든 장면이에요. 붙여 넣은 그림이 아니라, 화면 점마다 경위도를 계산해 실제 해안선·도시 불빛을 읽고 빛(서쪽 너머의 해, 달빛)은 엔진이 계산해요. 00:30이라 한국 쪽은 밤이에요.
 - 자료: Natural Earth 10m 육지·강·도시(공개 자료, public domain) → `tools/geo/earth.py` 가 `intro-px/data/*.png` 로 만들어요. 북한은 실제 야경처럼 불빛을 줄였어요.
+- **받는 순서 (2026-12-20)**: 영상을 다 받은 뒤 틀고 → 영상이 도는 동안 내려갈 길의 지도 타일을 받고 → 그다음 `app.html` 파일을 받아요. 한꺼번에 받으면 영상이 멈추고 지도가 흐려져요. 15초 안에 영상을 못 받으면 서울 지도부터 보여요.
 - 사이트에서는 녹화 영상 `intro-px/film.mp4` 를 `intro-px/index.html` 이 틀어요 (엔진 없이도 어디서나 돌아가게). 끝나면 `px-done` 을 보내고 `js/scroll.js` 가 서울 지도에서 이어받아요.
 - 엔진으로 직접 돌려 보려면 Pixelcore 스킬의 `assets/engine/` 을 `intro-px/engine/` 으로 복사한 뒤 `intro-px/live.html` 을 여세요 (엔진은 저장소에 넣지 않았어요). 장면 설계는 `intro-px/DECISIONS.md`, 코드는 `intro-px/main.js`.
 
