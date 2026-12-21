@@ -6,7 +6,7 @@
 <title>막지노선 · 막차 원형 지도</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
 <link rel="stylesheet" href="../css/style.css?v=120">
-<link rel="stylesheet" href="radial.css?v=15">
+<link rel="stylesheet" href="radial.css?v=16">
 <link rel="icon" href="data:,">
 </head>
 <body>
@@ -15,6 +15,10 @@
 <header class="title">
   <h1 id="title">서울 막차 지도</h1>
   <p class="en num" id="titleEn">SEOUL · LAST TRAIN MAP</p>
+  <div class="clock num" id="clock" aria-live="off">22:00</div>
+  <p class="stats" id="stats"></p>
+  <p class="key" id="key" hidden><span><i class="ln wh"></i>버스 (흰 선)</span><span>바깥 02:30 고리까지 = 02:30 넘어서도 다님</span></p>
+  <p class="key" id="keyAll" hidden><span><i class="ln thick"></i>지하철 (노선 색)</span><span><i class="ln wh"></i>버스 (흰 선)</span><span>바깥 고리까지 = 02:30 넘어서도 다님</span></p>
 </header>
 
 <nav class="pick" aria-label="도시와 요일">
@@ -29,24 +33,17 @@
   <button id="zfit" aria-label="전체 보기">전체</button>
 </div>
 
-<section class="player" aria-label="시간">
-  <div class="row">
-    <button id="play" class="play" aria-label="재생"><span id="playIcon">▶</span></button>
-    <div class="clock num" id="clock">23:00</div>
-  </div>
+<section class="player" aria-label="재생">
+  <button id="play" class="play" aria-label="재생"><span id="playIcon">▶</span></button>
   <input type="range" id="slider" min="1320" max="1590" step="1" value="1320" aria-label="시각">
   <div class="speed" id="speed" role="group" aria-label="재생 속도"></div>
-  <p class="stats" id="stats"></p>
-  <p class="key" id="key" hidden><span class="lead">막차 시각</span><span><i style="background:#7A5CF0"></i><b class="num">22</b>시대</span><span><i style="background:#2C9BF0"></i><b class="num">23</b>시대</span><span><i style="background:#10B08C"></i><b class="num">0</b>시대</span><span><i style="background:#F0C832"></i><b class="num">1</b>시 이후</span><span><i style="background:#FFF3C4"></i>밤새 다님</span></p>
-  <p class="key" id="keyAll" hidden><span><i class="ln thick"></i>지하철 (노선 색)</span><span><i class="ln wh"></i>버스 (흰 선)</span><span>테두리까지 = 밤새 다님</span></p>
-  <p class="cover" id="cover" hidden></p>
 </section>
 
-<p class="note" id="note"></p>
+<div class="side"><p class="note" id="note"></p><p class="cover" id="cover" hidden></p></div>
 <p class="credit" id="credit"></p>
 <div class="tip" id="tip" hidden></div>
 
 <script src="../js/data.js?v=1"></script>
-<script src="radial.js?v=34"></script>
+<script src="radial.js?v=35"></script>
 </body>
 </html>

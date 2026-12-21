@@ -6,7 +6,7 @@
 <title>막지노선 · 도시 막차 비교</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
 <link rel="stylesheet" href="../css/style.css?v=120">
-<link rel="stylesheet" href="compare.css?v=16">
+<link rel="stylesheet" href="compare.css?v=17">
 <link rel="icon" href="data:,">
 </head>
 <body>
@@ -24,8 +24,9 @@
 </header>
 
 <main>
-  <p class="key" id="key" hidden><span class="lead">막차 시각</span><span><i style="background:#7A5CF0"></i><b class="num">22</b>시대</span><span><i style="background:#2C9BF0"></i><b class="num">23</b>시대</span><span><i style="background:#10B08C"></i><b class="num">0</b>시대</span><span><i style="background:#F0C832"></i><b class="num">1</b>시 이후</span><span><i style="background:#FFF3C4"></i>밤새 다님</span></p>
-  <p class="key" id="keyAll" hidden><span><i class="ln thick"></i>지하철 (노선 색)</span><span><i class="ln wh"></i>버스 (흰 선)</span><span>테두리까지 = 밤새 다님</span></p>
+  <div class="now"><div class="clock num" id="clock">22:00</div></div>
+  <p class="key" id="key" hidden><span><i class="ln wh"></i>버스 (흰 선)</span><span>바깥 02:30 고리까지 = 02:30 넘어서도 다님</span></p>
+  <p class="key" id="keyAll" hidden><span><i class="ln thick"></i>지하철 (노선 색)</span><span><i class="ln wh"></i>버스 (흰 선)</span><span>바깥 02:30 고리까지 = 02:30 넘어서도 다님</span></p>
   <section class="grid" id="grid" aria-label="도시별 막차 원형 지도"></section>
 
   <section class="cover" id="cover" aria-labelledby="coverTitle" hidden>
@@ -44,17 +45,16 @@
     <svg id="chart" role="img" aria-label="도시별 유지율 곡선"></svg>
   </section>
 
-  <p class="foot" id="foot">같은 눈금 22:00~04:00 · 같은 원 크기. 가운데 = 각 도시 도심 기준점(서울시청, 도쿄역, 타임스스퀘어, 채링크로스, 노트르담, 부산·대구·광주·대전 각 시청). 출처: 서울 열린데이터광장 · 서울교통공사 · KRIC(9호선·코레일·지방 도시철도) · 도쿄도 교통국 GTFS (CC BY 4.0) · 도쿄메트로 (ODPT) · MTA GTFS · Powered by TfL Open Data · Île-de-France Mobilités GTFS · 예정 시간표</p>
+  <p class="foot" id="foot">같은 눈금 22:00~02:30 · 같은 원 크기. 가운데 = 각 도시 도심 기준점(서울시청, 도쿄역, 타임스스퀘어, 채링크로스, 노트르담, 부산·대구·광주·대전 각 시청). 출처: 서울 열린데이터광장 · 서울교통공사 · KRIC(9호선·코레일·지방 도시철도) · 도쿄도 교통국 GTFS (CC BY 4.0) · 도쿄메트로 (ODPT) · MTA GTFS · Powered by TfL Open Data · Île-de-France Mobilités GTFS · 예정 시간표</p>
 </main>
 
 <section class="player" aria-label="공통 시간">
   <button id="play" class="play" aria-label="재생"><span id="playIcon">▶</span></button>
-  <div class="clock num" id="clock">22:00</div>
   <input type="range" id="slider" min="1320" max="1590" step="1" value="1320" aria-label="시각">
   <div class="speed" id="speed" role="group" aria-label="재생 속도"></div>
 </section>
 
 <script src="../js/data.js?v=1"></script>
-<script src="compare.js?v=21"></script>
+<script src="compare.js?v=22"></script>
 </body>
 </html>
