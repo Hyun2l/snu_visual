@@ -274,9 +274,9 @@ const keys=(e)=>{ if(e.repeat||e.metaKey||e.ctrlKey) return; const btn=e.target.
   if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!btn&&!inside)){ e.preventDefault(); if(act!==5) next(); } else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); if(pos||page>1) prev(); } else if(e.key==='Escape'&&act!==5) skip(); };
 addEventListener('keydown',keys);
 ['cmp','cmp2'].forEach(id=>$(id).addEventListener('load',()=>{ try{ $(id).contentWindow.addEventListener('keydown',(e)=>{ if(e.target.tagName!=='INPUT') keys(e); }); }catch(e){} }));
-// 발표 화면의 원 그림(3번 다른 대도시, 4번 데이터 3장): 원 세 개만 크게, 고르기 버튼과 아래 설명은 숨김 (원본 비교 화면은 그대로)
+// 데이터 3장의 원 그림: 원 세 개만 크게, 고르기 버튼과 아래 설명은 숨김 (원본 비교 화면과 3번 화면은 그대로)
 const BIG='.head,.key,.cover,.curve,.foot,.card .sub{display:none!important}body{padding-bottom:76px!important}main{padding:0 16px!important}.grid{gap:16px!important}.card{padding:10px 12px 12px!important}.card iframe{max-width:none!important;width:min(100%,calc(100vh - 200px))!important}.card .name b{font-size:20px!important}.card .pct{font-size:40px!important}.now{padding:4px 0 6px!important}.now .clock{font-size:36px!important}';
-['cmp','cmp2'].forEach(id=>$(id).addEventListener('load',()=>{ try{ const d=$(id).contentDocument, st=d.createElement('style'); st.textContent=BIG; d.head.appendChild(st); }catch(e){} }));
+$('cmp2').addEventListener('load',()=>{ try{ const d=$('cmp2').contentDocument, st=d.createElement('style'); st.textContent=BIG; d.head.appendChild(st); }catch(e){} });
 addEventListener('pageshow',(e)=>{ if(e.persisted){ leaving=false; document.body.classList.remove('leave'); show(0); } });   // 뒤로 가기로 돌아왔을 때
 
 // 도트 화면 맞추기: 가로 화면은 전체, 세로 화면(휴대폰)은 크게 확대하고 주인공을 따라간다
