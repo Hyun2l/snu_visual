@@ -10,7 +10,7 @@
 <meta name="description" content="막차를 놓친 어느 밤에서 시작해 서울과 다른 대도시의 밤을 비교하고, 막지노선으로 이어지는 이야기 인트로.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="css/story.css?v=10">
+<link rel="stylesheet" href="css/story.css?v=11">
 <link rel="icon" href="img/icon/icon-192.png">
 </head>
 <body data-act="1">
@@ -54,15 +54,14 @@
       <h1>공개 자료로 밤을 <em>막차 · 사람 · 장소</em> 세 가지로 모음</h1>
       <p class="dx-sub">막차 시각만으로는 '그래서 어떻게 집에 가나'를 답할 수 없어서, 누가 타는지와 주변에 뭐가 있는지까지 모음</p>
       <div class="dx-kpi">
-        <div class="on"><b>10</b><span>도시<br><small>서울 · 지방 4 · 해외 5</small></span></div>
-        <div><b>5,083</b><span>막차 단위<br><small>노선 × 방향 × 역, 평일</small></span></div>
+        <div class="on"><b>6</b><span>도시<br><small>서울 · 해외 5</small></span></div>
+        <div><b>4,503</b><span>막차 단위<br><small>노선 × 방향 × 역, 평일</small></span></div>
         <div><b>10,192</b><span>명<br><small>서울 자정대 하루 승차</small></span></div>
         <div><b>1,605</b><span>곳<br><small>역 근처 첫차 기다릴 곳</small></span></div>
       </div>
       <div class="dx-three">
         <article class="on"><header><span class="k">막차</span><h3>언제 끊기나</h3></header><ul>
           <li>서울 1~9호선 막차 · 첫차<em>열린데이터광장 API · KRIC</em><b>628</b></li>
-          <li>지방 4개 도시 막차<em>KRIC 도시철도 운행정보</em><b>580</b></li>
           <li>해외 5개 도시 막차<em>도쿄 · 싱가포르 · 런던 · 파리 · 뉴욕 GTFS</em><b>3,875</b></li>
           <li>해외 정류장별 막차 (버스 포함)<em>같은 GTFS, 요일별</em><b>48만</b></li></ul></article>
         <article><header><span class="k">사람</span><h3>누가 타나</h3></header><ul>
@@ -112,17 +111,17 @@
     <section class="dx" data-scene="5" data-page="3" hidden>
       <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li><b>01</b> 수집</li><li><b>02</b> 정제</li><li class=on><b>03</b> 분석 → 서비스</li></ol></header>
       <h1>같은 잣대로 세 번 재니 보인 서울의 밤, <em>그래서 막지노선</em></h1>
-      <p class="dx-sub">한 도시만 보면 늦은지 이른지 모름. 해외 · 지방 · 서울 안, 세 방향으로 같은 계산을 적용해 비교함</p>
+      <p class="dx-sub">한 도시만 보면 늦은지 이른지 모름. 해외 · 요일 · 서울 안, 세 방향으로 같은 계산을 적용해 비교함</p>
       <div class="dx-lens">
         <article class="wide"><header><span class="k">① 해외와</span><h3>한꺼번에 꺼지고, 밤새 다니는 역이 없음</h3></header>
           <iframe class="ring" id="cmp2" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london" title="서울·뉴욕·런던 막차 비교"></iframe>
           <div class="st"><p><b>94%</b>평일 막차가 00:30~01:00에 몰림<br><small>다른 도시 43~62%</small></p><p><b>0%</b>밤새 다니는 역<br><small>뉴욕 82%, 런던 토 36%</small></p></div>
           <span class="how">잰 법 · 30분 구간마다 막차 수, 밤샘 단위 ÷ 전체 단위</span></article>
-        <article><header><span class="k">② 지방과</span><h3>평일엔 서울이 늦지만, 토요일엔 뒤집힘</h3></header>
-          <p class="lg"><i class="w"></i>평일 <i class="t"></i>토요일 · 00:00에 막차가 남은 역 %</p>
-          <ul class="pb"><li><span>서울</span><i><s style="width:100%"></s><s class="sat" style="width:17%"></s></i><b>100<small>/17</small></b></li><li><span>부산</span><i><s style="width:49%"></s><s class="sat" style="width:48%"></s></i><b>49<small>/48</small></b></li><li><span>대전</span><i><s style="width:38%"></s><s class="sat" style="width:38%"></s></i><b>38<small>/38</small></b></li><li><span>대구</span><i><s style="width:8%"></s><s class="sat" style="width:8%"></s></i><b>8<small>/8</small></b></li><li><span>광주</span><i><s style="width:0%"></s><s class="sat" style="width:0%"></s></i><b>0<small>/0</small></b></li></ul>
-          <div class="st"><p><b>56분</b>서울 토요일 막차가 평일보다 이름<br><small>지방은 요일 차이 거의 없음</small></p></div>
-          <span class="how">잰 법 · 같은 단위(노선·방향·역)로 요일별 시간표 비교</span></article>
+        <article><header><span class="k">② 요일과</span><h3>평일엔 1시 가까이, 주말엔 자정 전에 꺼짐</h3></header>
+          <p class="lg">00:00에 막차가 남은 서울 역 %</p>
+          <ul class="rb dy"><li><span>평일</span><i style="width:100%"></i><b>100%</b></li><li class="on"><span>토요일</span><i style="width:17.2%"></i><b>17%</b></li><li class="on"><span>일요일</span><i style="width:16.7%"></i><b>17%</b></li></ul>
+          <div class="st"><p><b>56분</b>토요일 막차가 평일보다 이름<br><small>이만큼 앞당겨지는 도시는 서울뿐</small></p></div>
+          <span class="how">잰 법 · 같은 단위(노선·방향·역)로 평일 · 토 · 일 시간표 비교</span></article>
         <article><header><span class="k">③ 서울 안</span><h3>자정 넘어도 1만 명, 그런데 갈 길 없는 역</h3></header>
           <ul class="rb"><li><span>23시대</span><i style="width:100%"></i><b>62,768</b></li><li class="on"><span>0시대</span><i style="width:16.2%"></i><b>10,192</b></li><li><span>1시대</span><i style="width:.6%"></i><b>15</b></li></ul>
           <div class="st"><p><b>75곳</b>300m 안에 N버스 없음<br><small>249역 중 30%, 하루 1,237명</small></p><p><b>18곳</b>N버스도 없고 주변도 한산<br><small>예: 상수 하루 101명, N버스 719m</small></p></div>
@@ -130,7 +129,7 @@
       </div>
       <div class="dx-svc"><span class="fmt">그래서 막지노선</span>
         <p><small>① 한꺼번에 꺼지니까</small>몇 시까지 출발해야 하는지 · 막차 알림</p>
-        <p><small>② 요일마다 다르니까</small>지금 갈 수 있는 역</p>
+        <p><small>② 요일마다 다르니까</small>요일·시각별 지금 갈 수 있는 역</p>
         <p><small>① 밤새 다니지 않으니까</small>첫차와 기다릴 곳 · 해외 역별 막차</p>
         <p><small>③ 갈 길 없는 역이 있으니까</small>근처 역 막차 · N버스 · 택시비</p></div>
       <footer class="dx-f"><span>지하철·경전철 전체 역의 예정 시간표 기준 · 56분은 역 절반의 막차가 떠난 시각의 차이 · 도쿄는 도에이 4개 노선만 · 승차는 2026년 11월 하루 평균</span><span>docs/analysis-compare.md · analysis-regional.md</span></footer>
@@ -168,6 +167,6 @@
   <script src="js/carriage.js?v=1"></script>
   <script src="js/talk-data.js?v=1"></script>
   <script src="js/talk.js?v=2"></script>
-  <script src="js/story.js?v=13"></script>
+  <script src="js/story.js?v=14"></script>
 </body>
 </html>
