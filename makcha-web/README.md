@@ -3,7 +3,7 @@
 > **팀원용 빠른 안내** (2026-12-16, 장준혁)
 >
 > - **미리보기**는 아래 [실행](#실행)을 따라 주세요. 메가맵 타일을 읽으려면 웹 서버가 필요해요.
-> - **흐름**: 우주 → 지구(한국·중국·일본) → 서울 → 낙성대(`index.html`, 자동) → 꺼지는 서울(서울 중심부) → 어디까지 가세요?(낙성대로 이동) → 내 막차 → 막차 끊기면? → 첫차 기다리기 → 대합실 (`app.html`)
+> - **흐름**: 우주 → 지구(한국·중국·일본) → 서울 → 낙성대(`index.html`, 자동) → 꺼지는 서울(서울 중심부) → 어디까지 가세요?(낙성대로 이동) → 내 막차 → 막차 끊기면? → 첫차 기다리기 (`app.html`)
 > - **서비스 화면은 이 폴더 하나예요.** 새 기능은 여기에만 넣고 `web/`(첫 버전)에는 넣지 않아요. 규칙은 저장소 최상위 `AGENTS.md`.
 > - **고치는 곳**: 화면·글자 `js/app.js`, 색·모양 `css/style.css`, 첫 화면 `js/scroll.js`. 고친 뒤 `app.html`·`index.html` 의 `?v=숫자` 를 하나 올려 주세요(브라우저가 옛 파일을 안 쓰게).
 > - **지도 자료 다시 만들기**: `python3 tools/geo/build.py` (원본은 `data/raw/`, 커밋하지 않음. 받는 곳은 아래 '자료'). 저장소 안에서 돌리면 기획팀의 `data/extra/nakseongdae_wait_places.csv` 를 바로 읽어요.
@@ -33,7 +33,7 @@
 python3 -m http.server 8771 --bind 127.0.0.1
 ```
 
-[도입부](http://localhost:8771/makcha-web/) · [내 막차](http://localhost:8771/makcha-web/app.html#result) · [첫차 기다리기](http://localhost:8771/makcha-web/app.html#first) · [대합실](http://localhost:8771/makcha-web/app.html#room)
+[도입부](http://localhost:8771/makcha-web/) · [내 막차](http://localhost:8771/makcha-web/app.html#result) · [첫차 기다리기](http://localhost:8771/makcha-web/app.html#first)
 
 ## 메가맵 사용법
 
@@ -114,7 +114,7 @@ python3 -m http.server 8771 --bind 127.0.0.1
 - 사람은 그림에 넣지 않았어요. 앱이 캐릭터를 위에 얹고, 화면 아래(앞)로 올수록 크게 그려요. 이 계산이 `js/app.js`의 `swAt`이에요.
 - 걸을 수 있는 바닥 모양은 `FLOOR['1']`, 전광판 자리는 `css/style.css`의 `.board`예요.
 - 그림을 고치려면 `room-px/main.js`를 고치세요. 다시 녹화할 때는 Pixelcore 엔진을 `room-px/engine/`에 복사해야 해요. 엔진은 저장소에 올리지 않아요.
-- 확인용 바로가기: `app.html#room`을 열면 바로 대합실이에요.
+- 2026-12-22: 대합실·담타는 메뉴에서 뺐어요. 채팅을 지도 위 말풍선으로 옮길 때까지 코드만 남겨 두었고, `app.html#room` 주소로만 열려요.
 - '룸' 탭 배경도 Pixelcore로 새로 그렸어요(`room2-px/`). 넓고 낮은 지하 대기실이에요. 주황 의자 세 줄, 불 켜진 매점, 광고판, 개찰구가 있어요. 가운데 광고판이 2초마다 바뀌고 다운라이트 하나가 깜빡여요. 앱은 `img/lounge.mp4`를 틀어요.
 - '내 막차' 화면을 다듬었어요.
   - 맨 위에 막차가 떠나는 승강장 픽셀 띠(`train-px/`, `img/lasttrain.mp4`)를 넣었어요.
