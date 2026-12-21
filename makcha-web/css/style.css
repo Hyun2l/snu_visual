@@ -271,9 +271,6 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 .room-return:active{transform:translateY(1px)}
 @media(max-width:760px){.room-return{inset:6px 6px auto auto;padding:0 12px;font-size:13px}}
 /* 대합실 → 담타 화면으로 가는 버튼. '내 막차' 버튼 옆, 휴대폰에서는 그 아래. */
-.room-damta{position:absolute;z-index:6;left:140px;bottom:16px;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #45464c;border-radius:22px;background:#111214;color:#f3f1e7;font:700 14px Pretendard,sans-serif;text-decoration:none}
-.room-damta:hover,.room-damta:focus-visible{background:#f3f1e7;color:#111214}
-@media(max-width:760px){.room-damta{inset:56px 6px auto auto;padding:0 12px;font-size:13px}}
 
 /* 출발점과 원 경계가 같은 반지름을 따라간다. */
 .origin-wave{animation:reveal-radius 3.4s ease-out both}
