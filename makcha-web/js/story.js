@@ -273,7 +273,9 @@ const keys=(e)=>{ if(e.repeat||e.metaKey||e.ctrlKey) return; const btn=e.target.
   const inside=e.view!==window;   // 비교 화면 안에서는 Space 가 그 화면의 재생·멈춤이다
   if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!btn&&!inside)){ e.preventDefault(); if(act!==5) next(); } else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); if(pos||page>1) prev(); } else if(e.key==='Escape'&&act!==5) skip(); };
 addEventListener('keydown',keys);
-['cmp','cmp2'].forEach(id=>$(id).addEventListener('load',()=>{ try{ $(id).contentWindow.addEventListener('keydown',(e)=>{ if(e.target.tagName!=='INPUT') keys(e); }); }catch(e){} }));   // 비교 화면을 누른 뒤에도 → 가 듣게
+['cmp','cmp2'].forEach(id=>$(id).addEventListener('load',()=>{ try{ $(id).contentWindow.addEventListener('keydown',(e)=>{ if(e.target.tagName!=='INPUT') keys(e); }); }catch(e){} }));
+$('cmp2').addEventListener('load',()=>{ try{ const d=$('cmp2').contentDocument, st=d.createElement('style');   // 데이터 화면에서는 원과 시계만 보이게
+  st.textContent='.pick,.en,.key,.cover,.curve,.foot,.card .sub{display:none!important}'; d.head.appendChild(st); }catch(e){} });   // 비교 화면을 누른 뒤에도 → 가 듣게
 addEventListener('pageshow',(e)=>{ if(e.persisted){ leaving=false; document.body.classList.remove('leave'); show(0); } });   // 뒤로 가기로 돌아왔을 때
 
 // 도트 화면 맞추기: 가로 화면은 전체, 세로 화면(휴대폰)은 크게 확대하고 주인공을 따라간다
