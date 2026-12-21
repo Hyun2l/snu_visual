@@ -31,8 +31,7 @@ body.leave .stage{opacity:0}
 .hud{position:absolute;right:32px;bottom:40px;z-index:3;text-align:right}
 .hud-row{display:flex;justify-content:flex-end;align-items:baseline;gap:12px;font-size:12px;font-weight:700;color:#8F97AB}
 .hud-row b{font-size:22px;color:#fff;min-width:150px}
-.clock{margin-top:6px;font-size:clamp(72px,9vw,150px);line-height:.8;color:var(--y);
-  -webkit-mask:radial-gradient(circle,#000 70%,transparent 76%) 0 0/3px 3px;mask:radial-gradient(circle,#000 70%,transparent 76%) 0 0/3px 3px}
+.clock{margin-top:6px;font-size:clamp(72px,9vw,150px);line-height:.8;color:var(--y)}
 
 @media(max-width:760px){.top{padding:0 20px}}
 .top .tag{display:none}
