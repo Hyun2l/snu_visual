@@ -10,7 +10,7 @@
 <meta name="description" content="막차를 놓친 어느 밤에서 시작해 서울과 다른 대도시의 밤을 비교하고, 막지노선으로 이어지는 이야기 인트로.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="css/story.css?v=6">
+<link rel="stylesheet" href="css/story.css?v=7">
 <link rel="icon" href="img/icon/icon-192.png">
 </head>
 <body data-act="1">
@@ -115,9 +115,15 @@
         </ul>
         <p class="src">빨간 칸은 이 결과로 만든 막지노선 기능 · 56분은 역 절반의 막차가 떠난 시각의 차이 · 지하철·경전철 전체 역의 예정 시간표 기준 · 승차량은 2026년 11월 하루 평균</p>
       </div>
-      <div class="ringbox">
-        <p class="cap2">같은 시각, 같은 크기의 원 · 가운데 숫자는 지금 탈 수 있는 막차 비율</p>
-        <iframe class="ring" id="cmp2" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london" title="서울·뉴욕·런던 막차 비교"></iframe>
+      <div class="viz">
+        <div class="vhead"><h2>어떻게 쟀나</h2><p class="key">자료 → 계산 → 결과</p></div>
+        <ol class="how">
+          <li><span class="in">628개 단위의 평일 막차 시각</span><i>→</i><span class="calc">30분 구간마다 막차 수를 세고, 가장 많이 떠난 구간의 비율</span><b>00:30~01:00<br><em>94%</em></b></li>
+          <li><span class="in">평일 · 토요일 시간표 따로</span><i>→</i><span class="calc">역 절반의 막차가 떠난 시각을 요일끼리 비교</span><b>00:49 → 23:53<br><em>56분</em></b></li>
+          <li><span class="in">다음 날로 넘어가는 시간표</span><i>→</i><span class="calc">밤새 다니는 단위 ÷ 전체 단위 (뉴욕 22시, 런던 26시 이후 값)</span><b>뉴욕 82%<br><em>서울 0%</em></b></li>
+          <li><span class="in">역 위치 × N버스 정류장 × 0시대 승차(2026.11)</span><i>→</i><span class="calc">역에서 가장 가까운 N버스까지 직선거리 300m 넘는 역</span><b>249곳 중<br><em>75곳</em></b></li>
+        </ol>
+        <p class="read">한 도시만 보면 늦은지 이른지 알 수 없어서, 같은 계산을 다른 도시에도 똑같이 적용해 비교함</p>
       </div>
     </section>
 
@@ -153,6 +159,6 @@
   <script src="js/carriage.js?v=1"></script>
   <script src="js/talk-data.js?v=1"></script>
   <script src="js/talk.js?v=2"></script>
-  <script src="js/story.js?v=9"></script>
+  <script src="js/story.js?v=10"></script>
 </body>
 </html>

@@ -257,7 +257,6 @@ function show(n,at=0,pg=1){
   document.body.dataset.act=act+1;
   document.querySelectorAll('[data-scene]').forEach(e=>{ e.hidden=!e.dataset.scene.includes(String(act+1))||(e.dataset.page&&+e.dataset.page!==page); });
   if(act===2&&!$('cmp').src) $('cmp').src=$('cmp').dataset.src;
-  if(act===4&&page===3&&!$('cmp2').src) $('cmp2').src=$('cmp2').dataset.src;   // 분석 끝에 원 그림을 한 번 더
   document.querySelectorAll('#steps button').forEach((b,i)=>{ i===pos?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'); });
   $('next').textContent=['다음','다른 대도시는?',TALK?'어떻게 비교했나':'그래서?','막지노선 보기',page<3?'다음 장':'그래서?','서비스 보기'][act]+' →';
   $('prev').disabled=pos===0&&page===1; pauseLabel(); fit(); lastCap=null;
@@ -273,10 +272,7 @@ const keys=(e)=>{ if(e.repeat||e.metaKey||e.ctrlKey) return; const btn=e.target.
   const inside=e.view!==window;   // 비교 화면 안에서는 Space 가 그 화면의 재생·멈춤이다
   if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!btn&&!inside)){ e.preventDefault(); if(act!==5) next(); } else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); if(pos||page>1) prev(); } else if(e.key==='Escape'&&act!==5) skip(); };
 addEventListener('keydown',keys);
-['cmp','cmp2'].forEach(id=>$(id).addEventListener('load',()=>{ try{ $(id).contentWindow.addEventListener('keydown',(e)=>{ if(e.target.tagName!=='INPUT') keys(e); }); }catch(e){} }));
-// 데이터 3장의 원 그림: 원 세 개만 크게, 고르기 버튼과 아래 설명은 숨김 (원본 비교 화면과 3번 화면은 그대로)
-const BIG='.head,.key,.cover,.curve,.foot,.card .sub{display:none!important}body{padding-bottom:76px!important}main{padding:0 16px!important}.grid{gap:16px!important}.card{padding:10px 12px 12px!important}.card iframe{max-width:none!important;width:min(100%,calc(100vh - 200px))!important}.card .name b{font-size:20px!important}.card .pct{font-size:40px!important}.now{padding:4px 0 6px!important}.now .clock{font-size:36px!important}';
-$('cmp2').addEventListener('load',()=>{ try{ const d=$('cmp2').contentDocument, st=d.createElement('style'); st.textContent=BIG; d.head.appendChild(st); }catch(e){} });
+$('cmp').addEventListener('load',()=>{ try{ $('cmp').contentWindow.addEventListener('keydown',(e)=>{ if(e.target.tagName!=='INPUT') keys(e); }); }catch(e){} });   // 비교 화면을 누른 뒤에도 → 가 듣게
 addEventListener('pageshow',(e)=>{ if(e.persisted){ leaving=false; document.body.classList.remove('leave'); show(0); } });   // 뒤로 가기로 돌아왔을 때
 
 // 도트 화면 맞추기: 가로 화면은 전체, 세로 화면(휴대폰)은 크게 확대하고 주인공을 따라간다
