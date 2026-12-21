@@ -277,3 +277,4 @@ figcaption b{color:var(--fg)}
 .dx-svc p{margin:0;padding:8px 12px;border-radius:10px;background:rgba(255,122,102,.12);font-size:clamp(11px,.9vw,16px);font-weight:600;color:var(--red);line-height:1.35}
 .dx-svc small{display:block;font-weight:400;color:var(--fg-3);font-size:.85em}
 @media (max-width:900px){.dx-three,.dx-lens{grid-template-columns:1fr}.dx-lens .wide .ring{min-height:70vh}.dx-svc{grid-template-columns:1fr}.dx-merge em{margin-left:0}}
+@media (max-width:900px){.dx-lens,.dx-three,.dx-flow,.dx-cities{flex:none}.dx-lens .wide .ring{flex:none;height:70vh;min-height:0}}
