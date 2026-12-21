@@ -4,7 +4,7 @@
 
 **▶ [hyun2l.github.io/snu_visual/makcha-web](https://hyun2l.github.io/snu_visual/makcha-web/)** · SNU ABS 14기 데이터 시각화 팀 프로젝트
 
-> **팀원 안내:** 새 화면·기능은 **`makcha-web/` 에만** 올려 주세요. `web/` 은 첫 버전이라 서비스에 보이지 않습니다. 자세한 규칙은 [AGENTS.md](AGENTS.md) 맨 위에 있습니다.
+> **팀원 안내:** 화면은 **`makcha-web/` 하나**입니다. 옛 버전(`web/`, `makcha-demo/`)은 12/22 `legacy/` 로 옮겼고 고치지 않습니다. 자세한 규칙은 [AGENTS.md](AGENTS.md) 맨 위에 있습니다.
 
 | 막차 직전 · 00:45 | 막차 뒤 · 01:05 |
 |---|---|
@@ -61,7 +61,7 @@ python3 pipeline/validate_out.py   # data/out 형식 검사
 
 ```
 makcha-web/ 서비스 화면 (HTML·CSS·JS, 빌드 없음). 새 기능은 모두 여기
-web/        첫 버전 (새 기능 금지, 채팅·위치·택시 요금 공용 코드)
+legacy/     옛 버전 (web/, makcha-demo/). 고치지 않음
 pipeline/   데이터 수집·정제 (Python 표준 라이브러리)
 data/out/   화면이 읽는 실데이터 JSON
 supabase/   채팅 DB 규칙, 실시간 열차 중계 함수, 테스트

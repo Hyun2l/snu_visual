@@ -1272,7 +1272,7 @@
       out += '</aside><div class="rmap" style="position: relative; flex: 1; min-width: 0; background: var(--ink)">';
       const rHit = s.redit ? ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nr.k).toFixed(1), name: x[0], pick: () => { if (!moved) reditPick(i); } })) : null;
       out += mapWrap(hR, mapSvg({ vb: vbStr(view(zr)), mode: 'meet', n: nr, route: rD, walk: rW, routeKey: rKey, k: rk, marks: rM, stHit: rHit }));
-      out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 12px">' + zoomBtns(hR) + '</div>';
+      out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 12px">' + zoomBtns(hR) + alarmDotsHtml({ P, has, lv, dName }) + '</div>';
       if (bus) out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid #323338; font-size: 12px; color: #C2C1BB"><span style="width: 22px; height: 0; border-top: 3px solid #5AA0FF"></span> ' + esc(bus.nos.join(' → ')) + (bus.count ? ' · 정류장 ' + bus.count + '개 이동' : ' 전체 노선') + ' · 정류장을 이은 선</div>';
       out += '</div></section>';
     }
@@ -1335,7 +1335,7 @@
         '<button type="button" class="snd"' + ev({ click: toggleSound }) + ' aria-label="' + (s.sound ? '소리 끄기' : '소리 켜기') + '" style="width: 36px; height: 36px; border: 0; background: transparent; color: ' + (s.sound ? '#F3F1E7' : '#83827C') + '; font-size: 18px; cursor: pointer">♪</button>' +
         (TALK ? '<a class="menub talkend" id="talkEnd" href="talk.html?end">결론<span>→</span></a>' : '') +
         '<button type="button" class="menub ic"' + ev({ click: set({ menu: true }) }) + ' aria-label="메뉴 열기" aria-expanded="' + s.menu + '"><span aria-hidden="true" style="display: inline-flex; flex-direction: column; gap: 3px"><i></i><i></i><i></i></span></button></div></div>' +
-        (s.picked && !OWN_CLOCK(s.screen) ? approachHtml(P.s || []) : '') + '</header>';
+        (s.picked && !OWN_CLOCK(s.screen) && s.screen !== 'result' ? approachHtml(P.s || []) : '') + '</header>';   // 내 막차에서는 띠를 왼쪽 출발·도착 카드 안에 넣는다
       if (s.menu) {
         const go = (fn) => () => { setState({ menu: false }); fn(); };
         const items = navDefs.map(([k, label, fn]) => [SCR[k][0], label, go(fn), cur === k]).concat([[SCR.flow[0], '화면 흐름도', go(set({ screen: 'flow' })), cur === 'flow']]);
@@ -1374,7 +1374,7 @@
 
   // ===== 경로 카드: 출발 · 도착 두 줄과 ⇅ 바꾸기 (지도 앱처럼) =====
   // active: 지금 입력 중인 칸('from' | 'dest' | null), field(k): 그 칸에 넣을 내용(입력칸), onRow(k): 칸을 눌렀을 때, onSwap: ⇅
-  function routeCard({ active, field, onRow, onSwap }) {
+  function routeCard({ active, field, onRow, onSwap, extra }) {
     const row = (k) => {
       const isFrom = k === 'from', i = isFrom ? S.from : S.dest;
       const tag = '';
@@ -1384,9 +1384,12 @@
       return '<button type="button"' + ev({ click: () => onRow(k) }) + ' aria-label="' + (isFrom ? '출발역' : '도착역') + ' 지우고 다시 고르기, 지금 ' + esc(ST[i][0]) + '" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 52px; padding: 0 12px; border-radius: 8px; border: 2px solid transparent; background: transparent; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer">' + dot + label +
         '<span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 700">' + esc(ST[i][0]) + tag + '</span><span aria-hidden="true" style="flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: transparent; font-size: 11px; color: #9A9993">✕</span></button>';
     };
-    return '<div style="position: relative; display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 12px; background: #18191C; border: 1px solid #323338">' +
+    // extra: 카드 아래칸에 붙일 내용 (내 막차의 승강장 띠)
+    const box = 'border-radius: 12px; background: #18191C; border: 1px solid #323338';
+    const inner = '<div style="position: relative; display: flex; align-items: center; gap: 8px; padding: 6px' + (extra ? '' : '; ' + box) + '">' +
       '<div style="flex: 1; min-width: 0">' + row('from') + '<div style="height: 1px; margin: 0 12px; background: #28292D"></div>' + row('dest') + '</div>' +
       '<button type="button"' + ev({ click: onSwap }) + ' aria-label="출발역과 도착역 바꾸기" title="출발 ⇄ 도착" style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #45464C; background: #1F2023; color: #F3F1E7; font-size: 18px; cursor: pointer">⇅</button></div>';
+    return extra ? '<div class="rcard" style="' + box + '">' + inner + '<div class="rband">' + extra + '</div></div>' : inner;
   }
 
   // ===== 2. 목적지 창 =====
@@ -1640,13 +1643,43 @@
     const small = t0 === last ? '이번이 막차' : '다음 ' + CLOCK(t1) + (t1 === last ? ' 막차' : '');
     return STG.html({ c, last: t0 === last, big: CLOCK(t0), small, label: ON + ' 승강장. 이번 열차 ' + CLOCK(t0) + ', ' + small });
   }
+  // 막차 알림: 지도 오른쪽 위 작은 동그라미 세로줄. 🔔 소리 켜기 · 30/20/10/5분 전 (누르면 켜고 끔, 켜짐 = 반전) · 📅 캘린더에 넣기
+  // 다음에 울릴 알림 하나만 빨간 고리. 지난 시각은 흐리게 + 취소선. 막차가 이미 떠났으면 그리지 않는다
+  function alarmDotsHtml({ P, has, lv, dName }) {
+    const s = S;
+    if (!has || leftSec(lv) <= 0) return '';
+    const picked = alarmPicked();
+    const alarmAt = ALARMS.map((m) => ({ m, t: lv - m, past: leftSec(lv) <= m * 60, on: picked.includes(m) }));
+    const live = alarmAt.filter((a) => a.on && !a.past), nextA = live[0];
+    const alarm = () => { const on = !S.alarmOn; setState({ alarmOn: on }); if (on) chime(); showToast(on ? (live.length ? '소리 알림 켰어요 · ' + live.map((a) => CLOCK(a.t)).join(' · ') : '막차까지 ' + Math.round(lv - NOW) + '분 · 지금 출발') : '소리 알림 껐어요'); };
+    const toCal = () => {
+      const title = '막차 ' + P.ls + ' ' + ON + ' → ' + dName;
+      const note = ON + ' ' + P.ls + ' 출발 · ' + (P.walk ? ST[P.walk.at][0] + '까지 도보 ' + P.walk.min + '분, ' + P.walk.bs + ' 탑승 · ' : '') + dName + ' ' + P.as + ' 도착 (막지노선)';
+      const blob = new Blob([makchaIcs(lv, title, ON + '역', note, live.map((a) => a.m))], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'makcha-' + P.ls.replace(':', '') + '.ics'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      showToast('📅 캘린더 파일을 열어 \'추가\'를 누르면 ' + live.map((a) => a.m + '분').join('·') + ' 전에 휴대폰이 알려 줘요');
+    };
+    const toggle = (m) => () => setState({ alarmOff: Object.assign({}, S.alarmOff, { [m]: !(S.alarmOff || {})[m] }) });
+    const dot = (a) => '<button type="button" class="almdot' + (a.past ? ' past' : a.on ? ' on' : '') + (a === nextA ? ' next' : '') + '"' + (a.past ? ' disabled' : ev({ click: toggle(a.m) })) +
+      ' aria-pressed="' + (a.on && !a.past) + '" aria-label="막차 ' + a.m + '분 전 ' + CLOCK(a.t) + (a.past ? ' 지남' : a.on ? ' 켜짐' : ' 꺼짐') + '">' +
+      '<b class="num">' + a.m + '</b><span class="num">' + CLOCK(a.t) + '</span>' +
+      (a === nextA && s.alarmOn ? '<i class="almtip">다음 알림 <span class="num">' + CLOCK(a.t) + '</span></i>' : '') + '</button>';
+    return '<section class="almcol" aria-label="막차 알림">' +
+      '<button type="button" class="almsnd' + (s.alarmOn ? ' on' : '') + '" role="switch" aria-checked="' + !!s.alarmOn + '"' + ev({ click: alarm }) + ' aria-label="소리 알림 ' + (s.alarmOn ? '끄기' : '켜기') + ' (화면을 켜 두면 고른 시각에 울려요)" title="소리 알림">' + BELL(16) + '</button>' +
+      alarmAt.map(dot).join('') +
+      '<button type="button" class="almcal"' + (live.length ? ev({ click: toCal }) : ' disabled') + ' aria-label="휴대폰 캘린더에 알림 넣기" title="휴대폰 캘린더에 알림 넣기"><span class="mona" aria-hidden="true">📅</span></button>' +
+      '</section>';
+  }
+
   function resultHtml({ P, has, dName, lv, rem, destLast, openPick, set, choose, D, swap }) {
     const s = S;
     const gap = has ? Math.round(destLast - (P.walk ? lv + P.walk.min : lv)) : 0;   // 근처 역에서 타면 그 역 탑승 시각과 비교
     const remS = Math.max(0, Math.floor(leftSec(lv)));
     const mmss = Math.floor(remS / 60) + '분 ' + String(remS % 60).padStart(2, '0') + '초';
     // 출발·도착 카드: 칸을 누르면 그 칸을 고르는 창이 열리고, ⇅ 는 두 역을 바꾼다
-    let o = routeCard({ active: s.redit, field: reditField, onRow: (k) => setState({ redit: k, rq2: '', rsel2: 0 }), onSwap: swap });
+    let o = routeCard({ active: s.redit, field: reditField, onRow: (k) => setState({ redit: k, rq2: '', rsel2: 0 }), onSwap: swap, extra: approachHtml(P.s || []) });
     if (s.redit) o += reditList('역 이름 입력 또는 지도에서 선택');
     o += stageHtml(P, has);
     const BN = P.walk ? ST[P.walk.at][0] : '';
@@ -1690,47 +1723,21 @@
           rows += row({ dot: true, h: 40, html: nt ? '<span style="font-size: 12px; color: ' + (nt[1] ? '#FF7A66' : '#E2E1DB') + '">' + esc(nt[0]) + '</span>' : '' });
         }
       });
-      o += '<div style="position: relative; margin-top: 22px; padding-left: 4px">' + rows + '</div>';
-    }
-    // 막차 알림 카드: 몇 분 전에 알릴지 칩으로 고르고(고른 칩 = 반전), 큰 버튼은 휴대폰 캘린더에 넣기, 작은 버튼은 이 화면에서 소리로 울리기
-    const picked = alarmPicked();
-    const alarmAt = ALARMS.map((m) => ({ m, t: lv - m, past: leftSec(lv) <= m * 60, on: picked.includes(m) }));
-    const live = alarmAt.filter((a) => a.on && !a.past);
-    const alarm = () => { const on = !S.alarmOn; setState({ alarmOn: on }); if (on) chime(); showToast(on ? (live.length ? '소리 알림 켰어요 · ' + live.map((a) => CLOCK(a.t)).join(' · ') : (lv > NOW ? '막차까지 ' + Math.round(lv - NOW) + '분 · 지금 출발' : '막차 이미 출발 · 아래 \'막차가 끊기면\' 확인')) : '소리 알림 껐어요'); };
-    const toCal = () => {
-      const title = '막차 ' + P.ls + ' ' + ON + ' → ' + dName;
-      const note = ON + ' ' + P.ls + ' 출발 · ' + (P.walk ? ST[P.walk.at][0] + '까지 도보 ' + P.walk.min + '분, ' + P.walk.bs + ' 탑승 · ' : '') + dName + ' ' + P.as + ' 도착 (막지노선)';
-      const blob = new Blob([makchaIcs(lv, title, ON + '역', note, live.map((a) => a.m))], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = 'makcha-' + P.ls.replace(':', '') + '.ics'; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-      showToast('📅 캘린더 파일을 열어 \'추가\'를 누르면 ' + live.map((a) => a.m + '분').join('·') + ' 전에 휴대폰이 알려 줘요');
-    };
-    if (has) {
-      const toggle = (m) => () => setState({ alarmOff: Object.assign({}, S.alarmOff, { [m]: !(S.alarmOff || {})[m] }) });
-      const chipB = (a) => '<button type="button"' + (a.past ? ' disabled' : ev({ click: toggle(a.m) })) + ' aria-pressed="' + (a.on && !a.past) + '" aria-label="막차 ' + a.m + '분 전 ' + CLOCK(a.t) + (a.past ? ' 지남' : '') + '" class="almchip" style="flex: 1; min-width: 0; height: 40px; padding: 0 2px; border-radius: 8px; font-family: inherit; cursor: ' + (a.past ? 'default' : 'pointer') + '; ' +
-        (a.past ? 'border: 1px solid #28292D; background: transparent; color: #6B6A65; text-decoration: line-through' : a.on ? 'border: 1px solid #F3F1E7; background: #F3F1E7; color: #111214' : 'border: 1px solid #45464C; background: transparent; color: #C2C1BB') + '">' +
-        '<span style="display: block; font-size: 12px; font-weight: 700; line-height: 1.2">' + a.m + '분 전</span><span class="num" style="display: block; font-size: 11px; line-height: 1.3">' + CLOCK(a.t) + '</span></button>';
-      const nextA = live[0];
-      o += '<section aria-label="막차 알림" class="almcard" style="margin-top: 16px; padding: 12px; border-radius: 12px; border: 1px solid ' + (s.alarmOn ? '#F3F1E7' : '#45464C') + '; background: #18191C">' +
-        '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700">' + BELL(16) + '막차 알림</span>' +
-        '<span style="font-size: 12px; color: #9A9993; white-space: nowrap"><span class="num" style="color: #F3F1E7; font-size: 14px">' + P.ls + '</span> ' + esc(ON) + ' 출발</span></div>' +
-        '<div role="group" aria-label="알림 받을 시각 고르기" style="margin-top: 10px; display: flex; gap: 6px">' + alarmAt.map(chipB).join('') + '</div>' +
-        '<button type="button"' + (live.length ? ev({ click: toCal }) : ' disabled') + ' style="margin-top: 8px; width: 100%; height: 40px; border-radius: 999px; border: 0; background: ' + (live.length ? '#F3F1E7' : '#2A2B30') + '; color: ' + (live.length ? '#111214' : '#6B6A65') + '; font-family: inherit; font-size: 14px; font-weight: 700; cursor: ' + (live.length ? 'pointer' : 'default') + '">휴대폰 캘린더에 알림 넣기</button>' +
-        // 소리 알림: 휴대폰 설정 화면처럼 '이름 + 설명 + 스위치' 한 줄. 켜짐 = 반전(흰 바탕 + 검은 손잡이)
-        '<button type="button" role="switch" aria-checked="' + s.alarmOn + '"' + ev({ click: alarm }) + ' style="display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 10px 0 0; border: 0; border-top: 1px solid #28292D; background: transparent; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer">' +
-          '<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">소리 알림</span>' +
-          '<span style="display: block; margin-top: 2px; font-size: 12px; color: #9A9993">' + (s.alarmOn && nextA ? '다음 알림 <span class="num" style="color: #F3F1E7">' + CLOCK(nextA.t) + '</span> · ' + nextA.m + '분 전' : '화면을 켜 두면 고른 시각에 울려요') + '</span></span>' +
-          '<span aria-hidden="true" style="position: relative; flex: none; width: 40px; height: 24px; border-radius: 999px; transition: background .2s; ' + (s.alarmOn ? 'background: #F3F1E7' : 'background: #28292D; box-shadow: inset 0 0 0 1px #45464C') + '">' +
-          '<span style="position: absolute; top: 3px; left: ' + (s.alarmOn ? 19 : 3) + 'px; width: 18px; height: 18px; border-radius: 999px; transition: left .2s; background: ' + (s.alarmOn ? '#111214' : '#9A9993') + '"></span></span></button>' +
-        (live.length ? '' : '<div style="margin-top: 6px; text-align: center; font-size: 12px; color: #9A9993">' + (picked.length ? '고른 알림 시각이 모두 지났어요' : '알림 받을 시각을 하나 이상 골라 주세요') + '</div>') +
-        '</section>';
+      // 구간 목록은 접어 두고 한 줄 요약만 (경로는 지도에 그려져 있음). 누르면 펼친다
+      const sum = (P.walk ? esc(ON) + ' 도보 → ' : '') + P.s.map((g, i) => chipHtml(chip(g[0])) + '<span>' + esc(ST[g[1]][0]) + (i ? ' 환승' : '') + '</span>').join('<i>→</i>') +
+        '<i>→</i><span>' + esc(dName) + ' <b class="num">' + P.as + '</b> 도착</span>';
+      o += '<button type="button" class="legsum" aria-expanded="' + !!s.legsOpen + '"' + ev({ click: () => setState({ legsOpen: !S.legsOpen }) }) + '>' + sum + '<em>' + (s.legsOpen ? '접기 ⌃' : '자세히 ⌄') + '</em></button>';
+      if (s.legsOpen) o += '<div style="position: relative; margin-top: 12px; padding-left: 4px">' + rows + '</div>';
     }
     // 막차 끊기면? 갈 수 있는 방법을 바로 아래에
-    o += '<div style="margin-top: 24px; display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 16px; font-weight: 700">막차가 끊기면</span></div>';
-    o += nightGuideHtml(P, has ? Math.max(NOW, lv + 1) : NOW);   // 소외지역·한산한 역이면 이동/택시 추천
-    o += optsHtml(optsOf(P, has, has ? Math.max(NOW, lv + 1) : NOW));
-    o += '<p style="margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: #83827C">N버스 운행시간·배차간격은 서울시 공개 시간표예요. 정류장에 오는 시각은 공개되지 않아요. 택시비는 서울시 요금표에 직선거리 × 1.3을 넣은 어림이라 신호 대기·서울 밖 할증·호출료가 빠져 있어요.</p>';
+    // 막차가 끊기면: 막차 전에는 한 줄로 접어 두고, 막차가 떠나면(또는 경로가 없으면) 저절로 펼친다. 눌러서 직접 열고 닫을 수도 있다
+    const gone = !has || remS <= 0, cutOpen = s.cutOpen == null ? gone : s.cutOpen;
+    o += '<button type="button" class="cutfold' + (gone ? ' gone' : '') + '" aria-expanded="' + cutOpen + '"' + ev({ click: () => setState({ cutOpen: !cutOpen }) }) + '><span>막차가 끊기면' + (cutOpen ? '' : ' <small>근처 역 걷기 · N버스 · 택시 · 첫차</small>') + '</span><em aria-hidden="true">' + (cutOpen ? '⌃' : '⌄') + '</em></button>';
+    if (cutOpen) {
+      o += nightGuideHtml(P, has ? Math.max(NOW, lv + 1) : NOW);   // 소외지역·한산한 역이면 이동/택시 추천
+      o += optsHtml(optsOf(P, has, has ? Math.max(NOW, lv + 1) : NOW));
+      o += '<p style="margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: #83827C">N버스 운행시간·배차간격은 서울시 공개 시간표예요. 정류장에 오는 시각은 공개되지 않아요. 택시비는 서울시 요금표에 직선거리 × 1.3을 넣은 어림이라 신호 대기·서울 밖 할증·호출료가 빠져 있어요.</p>';
+    }
     o += '<button type="button"' + ev({ click: set({ screen: 'first', zf: null }) }) + ' style="margin-top: 14px; width: 100%; height: 46px; border-radius: 999px; border: 1px solid #45464C; background: transparent; color: #F3F1E7; font-size: 16px; font-weight: 700; cursor: pointer">주변 대기 장소 ›</button>';
     o += '<button type="button"' + ev({ click: set({ screen: 'room' }) }) + ' style="margin-top: 8px; width: 100%; height: 46px; border-radius: 999px; border: 0; background: #F3F1E7; color: #111214; font-size: 16px; font-weight: 700; cursor: pointer">대합실 가기</button>';
     o += '<div style="height: 1px; margin: 18px 0 10px; background: #28292D"></div>';
@@ -1817,7 +1824,7 @@
       opts.push({ icon: '<span class="mona" aria-hidden="true">🚌</span>', fold: 'nb', name: 'N버스 ' + nRoutes.join(' → '), sub: info, sub2: nx ? '' : '오늘 운행 종료', cost: '2,500원' });
       if (nbShape(P)) Object.assign(opts[opts.length - 1], { fold: null, on: nbOn(), go: () => nbToggle(P), hint: '지도에서 노선 보기' });
     }
-    // 택시비: web/ 와 같은 서울시 요금표 (js/taxi-fare.js). 타는 시각에 따라 할증이 달라진다
+    // 택시비: js/lib/taxi.js 의 서울시 요금표 (js/taxi-fare.js). 타는 시각에 따라 할증이 달라진다
     const fare = window.MAKCHA_FARE ? window.MAKCHA_FARE(P.km, nowM) : { won: P.tx, label: '심야 할증 포함' };
     opts.push({ icon: '<span class="mona" aria-hidden="true">🚖</span>', name: '택시', sub: P.km + 'km · 약 ' + P.tm + '분', cost: WON(fare.won) });
     const F = firstOf();
@@ -2194,7 +2201,7 @@
   }, { passive: true });
   function draw() {
     syncDay();
-    root.style.setProperty('--hd', S.picked && !OWN_CLOCK(S.screen) ? '96px' : '56px');
+    root.style.setProperty('--hd', S.picked && !OWN_CLOCK(S.screen) && S.screen !== 'result' ? '96px' : '56px');
     root.classList.toggle('side-off', !!S.sideOff);
     patch(root, build);
     // 목적지 창이 열리면 검색칸에 바로 입력
