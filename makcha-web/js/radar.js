@@ -29,6 +29,7 @@
   const reach = () => RANGE;                                          // 레이더 반경 2km. 그 안에 걷는 시간 고리(30분 = 직선 약 1.5km)
   // 걸어서 닿은 뒤 남는 시간(분). 0 보다 작으면 놓침. 걷는 시간은 '근처 역'과 같은 기준(직선 × 1.3 ÷ 분당 67m)
   const status = (o) => { const sp = D.last[o.i] - D.t - o.d * 1.3 / D.walk; return { sp, col: sp < 10 ? BAD : FG }; };
+  const clock = (m) => { const t = Math.floor(21 * 60 + m) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };   // 21:00 기준 분 → 00:37
   const hm = (m) => (m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분' : m + '분');
   function say(t) { R.msg = t; R.msgAt = performance.now(); if (D) D.redraw(); }
   function choose(i) { if (i === D.from) return; R.self = i; D.pick(i); }
@@ -46,7 +47,7 @@
   // 지도 위에 겹치는 canvas (누르기는 아래 지도로 그대로 간다) + 아래 설명 + 알림 한 줄
   function html() {
     return '<canvas id="radar" data-k="radar" role="img" aria-label="지도 위 막차 레이더. ' + summary + '"></canvas>' +
-      '<div class="radar-key"><span><i class="ok"></i>여유</span><span><i class="bad"></i>10분 미만</span><span><b>✕</b>걸어가면 놓침</span><span><i class="off"></i>막차 끝</span><span><b class="num" style="color:var(--fg)">+12</b> = 남는 분</span><span>고리 = 걸어서 <span class="num">5·10·20·30</span>분 · 바깥 원 <span class="num">2km</span></span></div>' +
+      '<div class="radar-key"><span><i class="ok"></i>걸어가도 여유</span><span><i class="bad"></i>10분 미만 남음</span><span><b>✕</b>걸어가면 놓침</span><span><i class="off"></i>막차 끝</span><span><b class="num" style="color:var(--fg)">00:37</b> = 그 역 막차 시각</span><span>고리 = 걸어서 <span class="num">5·10·20·30</span>분 · 바깥 원 <span class="num">2km</span></span></div>' +
       '<div id="radarHint" class="radar-hint" role="status">' + R.hint + '</div>';
   }
   // 오른쪽 단추들: 레이더 켜기/끄기, (켜져 있으면) 내 위치 따라가기, 데모 걷기
@@ -201,9 +202,9 @@
     const line = (p, col) => { x.strokeStyle = col; x.lineWidth = 2; x.setLineDash([2, 5]); x.beginPath(); x.moveTo(mx, my); x.lineTo(p[0], p[1]); x.stroke(); x.setLineDash([]); };
     if (can) line([can.x, can.y], status(can).col);
     if (R.target) line(scr(R.target), PAPER(.45));
-    // 역마다 남는 분 (+12 / ✕ / 끝). 역 이름은 지도에 이미 있어 숫자만 위에 붙인다. 가장 가까운 탈 수 있는 역은 이름도
+    // 역마다 그 역 막차 시각 (00:37). 빨강 = 걸어가면 10분 미만 남음, ✕ = 걸어가면 놓침, 끝 = 막차 끝. 가장 가까운 탈 수 있는 역은 이름도
     for (const o of list) {
-      const s = o.open ? status(o) : null, tag = !s ? '끝' : s.sp < 0 ? '✕' : '+' + Math.floor(s.sp) + '분';
+      const s = o.open ? status(o) : null, tag = !s ? '끝' : (s.sp < 0 ? '✕ ' : '') + clock(D.last[o.i]);
       const txt = o === can ? D.st[o.i][0] + ' ' + tag : tag;
       x.font = '700 ' + (o === can ? 14 : 12) + 'px ' + FONT; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = INK; x.fillStyle = !s ? FG3 : s.col;
       x.strokeText(txt, o.x, o.y - 21); x.fillText(txt, o.x, o.y - 21);
