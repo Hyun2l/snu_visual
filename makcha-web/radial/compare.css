@@ -55,6 +55,10 @@ main{padding:0 24px}
 .now{position:sticky;top:0;z-index:4;display:flex;justify-content:center;padding:6px 0 10px;pointer-events:none}
 .now .clock{padding:6px 18px;border-radius:999px;background:rgba(17,18,20,.85);font-size:44px;line-height:1;min-width:5.2ch;text-align:center;color:var(--fg)}
 @media (max-width:640px){.now .clock{font-size:32px}}
+/* 아래로 내려 위 시계가 카드 숫자(가운데 도시 %)를 가리게 되면, 큰 시계는 숨기고 아래 재생판에 작은 시계를 띄운다 */
+.pclock{display:none;flex:none;min-width:4.4ch;font-size:18px;font-weight:700;color:var(--fg)}
+body.stuck .now{visibility:hidden}
+body.stuck .pclock{display:block}
 .player input{flex:1;min-width:0}
 .play{width:40px;height:40px;flex:none;border-radius:50%;border:0;background:var(--fg);color:var(--ink);font-size:16px;cursor:pointer;display:grid;place-items:center;padding:0}
 
