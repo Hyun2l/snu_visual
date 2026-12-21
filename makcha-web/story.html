@@ -2,13 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon/icon-180.png">
+<meta name="theme-color" content="#111214">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>막지노선 · 막차를 놓친 밤</title>
 <meta name="description" content="막차를 놓친 어느 밤에서 시작해 서울과 다른 대도시의 밤을 비교하고, 막지노선으로 이어지는 이야기 인트로.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="css/story.css?v=1">
-<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/story.css?v=2">
+<link rel="icon" href="img/icon/icon-192.png">
 </head>
 <body data-act="1">
   <header class="top"><b>막지노선</b><a id="skip" href="index.html?space">이야기 건너뛰기 →</a></header>
@@ -45,6 +48,41 @@
       </div>
       <iframe id="cmp" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london" title="서울·뉴욕·런던 막차 비교"></iframe>
     </section>
+    <!-- 여기부터 두 화면은 발표용 주소(talk.html, story.html?talk)에서만 나온다 -->
+    <section class="seoul data" data-scene="5" hidden>
+      <div class="txt">
+        <h1>여섯 도시의 시간표를 <br>한 기준으로 맞췄습니다</h1>
+        <dl class="steps">
+          <div><dt>모으기</dt><dd>각 도시 교통기관이 공개한 시간표를 받았습니다. 해외 정류장별 막차만 <b class="nw">48만 건</b>입니다.</dd></div>
+          <div><dt>맞추기</dt><dd>나라마다 다른 형식을 <b>노선·방향·역마다 마지막 출발 시각 하나</b>로 바꿨습니다. 자정을 넘으면 24시, 25시로 이어 셌습니다.</dd></div>
+          <div><dt>재기</dt><dd><b>절반이 끊기는 시각</b>, 막차가 가장 몰린 30분, 밤새 다니는 비율. 세 가지로 비교했습니다.</dd></div>
+        </dl>
+        <p class="src">그래프는 지하철·경전철 전체 역의 예정 시간표 기준입니다. 앞 화면은 도심에서 타는 막차 기준이라 시각이 다릅니다. 도쿄는 도에이 4개 노선만 있습니다. 48만 건은 버스를 포함해 요일별로 센 수입니다. 자료: 서울 열린데이터광장, KRIC, 도쿄도 교통국, LTA, TfL, Île-de-France Mobilités, MTA</p>
+      </div>
+      <div class="viz">
+        <div class="vhead"><h2>막차가 남아 있는 역의 비율</h2><div class="seg" id="days" role="group" aria-label="요일"><button type="button" data-day="wd">평일</button><button type="button" data-day="sat">토요일</button></div></div>
+        <div class="panels" id="panels"></div>
+        <p class="read" id="readout" data-idle="점선은 서울, 가운데 가로선은 50%입니다. 그래프에 대면 시각마다 값을 볼 수 있습니다."></p>
+      </div>
+    </section>
+
+    <section class="seoul fin" data-scene="6" hidden>
+      <div class="txt">
+        <h1>막차는 못 늘려도, <br>놓치지 않게 할 수는 있습니다</h1>
+        <dl class="steps">
+          <div><dt>도시마다</dt><dd>뉴욕은 평일에도 역의 <b>82%가 밤새</b> 다닙니다. 토요일이면 파리는 1시간 늦게까지, 런던은 역의 36%가 밤새 다닙니다.</dd></div>
+          <div><dt>서울은</dt><dd>토요일 막차가 <b>56분 일찍</b> 끊기고, 평일 막차의 <b>94%가 30분</b> 사이에 몰립니다. 밤새 다니는 역은 없습니다.</dd></div>
+          <div><dt>그래서</dt><dd>서울에서는 <b>내 막차와 놓친 뒤의 길</b>을, 해외에서는 <b>여행지에서 숙소로 돌아갈 막차</b>를 알려 줍니다.</dd></div>
+        </dl>
+        <p class="go2"><a href="app.html">서울에서 내 막차 보기 →</a><a href="app.html#abroad">해외도시 막차지도 보기 →</a></p>
+      </div>
+      <div class="viz">
+        <div class="vhead"><h2>토요일이면 막차가 얼마나 달라지나</h2><p class="key"><i class="wd"></i>평일 <i class="sat"></i>토요일</p></div>
+        <ul class="shift" id="shift"></ul>
+        <div class="ax2"><div><span>23시</span><span>0시</span><span>1시</span><span>2시</span></div></div>
+        <p class="read">역 절반의 막차가 떠난 시각입니다. 지하철·경전철 전체 역의 예정 시간표 기준이고, 도쿄는 도에이 4개 노선만 있습니다.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="bar">
@@ -58,6 +96,8 @@
   <script src="js/tracks.js?v=110"></script>
   <script src="js/mega.js?v=130"></script>
   <script src="js/carriage.js?v=1"></script>
-  <script src="js/story.js?v=1"></script>
+  <script src="js/talk-data.js?v=1"></script>
+  <script src="js/talk.js?v=1"></script>
+  <script src="js/story.js?v=2"></script>
 </body>
 </html>
