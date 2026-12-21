@@ -2,8 +2,8 @@
 // 타일: tiles/<도시>/<버전>/<레이어>/<단계>/<x>_<y>.webp (makcha-web/tools/megamap-world/ 가 만듦)
 (() => {
   const VER = 'v1';
-  const CITIES = { tokyo: '도쿄', newyork: '뉴욕', london: '런던', paris: '파리' };
-  const CITY = CITIES[new URLSearchParams(location.search).get('city')] ? new URLSearchParams(location.search).get('city') : 'tokyo';
+  const CITIES = { newyork: '뉴욕', london: '런던', paris: '파리' };
+  const CITY = CITIES[new URLSearchParams(location.search).get('city')] ? new URLSearchParams(location.search).get('city') : 'newyork';
   const BASE = `tiles/${CITY}/${VER}/`;
   const cv = document.getElementById('map');
   const g = cv.getContext('2d');
@@ -11,12 +11,8 @@
   document.getElementById('zall').setAttribute('aria-label', `${CITIES[CITY]} 전체 보기`);
   cv.setAttribute('aria-label', `${CITIES[CITY]} 메가맵. 끌어서 움직이고, 휠이나 두 손가락으로 확대·축소합니다. 키보드: 더하기·빼기로 확대, 화살표로 이동, 0은 도시 전체.`);
   // 자료 안내: 한 줄만 보이고 누르면 펼쳐진다 (휴대폰에서 아래쪽 버튼을 가리지 않게)
-  // 도쿄는 역명·심야 버스에 ODPT 자료를 썼으므로 ODPT 이용 안내(개발자 가이드라인)를 함께 적는다
-  const ODPT = '역명·심야 버스: <a href="https://www.odpt.org/" target="_blank" rel="noopener">공공교통 오픈데이터센터(ODPT)</a>. '
-    + '교통사업자가 제공한 자료를 바탕으로 했지만 정확·완전하다고 보장되지 않습니다. 이 지도 내용은 교통사업자에게 직접 문의하지 마시고 '
-    + '<a href="https://github.com/Hyun2l/snu_visual/issues" target="_blank" rel="noopener">여기</a>로 알려 주세요.';
   document.querySelector('.attr').innerHTML = '<details><summary>© OpenStreetMap contributors · 자료 안내</summary>'
-    + `${CITY === 'tokyo' ? `<span class="src">${ODPT}</span>` : ''}<span class="src" id="busSrc"></span></details>`;
+    + '<span class="src" id="busSrc"></span></details>';
   const nav = document.getElementById('cities');
   for (const [k, v] of [['seoul', '서울'], ...Object.entries(CITIES)]) {
     const a = document.createElement('a');
@@ -114,11 +110,10 @@
   // 자료: bus/<도시>.json (pipeline/international/build_megamap_bus.py). t = 0시부터 센 분, -1 = 밤새 다님
   const Q = new URLSearchParams(location.search);
   const T0 = 21 * 60, T1 = 28 * 60, SPEED = 14, HOLD = 2500; // 21시 → 새벽 4시, 1초에 14분, 끝에서 잠깐 멈췄다 다시
-  const C_NODATA = '#C2C1BB'; // 시각 자료 없음: 회색 테두리 (DESIGN.md --fg-2)
   // 점 색 = 그 정류장의 막차 시간대 (네 도시 같은 기준). [이 시각 전까지, 색, 이름]. radial/radial.js 의 BANDS 와 같은 값
   const BANDS = [[22 * 60, '#C24FB8', '22시 전'], [23 * 60, '#7A5CF0', '22시대'], [24 * 60, '#2C9BF0', '23시대'], [25 * 60, '#10B08C', '0시대'], [Infinity, '#F0C832', '1시 이후']];
   const C_NIGHT = '#FFF3C4', C_OFF = '#252C3C'; // 밤새 다님 / 끊김 (DESIGN.md 1-4 꺼진 노선 색)
-  const bus = { d: null, gap: null, on: true, metro: null, metroOn: true, t: Q.has('t') ? clamp(+Q.get('t') || T0, T0, T1) : T0, play: Q.get('play') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches, hold: 0 };
+  const bus = { d: null, on: true, metro: null, metroOn: true, t: Q.has('t') ? clamp(+Q.get('t') || T0, T0, T1) : T0, play: Q.get('play') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches, hold: 0 };
   const alive = (t) => t < 0 || t >= bus.t;
 
   function drawBus(left, top) {
@@ -127,17 +122,6 @@
     const css = view.s / dpr; // 지도 1px 이 화면에서 몇 CSS px 인지
     const base = clamp(css * 14, 1.8, 7) * dpr, edge = base >= 4 * dpr ? Math.round(dpr) : 0;
     // 시각 자료가 없는 정류장: 맨 아래에 회색 테두리로만. 시계와 상관없이 그대로 있고 % 에도 안 들어간다
-    if (bus.gap) {
-      const size = Math.max(Math.round(3 * dpr), Math.round(base)), line = Math.max(1, Math.round(dpr * 0.75)), h = size / 2; // 멀리서도 네모 테두리로 보이게 조금 크게
-      g.fillStyle = C_NODATA; g.globalAlpha = base >= 4 * dpr ? 0.85 : 0.45; // 멀리서는 흐리게: 파란 점이 먼저 보이도록
-      for (let i = 0; i < bus.gap.x.length; i++) {
-        const sx = Math.round((bus.gap.x[i] - left) * view.s - h), sy = Math.round((bus.gap.y[i] - top) * view.s - h);
-        if (sx < -size || sy < -size || sx > W || sy > H) continue;
-        g.fillRect(sx, sy, size, line); g.fillRect(sx, sy + size - line, size, line);
-        g.fillRect(sx, sy + line, line, size - line * 2); g.fillRect(sx + size - line, sy + line, line, size - line * 2);
-      }
-      g.globalAlpha = 1;
-    }
     // 꺼진 점 → 아직 남은 점(막차가 이른 것부터) → 밤새 다니는 점 순서로 칠해서, 늦게까지 켜진 점이 위에 오게
     const on = BANDS.map(([end, color], i) => [color, (v) => v >= now && v < end && v >= (i ? BANDS[i - 1][0] : 0), base]);
     for (const [color, pick, r] of [[C_OFF, (v) => v >= 0 && v < now, base], ...on, [C_NIGHT, (v) => v < 0, base * 1.3]]) {
@@ -220,11 +204,9 @@
   $('busRange').oninput = (e) => { bus.t = +e.target.value; bus.play = false; bus.hold = 0; busState(); busPanel(); draw(); };
 
   const load = (f, dir = 'bus') => fetch(`${dir}/${f}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  // 도쿄만: 버스는 서지만 시각 자료를 못 구한 정류장 (makcha-web/tools/megamap-world/busgap.js)
-  Promise.all([load(CITY), CITY === 'tokyo' ? load('tokyo_nodata') : null, load(CITY, 'metro').catch(() => null)]).then(([d, gap, metro]) => {
-    bus.d = d; bus.gap = gap; bus.metro = metro;
+  Promise.all([load(CITY), load(CITY, 'metro').catch(() => null)]).then(([d, metro]) => {
+    bus.d = d; bus.metro = metro;
     if (metro) $('railWhy').textContent = metro.about; else for (const id of ['sumBox', 'railBox', 'railCover']) $(id).hidden = true; // 지하철 자료를 못 읽으면 버스만
-    if (gap) { $('busKnown').hidden = false; $('keyNo').hidden = false; $('keyNoCnt').textContent = gap.x.length.toLocaleString('en-US'); }
     // 반영률: 이 도시 버스 노선 가운데 시간표를 구해 넣은 비율과 빠진 이유
     $('covPct').textContent = `약 ${d.cover.pct}%`; $('covWhy').textContent = d.cover.why;
     // 한계점: 빠진 자료를 작은 글씨로. 한 줄 요약은 늘 보이고, 누르면 전부 펼쳐진다
@@ -288,7 +270,7 @@
     rail.firstChild.onchange = (e) => { bus.metroOn = e.target.checked; busState(); draw(); };
     document.getElementById('layers').append(rail);
     for (const L of M.layers) {
-      L.on = L.show && L.id !== '08'; // 도쿄 심야 버스 선은 시각과 상관없이 늘 켜져 있어, 시계와 헷갈리지 않게 처음엔 끈다
+      L.on = L.show;
       empty[L.id] = L.levels.map((lv) => new Set(lv.empty));
       const lab = document.createElement('label');
       lab.innerHTML = `<input type="checkbox" ${L.on ? 'checked' : ''}><span>${L.name}</span>`;

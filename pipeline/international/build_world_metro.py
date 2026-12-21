@@ -9,7 +9,6 @@
 
 필요한 원본 (data/raw/international/, git 에 올리지 않음):
   nyc_subway_gtfs.zip   뉴욕 지하철 GTFS
-  toei_train_gtfs.zip   도에이 지하철 GTFS (mdb-3176)
   idfm_gtfs.zip         파리 일드프랑스 GTFS (있으면 파리를 넣고, 없으면 건너뜀)
 런던은 TfL API 에서 바로 받는다.
 """
@@ -352,62 +351,6 @@ def nyc():
     )
 
 
-def toei():
-    path = RAW / "toei_train_gtfs.zip"
-    doc = load_gz("tokyo_toei_metro_bus_last_departures_20261214.json.gz")
-    routes = {row["route_long_name"]: row for row in read_rows(path, "routes.txt")}
-    stops = {row["stop_id"]: row for row in read_rows(path, "stops.txt")}
-    coords = {}
-    for stop_id, stop in stops.items():
-        coords[stop_id] = (stop["stop_name"], float(stop["stop_lon"]), float(stop["stop_lat"]))
-    metro = [route for route in routes_of(doc) if route.get("mode") == "metro"]
-    slim = {"routes": metro}
-    last, night = collect_last(slim, lambda route: route["route"], lambda stop: stop["stop_id"])
-    trips = read_rows(path, "trips.txt")
-    trip_route = {row["trip_id"]: row["route_id"] for row in trips}
-    sequences = defaultdict(list)
-    for row in stream_rows(path, "stop_times.txt"):
-        sequences[row["trip_id"]].append((int(row["stop_sequence"]), row["stop_id"]))
-    by_route = defaultdict(set)
-    for trip_id, rows in sequences.items():
-        route_id = trip_route.get(trip_id)
-        if not route_id:
-            continue
-        ordered = tuple(stop_id for _, stop_id in sorted(rows))
-        if len(ordered) >= 2:
-            by_route[route_id].add(ordered)
-    lines = []
-    for name, _times in last.items():
-        route = routes.get(name)
-        if not route:
-            print("toei route missing in GTFS:", name)
-            continue
-        paths = []
-        for ordered in by_route.get(route["route_id"], ()):
-            path_points = []
-            for stop_id in ordered:
-                stop = stops.get(stop_id)
-                if stop:
-                    path_points.append((float(stop["stop_lon"]), float(stop["stop_lat"])))
-            paths.append(path_points)
-        color = "#" + route["route_color"] if route.get("route_color") else "#C2C1BB"
-        lines.append({
-            "id": route["route_id"],
-            "name": name,
-            "color": color,
-            "night": night.get(name, [False, False, False]),
-            "paths": unique_paths(paths),
-        })
-    stations, matched, total = stations_from_last(last, coords)
-    print(f"tokyo stations {len(stations)} lines {len(lines)} matched {matched}/{total}")
-    return city(
-        "tokyo", "도쿄 · 도에이",
-        "도에이 지하철 4개 노선만 있습니다. 도쿄메트로 9개 노선은 아직 없습니다.",
-        "東京都交通局 GTFS (CC BY 4.0). 도쿄메트로는 포함하지 않습니다.",
-        lines, stations,
-    )
-
-
 def paris():
     path = RAW / "idfm_gtfs.zip"
     # 전체 zip(약 170MB)이 아니어도 routes·stops·trips·shapes 만 들어 있으면 된다.
@@ -491,7 +434,7 @@ def main():
     # 도시 이름을 주면 그 도시만 다시 만들고, 나머지는 지금 metro.json 에 있는 것을 그대로 둔다.
     #   python3 pipeline/international/build_world_metro.py paris
     import sys
-    makers = {"london": london, "nyc": nyc, "tokyo": toei, "paris": paris}
+    makers = {"london": london, "nyc": nyc, "paris": paris}
     chosen = sys.argv[1:]
     if chosen:
         old = json.loads(OUT.read_text(encoding="utf-8"))["cities"] if OUT.exists() else []
@@ -506,7 +449,7 @@ def main():
         print(f"wrote {OUT.relative_to(ROOT)} cities {[item['name'] for item in built]} bytes {OUT.stat().st_size}")
         return
     built = []
-    for maker in (london, nyc, toei, paris):
+    for maker in (london, nyc, paris):
         item = maker()
         if item and item["stations"]:
             built.append(item)

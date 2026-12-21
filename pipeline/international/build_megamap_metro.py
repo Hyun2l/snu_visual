@@ -14,10 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MAP = ROOT / "makcha-web" / "megamap-world"
-CITIES = {"tokyo": "tokyo", "nyc": "newyork", "london": "london", "paris": "paris"}  # metro.json id -> 메가맵 id
+CITIES = {"nyc": "newyork", "london": "london", "paris": "paris"}  # metro.json id -> 메가맵 id
 # 화면에 그대로 나온다: 어떤 노선이 들어 있고 무엇이 빠졌는지
 ABOUT = {
-    "tokyo": "도에이 지하철 4개 노선만 있어요. 도쿄메트로·JR·사철은 역별 막차 자료가 없어 뺐어요.",
     "newyork": "뉴욕 지하철 전체예요. 모든 역에 밤새 다니는 노선이 있어 100%로 남아요.",
     "london": "런던 지하철 11개 노선과 DLR이에요. 오버그라운드·엘리자베스선은 없어요.",
     "paris": "파리 메트로 16개 노선이에요. RER·트램은 없어요.",
