@@ -1979,6 +1979,7 @@
     o += '<button type="button" class="room-return" aria-label="내 막차로 돌아가기"' +
       ev({ click: set({ screen: 'result', picker: false, menu: false, redit: null }) }) +
       '><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3 2 8l5 5M3 8h8a5 5 0 0 1 5 5v2"/></svg>내 막차</button>';
+    o += '<a class="room-damta" href="room-damta/?st=' + encodeURIComponent(HOME) + '">🚬 담타로 기다리기</a>';
     o += '<div style="position: absolute; right: 20px; top: 16px; z-index: 5; padding: 10px 16px; border-radius: 8px; background: rgba(14,14,16,.92); border: 1.5px solid #F3F1E7; min-width: 260px"><div style="display: flex; align-items: baseline; gap: 10px"><span class="lcd" style="font-size: 28px; color: #F3F1E7">' + (has ? P.ls : '--:--') + '</span><span class="px" style="font-size: 18px; color: #F3F1E7">' + esc(dName) + ' 방면 막차</span></div><div style="margin-top: 2px; font-size: 12px; color: #C2C1BB">' + (has ? (rem > 0 ? dur(rem) + ' 남음 · 환승 ' + (P.s.length - 1) + '번' : '이미 출발') : '경로 준비 중') + '</div></div>';
     o += '</div>';
 
