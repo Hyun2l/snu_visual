@@ -1,4 +1,4 @@
-"""배포 전에 web/ 의 모든 JS 불러오기 주소에 버전(?v=...)을 붙인다.
+"""makcha-web/js/lib/ (채팅·위치·택시 공용 코드)를 고쳤을 때, 그 파일을 불러오는 주소에 버전(?v=...)을 붙인다.
 
     python3 tools/bump_version.py
 
@@ -10,14 +10,14 @@ import datetime as dt
 import re
 from pathlib import Path
 
-web = Path(__file__).resolve().parent.parent / "web"
+js = Path(__file__).resolve().parent.parent / "makcha-web" / "js"
 v = dt.datetime.now().strftime("%Y%m%d%H%M%S")
-pat = re.compile(r'((?:from|import\(|src=)\s*["\'](?:\./)?[\w-]+\.js)(\?v=\w+)?(["\'])')
+pat = re.compile(r'((?:from|import\()\s*["\'](?:\./)?(?:lib/)?[\w-]+\.js)(\?v=\w+)?(["\'])')
 n = 0
-for f in list(web.glob("*.js")) + list(web.glob("*.html")):
+for f in list((js / "lib").glob("*.js")) + [js / "chat-live.js", js / "live-trains.js", js / "taxi-fare.js"]:
     s = f.read_text(encoding="utf-8")
     s2, k = pat.subn(lambda m: f"{m.group(1)}?v={v}{m.group(3)}", s)
     if k:
         f.write_text(s2, encoding="utf-8")
         n += k
-print(f"버전 {v} 를 {n}곳에 붙임")
+print(f"버전 {v} 를 {n}곳에 붙임 · app.html 의 chat-live.js·live-trains.js·taxi-fare.js ?v= 도 하나씩 올려 주세요")

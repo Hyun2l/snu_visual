@@ -1817,7 +1817,7 @@
       opts.push({ icon: '<span class="mona" aria-hidden="true">🚌</span>', fold: 'nb', name: 'N버스 ' + nRoutes.join(' → '), sub: info, sub2: nx ? '' : '오늘 운행 종료', cost: '2,500원' });
       if (nbShape(P)) Object.assign(opts[opts.length - 1], { fold: null, on: nbOn(), go: () => nbToggle(P), hint: '지도에서 노선 보기' });
     }
-    // 택시비: web/ 와 같은 서울시 요금표 (js/taxi-fare.js). 타는 시각에 따라 할증이 달라진다
+    // 택시비: js/lib/taxi.js 의 서울시 요금표 (js/taxi-fare.js). 타는 시각에 따라 할증이 달라진다
     const fare = window.MAKCHA_FARE ? window.MAKCHA_FARE(P.km, nowM) : { won: P.tx, label: '심야 할증 포함' };
     opts.push({ icon: '<span class="mona" aria-hidden="true">🚖</span>', name: '택시', sub: P.km + 'km · 약 ' + P.tm + '분', cost: WON(fare.won) });
     const F = firstOf();
