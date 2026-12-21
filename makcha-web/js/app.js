@@ -805,7 +805,7 @@
     if (S.screen === 'home') return [innerWidth, innerHeight];
     if (S.screen === 'detail') return [innerWidth, h];
     if (S.screen === 'room') return [innerWidth, Math.max(220, h * (mobile ? .36 : .42))];
-    return mobile ? [innerWidth, h * .43] : [innerWidth - 380, h];
+    return mobile ? [innerWidth, h * .43] : [innerWidth - 420, h];   // 왼쪽 패널 폭 420px
   }
   function mapScale(z) {
     const [w,h] = mapSize();
@@ -1203,7 +1203,7 @@
       const qt = s.qt == null ? NOW : s.qt;
       const radar = s.rview === 'radar' && window.MAKCHA_RADAR && LATLON;
       out += '<section data-k="reach"' + (radar ? ' class="radar-on"' : '') + ' style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; display: flex" aria-label="지금 갈 수 있는 역">';
-      out += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">' + reachHtml({ R, qt, openPick, choose }) + '</aside>';
+      out += '<aside class="scroll" style="width: 420px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">' + reachHtml({ R, qt, openPick, choose }) + '</aside>';
       out += '<div style="position: relative; flex: 1; min-width: 0; background: #111214">';
       // 레이더는 따로 화면을 바꾸지 않고, 오른쪽 단추로 이 지도 위에 겹친다 (js/radar.js)
       {
@@ -1227,7 +1227,7 @@
       const nn = net(qt, zn.z, { dimLines: false, reach: reachOf(s.from) });
       const hN = mapHandlers('zn', 'meet', 1, MAX_ZOOM, zn);
       out += '<section data-k="near" style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; display: flex" aria-label="다른 역 막차">' +
-        '<aside class="scroll" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">' + nearHtml({ qt, near, swap }) + '</aside>' +
+        '<aside class="scroll" style="width: 420px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">' + nearHtml({ qt, near, swap }) + '</aside>' +
         '<div style="position: relative; flex: 1; min-width: 0; background: #111214">' + mapWrap(hN, mapSvg({ vb: vbStr(view(zn)), mode: 'meet', n: nn, extra: nearMarks(near, nn.scale) + fromMarkSvg(nn.scale) })) +
         '<div style="position: absolute; top: 20px; right: 20px; z-index: 5">' + zoomBtns(hN) + '</div></div></section>';
     }
@@ -1267,7 +1267,7 @@
       }
       const hR = mapHandlers('zr', 'meet', 1, MAX_ZOOM, zr);
       out += '<section data-k="panel" style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; display: flex" aria-label="내 막차">';
-      out += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">';
+      out += '<aside class="scroll" style="width: 420px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">';
       out += resultHtml({ P, has, dName, lv, rem, destLast, openPick, set, choose, D, swap });
       out += '</aside><div class="rmap" style="position: relative; flex: 1; min-width: 0; background: var(--ink)">';
       const rHit = s.redit ? ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nr.k).toFixed(1), name: x[0], pick: () => { if (!moved) reditPick(i); } })) : null;
@@ -1320,7 +1320,7 @@
 
     // ===== 위 머리줄 =====
     if (!inIntro) {
-      const navDefs = [['reach', SCR.reach[1], set({ screen: 'reach', menu: false, rOpen: false, rq: '', redit: null })], ['result', SCR.result[1], set({ screen: 'result', menu: false, redit: null })], ['near', SCR.near[1], set({ screen: 'near', menu: false, redit: null, zn: null })], ['first', SCR.first[1], set({ screen: 'first', zf: null, menu: false })], ['world', '다른 도시', set({ screen: 'world', menu: false })], ['abroad', SCR.abroad[1], set({ screen: 'abroad', menu: false })]];
+      const navDefs = [['reach', SCR.reach[1], set({ screen: 'reach', menu: false, rOpen: false, rq: '', redit: null })], ['result', SCR.result[1], set({ screen: 'result', menu: false, redit: null })], ['near', SCR.near[1], set({ screen: 'near', menu: false, redit: null, zn: null })], ['first', SCR.first[1], set({ screen: 'first', zf: null, menu: false })], ['world', '다른 도시', set({ screen: 'world', menu: false })], ['abroad', '해외도시', set({ screen: 'abroad', menu: false })]];
       const cur = s.screen === 'detail' ? 'result' : s.screen;
       out += '<header style="position: absolute; top: 0; left: 0; right: 0; z-index: 30; background: var(--ink)">' +
         '<div class="topbar" style="height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid #1F2023">' +
@@ -1331,7 +1331,6 @@
         navDefs.map(([k, label, fn]) => '<button type="button" class="navb' + (cur === k ? ' on' : '') + '"' + ev({ click: fn }) + (cur === k ? ' aria-current="page"' : '') + '><i>' + SCR[k][0] + '</i>' + label + '</button>').join('') + '</nav>' +
         '<div class="topr" style="margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 10px">' +
         (OWN_CLOCK(s.screen) ? '' : timeMenu(s.screen === 'reach' || s.screen === 'near' ? (s.qt == null ? NOW : s.qt) : tH)) +   // 다른 도시·해외도시 막차지도는 자기 시계를 써서 서울 시각을 숨긴다
-        (TALK ? '<a class="menub talkend" id="talkEnd" href="talk.html?end">결론<span>→</span></a>' : '') +
         '<button type="button" class="menub ic"' + ev({ click: set({ menu: true }) }) + ' aria-label="메뉴 열기" aria-expanded="' + s.menu + '"><span aria-hidden="true" style="display: inline-flex; flex-direction: column; gap: 3px"><i></i><i></i><i></i></span></button></div></div>' +
         (s.picked && !OWN_CLOCK(s.screen) && s.screen !== 'result' ? approachHtml(P.s || []) : '') + '</header>';   // 내 막차에서는 띠를 왼쪽 출발·도착 카드 안에 넣는다
       if (s.menu) {
@@ -1384,7 +1383,7 @@
     const box = 'border-radius: 12px; background: #18191C; border: 1px solid #323338';
     const inner = '<div style="position: relative; display: flex; align-items: center; gap: 8px; padding: 6px' + (extra ? '' : '; ' + box) + '">' +
       '<div style="flex: 1; min-width: 0">' + row('from') + '<div style="height: 1px; margin: 0 12px; background: #28292D"></div>' + row('dest') + '</div>' +
-      '<button type="button"' + ev({ click: onSwap }) + ' aria-label="출발역과 도착역 바꾸기" title="출발 ⇄ 도착" style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #45464C; background: #1F2023; color: #F3F1E7; font-size: 18px; cursor: pointer">⇅</button></div>';
+      '</div>';
     return extra ? '<div class="rcard" style="' + box + '">' + inner + '<div class="rband">' + extra + '</div></div>' : inner;
   }
 
@@ -1433,7 +1432,7 @@
       // 빠른 선택: 출발 칸이면 현재 위치, 도착 칸이면 집, 그 밑에 최근 역
       const quick = (isFrom ? [startChoice] : [['노원', NOWON]]).concat(RECENT.map((i) => [ST[i][0], i])).filter(([l, i]) => i !== other);
       o += '<div style="padding: 4px 14px 6px; font-size: 11px; color: #9A9993">' + (isFrom ? '빠른 선택' : '최근') + '</div>' +
-        quick.map(([l, i]) => rowHtml({ i, pre: l, hit: '', post: '', home: i === NOWON && !isFrom, chips: MAP.stLines[i].map(chip) }, false)).join('');
+        '<div class="stagger">' + quick.map(([l, i]) => rowHtml({ i, pre: l, hit: '', post: '', home: i === NOWON && !isFrom, chips: MAP.stLines[i].map(chip) }, false)).join('') + '</div>';
     }
     o += '</div><div aria-hidden="' + !results.length + '" style="margin-top: 6px; text-align: right; font-size: 11px; color: #83827C; visibility: ' + (results.length ? 'visible' : 'hidden') + '">↑↓ 고르고 엔터</div>';
     return o + '</div></div>';
@@ -1538,7 +1537,7 @@
     o += '<div style="margin-top: 20px; font-size: 16px; font-weight: 700">' + (near.live ? '여기서 막차 탈 수 있어요' : '다른 역 막차') + '</div>' +
       '<div role="radiogroup" aria-label="출발역 근처 역 찾는 범위" style="margin-top: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap">' + box(1000) + box(1500) + box(2000) + '</div>';
     if (!near.live) o += '<div style="margin-top: 8px; font-size: 14px; line-height: 1.5; color: #9A9993">' + esc(radTxt(rad) + (rows.length ? ' 안 역은 막차가 모두 떠남' : ' 안에 탈 만한 역 없음')) + '</div>';
-    o += '<div style="margin-top: 4px">' + shown.map((r) => {
+    o += '<div class="stagger" style="margin-top: 4px">' + shown.map((r) => {
       const d = has ? Math.round(r.p.lv - base.lv) : 0;
       const tag = !has ? '' : d > 0 ? '막차 +' + d + '분' : d < 0 ? '막차 −' + -d + '분' : '막차와 같음';
       const msg = r.st === 0 ? ON + ' ' + CLOCK(r.go) + ' 출발' : r.st === 1 ? '도보로 늦음 · 버스·택시' : '이미 출발';
@@ -1588,7 +1587,7 @@
     o += '<div style="margin-top: 20px"><div style="font-size: 16px; font-weight: 700">곧 끊기는 역</div><div style="margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(ON) + ' 탑승 마감 시각 · 누르면 내 막차</div></div>';
     if (D0 !== s.from && R[D0] > -1e8) o += row([D0], true);
     if (!groups.length) o += '<div style="margin-top: 8px; font-size: 14px; color: #9A9993">' + (live.length ? '주요 역 모두 끊김' : '갈 수 있는 역 없음') + '</div>';
-    o += '<div>' + groups.slice(0, 6).map((g) => row(g, false)).join('') + '</div>';
+    o += '<div class="stagger">' + groups.slice(0, 6).map((g) => row(g, false)).join('') + '</div>';
     o += '<div style="margin-top: 8px; font-size: 11px; line-height: 1.5; color: #83827C">주요 역: 23~01시 승차 많은 40곳 (2026.11 서울 열린데이터광장)</div>';
     o += '<div style="margin-top: 10px; font-size: 11px; line-height: 1.5; color: #83827C">시각 = ' + esc(ON) + ' 탑승 마감 · KRIC ' + DAYNAME[DAY()] + ' 시간표 · 환승 역별 5분 이상</div>';
     if (s.rview === 'radar') o += '<div style="margin-top: 10px; font-size: 11px; line-height: 1.5; color: #83827C">레이더 시각 = 그 역에서 끝까지 가는 마지막 열차 · 1~8호선 서울 열린데이터광장, 그 밖 KRIC · 걷는 시간 = 직선거리 × 1.3, 분당 67m</div>';
@@ -1679,7 +1678,7 @@
     if (s.redit) o += reditList('역 이름 입력 또는 지도에서 선택');
     o += stageHtml(P, has);
     const BN = P.walk ? ST[P.walk.at][0] : '';
-    o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45; word-break: keep-all">' + esc(has && P.walk ? ON + ' ' + P.ls + ' 출발 → ' + BN + ' ' + P.walk.bs + ' 탑승' : has && remS > 0 ? '막차까지 ' + mmss : has ? '막차 ' + P.ls + ' 이미 출발' : dName + '까지 지하철 경로 없음 · N버스·택시 확인') + '</p>';
+    o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45; word-break: keep-all">' + esc(has && P.walk ? ON + ' ' + P.ls + ' 출발 → ' + BN + ' ' + P.walk.bs + ' 탑승' : has && remS > 0 ? '막차까지 ' + mmss : has ? '이미 출발' : dName + '까지 지하철 경로 없음 · N버스·택시 확인') + '</p>';
     if (P.walk) o += '<div style="margin: 0 0 14px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; border: 1px dashed #45464C; background: #1F2023"><span style="flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #C2C1BB">' + esc(ON + ' → ' + BN + ' 도보 ' + P.walk.min + '분') + '</span><button type="button"' + ev({ click: () => setState({ board: null, zr: null, alarmOn: false }) }) + ' style="flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #45464C; background: transparent; color: #F3F1E7; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">' + esc(ON + '에서 바로 타기') + '</button></div>';
     if (has) {
       // 환승 안내: 갈아탈 여유가 걷는 시간 + 1분 이하로 빠듯하면 "환승 여유 ○분 · 이동 ○분 · 빠듯" 으로 경고한다
@@ -1689,13 +1688,13 @@
         return tight ? ['환승 여유 ' + gap + '분 · 이동 ' + need + '분 · 빠듯', tight] : null;
       };
       // 줄 하나: 왼쪽 세로선(위 절반·아래 절반 색) 또는 흰 점선, 노드, 시각, 문구, 노선 표시
-      const bar = (c, top, bottom) => '<span aria-hidden="true" style="position: absolute; left: 4px; top: ' + top + '; bottom: ' + bottom + '; width: 6px; background: ' + c + '"></span>';
-      const dotted = '<span aria-hidden="true" style="position: absolute; left: 6px; top: 0; bottom: 0; border-left: 2px dotted #F3F1E7"></span>';
-      const node = (c) => '<span aria-hidden="true" style="position: relative; width: 14px; height: 14px; flex: none; background: ' + c + '"></span>';
+      const bar = (c, top, bottom) => '<span class="lbar" aria-hidden="true" style="position: absolute; left: 6px; top: ' + top + '; bottom: ' + bottom + '; width: 6px; background: ' + c + '"></span>';
+      const dotted = '<span aria-hidden="true" style="position: absolute; left: 8px; top: 0; bottom: 0; border-left: 2px dotted #F3F1E7"></span>';
+      const node = (c) => '<span aria-hidden="true" style="position: relative; width: 18px; height: 18px; flex: none; border-radius: 50%; background: ' + c + '"></span>';
       const words = (a) => a.map((w) => '<span style="display: inline-block">' + esc(w) + '</span>').join(' · ');   // 조각은 통째로만 줄바꿈
       const row = (o) => '<div style="position: relative; display: flex; align-items: center; gap: 12px; min-height: ' + (o.h || 44) + 'px">' +
         (o.dot ? dotted : (o.up ? bar(o.up, '0', '50%') : '') + (o.down ? bar(o.down, '50%', '0') : '') + (o.thru ? bar(o.thru, '0', '0') : '')) +
-        (o.node ? node(o.node) : '<span style="width: 14px; flex: none"></span>') +
+        (o.node ? node(o.node) : '<span style="width: 18px; flex: none"></span>') +
         '<span class="num" style="font-size: ' + (o.small ? 14 : 16) + 'px; width: 74px; flex: none' + (o.first ? '; color: #F3F1E7' : '') + '">' + (o.time || '') + '</span>' +
         '<span style="flex: 1; min-width: 0; font-size: ' + (o.fs || 13) + 'px; line-height: 1.4; color: ' + (o.color || '#E2E1DB') + '">' + o.html + '</span>' +
         (o.chip ? '<span style="flex: none">' + o.chip + '</span>' : '') + '</div>';
@@ -1720,16 +1719,15 @@
         }
       });
       // 구간 목록은 접어 두고 한 줄 요약만 (경로는 지도에 그려져 있음). 누르면 펼친다
-      const sum = (P.walk ? esc(ON) + ' 도보 → ' : '') + P.s.map((g, i) => chipHtml(chip(g[0])) + '<span>' + esc(ST[g[1]][0]) + (i ? ' 환승' : '') + '</span>').join('<i>→</i>') +
-        '<i>→</i><span>' + esc(dName) + ' <b class="num">' + P.as + '</b> 도착</span>';
-      o += '<button type="button" class="legsum" aria-expanded="' + !!s.legsOpen + '"' + ev({ click: () => setState({ legsOpen: !S.legsOpen }) }) + '>' + sum + '<em>' + (s.legsOpen ? '접기 ⌃' : '자세히 ⌄') + '</em></button>';
-      if (s.legsOpen) o += '<div style="position: relative; margin-top: 12px; padding-left: 4px">' + rows + '</div>';
+      const sum = '<span class="legline">' + (P.walk ? esc(ON) + ' 도보 → ' : '') + P.s.map((g) => chipHtml(chip(g[0])) + '<span>' + esc(ST[g[1]][0]) + '</span>').join('<i>→</i>') +
+        '<i>→</i>' + chipHtml(chip(P.s[P.s.length - 1][0])) + '<span>' + esc(dName) + '</span></span>';
+      o += '<div class="legsum">' + sum + '</div>';
+      o += '<div class="stagger" style="position: relative; margin-top: 12px; padding-left: 2px">' + rows + '</div>';
     }
     // 막차 끊기면? 갈 수 있는 방법을 바로 아래에
     // 막차가 끊기면: 막차 전에는 한 줄로 접어 두고, 막차가 떠나면(또는 경로가 없으면) 저절로 펼친다. 눌러서 직접 열고 닫을 수도 있다
-    const gone = !has || remS <= 0, cutOpen = s.cutOpen == null ? gone : s.cutOpen;
-    o += '<button type="button" class="cutfold' + (gone ? ' gone' : '') + '" aria-expanded="' + cutOpen + '"' + ev({ click: () => setState({ cutOpen: !cutOpen }) }) + '><span>막차가 끊기면' + (cutOpen ? '' : ' <small>근처 역 걷기 · N버스 · 택시 · 첫차</small>') + '</span><em aria-hidden="true">' + (cutOpen ? '⌃' : '⌄') + '</em></button>';
-    if (cutOpen) {
+    o += '<h3 class="cutfold">막차가 끊기면</h3>';
+    {
       o += nightGuideHtml(P, has ? Math.max(NOW, lv + 1) : NOW);   // 소외지역·한산한 역이면 이동/택시 추천
       o += optsHtml(optsOf(P, has, has ? Math.max(NOW, lv + 1) : NOW));
       o += '<p style="margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: #83827C">N버스 운행시간·배차간격은 서울시 공개 시간표예요. 정류장에 오는 시각은 공개되지 않아요. 택시비는 서울시 요금표에 직선거리 × 1.3을 넣은 어림이라 신호 대기·서울 밖 할증·호출료가 빠져 있어요.</p>';
@@ -1824,11 +1822,11 @@
     opts.push({ icon: '<span class="mona" aria-hidden="true">🚖</span>', name: '택시', sub: P.km + 'km · 약 ' + P.tm + '분', cost: WON(fare.won) });
     const F = firstOf();
     opts.push({ icon: '<span class="mona" aria-hidden="true">🚇</span>', name: '첫차 기다리기',
-      sub: ON + (F ? ' 첫차 ' + CLOCK(F.t) + ' · ' + LN(F.l) + ' ' + F.to + '행' : ' 첫차 정보 없음'),
+      sub: F ? LN(F.l) + ' ' + F.to + '행 ' + CLOCK(F.t) : ON + ' 첫차 정보 없음',
       cost: '', go: () => setState({ screen: 'first', zf: null }) });
     return opts;
   }
-  const optsHtml = (opts) => '<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px">' +
+  const optsHtml = (opts) => '<div class="stagger" style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px">' +
     opts.map((x) => { const shut = x.hint ? !x.on : x.fold && !(S.open || {})[x.fold]; if (x.fold) x.go = () => setState({ open: Object.assign({}, S.open, { [x.fold]: !shut ? false : true }) }); return '<' + (x.go ? 'button type="button"' + (x.fold || x.hint ? ' aria-expanded="' + !shut + '"' : '') + ev({ click: x.go }) : 'div') + ' style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #18191C; border: 1px solid ' + (x.on ? '#F3F1E7' : '#323338') + '; color: #F3F1E7; font-family: inherit; text-align: left; cursor: ' + (x.go ? 'pointer' : 'default') + '"><span class="px" style="width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 8px; background: #28292D; color: #F3F1E7; font-size: 14px">' + x.icon + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(x.name) + (x.badge ? ' <span style="display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 8px; font-size: 12px; color: #14161C; background: #E2E1DB">' + esc(x.badge) + '</span>' : '') + (x.fold || x.hint ? ' <span aria-hidden="true" style="color: #9A9993">' + (shut ? '▸' : '▾') + '</span>' : '') + '</span>' + (shut ? (x.hint ? '<span style="display: block; margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(x.hint) + '</span>' : '') : '<span style="display: block; margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(x.sub) + (x.real ? ' ' + REAL : '') + '</span>') + (!shut && x.sub2 ? '<span style="display: block; margin-top: 2px; font-size: 12px; color: ' + (x.go && !x.fold ? '#F3F1E7' : '#9A9993') + '">' + esc(x.sub2) + '</span>' : '') + '</span><span style="text-align: right; font-size: 16px; font-weight: 700; white-space: nowrap">' + x.cost + '</span></' + (x.go ? 'button' : 'div') + '>'; }).join('') + '</div>';
 
   // ===== 4. 내 첫차: 출발역 근처 밤새 있을 곳 =====
@@ -1920,7 +1918,7 @@
     const extra = leaders.join('') + pins.map((_, i) => pinAt(i)).join('') + (pins[sel] ? tip() : '');
 
     let o = '<section data-k="first" style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; display: flex" aria-label="첫차 기다리기">';
-    o += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">';
+    o += '<aside class="scroll" style="width: 420px; flex: none; padding: 24px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">';
     o += '<video data-k="dwvid" src="' + IMG.dw + '" poster="' + IMG.dwp + '" autoplay muted loop playsinline aria-label="눈 오는 새벽, 셔터를 내린 역 출구와 불 켜진 24시 가게 (도트 그림)" style="display: block; width: 100%; aspect-ratio: 166 / 60; margin-bottom: 18px; border-radius: 8px; border: 1px solid #323338; image-rendering: pixelated; background: #111214"></video>';
     o += '<div class="kicker">(04) 첫차 기다리기</div>';
     o += '<div class="lcd led" style="margin-top:6px;font-size:64px;line-height:1;color:#F3F1E7">' + (F ? CLOCK(F.t) : '—') + '</div>';
@@ -1938,7 +1936,7 @@
     if (ALL.length) {
       o += '<div style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap">' + [['all', '전체'],['24','24시간']].concat(KINDS.map((k) => [k, k])).map(([k, l]) => { const c = k === 'all' ? ALL.length : ALL.filter(p => k === '24' ? p.allDay : p.kind === k).length; return '<button type="button"' + ev({ click: set({ pk: k, pf: null, zf:null }) }) + ' aria-pressed="' + (pk === k) + '" style="height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-family: inherit; white-space: nowrap; cursor: pointer; ' + (pk === k ? 'background: #F3F1E7; color: #111214; border: 1px solid #F3F1E7; font-weight: 700' : 'background: transparent; color: #C2C1BB; border: 1px solid #45464C') + '">' + (k !== 'all' && k !== '24' ? '<span style="display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: ' + KC[k] + '"></span>' : '') + l + ' ' + c + '</button>'; }).join('') + '</div>';
       if (!PL_.length) o += '<p>24시간 장소 없음</p>';
-      o += '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px">' + (s.placeAll ? PL_ : PL_.slice(0, PLACE_TOP)).map((p, i) => '<button type="button" data-place="' + i + '"' + ev({ click: set({ zf: { z: 6, cx: p.x, cy: p.y }, pf: i }) }) + ' aria-pressed="' + (i === sel) + '" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #1F2023; border: 1px solid ' + (i === sel ? '#F3F1E7' : '#323338') + '; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer"><span class="px" style="width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 4px; background: ' + KC[p.kind] + '; color: #111214; font-size: 14px">' + (i + 1) + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(p.name) + '</span><span style="display: block; margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(p.kind + (p.h ? ' · ' + p.h : ' · 영업시간 정보 없음')) + '</span></span><span style="text-align: right; font-size: 14px; white-space: nowrap"><b>' + (p.m >= 1000 ? (p.m / 1000).toFixed(1) + 'km' : p.m + 'm') + '</b><span style="display: block; font-size: 11px; color: #9A9993">도보 ' + walkMin(p.m * 1.3) + '분</span></span></button>').join('') + '</div>';
+      o += '<div class="stagger" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px">' + (s.placeAll ? PL_ : PL_.slice(0, PLACE_TOP)).map((p, i) => '<button type="button" data-place="' + i + '"' + ev({ click: set({ zf: { z: 6, cx: p.x, cy: p.y }, pf: i }) }) + ' aria-pressed="' + (i === sel) + '" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #1F2023; border: 1px solid ' + (i === sel ? '#F3F1E7' : '#323338') + '; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer"><span class="px" style="width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 4px; background: ' + KC[p.kind] + '; color: #111214; font-size: 14px">' + (i + 1) + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(p.name) + '</span><span style="display: block; margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(p.kind + (p.h ? ' · ' + p.h : ' · 영업시간 정보 없음')) + '</span></span><span style="text-align: right; font-size: 14px; white-space: nowrap"><b>' + (p.m >= 1000 ? (p.m / 1000).toFixed(1) + 'km' : p.m + 'm') + '</b><span style="display: block; font-size: 11px; color: #9A9993">도보 ' + walkMin(p.m * 1.3) + '분</span></span></button>').join('') + '</div>';
       if (PL_.length > PLACE_TOP) o += '<button type="button" class="placetgl"' + ev({ click: () => setState({ placeAll: !S.placeAll }) }) + ' aria-expanded="' + !!s.placeAll + '">' + (s.placeAll ? '접기 ▴' : (PL_.length - PLACE_TOP) + '곳 더 보기 ▾') + '</button>';
       o += '<p style="margin-top:10px;font-size:11px;color:#9A9993">' + '<a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자 (ODbL)</a> · 서울시 인허가 · 기획팀 조사' + ' · 도보 시간 = 직선거리 × 1.3 ÷ 분당 67m (어림)</p>';
     }
@@ -2180,24 +2178,53 @@
   // ---------- 그리기 ----------
   let lastScreen = '', lastPhase = '', lastFor = '', lastROpen = false, lastRedit = null, lastTOpen = false, lastPf = null, chatLen = 0;
   window.addEventListener('resize', () => requestAnimationFrame(draw));
-  // 사이드바를 왼쪽으로 밀면(손가락·트랙패드) 접힌다. 다시 펴기는 머리줄 왼쪽 버튼
+  // 사이드바: 손가락·트랙패드로 튕기면 스르륵 접히고 펴진다. 머리줄 왼쪽 버튼으로도 된다
+  root.addEventListener('transitionend', (e) => { if (e.target.matches && e.target.matches('section > aside.scroll') && /margin-left|height/.test(e.propertyName)) requestAnimationFrame(draw); });   // 다 접히면 지도 크기를 다시 잰다
   let sw = null, swX = 0, swT = 0;
   const inSide = (e) => e.target.closest && e.target.closest('section > aside.scroll');
-  root.addEventListener('touchstart', (e) => { sw = inSide(e) && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  const SIDE_SCR = ['reach', 'result', 'near', 'first', 'room'];
+  const narrow = () => matchMedia('(max-width: 760px)').matches;
+  // 플링: 손가락을 빠르게 튕기면(0.5px/ms 이상) 짧게 밀어도 접히고 펴진다
+  root.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1 || !SIDE_SCR.includes(S.screen)) { sw = null; return; }
+    const t = e.touches[0], side = inSide(e);
+    const edge = narrow() ? t.clientY > innerHeight - 48 : t.clientX < 32;   // 접힌 뒤에는 화면 가장자리에서 튕겨 편다
+    sw = (S.sideOff ? edge : side) ? { x: t.clientX, y: t.clientY, t: performance.now(), top: side ? side.scrollTop : 0 } : null;
+  }, { passive: true });
   root.addEventListener('touchend', (e) => {
-    if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
-    if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.5) setState({ sideOff: true });
+    if (!sw) return; const t = e.changedTouches[0], dt = Math.max(1, performance.now() - sw.t);
+    const dx = t.clientX - sw.x, dy = t.clientY - sw.y, st = sw; sw = null;
+    const along = narrow() ? dy : dx, across = narrow() ? dx : dy;   // 휴대폰은 아래 시트라 세로로 튕긴다
+    if (Math.abs(along) < Math.abs(across) * 1.5) return;
+    const fling = Math.abs(along) / dt > 0.5 || Math.abs(along) > 80;
+    if (!fling) return;
+    if (!S.sideOff && (narrow() ? along > 0 && st.top <= 0 : along < 0)) setState({ sideOff: true });
+    else if (S.sideOff && (narrow() ? along < 0 : along > 0)) setState({ sideOff: false });
   }, { passive: true });
+  // 트랙패드: 패널 위에서 왼쪽으로 튕기면 접고, 접힌 뒤 왼쪽 가장자리에서 오른쪽으로 튕기면 편다
   root.addEventListener('wheel', (e) => {
-    if (!inSide(e) || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !SIDE_SCR.includes(S.screen)) return;
     const now = Date.now(); if (now - swT > 300) swX = 0; swT = now; swX += e.deltaX;
-    if (swX > 80) { swX = 0; setState({ sideOff: true }); }
+    if (!S.sideOff && inSide(e) && swX > 80) { swX = 0; setState({ sideOff: true }); }
+    else if (S.sideOff && e.clientX < 160 && swX < -80) { swX = 0; setState({ sideOff: false }); }
   }, { passive: true });
+  // 목록(.stagger)의 칸은 멈춘 채 숨어 있다가, 화면에 보이면 하나씩 아래에서 떠오른다
+  const staggerSeen = new WeakSet();
+  const staggerIO = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; staggerIO.unobserve(e.target); e.target.getAnimations({ subtree: true }).forEach((a) => a.play());
+  }), { threshold: 0.15 }) : null;
+  function playStagger() {
+    root.querySelectorAll('.stagger > *').forEach((el) => {
+      if (staggerSeen.has(el)) return; staggerSeen.add(el);
+      if (staggerIO) staggerIO.observe(el); else el.getAnimations({ subtree: true }).forEach((a) => a.play());
+    });
+  }
   function draw() {
     syncDay();
     root.style.setProperty('--hd', S.picked && !OWN_CLOCK(S.screen) && S.screen !== 'result' ? '96px' : '56px');
     root.classList.toggle('side-off', !!S.sideOff);
     patch(root, build);
+    playStagger();
     // 목적지 창이 열리면 검색칸에 바로 입력
     const key = S.screen + ':' + S.phase + ':' + S.pickFor;
     if (key !== lastScreen + ':' + lastPhase + ':' + lastFor && S.screen === 'home' && S.phase === 'pick') { const q = document.getElementById('pickq'); if (q) q.focus(); }
