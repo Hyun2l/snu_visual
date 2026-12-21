@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>막지노선 · 해외 메가맵</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="world.css?v=10">
+<link rel="stylesheet" href="world.css?v=11">
 </head>
 <body>
 <canvas id="map" tabindex="0" role="img" aria-label="해외 메가맵"></canvas>
@@ -16,21 +16,26 @@
 </div>
 <div class="layers" id="layers" aria-label="레이어"></div>
 <nav class="cities" id="cities" aria-label="도시"></nav>
-<section class="bus" id="bus" aria-label="버스 막차" hidden>
+<section class="bus" id="bus" aria-label="지하철·버스 막차" hidden>
   <div class="top">
     <span class="clock num" id="busClock" aria-hidden="true"><i>2</i><i>1</i><b>:</b><i>0</i><i>0</i></span>
-    <p class="sum"><strong>버스가 남은 정류장 <span class="num" id="busPct">0%</span></strong>
-      <small><span id="busKnown" hidden>자료 있는 </span><span class="num" id="busAll">0</span>곳 중 <span class="num" id="busCnt">0</span>곳</small></p>
+    <p class="sum"><strong>아직 탈 수 있는 곳</strong><small>지하철역 + 버스 정류장<span id="busKnown" hidden> (자료 있는 곳만)</span></small></p>
     <button id="busPlay">멈추기</button>
   </div>
+  <dl class="pcts">
+    <div id="sumBox" class="all"><dt>합쳐서</dt><dd class="num" id="sumPct">0%</dd><dd class="num cnt" id="sumCnt"></dd></div>
+    <div id="railBox"><dt><i class="rail"></i>지하철역</dt><dd class="num" id="railPct">0%</dd><dd class="num cnt" id="railCnt"></dd></div>
+    <div id="roadBox"><dt><i class="road"></i>버스 정류장</dt><dd class="num" id="roadPct">0%</dd><dd class="num cnt" id="roadCnt"></dd></div>
+  </dl>
   <input id="busRange" type="range" step="1" aria-label="시각">
   <div class="scale num" aria-hidden="true"><span>21</span><span>22</span><span>23</span><span>00</span><span>01</span><span>02</span><span>03</span><span>04</span></div>
   <div class="speed" id="speed" role="group" aria-label="재생 속도"></div>
   <p class="key"><span class="lead">막차 시각</span><span><i class="b0"></i><b class="num">22</b>시 전</span><span><i class="b1"></i><b class="num">22</b>시대</span><span><i class="b2"></i><b class="num">23</b>시대</span><span><i class="b3"></i><b class="num">0</b>시대</span><span><i class="b4"></i><b class="num">1</b>시 이후</span><span><i class="night"></i>밤새 다님</span><span><i class="gone"></i>끊김</span><span id="keyNo" hidden><i class="no"></i>시각 자료 없음 <b class="num" id="keyNoCnt"></b></span><span class="day">평일 예정 시간표</span></p>
   <p class="cover"><strong>버스 반영률 <span class="num" id="covPct"></span></strong> <span id="covWhy"></span></p>
+  <p class="cover rail" id="railCover"><strong>지하철</strong> <span id="railWhy"></span></p>
   <details class="lim" id="lim"><summary id="limShort"></summary><p id="limFull"></p></details>
 </section>
 <div class="attr"></div>
-<script src="world.js?v=11"></script>
+<script src="world.js?v=12"></script>
 </body>
 </html>
