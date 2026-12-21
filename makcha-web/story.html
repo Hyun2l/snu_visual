@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>막지노선 · 막차를 놓친 밤</title>
+<meta name="description" content="막차를 놓친 어느 밤에서 시작해 서울과 다른 대도시의 밤을 비교하고, 막지노선으로 이어지는 이야기 인트로.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
+<link rel="stylesheet" href="css/story.css?v=1">
+<link rel="icon" href="data:,">
+</head>
+<body data-act="1">
+  <header class="top"><b>막지노선</b><a id="skip" href="index.html?space">이야기 건너뛰기 →</a></header>
+
+  <main>
+    <section class="film" id="film" data-scene="14" aria-label="도트 이야기">
+      <canvas id="px" width="320" height="180" role="img" aria-label="막차를 놓친 사람과 호박마차 이야기"></canvas>
+      <div class="end" aria-hidden="true"><p>그래서 준비했습니다</p><strong>막지노선</strong></div>
+      <p class="cap" id="cap" aria-live="polite"></p>
+      <p class="fic">가상 상황 · 열차 시각은 평일 예정 시간표</p>
+    </section>
+
+    <section class="seoul" data-scene="2" hidden>
+      <div class="txt">
+        <h1>그래서 서울의 밤을 <br>알아봤습니다</h1>
+        <dl>
+          <div><dt>94%</dt><dd>평일 막차가 <b>00:30~01:00</b>, 30분 사이에 몰려 떠납니다.</dd></div>
+          <div><dt>56분</dt><dd>주말에는 평일보다 이만큼 <b>더 일찍</b> 끊깁니다.</dd></div>
+          <div><dt>0곳</dt><dd><b>밤새 다니는</b> 지하철역이 없습니다.</dd></div>
+          <div><dt>75곳</dt><dd>걸어서 300m 안에 <b>N버스 정류장이 없는</b> 역입니다. 서울 역의 30%입니다.</dd></div>
+        </dl>
+        <p class="src">1~9호선 전체 역의 막차 예정 시간표 기준 · 56분은 역 절반의 막차가 떠난 시각의 차이 · 자료: 서울 열린데이터광장, KRIC</p>
+      </div>
+      <div class="sky"><canvas id="seoul" role="img" aria-label="밤 9시부터 새벽 1시 20분까지 서울 지하철 노선이 꺼지는 지도"></canvas><div class="clock" id="seoulClock">21:00</div></div>
+    </section>
+
+    <section class="world" data-scene="3" hidden>
+      <div class="ask">
+        <h1>서울이 이런데, 다른 대도시는?</h1>
+        <ul>
+          <li><span>서울</span><b>23:59</b></li><li><span>런던</span><b>01:16</b></li><li><span>뉴욕</span><b>01:22</b></li>
+        </ul>
+        <p>도심에서 타는 지하철과 버스 막차의 <b>절반이 끊기는 시각</b>입니다. 뉴욕 지하철은 24시간 다닙니다.</p>
+      </div>
+      <iframe id="cmp" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london" title="서울·뉴욕·런던 막차 비교"></iframe>
+    </section>
+  </main>
+
+  <footer class="bar">
+    <nav id="steps" aria-label="이야기 순서"></nav>
+    <div class="ctl"><button id="pause" type="button" data-scene="124">멈추기</button><button id="prev" type="button">← 이전</button><button id="next" type="button" class="go">다음 →</button></div>
+  </footer>
+
+  <script src="js/data.js?v=110"></script>
+  <script src="js/rail.js?v=110"></script>
+  <script src="js/geo.js?v=138"></script>
+  <script src="js/tracks.js?v=110"></script>
+  <script src="js/mega.js?v=130"></script>
+  <script src="js/carriage.js?v=1"></script>
+  <script src="js/story.js?v=1"></script>
+</body>
+</html>

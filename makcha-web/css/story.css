@@ -1,0 +1,96 @@
+/* 이야기 인트로 (story.html). 도트 그림과 지도는 제 색, 그 밖은 무채색 (DESIGN.md) */
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Regular.woff2) format("woff2");font-weight:100 500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.woff2) format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:Galmuri9;src:url(../fonts/Galmuri9.woff2) format("woff2")}
+@font-face{font-family:Galmuri11;src:url(../fonts/Galmuri11.woff2) format("woff2")}
+:root{--ink:#111214;--bg-1:#18191C;--bg-3:#28292D;--line:#323338;--line-2:#45464C;--fg-3:#9A9993;--fg-2:#C2C1BB;--fg:#F3F1E7}
+*{box-sizing:border-box;font-synthesis:none}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#05060d;color:var(--fg);font-family:'Zalando Sans Expanded','Pretendard',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+body{display:grid;grid-template-rows:56px minmax(0,1fr) auto;height:100dvh;transition:opacity .45s}
+body.leave{opacity:0}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:16px}
+.top a{padding:12px 0;font-size:14px;color:var(--fg-2);text-decoration:none}
+.top a:hover{color:var(--fg)}
+main,main>section{min-height:0;min-width:0}
+main>section{height:100%}
+h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.02em;font-weight:700}
+
+.film{position:relative;overflow:hidden;display:flex;align-items:center}
+.film canvas{flex:none;image-rendering:pixelated;opacity:0;transition:opacity .4s}
+.ready .film canvas{opacity:1}
+.cap{position:absolute;left:0;right:0;bottom:20px;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:8px;background:rgba(5,6,13,.86);font-size:clamp(17px,1.6vw,24px);line-height:1.4;font-weight:600;text-align:center;text-wrap:balance}
+.cap:empty{display:none}
+.fic{position:absolute;left:28px;top:0;margin:0;font-size:clamp(12px,.8vw,15px);color:var(--fg-3);text-shadow:0 0 4px #05060d,0 0 4px #05060d}
+[data-act="4"] .fic{display:none}
+.end{position:absolute;left:0;right:0;top:13%;text-align:center;opacity:0;transform:translateY(12px);transition:opacity .6s,transform .8s cubic-bezier(.22,1,.36,1)}
+.title .end{opacity:1;transform:none}
+.title .cap{visibility:hidden}
+.end p{margin:0 0 12px;font-size:clamp(15px,1.5vw,20px);color:var(--fg-2)}
+.end strong{font-size:clamp(48px,8vw,120px);line-height:1;letter-spacing:-.03em}
+
+.seoul{display:grid;grid-template-columns:minmax(380px,5fr) 7fr}
+.txt{display:flex;flex-direction:column;justify-content:center;padding:16px clamp(28px,4vw,64px);overflow-y:auto;background:var(--ink)}
+.txt dl{margin:clamp(16px,3.4vh,36px) 0 0}
+.txt dl div{display:grid;align-items:center;gap:12px;padding:clamp(10px,1.9vh,18px) 0;border-top:1px solid var(--line)}
+.txt dt{font-size:clamp(24px,2.5vw,48px);font-weight:700;line-height:1;white-space:nowrap}
+.txt dl div{grid-template-columns:clamp(100px,10vw,190px) 1fr}
+.txt dd{margin:0;font-size:clamp(16px,1.25vw,24px);line-height:1.5;color:var(--fg-2)}
+.txt dd b{color:var(--fg)}
+.src{margin:clamp(10px,2vh,20px) 0 0;font-size:clamp(12px,.8vw,15px);line-height:1.6;color:var(--fg-3)}
+.sky{position:relative;min-height:0;overflow:hidden}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%}
+.clock{position:absolute;right:28px;top:16px;font-size:clamp(40px,5.4vw,80px);font-weight:700;line-height:1;text-shadow:0 2px 16px #05070d}
+
+.world{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.ask{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px 40px;padding:8px 28px 18px;border-bottom:1px solid var(--line)}
+.ask p{margin:0;font-size:clamp(14px,1vw,19px);line-height:1.5;color:var(--fg-2)}
+.ask p b{color:var(--fg)}
+.ask ul{grid-column:2;grid-row:1/3;display:flex;gap:36px;margin:0;padding:0;list-style:none}
+.ask li span{display:block;font-size:13px;color:var(--fg-3)}
+.ask li b{display:block;margin-top:6px;font-size:clamp(24px,2.8vw,40px);line-height:1;color:var(--fg-3)}
+.ask li:first-child b,.ask li:first-child span{color:var(--fg)}
+.world iframe{width:100%;height:100%;border:0;background:var(--ink)}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 28px max(10px,env(safe-area-inset-bottom));background:var(--ink);border-top:1px solid var(--line)}
+.bar nav{display:flex;gap:4px}
+.bar nav button{height:44px;padding:0 12px;border:0;background:none;color:var(--fg-3);font-size:14px;cursor:pointer;white-space:nowrap}
+.bar nav i{margin-right:6px;font-style:normal;font-size:12px}
+.bar nav button:hover,.bar nav [aria-current]{color:var(--fg)}
+.bar nav [aria-current]{font-weight:700;box-shadow:inset 0 -2px var(--fg)}
+.ctl{display:flex;gap:8px}
+.ctl button{height:44px;padding:0 18px;border:1px solid var(--line-2);border-radius:999px;background:var(--bg-1);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.ctl button:hover{background:var(--bg-3)}
+.ctl button:disabled{opacity:.4;cursor:default}
+.ctl .go{background:var(--fg);border-color:var(--fg);color:var(--ink)}
+.ctl .go:hover{background:#E2E1DB}
+
+@media (max-width:900px){
+  .top,.bar{padding-left:16px;padding-right:16px}
+  .bar nav span{display:none}
+  .bar nav{gap:0}.bar nav button{min-width:28px;padding:0 9px}.bar nav i{margin:0;font-size:14px}
+  .ctl{gap:6px}.ctl button{padding:0 13px}#prev{display:none}
+  .fic{left:16px}
+  .seoul{grid-template-columns:1fr;grid-template-rows:minmax(150px,34%) minmax(0,1fr)}
+  .sky{grid-row:1}.txt{justify-content:flex-start;padding:18px 16px}
+  .txt h1 br{display:none}
+  .txt dl{margin-top:14px}.txt dl div{grid-template-columns:92px 1fr;padding:11px 0}
+  .txt dd{font-size:15px}
+  .clock{right:16px}
+  .ask{grid-template-columns:1fr;gap:10px;padding:4px 16px 12px}
+  .ask ul{grid-column:1;grid-row:auto;gap:28px}
+  .ask li b{margin-top:4px}.ask p{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){body,.end,.film canvas{transition:none}}
+/* 가로로 눕힌 휴대폰 */
+@media (max-height:480px) and (orientation:landscape){
+  body{grid-template-rows:40px minmax(0,1fr) auto}
+  .bar{padding-top:4px;padding-bottom:4px}.bar nav button,.ctl button{height:40px}
+  .cap{bottom:6px;padding:5px 12px;font-size:14px}
+  .seoul{grid-template-columns:3fr 2fr;grid-template-rows:1fr}.sky{grid-row:auto}
+  .txt{padding:8px 16px}.txt h1{font-size:20px}.txt dl{margin-top:8px}.txt dl div{padding:6px 0;grid-template-columns:80px 1fr}.txt dd{font-size:13px}
+  .ask{grid-template-columns:1fr auto;padding-bottom:8px}.ask h1{font-size:20px}.ask ul{grid-column:2;grid-row:1/3}
+}
