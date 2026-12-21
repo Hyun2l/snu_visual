@@ -6,9 +6,11 @@
 //       서울 노선 색은 js/data.js 의 MAP, 해외 노선 색은 자료 파일 안의 공식 색.
 (() => {
   // ---- 1. 고정값 ----------------------------------------------------------
-  // 눈금: 모든 도시·요일이 같은 22:00~04:00 (원 크기·고리 간격도 같다 → 원끼리 바로 비교할 수 있다).
-  // 다섯 도시 막차가 22:16(서울 1호선 연천행)~02:17(파리 토요일)에 모두 들어간다. 1440 이상은 자정 넘음.
-  const T0 = 22 * 60, T1 = 28 * 60;
+  // 눈금: 모든 도시·요일이 같은 22:00~02:30 (원 크기·고리 간격도 같다 → 원끼리 바로 비교할 수 있다).
+  // 지하철 막차는 22:16(서울 1호선 연천행)~02:17(파리 토요일)에 모두 들어간다. 1440 이상은 자정 넘음.
+  // 버스 12개(서울 7·뉴욕 4·파리 1)는 02:30 넘어서까지 달려서 바깥 테두리에서 잘린다 (rad 가 02:30에서 멈춤).
+  // 서울 공항N6002 는 도심을 02:40에 떠나 원 안에 선이 없지만, 퍼센트에는 그대로 들어간다.
+  const T0 = 22 * 60, T1 = 26 * 60 + 30;
   const EARLY = T0;                                // 22시 전에 도심을 떠나는 '막차'는 눈금 밖이라 뺀다 (뉴욕 낮 전용 급행 1편)
   const CITIES = [
     { id: 'seoul', ko: '서울', en: 'SEOUL', centerKo: '서울시청',
@@ -18,7 +20,7 @@
       note: '도에이 지하철 4개 노선 + 닛포리·도네리 라이너 + 도쿄메트로 9개 노선. JR·사철은 없습니다. 직통 운행 행선지는 도쿄메트로·도에이 구간 끝까지만 그립니다.',
       credit: '도쿄도 교통국 GTFS (CC BY 4.0) · 도쿄메트로 열차 시간표 (공공교통 오픈데이터센터 ODPT) · 예정 시간표' },
     { id: 'nyc', ko: '뉴욕', en: 'NEW YORK', centerKo: '타임스스퀘어',
-      note: '대부분 밤새 다녀서 바깥 테두리의 "24시간" 선으로 남습니다.',
+      note: '대부분 밤새 다녀서 가장 바깥 02:30 고리까지 닿는 선으로 남습니다.',
       credit: 'MTA GTFS · 예정 시간표' },
     { id: 'london', ko: '런던', en: 'LONDON', centerKo: '채링크로스',
       note: '지하철 11개 노선 + DLR. 토요일 밤에는 Night Tube 노선이 밤새 다닙니다.',
@@ -51,10 +53,8 @@
   // 비교 화면(compare.html) 안에 넣을 때: ?embed=1 → 지도만 보이고, 시각은 바깥 화면이 알려 준다 (postMessage)
   const EMBED = q.has('embed');
   // 버스 막차: ?mode=bus → 같은 그림에 버스 자료(radial_bus.json)를 넣는다. 선 하나 = 버스 노선 하나 (서울·도쿄·뉴욕·런던·파리만)
-  // 지하철+버스: ?mode=all → 두 자료를 한 원에. 지하철 = 굵은 노선 색, 버스 = 얇은 무채색 (r.bus 로 구별)
+  // 지하철+버스: ?mode=all → 두 자료를 한 원에. 지하철 = 굵은 노선 색 실선, 버스 = 얇은 흰 실선 (밤새 다니는 노선도 실선, 가장 바깥 02:30 고리까지 이어짐. 버스는 버스만 보기에서도 흰 선)
   const BUS = q.get('mode') === 'bus', ALL = q.get('mode') === 'all', MODE = ALL ? 'all' : BUS ? 'bus' : 'train', KIND = ALL ? '지하철·버스 막차' : BUS ? '버스 막차' : '막차';
-  // 버스 선 색 = 도심에서 떠나는 막차 시간대. [이 시각 전까지, 색, 이름]. megamap-world/world.js 의 BANDS 와 같은 값
-  const BANDS = [[22 * 60, '#C24FB8', '22시 전'], [23 * 60, '#7A5CF0', '22시대'], [24 * 60, '#2C9BF0', '23시대'], [25 * 60, '#10B08C', '0시대'], [Infinity, '#F0C832', '1시 이후']], BUS_NIGHT = '#FFF3C4';
   if (BUS || ALL) {
     CITIES.splice(5); // 지방 도시는 정류장별 버스 막차 자료가 없다
     const info = {
@@ -95,7 +95,7 @@
 
   // 노선 색과 배지 글자
   function lineInfo(city, line, h24, tin, bus) {
-    if (bus) return { color: ALL ? (h24 ? C.fg : C.fg2) : h24 ? BUS_NIGHT : BANDS.find(([end]) => tin < end)[1], badge: '', name: `${line}번`.replace(/번번$/, '번'), label: line }; // 바깥 글자는 노선 번호
+    if (bus) return { color: C.fg /* 버스는 모든 보기에서 흰 선 */, badge: '', name: `${line}번`.replace(/번번$/, '번'), label: line }; // 바깥 글자는 노선 번호
     if (city === 'seoul') {
       const l = MAP.lines.find((x) => x.id === line); // js/data.js 의 노선 색 그대로
       const c = raw.cities.seoul;                     // 코레일 노선(경의중앙선 등)은 자료 파일의 색·이름·배지
@@ -142,7 +142,7 @@
     if (st.t === null || st.t < T0) st.t = T0; else if (st.t > T1) st.t = T1;
   }
   const rad = (t) => R * 0.1 + (R * 0.9) * (Math.min(T1, Math.max(T0, t)) - T0) / (T1 - T0); // 시각 → 반지름
-  const RIM = () => rad(T1) + 14;
+  const RIM = () => rad(T1);   // 밤새 다니는 노선도 02:30 고리(가장 바깥)까지만 긋는다. 빨간 '지난 시간' 원이 끝까지 닿는 곳
   const RING_A = Math.PI * 0.75; // 시간 눈금 글자를 쓰는 방향 (오른쪽 아래)
   // 시간 눈금 글자: 글자 사이가 18px보다 좁으면 30분 → 1시간 → 2시간마다로 줄인다 (글자끼리 겹치지 않게)
   const ringTimes = () => { let step = 30; while (step < 120 && (rad(T0 + step) - rad(T0)) * view.s < 18) step *= 2; const out = []; for (let t = T0 + step; t <= T1; t += step) out.push(t); return out; };   // 24시간 선이 닿는 바깥 테두리
@@ -160,7 +160,7 @@
     // 바깥에 행선지 글자가 들어갈 자리를 남긴다 (좁은 화면은 확대해서 보기)
     // 큰 화면: 아래 재생판(약 230px)을 피하려고 원을 조금 위로 올리고, 바깥 글자 자리(약 160px)를 남긴다
     // 화면 조각(제목·도시 버튼·확대 버튼·재생판·설명) 자리: 행선지 글자가 이 위로는 안 올라가게 기억해 둔다
-    ui = EMBED ? [] : ['.title', '.pick', '.zoom', '.player', '#note', '#credit'].map((q) => document.querySelector(q)?.getBoundingClientRect()).filter((r) => r && r.width);
+    ui = EMBED ? [] : ['.title', '.pick', '.zoom', '.player', '.side', '#credit'].map((q) => document.querySelector(q)?.getBoundingClientRect()).filter((r) => r && r.width);
     // 원 크기: 위 제목(휴대폰은 도시 버튼) 아래 ~ 재생판 위 사이를 꽉 채운다
     const top = Math.max(0, ...ui.filter((r) => r.top < H / 3 && r.left < W / 2 + 60 && r.right > W / 2 - 60).map((r) => r.bottom));
     const bottom = Math.min(H, ...ui.filter((r) => r.top > H / 2 && r.left < W / 2 + 60 && r.right > W / 2 - 60).map((r) => r.top));
@@ -204,11 +204,6 @@
       g.fillStyle = C.ink; g.fillRect(-19 * k, -6 * k, 38 * k, 12 * k);
       g.fillStyle = C.fg4; g.fillText(hhmm(t), 0, 0); g.restore();
     }
-    if (d?.h24.length) { // 24시간 노선이 닿는 바깥 테두리
-      g.lineWidth = k; g.strokeStyle = C.line2; g.beginPath(); g.arc(0, 0, RIM(), 0, Math.PI * 2); g.stroke();
-      g.save(); g.rotate(a - Math.PI); g.fillStyle = C.ink; g.fillRect(-22 * k, RIM() - 7 * k, 44 * k, 14 * k);
-      g.font = `600 ${11 * k}px Pretendard, sans-serif`; g.fillStyle = C.fg3; g.fillText('24시간', 0, RIM()); g.restore();
-    }
     g.font = `600 ${11 * k}px Pretendard, sans-serif`; g.fillStyle = C.fg4;
     g.fillText('북', 0, -(d?.h24.length ? RIM() : rad(T1)) - 16 * k);
   }
@@ -249,10 +244,9 @@
         g.strokeStyle = on ? r.color : OFF; g.lineWidth = 1 * k; g.globalAlpha = on ? 0.35 : 1;
         g.beginPath(); g.moveTo(x * rad(T0), y * rad(T0)); g.lineTo(x * r0, y * r0); g.stroke(); g.globalAlpha = 1;
       }
-      g.strokeStyle = on ? r.color : OFF; g.lineWidth = (on ? (ALL ? (r.bus ? 1 : r.h24 ? 3 : 4) : r.h24 || r.bus ? 2 : 3) : ALL && r.bus ? 0.75 : 1.5) * k; // 선끼리 덜 겹치게 얇게
-      if (r.h24) g.setLineDash([2 * k, 5 * k]);
+      g.strokeStyle = on ? r.color : OFF; g.lineWidth = (on ? (r.bus ? 1.25 : ALL ? (r.h24 ? 3 : 4) : r.h24 ? 2 : 3) : r.bus ? 0.75 : 1.5) * k; // 버스는 얇은 흰 선(1.25), 지하철은 굵은 노선 색
+      // 밤새 다니는 노선도 실선 (모든 보기). 02:30 넘어서도 다니는지는 가장 바깥 02:30 고리까지 닿는지로 알 수 있다
       g.beginPath(); g.moveTo(x * r0, y * r0); g.lineTo(x * r1, y * r1); g.stroke();
-      g.setLineDash([]);
       if (!r.h24) { // 안쪽 끝 = 도심 출발 점
         g.fillStyle = on ? r.color : OFF; g.beginPath(); g.arc(x * r0, y * r0, (on ? 3 : 1.8) * k, 0, Math.PI * 2); g.fill();
         g.fillStyle = C.ink; g.beginPath(); g.arc(x * r0, y * r0, (on ? 1.2 : 0.7) * k, 0, Math.PI * 2); g.fill();
@@ -349,7 +343,7 @@
     $('title').textContent = `${city.ko} ${KIND} 지도`;
     $('titleEn').textContent = `${city.en} · LAST ${ALL ? 'TRAIN + BUS' : BUS ? 'BUS' : 'TRAIN'} MAP`;
     $('note').textContent = ALL
-      ? `굵은 색 선 = ${city.centerKo} 근처에서 나가는 지하철 막차 한 편, 얇은 선 = 2km 안에서 나가는 버스 노선 하나의 막차. 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`
+      ? `굵은 색 선 = ${city.centerKo} 근처에서 나가는 지하철 막차 한 편, 얇은 흰 선 = 2km 안에서 나가는 버스 노선 하나의 막차. 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. 가장 바깥 02:30 고리까지 닿은 선은 02:30 넘어서도(또는 밤새) 다닙니다. ${city.note}`
       : BUS
       ? `선 하나 = ${city.centerKo} 2km 안에서 출발해 바깥으로 가는 버스 노선 하나의 막차. 굵은 선의 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`
       : `선 하나 = ${city.centerKo} 근처에서 출발해 바깥으로 가는 막차 한 편. 가는 선은 막차가 떠나기 전까지, 굵은 선의 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`;
@@ -377,15 +371,15 @@
   $('slider').addEventListener('input', (e) => { st.t = +e.target.value; draw(); url(); });
 
 
-  // 재생 속도 버튼: 기본(×1) = 1초에 75.6분 (22:00~04:00 약 5초). ×0.5 느리게, ×2·×4 빠르게
+  // 재생 속도 버튼: 기본(×1) = 1초에 75.6분 (22:00~02:30 약 3.6초). ×0.5 느리게, ×2·×4 빠르게
   const BASE = 108 * 0.7, RATES = [0.5, 1, 2, 4];
-  let rate = 1;
+  let rate = 0.5;   // 화면을 켜면 ×0.5 (천천히)
   function speedChips() {
     $('speed').innerHTML = RATES.map((x) => `<button class="num" data-rate="${x}" aria-pressed="${x === rate}" aria-label="재생 속도 ${x}배">×${x}</button>`).join('');
   }
   $('speed').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { rate = +b.dataset.rate; speedChips(); } });
   speedChips();
-  // 자동 재생: 04:00에 닿으면 잠깐(1.2초) 멈춰 보여 준 뒤 22:00부터 다시. 멈춤을 누를 때까지 계속 돈다
+  // 자동 재생: 02:30에 닿으면 잠깐(1.2초) 멈춰 보여 준 뒤 22:00부터 다시. 멈춤을 누를 때까지 계속 돈다
   let lastTs = 0, endAt = 0;
   function tick(ts) {
     if (!st.playing) return;
