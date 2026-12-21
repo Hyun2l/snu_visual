@@ -132,6 +132,8 @@
   }
   const TOM = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); let v = h * 60 + m - 21 * 60; if (v < -120) v += 1440; return v; };
   const WON = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+  // 남은 시간을 칸 고정으로: 숫자마다 같은 폭(.dg), 분은 늘 두 칸이라 시간이 줄어도 글자가 좌우로 밀리지 않는다
+  const durBox = (m) => { m = Math.max(0, Math.round(m)); const mm = BOXED(String(m % 60).padStart(2, '\u2007')); return '<span class="clockbox">' + (m >= 60 ? BOXED(String(Math.floor(m / 60))) + '시간 ' + mm + '분' : mm + '분') + '</span>'; };
   const dur = (m) => { m = Math.max(0, Math.round(m)); return m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분' : m + '분'; };
   const LINE = {};
   MAP.lines.forEach((l) => { const k = l.id.replace(/[ab]$/, ''); if (!LINE[k]) LINE[k] = l; });
@@ -1449,8 +1451,8 @@
       return '<button type="button"' + title + ev({ click: () => setState({ pickFor: 'dest', pickBack: 'result' }) || choose(i) }) + ' style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 8px 12px; margin-top: 6px; border: 1px solid ' + (mine ? '#F3F1E7' : '#323338') + '; border-radius: 8px; background: #111214; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer">' +
         '<span style="flex: 1; min-width: 0"><span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">' + (mine ? '<span style="font-size: 11px; font-weight: 700; color: #F3F1E7">내 도착역</span>' : '') + '<b style="font-size: 16px">' + name + '</b>' + (g.length > 1 ? '' : MAP.stLines[i].map((id) => chipHtml(chip(id))).join('')) + '</span></span>' +
         '<span style="flex: none; text-align: right">' + (gone
-          ? '<span style="display: block; font-size: 14px; font-weight: 700; color: #FF7A66">끊김</span><span style="display: block; font-size: 11px; color: #9A9993">' + CLOCK(R[i]) + ' 마감</span>'
-          : '<span style="display: block"><span class="num" style="font-size: 22px; color: #F3F1E7">' + CLOCK(R[i]) + '</span><span style="font-size: 12px; color: #C2C1BB">까지 탑승</span></span><span style="display: block; font-size: 12px; color: ' + (left <= 10 ? '#FF7A66' : '#9A9993') + '">' + dur(left) + ' 남음</span>') + '</span></button>';
+          ? '<span style="display: block; font-size: 14px; font-weight: 700; color: #FF7A66">끊김</span><span style="display: block; font-size: 11px; color: #9A9993">' + CLOCKBOX(R[i]) + ' 마감</span>'
+          : '<span style="display: block"><span class="num" style="font-size: 22px; color: #F3F1E7">' + CLOCKBOX(R[i]) + '</span><span style="font-size: 12px; color: #C2C1BB">까지 탑승</span></span><span style="display: block; font-size: 12px; color: ' + (left <= 10 ? '#FF7A66' : '#9A9993') + '">' + durBox(left) + ' 남음</span>') + '</span></button>';
     };
     o += '<div style="margin-top: 20px"><div style="font-size: 16px; font-weight: 700">곧 끊기는 역</div><div style="margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(ON) + ' 탑승 마감 시각 · 누르면 내 막차</div></div>';
     if (D0 !== s.from && R[D0] > -1e8) o += row([D0], true);
