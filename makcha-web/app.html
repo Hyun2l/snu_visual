@@ -23,7 +23,7 @@
   <filter id="glowy" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
   <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A3D" stop-opacity="0.55"></stop><stop offset="0.6" stop-color="#7A2E4A" stop-opacity="0.25"></stop><stop offset="1" stop-color="#000000" stop-opacity="0"></stop></linearGradient>
 </defs></svg>
-<script>/* 처음 들어오면(이번 창에서 도입부를 안 봤으면) 우주 도입부부터 */try{if(!sessionStorage.getItem('makcha-intro')&&!location.hash)location.replace('index.html'+location.search)}catch(e){}</script>
+<script>/* 도입부 없이 바로 지도 위 역 입력 화면(#pick)부터 */if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#pick');</script>
 <script src="js/data.js?v=110"></script>
   <script src="js/nbus.js?v=110"></script>
   <script src="js/night-stops.js?v=110"></script>
@@ -50,7 +50,7 @@
 <script src="js/looks.js?v=110"></script>
 <script src="js/radar-last.js?v=127"></script>
 <script src="js/radar.js?v=127"></script>
-<script src="js/app.js?v=138"></script>
+<script src="js/app.js?v=140"></script>
 <script type="module" src="js/chat-live.js?v=111"></script>
 <script type="module" src="js/live-trains.js?v=110"></script>
 <script type="module" src="js/taxi-fare.js?v=110"></script>

@@ -448,8 +448,6 @@
   if (location.hash === '#room') Object.assign(S, { screen: 'room', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 대합실 (확인용)
   if (location.hash === '#reach' || location.hash === '#radar') Object.assign(S, { screen: 'reach', rview: location.hash === '#radar' ? 'radar' : 'map', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 꺼지는 내 지도 · 레이더 (확인용)
   LOOKS.onReady(() => setState({}));   // 캐릭터 그림(img/chars.png)을 불러오면 다시 그림
-  // 동심원 도입부(intro-rings)에서 이어 오면 21:00 재생을 건너뛰고, 같은 카메라의 '지금' 지도에서 시작한다
-  if (location.hash === '#reveal') Object.assign(S, { phase: 'reveal', p: 1, t: NOW, loadT: 1, rs: Date.now() });
   if (location.hash === '#pick') Object.assign(S, { phase: 'pick', p: 1, t: NOW, loadT: 1, q: '', sel: 0, zh: pickCamera(S.from), zhTouched: true });
   // 도착역 고르기를 열면서, 지금 보던 자리에서 선택한 출발역까지 0.9초 동안 날아간다
   function goPick(extra) {
@@ -628,6 +626,33 @@
     const at = {}; ST.forEach((q, i) => { at[q[1].toFixed(1) + ',' + q[2].toFixed(1)] = i; });
     return MAP.lines.map((l) => l.s.map((g) => [at[g[0].toFixed(1) + ',' + g[1].toFixed(1)], at[g[2].toFixed(1) + ',' + g[3].toFixed(1)]]));
   })();
+  // 방향별 막차: 구간 a→b 와 b→a 를 따로 끈다. 시간표(js/conns.js·conns_we.js)에서 방향마다 마지막 출발 시각
+  const DIROFF = {};
+  function dirOff(day) {
+    if (DIROFF[day]) return DIROFF[day];
+    const m = new Map();
+    TTof(day).trips.forEach((tr) => {
+      if (tr[2].every((t) => t === tr[2][0])) return;   // 시각이 다 같은 열차는 빈 시각이라 뺀다 (TTof 와 같은 규칙)
+      for (let k = 0; k < tr[1].length - 1; k++) { const key = tr[1][k] + '>' + tr[1][k + 1]; m.set(key, Math.max(m.get(key) ?? -1e9, tr[2][k])); }
+    });
+    return (DIROFF[day] = m);
+  }
+  // 한 구간을 진행 방향 오른쪽(+1)·왼쪽(-1)으로 h 칸 옮긴 선 (한 방향만 남은 구간을 노선 옆에 따로 그린다)
+  const halfD = new Map();
+  function halfSeg(s, side, h) {
+    const key = side + ':' + h, c = halfD.get(s) || {};
+    if (c[key]) return c[key];
+    const P = Rails.segments.get(s).path, n = P.length;
+    const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
+    const pts = P.map((p, i) => {
+      const a = nrm(P[Math.max(0, i - 1)], P[Math.min(n - 1, Math.max(1, i))]), b = nrm(P[Math.min(i, n - 2)], P[Math.min(n - 1, i + 1)]);
+      const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1;
+      return [p[0] + x / l * h * side, p[1] + y / l * h * side];
+    });
+    c[key] = 'M' + pts.map((p) => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L');
+    halfD.set(s, c);
+    return c[key];
+  }
   // 환승역(네모 노드): 같은 자리(1칸 안)에 모인 역들이 2개 노선 이상 지나면. 총신대입구·이수처럼 이름이 달라도 한 자리면 환승역
   const XSQ = (() => {
     const c = ST.map(() => new Set());
@@ -773,15 +798,30 @@
     opt = opt || {};
     const k = Math.pow(z, 0.38);
     const litSt = new Set();
+    // 옆선 간격은 화면 px 기준. 확대할 때마다 새로 만들지 않게 배율을 4단계/2배로 묶는다
+    const hq = 2.8 / Math.pow(2, Math.round(Math.log2(mapScale(z)) * 4) / 4);
     const lines = MAP.lines.map((l) => {
-      const dark = [], lit = [];
+      const dark = [], lit = [], half = [];
       const li = MAP.lines.indexOf(l);
       l.s.forEach((s, si) => {
         // 꺼지는 내 지도: 구간 양 끝 역에 둘 다 아직 갈 수 있을 때만 켠다
-        const off = opt.reach ? (([a, b]) => (a == null || b == null ? -1e9 : Math.min(opt.reach[a], opt.reach[b])))(SEGEND[li][si]) : s[4];
-        if (t >= off) dark.push(SEG(s)); else { lit.push(SEG(s)); SEGEND[li][si].forEach((i) => i != null && litSt.add(i)); }
+        const [a, b] = SEGEND[li][si];
+        if (opt.reach) {
+          const off = a == null || b == null ? -1e9 : Math.min(opt.reach[a], opt.reach[b]);
+          if (t >= off) dark.push(SEG(s)); else { lit.push(SEG(s)); [a, b].forEach((i) => i != null && litSt.add(i)); }
+          return;
+        }
+        // 방향마다 따로: 시간표에 그 방향 열차가 없으면 구간 값(s[4])을 쓴다
+        // shortcut: 급행처럼 역을 건너뛰는 열차는 이웃 역 구간에 안 잡혀 s[4] 로 대신한다. 급행 막차가 늦은 구간은 시간표로 구간을 채워야 정확해진다
+        const D = dirOff(DAY()), ab = a != null && b != null ? D.get(a + '>' + b) : undefined, ba = a != null && b != null ? D.get(b + '>' + a) : undefined;
+        const has = ab != null || ba != null, offAB = has ? (ab ?? s[4]) : s[4], offBA = has ? (ba ?? s[4]) : s[4];
+        if (t >= offAB && t >= offBA) { dark.push(SEG(s)); return; }
+        // 양방향이 다 남으면 노선 그대로 밝게. 한 방향만 남으면 노선은 꺼진 색, 남은 방향만 옆에 가는 선으로
+        if (t < offAB && t < offBA) lit.push(SEG(s));
+        else half.push(halfSeg(s, t < offAB ? 1 : -1, hq.toFixed(3)));
+        [a, b].forEach((i) => i != null && litSt.add(i));
       });
-      return { on: lit.join(''), dark: dark.join(''), lit: opt.hideLit ? '' : lit.join(''), c: l.c, w: (1.9 / k).toFixed(2), dw: (1.6 / k).toFixed(2), op: opt.dimLines ? 0.45 : 1 };
+      return { on: lit.join(''), half: half.join(''), dark: dark.join(''), lit: opt.hideLit ? '' : lit.join(''), c: l.c, w: (1.9 / k).toFixed(2), dw: (1.6 / k).toFixed(2), op: opt.dimLines ? 0.45 : 1 };
     });
     const scale = mapScale(z);
     const bus = MAP.buses.map((b) => { const on = t < b.off && !opt.reach; return { d: PL(b.p), c: on && !opt.hideLit ? b.c : '#252C3C', w: 1 / scale, op: on ? (opt.dimLines ? 0.35 : 0.7) : 0.35 }; });
@@ -948,7 +988,11 @@
       if (n.reach) {
         const width = mk(n).rw;
         s += n.lines.filter(l => l.lit).map(l => '<path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round"></path>').join('');
-      } else if (o.route == null) s += n.lines.map(l => '<path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + ((n.reach ? 1 : .38) * l.op) + '"' + (o.replay ? '' : ' filter="url(#halo)"') + '></path>').join('');
+      } else if (o.route == null) {
+        s += n.lines.map(l => '<path d="' + l.lit + '" fill="none" stroke="' + l.c + '" stroke-width="' + (1.5/n.scale) + '" opacity="' + ((n.reach ? 1 : .38) * l.op) + '"' + (o.replay ? '' : ' filter="url(#halo)"') + '></path>').join('');
+        // 한 방향만 남은 구간: 꺼진 노선 옆에 남은 방향을 가는 실선으로
+        if (!wave) s += n.lines.map((l, i) => !l.half ? '' : '<path data-k="dir-' + i + '" d="' + l.half + '" fill="none" stroke="' + l.c + '" stroke-width="' + (2/n.scale) + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + l.op + '"></path>').join('');
+      }
       litSt = wave ? null : o.route != null ? (o.route === LEGS_D && LEGS_ST) || new Set() : n.litSt;
     }
     if (o.rev) {
