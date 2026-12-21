@@ -225,7 +225,7 @@
   const tickOf = (day) => TICKS[day] || (TICKS[day] = (() => { const seen = {}; MAP.lines.filter((l) => l.real).forEach((l) => { const off = Math.max.apply(null, l.s.map((q) => q[4])); if (!seen[l.name] || seen[l.name].off < off) seen[l.name] = { c: l.c, off }; }); return Object.keys(seen).map((n) => '<span style="display: inline-flex; align-items: center; gap: 8px; margin-right: 40px"><i style="width: 8px; height: 8px; background: ' + seen[n].c + '"></i>' + n + ' 막차 <b class="num" style="font-size: 18px; letter-spacing: 1px; color: #F3F1E7">' + CLOCK(seen[n].off) + '</b></span>').join('') +
     // 출발역을 지나는 시내버스 막차(추정)도 같은 띠에
     MAP.buses.slice().sort((a, b) => a.off - b.off).map((b) => '<span style="display: inline-flex; align-items: center; gap: 8px; margin-right: 40px"><i style="width: 8px; height: 8px; border-radius: 50%; background: ' + b.c + '"></i>' + b.name + '번 버스 막차' + (b.est ? '(추정)' : b.alt ? '(일요일 기준)' : '') + ' <b class="num" style="font-size: 18px; letter-spacing: 1px; color: #F3F1E7">' + CLOCK(b.off) + '</b></span>').join(''); })());
-  const SCR = { home: ['01', '서울 막차 지도'], reach: ['02', '지금 갈 수 있는 역'], result: ['03', '내 막차'], detail: ['03-1', '지도 자세히'], near: ['04', '다른 역 막차'], first: ['05', '첫차 기다리기'], room: ['06', '대합실'], world: ['07', '다른 도시'], flow: ['08', '화면 흐름도'] };
+  const SCR = { home: ['01', '서울 막차 지도'], reach: ['02', '지금 갈 수 있는 역'], result: ['03', '내 막차'], detail: ['03-1', '지도 자세히'], near: ['04', '다른 역 막차'], first: ['05', '첫차 기다리기'], room: ['06', '대합실'], world: ['07', '다른 도시'], abroad: ['08', '해외도시 막차지도'], flow: ['09', '화면 흐름도'] };
   let navN = 0;
 
   // ---------- 상태 ----------
@@ -473,6 +473,7 @@
   // 첫 화면(index.html)의 '내 막차 찾기'로 오면 인트로를 건너뛰고 바로 목적지 창을 연다
   if (location.hash === '#result') Object.assign(S, { picked: true, screen: 'result', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 내 막차 (확인용)
   if (location.hash === '#first') Object.assign(S, { screen: 'first', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 내 첫차 (확인용)
+  if (location.hash === '#abroad') Object.assign(S, { screen: 'abroad', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 해외도시 막차지도
   if (location.hash === '#world') Object.assign(S, { screen: 'world', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 다른 도시 (확인용)
   if (location.hash === '#room') Object.assign(S, { screen: 'room', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 대합실 (확인용)
   if (location.hash === '#near') Object.assign(S, { screen: 'near', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 다른 역 막차 (확인용)
@@ -1313,13 +1314,14 @@
     // ===== 5. 대합실 =====
     if (s.screen === 'room') out += roomHtml({ P, has, dName, rem, routeD, marks, set });
 
-    // ===== 6. 다른 도시 · 7. 화면 흐름도 =====
+    // ===== 07 다른 도시 · 08 해외도시 막차지도 · 09 화면 흐름도 =====
     if (s.screen === 'world') out += worldHtml({ set });
+    if (s.screen === 'abroad') out += ABROAD;
     if (s.screen === 'flow') out += flowHtml({ openPick, goHome, set });
 
     // ===== 위 머리줄 =====
     if (!inIntro) {
-      const navDefs = [['home', SCR.home[1], goHome], ['reach', SCR.reach[1], set({ screen: 'reach', menu: false, rOpen: false, rq: '', redit: null })], ['result', SCR.result[1], set({ screen: 'result', menu: false, redit: null })], ['near', SCR.near[1], set({ screen: 'near', menu: false, redit: null, zn: null })], ['first', SCR.first[1], set({ screen: 'first', zf: null, menu: false })], ['room', '대합실', set({ screen: 'room', menu: false })], ['world', '다른 도시', set({ screen: 'world', menu: false })]];
+      const navDefs = [['home', SCR.home[1], goHome], ['reach', SCR.reach[1], set({ screen: 'reach', menu: false, rOpen: false, rq: '', redit: null })], ['result', SCR.result[1], set({ screen: 'result', menu: false, redit: null })], ['near', SCR.near[1], set({ screen: 'near', menu: false, redit: null, zn: null })], ['first', SCR.first[1], set({ screen: 'first', zf: null, menu: false })], ['room', '대합실', set({ screen: 'room', menu: false })], ['world', '다른 도시', set({ screen: 'world', menu: false })], ['abroad', SCR.abroad[1], set({ screen: 'abroad', menu: false })]];
       const cur = s.screen === 'detail' ? 'result' : s.screen;
       out += '<header style="position: absolute; top: 0; left: 0; right: 0; z-index: 30; background: var(--ink)">' +
         '<div class="topbar" style="height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid #1F2023">' +
@@ -1328,12 +1330,12 @@
         '<nav class="topnav" style="position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 4px" aria-label="주요 화면">' +
         navDefs.map(([k, label, fn]) => '<button type="button" class="navb' + (cur === k ? ' on' : '') + '"' + ev({ click: fn }) + (cur === k ? ' aria-current="page"' : '') + '><i>' + SCR[k][0] + '</i>' + label + '</button>').join('') + '</nav>' +
         '<div class="topr" style="margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 10px">' +
-        (s.screen === 'world' ? '' : timeMenu(s.screen === 'reach' || s.screen === 'near' ? (s.qt == null ? NOW : s.qt) : tH) +   // 다른 도시는 평일 시간표와 자기 시계를 써서 서울 시각·요일 버튼을 숨긴다
+        (OWN_CLOCK(s.screen) ? '' : timeMenu(s.screen === 'reach' || s.screen === 'near' ? (s.qt == null ? NOW : s.qt) : tH) +   // 다른 도시·해외도시 막차지도는 자기 요일과 시계를 써서 서울 시각·요일 버튼을 숨긴다
         // 시간표 요일: 누를 때마다 평일 ↔ 주말·공휴일. 모든 화면(꺼지는 서울·내 지도·내 막차·띠)이 이 요일을 따른다
         (() => { const d = S.screen === 'first' ? firstDay() : DAY(), o = d === 'wk' ? 'we' : 'wk', t = S.screen === 'first' ? null : autoDay(); return '<button type="button" class="pillb"' + ev({ click: () => setState({ day: S.screen === 'first' ? o : o === t ? null : o }) }) + ' aria-label="시간표 요일 ' + DAYNAME[d] + (d === t ? ' (오늘 날짜로 자동)' : '') + ', 눌러서 ' + DAYNAME[o] + '로 바꾸기"' + (d !== t ? ' style="border-color: #F3F1E7; color: #F3F1E7"' : '') + '>' + DAYNAME[d] + '</button>'; })()) +
         '<button type="button" class="snd"' + ev({ click: toggleSound }) + ' aria-label="' + (s.sound ? '소리 끄기' : '소리 켜기') + '" style="width: 36px; height: 36px; border: 0; background: transparent; color: ' + (s.sound ? '#F3F1E7' : '#83827C') + '; font-size: 18px; cursor: pointer">♪</button>' +
         '<button type="button" class="menub ic"' + ev({ click: set({ menu: true }) }) + ' aria-label="메뉴 열기" aria-expanded="' + s.menu + '"><span aria-hidden="true" style="display: inline-flex; flex-direction: column; gap: 3px"><i></i><i></i><i></i></span></button></div></div>' +
-        (s.picked && s.screen !== 'world' ? approachHtml(P.s || []) : '') + '</header>';
+        (s.picked && !OWN_CLOCK(s.screen) ? approachHtml(P.s || []) : '') + '</header>';
       if (s.menu) {
         const go = (fn) => () => { setState({ menu: false }); fn(); };
         const items = navDefs.map(([k, label, fn]) => [SCR[k][0], label, go(fn), cur === k]).concat([[SCR.flow[0], '화면 흐름도', go(set({ screen: 'flow' })), cur === 'flow']]);
@@ -1834,6 +1836,9 @@
     finally { waitPending = false; setState({}); }
   }
 
+  // 지도 위 설명 상자의 너비를 글자 길이에 맞춘다
+  const tipG = document.createElement('canvas').getContext('2d');
+  const tipW = (text, px) => { tipG.font = '700 ' + px + 'px ' + getComputedStyle(root).fontFamily; return tipG.measureText(text).width; };
   const PLACE_TOP = 3;   // 목록은 가까운 3곳만 먼저, 나머지는 눌러서 펼친다
   function firstHtml({ set }) {
     const s = S;
@@ -1860,7 +1865,7 @@
       const [x,y] = MAP.proj(p.lat,p.lon);
       ALL.push({...p,x,y,m,allDay:true,h:'지도에 24시간으로 등록'});
     }
-    ALL.sort((a,b)=>Number(b.allDay)-Number(a.allDay)||a.m-b.m);
+    ALL.sort((a,b)=>a.m-b.m);   // 번호 = 가까운 순서. 24시간인 곳만 보려면 위의 '24시간' 버튼
     const KINDS = [...new Set(ALL.map(p => p.kind))];
     const pk = s.pk || 'all';
     const PL_ = ALL.filter(p => pk === 'all' || (pk === '24' ? p.allDay : p.kind === pk));
@@ -1886,12 +1891,23 @@
       }
       pins.push({x,y});
     }
-    const extra = leaders.join('') + pins.map(({x,y},i) =>
-      `<g class="place-pin" transform="translate(${x} ${y}) scale(${1/n.scale})">
-        <rect x="-8" y="-8" width="16" height="16" fill="${KC[PL_[i].kind]}" stroke="${i===sel?'white':'#111214'}" stroke-width="${i===sel?2:1}"/>
+    // 번호를 누르면 그 자리에서 이름·종류·거리를 보여 주고, 왼쪽 목록에서도 같은 곳을 고른다
+    const pickPin = (i) => setState({ pf: i === S.pf ? null : i, zf, placeAll: S.placeAll || i >= PLACE_TOP });
+    const pinAt = (i) => `<g class="place-pin" role="button" tabindex="0" aria-label="${i+1}번 ${esc(PL_[i].name)}" transform="translate(${pins[i].x} ${pins[i].y}) scale(${1/n.scale})"${ev({
+        click: () => { if (!moved) pickPin(i); }, keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); pickPin(i); } } })}>
+        <rect x="-15" y="-15" width="30" height="30" fill="transparent"/>
+        <rect x="-8" y="-8" width="16" height="16" fill="${i===sel?'#F3F1E7':KC[PL_[i].kind]}" stroke="${i===sel?'white':'#111214'}" stroke-width="${i===sel?2:1}"/>
         <text y="3.2" text-anchor="middle" font-size="9" fill="#111214" font-weight="900">${i+1}</text>
-      </g>`).join('') + (pins[sel] ?
-      `<text x="${pins[sel].x}" y="${pins[sel].y-13/n.scale}" text-anchor="middle" font-size="${11/n.scale}" fill="white" font-weight="700" stroke="#111214" stroke-width="0.3em" paint-order="stroke">${esc(PL_[sel].name)}</text>` : '');
+      </g>`;
+    const tip = () => {
+      const p = PL_[sel], q = pins[sel]; if (!q) return '';
+      const l1 = p.name, l2 = p.kind + ' · ' + (p.h || '영업시간 정보 없음'), l3 = (p.m < 1000 ? p.m + 'm' : (p.m / 1000).toFixed(1) + 'km') + ' · 도보 ' + walkMin(p.m * 1.3) + '분';
+      const w = Math.max(tipW(l1, 13), tipW(l2, 11), tipW(l3, 11)) + 24;
+      return `<g class="place-tip" transform="translate(${q.x} ${q.y}) scale(${1/n.scale})" pointer-events="none">
+        <path d="M-6 -17L0 -10L6 -17Z" fill="#F3F1E7"/><rect x="${-w/2}" y="-81" width="${w}" height="65" rx="8" fill="#F3F1E7"/>
+        <g fill="#111214" text-anchor="middle"><text y="-61" font-size="13" font-weight="700">${esc(l1)}</text><text y="-43" font-size="11">${esc(l2)}</text><text y="-27" font-size="11" font-weight="700">${esc(l3)}</text></g></g>`;
+    };
+    const extra = leaders.join('') + pins.map((_, i) => pinAt(i)).join('') + (pins[sel] ? tip() : '');
 
     let o = '<section data-k="first" style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; display: flex" aria-label="첫차 기다리기">';
     o += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">';
@@ -1904,7 +1920,7 @@
     o += dayToggle();
     o += '<h3 style="margin:22px 0 5px;font-size:16px">' + esc(ON) + ' 주변 대기 장소</h3>';
     const query = (ON.endsWith('역') ? ON : ON+'역') + ' 24시간';
-    o += '<p style="font-size:12px;color:#C9C7BE">반경 1.5km · 24시간 우선 · 영업 여부 확인</p>';
+    o += '<p style="font-size:12px;color:#C9C7BE">반경 1.5km · 가까운 순서 · 영업 여부 확인</p>';
     o += '<div style="display:flex;gap:8px;flex-wrap:wrap">' + ['카페','PC방','찜질방'].map(kind =>
       '<a class="wait-search" target="_blank" rel="noopener noreferrer" href="https://map.naver.com/p/search/' + encodeURIComponent(query+' '+kind) + '">24시 '+kind+' ↗</a>').join('') + '</div>';
     if (waitPending || waitFailed) o += '<p>'+(waitPending?'주변 장소 불러오는 중…':'<button class="chip-btn"'+ev({click:loadWaitPlaces})+'>장소 다시 불러오기</button>')+'</p>';
@@ -1912,7 +1928,7 @@
     if (ALL.length) {
       o += '<div style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap">' + [['all', '전체'],['24','24시간']].concat(KINDS.map((k) => [k, k])).map(([k, l]) => { const c = k === 'all' ? ALL.length : ALL.filter(p => k === '24' ? p.allDay : p.kind === k).length; return '<button type="button"' + ev({ click: set({ pk: k, pf: null, zf:null }) }) + ' aria-pressed="' + (pk === k) + '" style="height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-family: inherit; white-space: nowrap; cursor: pointer; ' + (pk === k ? 'background: #F3F1E7; color: #111214; border: 1px solid #F3F1E7; font-weight: 700' : 'background: transparent; color: #C2C1BB; border: 1px solid #45464C') + '">' + (k !== 'all' && k !== '24' ? '<span style="display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: ' + KC[k] + '"></span>' : '') + l + ' ' + c + '</button>'; }).join('') + '</div>';
       if (!PL_.length) o += '<p>24시간 장소 없음</p>';
-      o += '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px">' + (s.placeAll ? PL_ : PL_.slice(0, PLACE_TOP)).map((p, i) => '<button type="button"' + ev({ click: set({ zf: { z: 6, cx: p.x, cy: p.y }, pf: i }) }) + ' aria-pressed="' + (i === sel) + '" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #1F2023; border: 1px solid ' + (i === sel ? '#F3F1E7' : '#323338') + '; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer"><span class="px" style="width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 4px; background: ' + KC[p.kind] + '; color: #111214; font-size: 14px">' + (i + 1) + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(p.name) + '</span><span style="display: block; margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(p.kind + (p.h ? ' · ' + p.h : ' · 영업시간 정보 없음')) + '</span></span><span style="text-align: right; font-size: 14px; white-space: nowrap"><b>' + (p.m >= 1000 ? (p.m / 1000).toFixed(1) + 'km' : p.m + 'm') + '</b><span style="display: block; font-size: 11px; color: #9A9993">도보 ' + walkMin(p.m * 1.3) + '분</span></span></button>').join('') + '</div>';
+      o += '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px">' + (s.placeAll ? PL_ : PL_.slice(0, PLACE_TOP)).map((p, i) => '<button type="button" data-place="' + i + '"' + ev({ click: set({ zf: { z: 6, cx: p.x, cy: p.y }, pf: i }) }) + ' aria-pressed="' + (i === sel) + '" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #1F2023; border: 1px solid ' + (i === sel ? '#F3F1E7' : '#323338') + '; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer"><span class="px" style="width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 4px; background: ' + KC[p.kind] + '; color: #111214; font-size: 14px">' + (i + 1) + '</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">' + esc(p.name) + '</span><span style="display: block; margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(p.kind + (p.h ? ' · ' + p.h : ' · 영업시간 정보 없음')) + '</span></span><span style="text-align: right; font-size: 14px; white-space: nowrap"><b>' + (p.m >= 1000 ? (p.m / 1000).toFixed(1) + 'km' : p.m + 'm') + '</b><span style="display: block; font-size: 11px; color: #9A9993">도보 ' + walkMin(p.m * 1.3) + '분</span></span></button>').join('') + '</div>';
       if (PL_.length > PLACE_TOP) o += '<button type="button" class="placetgl"' + ev({ click: () => setState({ placeAll: !S.placeAll }) }) + ' aria-expanded="' + !!s.placeAll + '">' + (s.placeAll ? '접기 ▴' : (PL_.length - PLACE_TOP) + '곳 더 보기 ▾') + '</button>';
       o += '<p style="margin-top:10px;font-size:11px;color:#9A9993">' + '<a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자 (ODbL)</a> · 서울시 인허가 · 기획팀 조사' + ' · 도보 시간 = 직선거리 × 1.3 ÷ 분당 67m (어림)</p>';
     }
@@ -2112,8 +2128,11 @@
     return o + '</div></section>';
   }
 
-  // ===== 6. 다른 도시: 해외 메가맵(megamap-world)과 도시 비교(radial/compare)를 머리줄 아래에 그대로 띄운다 =====
-  const WORLD = [['map', '밤 지도', 'megamap-world/index.html?city=london'], ['cmp', '막차 비교', 'radial/compare.html?mode=all&cities=seoul,nyc,london'], ['st', '역별 막차', 'world-station/index.html?v=2&city=tokyo&st=' + encodeURIComponent('新宿')]];
+  // ===== 07 다른 도시: 해외 메가맵(megamap-world)과 도시 비교(radial/compare)를 머리줄 아래에 그대로 띄운다 =====
+  const WORLD = [['map', '밤 지도', 'megamap-world/index.html?city=london'], ['cmp', '막차 비교', 'radial/compare.html?mode=all&cities=seoul,nyc,london']];
+  // ===== 08 해외도시 막차지도: 도쿄·뉴욕·런던·파리 메가맵 위에서 역별 막차 보기 (world-station/) =====
+  const ABROAD = '<section data-k="abroad" class="world" aria-label="해외도시 막차지도"><iframe data-k="abroad-map" src="world-station/index.html?v=3&amp;city=tokyo" title="해외도시 막차지도"></iframe></section>';
+  const OWN_CLOCK = (screen) => screen === 'world' || screen === 'abroad';   // 서울 시각·요일·접근 띠를 쓰지 않는 화면
   function worldHtml({ set }) {
     const cur = WORLD.find(([k]) => k === S.wview) || WORLD[0];
     return '<section data-k="world" class="world" aria-label="다른 도시">' +
@@ -2122,16 +2141,16 @@
       '<iframe data-k="world-' + cur[0] + '" src="' + cur[2].replace(/&/g, '&amp;') + '" title="' + cur[1] + '"></iframe></section>';
   }
 
-  // ===== 7. 화면 흐름도 (상자 + 화살표) =====
+  // ===== 09 화면 흐름도 (상자 + 화살표) =====
   function flowHtml({ openPick, goHome, set }) {
     const F = (id, name, go) => ({ id, name, go });
     const rows = [
       [F('01', SCR.home[1] + ' · 21:00에서 지금까지, 노선이 꺼지고 ' + startName + '에서 빛이 퍼짐', goHome), F('01-1', '지도 둘러보기 · 시간 막대, 확대·드래그', () => enterMap({ screen: 'home', p: 1, t: NOW })), F('01-2', '어디까지 가세요? · 출발·도착역 검색, 초성 검색, ⇅ 바꾸기', openPick)],
       [F('02', SCR.reach[1] + ' · 내 출발역에서 지금 떠나면 닿는 노선만 남고, 시간 따라 꺼짐 · 레이더', set({ screen: 'reach' })), F('03', '내 막차 · 남은 시간, 열차·환승역, 끊기면 N버스·택시·첫차', set({ screen: 'result' })), F('03-1', '지도 자세히 보기 · 역을 눌러 목적지 바꾸기', set({ screen: 'detail', popup: -1 }))],
       [F('04', SCR.near[1] + ' · 걸어갈 만한 역에서 타면 막차가 몇 시인지 비교', set({ screen: 'near', redit: null, zn: null })), F('05', SCR.first[1] + ' · 첫차까지 근처에서 기다릴 곳', set({ screen: 'first', zf: null })), F('06', '대합실 · 위 노선 지도, 아래 룸과 채팅', set({ screen: 'room' }))],
-      [F('07', '다른 도시 · 도쿄·뉴욕·런던·파리의 밤 지도와 막차 비교', set({ screen: 'world' })), F('☰', '메뉴 · 이 흐름도, 단축키, 연결 끊김 화면', set({ menu: true }))],
+      [F('07', '다른 도시 · 도쿄·뉴욕·런던·파리의 밤 지도와 막차 비교', set({ screen: 'world' })), F('08', SCR.abroad[1] + ' · 네 도시의 역과 랜드마크를 눌러 그 역 막차 보기', set({ screen: 'abroad' })), F('☰', '메뉴 · 이 흐름도, 단축키, 연결 끊김 화면', set({ menu: true }))],
     ];
-    let o = '<section data-k="flow" class="scroll" style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; overflow-y: auto; padding: 36px 48px; background: var(--bg-1)" aria-label="화면 흐름도"><div class="kicker">(08) 메뉴 › 화면 흐름도</div><h2 class="mega" style="margin: 10px 0 8px">화면 흐름도</h2><p style="margin: 0 0 32px; font-size: 16px; color: var(--fg-3)">화면이 이어지는 순서예요. 상자를 누르면 그 화면으로 가요.</p>';
+    let o = '<section data-k="flow" class="scroll" style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; overflow-y: auto; padding: 36px 48px; background: var(--bg-1)" aria-label="화면 흐름도"><div class="kicker">(09) 메뉴 › 화면 흐름도</div><h2 class="mega" style="margin: 10px 0 8px">화면 흐름도</h2><p style="margin: 0 0 32px; font-size: 16px; color: var(--fg-3)">화면이 이어지는 순서예요. 상자를 누르면 그 화면으로 가요.</p>';
     // 뱀 모양: 1줄 왼→오, 2줄 오→왼, 3줄 왼→오. 아래 화살표는 줄 끝 상자 밑에.
     rows.forEach((row, i) => {
       const rev = i % 2 === 1;
@@ -2148,7 +2167,7 @@
   }
 
   // ---------- 그리기 ----------
-  let lastScreen = '', lastPhase = '', lastFor = '', lastROpen = false, lastRedit = null, lastTOpen = false, chatLen = 0;
+  let lastScreen = '', lastPhase = '', lastFor = '', lastROpen = false, lastRedit = null, lastTOpen = false, lastPf = null, chatLen = 0;
   window.addEventListener('resize', () => requestAnimationFrame(draw));
   // 사이드바를 왼쪽으로 밀면(손가락·트랙패드) 접힌다. 다시 펴기는 머리줄 왼쪽 버튼
   let sw = null, swX = 0, swT = 0;
@@ -2165,7 +2184,7 @@
   }, { passive: true });
   function draw() {
     syncDay();
-    root.style.setProperty('--hd', S.picked && S.screen !== 'world' ? '96px' : '56px');
+    root.style.setProperty('--hd', S.picked && !OWN_CLOCK(S.screen) ? '96px' : '56px');
     root.classList.toggle('side-off', !!S.sideOff);
     patch(root, build);
     // 목적지 창이 열리면 검색칸에 바로 입력
@@ -2178,6 +2197,8 @@
     lastROpen = S.screen === 'reach' && S.rOpen;
     if (S.tOpen && !lastTOpen) { const l = document.getElementById('tlist'), c = l && l.querySelector('[data-on]'); if (c) l.scrollTop = c.offsetTop - 120; }
     lastTOpen = !!S.tOpen;
+    if (S.screen === 'first' && S.pf !== lastPf && S.pf != null) { const r = root.querySelector('[data-place="' + S.pf + '"]'); if (r) r.scrollIntoView({ block: 'nearest' }); }
+    lastPf = S.pf;
     const log = document.getElementById('chatlog');
     const nLog = S.mine.length + (window.MAKCHA_LIVE ? window.MAKCHA_LIVE.total : 0);
     if (log && nLog !== chatLen) { log.scrollTop = log.scrollHeight; chatLen = nLog; }

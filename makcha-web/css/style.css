@@ -196,8 +196,6 @@ section[data-k]{animation:softIn .35s ease-out both}
 .num{font-family:'Zalando Sans Expanded','Pretendard',sans-serif;font-weight:700}
 @media(max-width:1200px){header nav{display:none!important}}
 /* 머리줄: 화면이 좁아지면 차례로 접는다 (가운데 메뉴 → 제자리 → 숨김, 휴대폰에서는 로고 글자·소리 숨김). 숨긴 화면은 메뉴 버튼에서 모두 열린다 */
-@media (max-width:1240px){.topnav{position:static!important;transform:none!important;margin:0 auto}}
-@media (max-width:1080px){.topnav{display:none!important}}
 @media (max-width:620px){.topbar{padding:0 14px!important;gap:10px!important}.logo-t,.snd{display:none!important}.topr{gap:8px!important}.pillb,.menub{padding:0 12px}}
 .navb,.pillb,.menub{white-space:nowrap;flex:none}
 .pill-route{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -346,6 +344,15 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 /* 휴대폰: '밤 인프라 부족한 곳' 상자는 오른쪽 아래, 목적지 단추 위 */
 @media (max-width:620px){.gapbox{left:auto!important;top:auto!important;right:12px;bottom:206px;width:auto!important;max-width:min(300px,calc(100vw - 24px))!important}}
 /* 메뉴 이름이 길어져 좁은 데스크톱에서는 가운데 맞춤 대신 줄에 맞춘다 */
-@media (max-width:1400px){.topnav{position:static!important;transform:none!important;margin:0 auto;gap:0!important}.topnav .navb{padding:0 9px}}
+/* 메뉴 8개가 역 이름·시각과 겹치지 않게: 좁아질수록 간격 → 글자 → 번호 순서로 줄이고, 더 좁으면 ☰ 만 남긴다 */
+.topnav,.topr{flex:none}
+@media (max-width:1660px){.topnav{position:static!important;transform:none!important;margin:0 auto;gap:0!important}.topnav .navb{padding:0 9px}.topnav .navb::after{left:9px;right:9px}}
+@media (max-width:1520px){.topnav .navb{padding:0 6px;gap:4px;font-size:13px}.topnav .navb i{font-size:10px}.topnav .navb::after{left:6px;right:6px}}
+@media (max-width:1424px){.topnav .navb i{display:none}}
+@media (max-width:1270px){.topnav{display:none!important}}
+/* 05 첫차: 지도 위 번호 누르기 */
+.place-pin{cursor:pointer;outline:none}
+.place-pin:hover rect:nth-child(2){stroke:#F3F1E7;stroke-width:2}
+.place-pin:focus-visible rect:nth-child(2){stroke:#F3F1E7;stroke-width:3}
 /* 메뉴판: 항목이 8개라 낮은 휴대폰에서 첫 줄이 머리줄에 가리지 않게 줄 높이를 줄인다 */
 @media (max-width:620px) and (max-height:800px){.fsmenu{overflow-y:auto}.fsmenu>div{flex-shrink:0!important}.fsitem{padding:8px 0;gap:12px}.fsitem span{font-size:24px;line-height:1.2}.fsitem b{font-size:20px}}
