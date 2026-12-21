@@ -1,0 +1,17 @@
+{
+  "name": "막지노선",
+  "short_name": "막지노선",
+  "description": "서울 지하철 막차 지도. 지금 출발역에서 막차가 언제 끊기는지, 어디까지 갈 수 있는지 보여 줘요.",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111214",
+  "theme_color": "#111214",
+  "icons": [
+    { "src": "img/icon/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
