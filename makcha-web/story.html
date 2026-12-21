@@ -10,7 +10,7 @@
 <meta name="description" content="막차를 놓친 어느 밤에서 시작해 서울과 다른 대도시의 밤을 비교하고, 막지노선으로 이어지는 이야기 인트로.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="css/story.css?v=6">
+<link rel="stylesheet" href="css/story.css?v=7">
 <link rel="icon" href="img/icon/icon-192.png">
 </head>
 <body data-act="1">
@@ -49,76 +49,65 @@
       <iframe id="cmp" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london" title="서울·뉴욕·런던 막차 비교"></iframe>
     </section>
     <!-- 여기부터 두 화면은 발표용 주소(talk.html, story.html?talk)에서만 나온다 -->
-    <section class="seoul data" data-scene="5" data-page="1" hidden>
-      <div class="txt">
-        <ol class="pg"><li aria-current="step">모으기</li><li>맞추기</li><li>분석</li></ol>
-        <h1>공개된 시간표로 <br>10개 도시의 밤을 모았습니다</h1>
-        <div class="nums">
-          <div><b>10<small>개 도시</small></b><span>서울, 지방 4개 도시, 해외 5개 도시</span></div>
-          <div><b>628<small>개</small></b><span>서울 1~9호선 평일 막차를 <em>노선·방향·역</em>마다 하나씩</span></div>
-          <div><b>48<small>만 건</small></b><span>해외 정류장별 막차. 지하철·버스를 요일마다 셌습니다</span></div>
-          <div><b>3<small>개 요일</small></b><span>평일, 토요일, 일요일(휴일) 시간표를 따로</span></div>
-        </div>
-        <p class="src">모두 예정 시간표이고, 실제 운행 기록은 아닙니다. 해외는 평일 2026-12-16, 토 12-19, 일 12-20 기준이고, 런던만 12월 공사 기간을 피해 2027년 1월 시간표를 썼습니다.</p>
+    <section class="deck" data-scene="5" data-page="1" hidden>
+      <header class="dk-h"><p><b>막지노선</b> · 데이터 처리와 분석</p><p class="dk-n"><b>01</b> / 03 수집</p></header>
+      <h1>공개된 시간표만으로 10개 도시의 밤을 모았다</h1>
+      <p class="dk-sub">서울 · 지방 4개 도시 · 해외 5개 도시, 모두 교통기관이 직접 공개한 자료</p>
+      <div class="dk-nums">
+        <div class="on"><b>10<small>개 도시</small></b><span>서울, 부산·대구·광주·대전,<br>도쿄·싱가포르·런던·파리·뉴욕</span></div>
+        <div><b>628<small>개</small></b><span>서울 1~9호선 막차 단위 (평일)<br>노선 × 방향 × 역 하나씩</span></div>
+        <div><b>48<small>만 건</small></b><span>해외 정류장별 막차<br>지하철·버스, 요일별로 센 수</span></div>
+        <div><b>3<small>개 요일</small></b><span>평일 · 토요일 · 일요일(휴일)<br>요일마다 따로 수집</span></div>
       </div>
-      <div class="viz">
-        <p class="cap2">어디서 받았나 · 모두 교통기관이 직접 공개한 자료</p>
-        <div class="tiles">
-          <div class="t-seoul"><b><i class="dot"></i>서울 <small>지하철 · 버스 · 승객</small></b><ul><li>1~8호선 막차<em>서울 열린데이터광장 역별 막차 API</em></li><li>9호선 막차<em>KRIC 철도데이터포털</em></li><li>시간대별 승차<em>서울 열린데이터광장 (2026년 11월)</em></li><li>N버스 정류장<em>서울시 노선별 정류소</em></li><li>버스 막차<em>국가교통DB GTFS (2025년 3월)</em></li></ul></div>
-          <div class="t-grp"><span class="tag">지방 4개 도시</span><p><b>부산</b><b>대구</b><b>광주</b><b>대전</b></p><em>KRIC 도시철도 운행정보</em></div>
-          <div><span class="tag">해외</span><b>도쿄</b><em>도쿄도 교통국 GTFS · 도에이 4개 노선</em></div>
-          <div><span class="tag">해외</span><b>싱가포르</b><em>LTA DataMall</em></div>
-          <div><span class="tag">해외</span><b>런던</b><em>TfL Open Data</em></div>
-          <div><span class="tag">해외</span><b>파리</b><em>Île-de-France Mobilités GTFS</em></div>
-          <div><span class="tag">해외</span><b>뉴욕</b><em>MTA GTFS</em></div>
-        </div>
+      <div class="dk-src">
+        <div class="on"><h3><i class="dot"></i>서울 <small>지하철 · 버스 · 승객</small></h3><dl>
+          <div><dt>1~8호선 막차</dt><dd>서울 열린데이터광장 역별 막차 API</dd></div>
+          <div><dt>9호선 막차</dt><dd>KRIC 철도데이터포털</dd></div>
+          <div><dt>시간대별 승차</dt><dd>서울 열린데이터광장 (2026년 11월)</dd></div>
+          <div><dt>N버스 정류장</dt><dd>서울시 노선별 정류소 (OA-1095)</dd></div>
+          <div><dt>버스 막차</dt><dd>국가교통DB GTFS (2025년 3월)</dd></div></dl></div>
+        <div><h3>지방 4개 도시</h3><dl>
+          <div><dt>부산</dt><dd>KRIC 도시철도 운행정보</dd></div>
+          <div><dt>대구</dt><dd>KRIC 도시철도 운행정보</dd></div>
+          <div><dt>광주</dt><dd>KRIC 도시철도 운행정보</dd></div>
+          <div><dt>대전</dt><dd>KRIC 도시철도 운행정보</dd></div></dl></div>
+        <div><h3>해외 5개 도시</h3><dl>
+          <div><dt>도쿄</dt><dd>도쿄도 교통국 GTFS (도에이 4개 노선)</dd></div>
+          <div><dt>싱가포르</dt><dd>LTA DataMall</dd></div>
+          <div><dt>런던</dt><dd>TfL Open Data</dd></div>
+          <div><dt>파리</dt><dd>Île-de-France Mobilités GTFS</dd></div>
+          <div><dt>뉴욕</dt><dd>MTA GTFS</dd></div></dl></div>
       </div>
+      <footer class="dk-f"><span>모두 예정 시간표이고 실제 운행 기록은 아님 · 해외 대표일: 평일 2026-12-16, 토 12-19, 일 12-20 (런던은 공사 기간을 피해 2027-01-13/16/17)</span><span>원자료 data/raw · 결과 data/out</span></footer>
     </section>
 
-    <section class="seoul data" data-scene="5" data-page="2" hidden>
-      <div class="txt">
-        <ol class="pg"><li>모으기</li><li aria-current="step">맞추기</li><li>분석</li></ol>
-        <h1>제각각인 시간표를 <br>한 기준으로 맞췄습니다</h1>
-        <ol class="five">
-          <li><b>이름 맞추기</b><span>'군자(능동)'처럼 괄호가 붙은 역 이름을 '군자'로 묶었습니다. 해외는 승강장 단위 자료를 역 단위로 합쳤습니다.</span></li>
-          <li><b>시각 맞추기</b><span>자정을 넘으면 <em>24시, 25시</em>로 이어 셌습니다. 그래야 00:30 막차가 23:50보다 늦게 계산됩니다.</span></li>
-          <li><b>하나만 남기기</b><span>같은 역, 같은 방향이면 행선지가 달라도 <em>가장 늦게 떠나는 열차 하나</em>만 남겼습니다.</span></li>
-          <li><b>걸러내기</b><span>밤 9시에 이미 다니지 않는 출퇴근 급행, 내리기만 하는 종점, 공사 기간은 뺐습니다.</span></li>
-          <li><b>밤샘 판정</b><span>시간표가 다음 날로 넘어가는 뉴욕 지하철, 런던 토요일 Night Tube는 막차가 아니라 <em>밤새 운행</em>으로 셌습니다.</span></li>
-        </ol>
-      </div>
-      <div class="viz">
-        <p class="cap2">예 · 강남역 2호선 내선, 행선지마다 막차가 따로 있습니다</p>
-        <div class="raw">
-          <p>원자료 <span>행선지마다 한 줄</span></p>
-          <ul><li class="keep">서울대입구행<b>00:46 <i>→ 24:46</i></b></li><li>신도림행<b>00:33</b></li><li>홍대입구행<b>00:21</b></li><li>을지로입구행<b>00:09</b></li><li>성수행<b>23:53</b></li></ul>
-        </div>
-        <div class="down"><span>가장 늦은 열차 하나</span></div>
-        <div class="clean"><span><i class="l2">2</i>강남 · 내선</span><b>24:46</b></div>
-        <div class="bars">
-          <div><span>서울 원자료</span><i style="width:100%"></i><b>2,207줄</b></div>
-          <div><span>정리 후</span><i style="width:28.5%"></i><b>628개</b></div>
-        </div>
-        <p class="read">이렇게 맞춘 결과를 모든 화면이 같은 JSON 파일로 읽습니다. 처리: pipeline/ 의 Python 스크립트 · 규칙: docs/analysis-compare.md</p>
-      </div>
+    <section class="deck" data-scene="5" data-page="2" hidden>
+      <header class="dk-h"><p><b>막지노선</b> · 데이터 처리와 분석</p><p class="dk-n"><b>02</b> / 03 정제</p></header>
+      <h1>형식이 제각각인 시간표를 한 기준으로 맞췄다</h1>
+      <p class="dk-sub">나라마다, 기관마다 다른 시간표를 "노선 · 방향 · 역마다 마지막 출발 시각 하나"로 바꿨다</p>
+      <div class="dk-raw"><span>원자료</span><b>API (JSON)</b><b>GTFS (CSV 묶음)</b><b>엑셀 · CSV</b><i>→</i><span>5단계 정제</span><i>→</i><strong>2,207줄 → 628개</strong><span>서울 평일 기준</span></div>
+      <ol class="dk-steps">
+        <li><h3>이름 맞추기</h3><p>괄호 표기를 떼고 역 이름 하나로 묶었다. 해외는 승강장 단위 자료를 역 단위로 합쳤다.</p><div class="ex"><span>예</span>군자(능동) → 군자</div></li>
+        <li><h3>시각 맞추기</h3><p>자정을 넘기면 24시, 25시로 이어 셌다. 그래야 00:30 막차가 23:50보다 늦게 계산된다.</p><div class="ex"><span>예</span>00:46 → 24:46 → 1,486분</div></li>
+        <li><h3>단위 맞추기</h3><p>같은 역·방향이라도 행선지마다 막차가 달라서, 그중 가장 늦은 출발 하나만 남겼다.</p><div class="ex"><span>예 · 강남 2호선 내선</span><s>신도림행 24:33</s><br>서울대입구행 24:46 → <em>24:46</em></div></li>
+        <li><h3>걸러내기</h3><p>밤에 끊기는 막차만 보려고 21시에 다니지 않는 출퇴근 급행, 내리기만 하는 종점, 공사 기간을 뺐다.</p><div class="ex"><span>예</span>런던 12월 공사 → 2027년 1월 날짜 사용</div></li>
+        <li><h3>밤샘 판정</h3><p>시간표가 다음 날로 넘어가는 노선은 막차가 아니라 "밤새 운행"으로 따로 셌다.</p><div class="ex"><span>예</span>뉴욕 22시 이후 값, 런던 토요일 26시 이후 값 → 밤새 운행</div></li>
+      </ol>
+      <p class="dk-out"><b>웹이 읽는 결과 파일</b>역 · 노선 · 막차 · 첫차 · 승차량 · N버스 · 도시 비교 지표를 같은 모양의 JSON으로 저장 → 모든 화면이 이 파일만 읽음</p>
+      <footer class="dk-f"><span>처리: pipeline/ 의 Python 스크립트 · 규칙: docs/data-contract.md, docs/analysis-compare.md</span><span>결과: data/out/*.json</span></footer>
     </section>
 
-    <section class="seoul data" data-scene="5" data-page="3" hidden>
-      <div class="txt">
-        <ol class="pg"><li>모으기</li><li>맞추기</li><li aria-current="step">분석</li></ol>
-        <h1>분석으로 찾은 서울의 밤, <br>그래서 만든 막지노선</h1>
-        <ul class="find">
-          <li><b>94<small>%</small></b><div><strong>한꺼번에 꺼진다</strong><span>평일 막차의 94%가 00:30~01:00, 30분 사이에 떠납니다. 다른 도시는 43~62%입니다.</span><em>몇 시까지 출발해야 하는지 · 막차 알림</em></div></li>
-          <li><b>56<small>분</small></b><div><strong>주말에 더 일찍 끊긴다</strong><span>토요일 막차가 평일보다 56분 이릅니다. 이만큼 앞당겨지는 도시는 서울뿐입니다.</span><em>요일·시각마다 지금 갈 수 있는 역</em></div></li>
-          <li><b>0<small>%</small></b><div><strong>밤새 다니는 역이 없다</strong><span>뉴욕은 평일에도 역의 82%, 런던은 토요일에 36%가 밤새 다닙니다.</span><em>첫차 시각과 기다릴 곳 · 해외 도시 역별 막차</em></div></li>
-          <li><b>75<small>곳</small></b><div><strong>놓치면 갈 길이 없는 역</strong><span>서울 역의 30%는 300m 안에 N버스가 없고, 이 역들에서 하루 1,237명이 자정 넘어 탑니다.</span><em>근처 역 막차 · N버스 · 택시비 · 걷기</em></div></li>
-        </ul>
-        <p class="src">빨간 칸은 이 결과로 만든 막지노선 기능 · 56분은 역 절반의 막차가 떠난 시각의 차이 · 지하철·경전철 전체 역의 예정 시간표 기준 · 승차량은 2026년 11월 하루 평균</p>
-      </div>
-      <div class="ringbox">
-        <p class="cap2">같은 시각, 같은 크기의 원 · 가운데 숫자는 지금 탈 수 있는 막차 비율</p>
-        <iframe class="ring" id="cmp2" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london" title="서울·뉴욕·런던 막차 비교"></iframe>
-      </div>
+    <section class="deck" data-scene="5" data-page="3" hidden>
+      <header class="dk-h"><p><b>막지노선</b> · 데이터 처리와 분석</p><p class="dk-n"><b>03</b> / 03 분석 → 서비스</p></header>
+      <h1>분석으로 찾은 서울의 밤, 그래서 만든 막지노선</h1>
+      <p class="dk-sub">같은 기준으로 비교하니 서울 막차의 문제는 "늦게까지 안 다닌다"가 아니라 아래 네 가지였다</p>
+      <ul class="dk-find">
+        <li><div class="k"><b>94<small>%</small></b><div><h3>한꺼번에 꺼진다</h3><p>평일 막차의 94%가 00:30~01:00, 30분 사이에 떠난다. 다른 도시는 43~62%.</p></div></div><i>→</i><div class="s"><span>내 막차</span><h3>몇 시까지 출발해야 하는지</h3><p>출발·도착역만 고르면 막차 시각, 환승, 막차 알림</p></div></li>
+        <li><div class="k"><b>56<small>분</small></b><div><h3>주말에 더 일찍 끊긴다</h3><p>토요일 막차가 평일보다 56분 이르다. 이만큼 앞당겨지는 도시는 서울뿐.</p></div></div><i>→</i><div class="s"><span>지금 갈 수 있는 역 · 근처 역 막차</span><h3>요일·시각마다 달라지는 길</h3><p>시간 막대로 꺼지는 역 확인, 걸어서 탈 수 있는 다른 역</p></div></li>
+        <li><div class="k"><b>0<small>%</small></b><div><h3>밤새 다니는 역이 없다</h3><p>뉴욕은 평일에도 역의 82%, 런던은 토요일에 36%가 밤새 다닌다.</p></div></div><i>→</i><div class="s"><span>첫차 기다리기 · 해외도시 막차지도</span><h3>끊긴 뒤에도, 여행지에서도</h3><p>첫차 시각과 기다릴 곳, 해외 역별 막차</p></div></li>
+        <li><div class="k"><b>75<small>곳</small></b><div><h3>놓치면 갈 길이 없는 역</h3><p>서울 역의 30%는 300m 안에 N버스가 없고, 이 역들에서 하루 1,237명이 자정 넘어 탄다.</p></div></div><i>→</i><div class="s"><span>막차가 끊기면</span><h3>N버스 · 택시비 · 걷기</h3><p>심야버스 노선과 택시비 어림, 근처 역까지 걷기 안내</p></div></li>
+      </ul>
+      <footer class="dk-f"><span>전체 역 기준(노선·방향·역) 지하철·경전철 예정 시간표 · 56분은 역 절반의 막차가 떠난 시각의 차이 · 도쿄는 도에이 4개 노선만 · 승차량은 2026년 11월 하루 평균</span><span>docs/analysis-compare.md · analysis-regional.md</span></footer>
     </section>
 
     <section class="seoul fin" data-scene="6" hidden>
@@ -153,6 +142,6 @@
   <script src="js/carriage.js?v=1"></script>
   <script src="js/talk-data.js?v=1"></script>
   <script src="js/talk.js?v=2"></script>
-  <script src="js/story.js?v=6"></script>
+  <script src="js/story.js?v=7"></script>
 </body>
 </html>
