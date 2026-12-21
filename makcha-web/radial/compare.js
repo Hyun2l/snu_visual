@@ -208,11 +208,16 @@
   }
 
   // ---- 7. 한 번에 다시 그리기 ---------------------------------------------
+  // 위 시계가 화면 맨 위에 붙으면(=아래로 내림) 큰 시계 대신 재생판의 작은 시계를 보여 준다
+  const nowBox = document.querySelector('.now');
+  const onScroll = () => document.body.classList.toggle('stuck', nowBox.getBoundingClientRect().top < 1);
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
   let raf = 0;
   const draw = () => { if (!raf) raf = requestAnimationFrame(render); };
   function render() {
     raf = 0;
     $('clock').innerHTML = cells(hhmm(st.t));
+    $('pclock').textContent = hhmm(st.t);
     $('slider').value = st.t;
     for (const card of document.querySelectorAll('.card')) {
       const id = card.dataset.city, d = prep(id);
