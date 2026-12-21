@@ -262,7 +262,7 @@ function show(n,at=0){
 }
 const pauseLabel=()=>{ $('pause').textContent=playing?'멈추기':'재생'; };
 function leave(url){ if(leaving) return; leaving=true; try{sessionStorage.setItem('makcha-story','1')}catch(e){} document.body.classList.add('leave'); setTimeout(()=>{location.href=url;},450); }
-const next=()=>act===3?leave('index.html?ride'):act===5?leave('app.html'):show(pos+1), skip=()=>leave('index.html?space');
+const next=()=>act===3?leave('index.html?ride'):act===5?leave('app.html#result'):show(pos+1), skip=()=>leave('index.html?space');
 $('next').onclick=next; $('prev').onclick=()=>show(pos-1); $('pause').onclick=()=>{playing=!playing;pauseLabel();}; $('skip').onclick=(e)=>{e.preventDefault();skip();};
 $('steps').innerHTML=ORDER.map((a,i)=>'<button type="button" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+NAMES[a]+'</span></button>').join('');
 $('steps').onclick=(e)=>{ const b=e.target.closest('button'); if(b) show(+b.dataset.i); };
