@@ -358,18 +358,6 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 /* 메뉴판: 항목이 8개라 낮은 휴대폰에서 첫 줄이 머리줄에 가리지 않게 줄 높이를 줄인다 */
 @media (max-width:620px) and (max-height:800px){.fsmenu{overflow-y:auto}.fsmenu>div{flex-shrink:0!important}.fsitem{padding:8px 0;gap:12px}.fsitem span{font-size:24px;line-height:1.2}.fsitem b{font-size:20px}}
 
-/* 내 막차: '막차' 표시, '막차 시각 확인' 버튼과 펼친 칸 */
+/* 내 막차: 첫 탑승 줄의 '막차' 표시 */
 .lastb{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:4px;background:var(--fg);color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap}
-.lastq{width:100%;height:44px;margin:0 0 12px;border:1px solid var(--fg);border-radius:999px;background:transparent;color:var(--fg);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.lastq:hover{background:var(--bg-3)}
-.lastp{margin:0 0 16px;padding:16px;border-radius:12px;background:var(--bg-2)}
-.lastp p{margin:0;font-size:14px;line-height:1.5;color:var(--fg-2);word-break:keep-all}
-.lastp .s{margin-top:8px}
-.lastp .t{display:flex;align-items:center;gap:12px;margin-top:4px;font-size:14px;color:var(--fg)}
-.lastp .t .num{font-size:44px;line-height:1.2;font-weight:700}
-.lastp em{font-style:normal;color:var(--bad)}
-.lastp ul{display:flex;gap:6px;margin:12px 0 0;padding:0;list-style:none}
-.lastp li{flex:1;min-width:0;padding:8px 0;border:1px solid var(--line-2);border-radius:8px;text-align:center;font-size:12px;font-weight:700;color:var(--fg-3)}
-.lastp li .num{display:block;font-size:14px}
-.lastp li.on{border-color:var(--fg);background:var(--fg);color:var(--ink)}
 @media (max-width:620px){header:has(.talkend) .tgrp .pillb:first-child,.talkend span{display:none}}

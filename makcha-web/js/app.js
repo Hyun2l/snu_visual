@@ -1633,20 +1633,6 @@
     const small = t0 === last ? '이번이 막차' : '다음 ' + CLOCK(t1) + (t1 === last ? ' 막차' : '');
     return STG.html({ c, last: t0 === last, big: CLOCK(t0), small, label: ON + ' 승강장. 이번 열차 ' + CLOCK(t0) + ', ' + small });
   }
-  // '막차 시각 확인' 버튼: 누르면 목적지까지 가는 마지막 열차와 그 앞 열차들을 보여 준다.
-  // 이 역의 마지막 열차가 아니라 '목적지까지 닿는' 마지막 열차라, 같은 방향 열차가 더 있으면 그 사실도 적는다
-  function lastTrainHtml(P, dName, remS) {
-    const g = P.s[0], open = S.lastOpen, gone = remS <= 0;
-    let o = '<button type="button" class="lastq" id="lastq" aria-expanded="' + !!open + '"' + ev({ click: () => setState({ lastOpen: !S.lastOpen }) }) + '>' + (open ? '막차 시각 닫기' : '막차 시각 확인') + '</button>';
-    if (!open) return o;
-    const deps = departures(g).slice(-4), later = TTof(DAY()).trips.some(([l, ss, ts]) => { const i = ss.indexOf(g[1]); return l === g[0] && i >= 0 && ss[i + 1] === g[7][1] && ts[i] > g[8] && ts.some((t) => t !== ts[0]); });
-    o += '<section class="lastp" aria-label="막차 시각"><p>' + esc(ON + '에서 ' + dName + '까지 가는 막차') + '</p>' +
-      '<div class="t"><span class="num">' + P.ls + '</span><span>' + esc(g[3] + '행') + (gone ? '<br><em>이미 출발</em>' : '') + '</span></div>' +
-      '<p class="s">' + esc(gone ? '오늘은 이 열차가 마지막이었어요. 아래에서 다른 방법을 볼 수 있어요.' : '이 열차까지 타면 ' + P.as + '에 ' + dName + '에 도착해요.') + '</p>' +
-      (deps.length > 1 ? '<ul aria-label="막차와 그 앞 열차">' + deps.map((t) => '<li' + (t === g[8] ? ' class="on"' : '') + '><span class="num">' + CLOCK(t) + '</span>' + (t === g[8] ? '막차' : '') + '</li>').join('') + '</ul>' : '') +
-      (later ? '<p class="s">' + esc('이 뒤에도 같은 방향 열차가 있지만 ' + dName + '까지는 못 가요.') + '</p>' : '') + '</section>';
-    return o;
-  }
   function resultHtml({ P, has, dName, lv, rem, destLast, openPick, set, choose, D, swap }) {
     const s = S;
     const gap = has ? Math.round(destLast - (P.walk ? lv + P.walk.min : lv)) : 0;   // 근처 역에서 타면 그 역 탑승 시각과 비교
@@ -1657,8 +1643,7 @@
     if (s.redit) o += reditList('역 이름 입력 또는 지도에서 선택');
     o += stageHtml(P, has);
     const BN = P.walk ? ST[P.walk.at][0] : '';
-    o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45; word-break: keep-all">' + esc(has && P.walk ? ON + ' ' + P.ls + ' 출발 → ' + BN + ' ' + P.walk.bs + ' 탑승' : has && remS > 0 ? '막차 ' + P.ls + '까지 ' + mmss : has ? '막차 ' + P.ls + ' 이미 출발' : dName + '까지 지하철 경로 없음 · N버스·택시 확인') + '</p>';
-    if (has && !P.walk && P.s && P.s[0]) o += lastTrainHtml(P, dName, remS);
+    o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45; word-break: keep-all">' + esc(has && P.walk ? ON + ' ' + P.ls + ' 출발 → ' + BN + ' ' + P.walk.bs + ' 탑승' : has && remS > 0 ? '막차까지 ' + mmss : has ? '막차 ' + P.ls + ' 이미 출발' : dName + '까지 지하철 경로 없음 · N버스·택시 확인') + '</p>';
     if (P.walk) o += '<div style="margin: 0 0 14px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; border: 1px dashed #6B6A65; background: #1F2023"><span style="flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #C2C1BB">' + esc(ON + ' → ' + BN + ' 도보 ' + P.walk.min + '분') + '</span><button type="button"' + ev({ click: () => setState({ board: null, zr: null, alarmOn: false }) }) + ' style="flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #6B6A65; background: transparent; color: #F3F1E7; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">' + esc(ON + '에서 바로 타기') + '</button></div>';
     if (has) {
       // 환승 안내: 갈아탈 여유가 걷는 시간 + 1분 이하로 빠듯하면 "환승 여유 ○분 · 이동 ○분 · 빠듯" 으로 경고한다
