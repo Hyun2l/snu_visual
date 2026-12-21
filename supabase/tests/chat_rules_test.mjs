@@ -1,8 +1,8 @@
 // 채팅 서버 규칙을 실제 Supabase 에 대고 확인한다 (익명 사용자 여러 명을 만들어 테스트).
-//   JOIN_CODE=입장코드 node supabase/tests/chat_rules_test.mjs web/config.js
+//   JOIN_CODE=입장코드 node supabase/tests/chat_rules_test.mjs makcha-web/js/lib/config.js
 // 테스트 한마디는 text 에 "(테스트)" 가 붙는다. 지우기: delete from public.messages where text like '%테스트%';
 import fs from "node:fs";
-const s = fs.readFileSync(process.argv[2] || "web/config.js", "utf8");
+const s = fs.readFileSync(process.argv[2] || "makcha-web/js/lib/config.js", "utf8");
 const URL_ = new URL(s.match(/SUPABASE_URL\s*=\s*"([^"]*)"/)[1]).origin, KEY = s.match(/SUPABASE_ANON_KEY\s*=\s*"([^"]*)"/)[1];
 const CODE = process.env.JOIN_CODE;
 if (!CODE) throw new Error("JOIN_CODE 환경변수가 필요해요");

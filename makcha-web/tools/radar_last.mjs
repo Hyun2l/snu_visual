@@ -18,14 +18,14 @@ for (const f of ['data', 'nbus', 'night-stops', 'rail', 'geo', 'raillast', 'conn
 const { MAP, CONNS, CONNS_WE } = vm.runInContext('({ MAP, CONNS, CONNS_WE })', box);
 const RAILLAST = box.RAILLAST;
 
-// web/data.js 는 브라우저용이라 주소로 자료를 읽는다 → 저장소 파일로 바꿔 준다
+// legacy/web/data.js(첫 버전)는 브라우저용이라 주소로 자료를 읽는다 → 저장소 파일로 바꿔 준다
 globalThis.location = { search: '', href: 'http://localhost/web/', hostname: 'localhost' };
 globalThis.document = { getElementById: () => null };
 globalThis.fetch = async (u) => {
   const p = path.join(root, String(u).replace(/^.*data\//, 'data/').replace(/\?.*/, ''));
   return fs.existsSync(p) ? { ok: true, json: async () => JSON.parse(fs.readFileSync(p, 'utf8')) } : { ok: false, status: 404 };
 };
-const W = await import(path.join(root, 'web/data.js'));
+const W = await import(path.join(root, 'legacy/web/data.js'));
 
 // 1~8호선: 역 이름 → 21:00 기준 분
 async function metro(week) {
