@@ -256,7 +256,7 @@ function show(n,at=0,pg=1){
   if(leaving) return; page=pg; pos=clamp(n,0,ORDER.length-1); act=ORDER[pos]; t=at; playing=true;
   document.body.dataset.act=act+1;
   document.querySelectorAll('[data-scene]').forEach(e=>{ e.hidden=!e.dataset.scene.includes(String(act+1))||(e.dataset.page&&+e.dataset.page!==page); });
-  if(act===2&&!$('cmp').src) $('cmp').src=$('cmp').dataset.src;
+  if(act===2){ if($('cmp').src) ringStart(); else $('cmp').src=$('cmp').dataset.src; }
   if(act===4&&page===3&&!$('cmp2').src) $('cmp2').src=$('cmp2').dataset.src;   // 분석 끝에 원 그림을 한 번 더
   document.querySelectorAll('#steps button').forEach((b,i)=>{ i===pos?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'); });
   $('next').textContent=['다음','다른 대도시는?',TALK?'어떻게 비교했나':'그래서?','막지노선 보기',page<3?'다음 장':'그래서?','서비스 보기'][act]+' →';
@@ -274,9 +274,15 @@ const keys=(e)=>{ if(e.repeat||e.metaKey||e.ctrlKey) return; const btn=e.target.
   if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!btn&&!inside)){ e.preventDefault(); if(act!==5) next(); } else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); if(pos||page>1) prev(); } else if(e.key==='Escape'&&act!==5) skip(); };
 addEventListener('keydown',keys);
 ['cmp','cmp2'].forEach(id=>$(id).addEventListener('load',()=>{ try{ $(id).contentWindow.addEventListener('keydown',(e)=>{ if(e.target.tagName!=='INPUT') keys(e); }); }catch(e){} }));
-// 데이터 3장의 원 그림: 원 세 개만 크게, 고르기 버튼과 아래 설명은 숨김 (원본 비교 화면과 3번 화면은 그대로)
+// 3번 다른 대도시와 데이터 3장의 원 그림: 원 세 개만 크게, 고르기 버튼과 아래 설명은 숨김 (앱의 비교 화면은 그대로)
 const BIG='.head,.key,.cover,.curve,.foot,.card .sub,.card .name span,.card .name a.open,.player{display:none!important}body{padding-bottom:76px!important}main{padding:0 16px!important}.grid{gap:16px!important}.card{padding:10px 12px 12px!important}.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.card iframe{max-width:none!important;width:100%!important}.card .name b{font-size:20px!important}.card .pct{font-size:40px!important}.now{padding:4px 0 6px!important}.now .clock{font-size:36px!important}';
-$('cmp2').addEventListener('load',()=>{ try{ const d=$('cmp2').contentDocument, st=d.createElement('style'); st.textContent=BIG; d.head.appendChild(st); }catch(e){} });
+// 3번은 화면을 꽉 채운다: 원 크기 = 칸 너비와 남은 높이 중 작은 쪽. 휴대폰은 세 원을 아래로 쌓는다
+const BIG3='html,body{overflow-x:hidden}body{padding-bottom:0!important}main{padding:0!important}.grid{gap:0!important;max-width:none!important}.now{padding:0!important}.now .clock{font-size:clamp(36px,3vw,60px)!important}.card{padding:0!important;border:0!important;background:none!important}.card .name{justify-content:center!important;margin:0!important}.card .name b{font-size:clamp(20px,1.8vw,34px)!important}.card .pct{margin:0!important;font-size:clamp(32px,3vw,60px)!important}.card .pct .off{display:none!important}@media(min-width:760px){.card iframe{--s:min(calc(33.3vw - 40px),calc(100vh - 80px - 8vw));width:100%!important;height:var(--s)!important;aspect-ratio:auto!important}}@media(max-width:759px){.grid{grid-template-columns:1fr!important}}';
+// 3번 원은 02:30까지 한 번만 재생하고 멈춘다(마지막 비율을 두고 말할 수 있게). 다시 들어오면 22:00부터 새로 재생
+const ring=()=>{ try{ return $('cmp').contentWindow.compare; }catch(e){ return null; } };
+function ringStart(){ const c=ring(); if(!c) return; c.st.t=1320; c.draw(); if(!c.st.playing) $('cmp').contentDocument.getElementById('play').click(); }
+setInterval(()=>{ const c=act===2&&ring(); if(c&&c.st.playing&&c.st.t>=1590) c.st.playing=false; },200);
+['cmp','cmp2'].forEach(id=>$(id).addEventListener('load',()=>{ try{ const d=$(id).contentDocument, st=d.createElement('style'); st.textContent=BIG+(id==='cmp'?BIG3:''); d.head.appendChild(st); }catch(e){} }));
 addEventListener('pageshow',(e)=>{ if(e.persisted){ leaving=false; document.body.classList.remove('leave'); show(0); } });   // 뒤로 가기로 돌아왔을 때
 
 // 도트 화면 맞추기: 가로 화면은 전체, 세로 화면(휴대폰)은 크게 확대하고 주인공을 따라간다
