@@ -24,7 +24,7 @@ def load_js(p, name):
 MAP = load_js("js/data.js", "MAP")
 W, H = MAP["w"], MAP["h"]
 ST0 = MAP["st"]; N0 = len(ST0)
-ORIGIN = "낙성대"; NOW = 190          # 출발역(현재 위치)과 지금 시각(00:10 = 21:00부터 190분)
+ORIGIN = "낙성대"; NOW = 200          # 출발역(현재 위치)과 지금 시각(00:20 = 21:00부터 200분)
 ORIG = [n for n, x, y in ST0].index(ORIGIN)
 
 # ---------- 1) 위경도 → 지도 좌표 (지도 역 249개로 맞춤) ----------
