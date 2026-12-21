@@ -1030,7 +1030,7 @@
       s += legs.map((g, i) => { const d = DUR * lens[i] / total, st = 'animation-delay: ' + at.toFixed(2) + 's; animation-duration: ' + d.toFixed(2) + 's' + (legs.length > 1 ? '; animation-timing-function: linear' : ''); at += d; return '<path data-k="route-' + o.routeKey + '-' + i + '" class="draw" pathLength="1" style="' + st + '" d="' + g.d + '" fill="none" stroke="' + g.c + '" stroke-width="' + k.rw + '" stroke-linecap="round" stroke-linejoin="round"></path>'; }).join('');
       marksSvg = o.marks.map((m) => '<g' + (m.tip ? ' class="mk"' : '') + '><circle cx="' + m.x + '" cy="' + m.y + '" r="' + m.r + '" fill="' + m.c + '" stroke="#111214" stroke-width="1" vector-effect="non-scaling-stroke"></circle><text x="' + m.lx.toFixed(1) + '" y="' + m.ly.toFixed(1) + '" font-size="' + m.fs + '" fill="' + m.tc + '" text-anchor="' + m.anchor + '" font-weight="700">' + esc(m.label) + '</text>' +
         // 환승역: 마우스를 올리면 몇 호선 어느 방향 몇 시 차로 갈아타는지 (넓은 투명 원이 잡는 자리)
-        (m.tip ? '<circle class="mk-hit" cx="' + m.x + '" cy="' + m.y + '" r="' + (m.r * 5).toFixed(2) + '" fill="transparent"></circle><text class="mk-tip" x="' + m.lx.toFixed(1) + '" y="' + (m.ly + m.fs * 1.4).toFixed(1) + '" font-size="' + m.fs + '" fill="#F3F1E7" stroke="#111214" stroke-width=".35em" stroke-linejoin="round" paint-order="stroke" text-anchor="' + m.anchor + '">' + esc(m.tip) + '</text>' : '') + '</g>').join('');
+        (m.tip ? '<circle class="mk-hit" cx="' + m.x + '" cy="' + m.y + '" r="' + (m.r * 5).toFixed(2) + '" fill="transparent"></circle><text class="mk-tip" x="' + m.lx.toFixed(1) + '" y="' + (m.ly + m.fs * 1.4).toFixed(1) + '" font-size="' + m.fs + '" fill="#F3F1E7" text-anchor="' + m.anchor + '">' + esc(m.tip) + '</text>' : '') + '</g>').join('');
     }
     if (litSt) s += '<g>' + [...litSt].map((i) => TRACKS.points[i] ? nodeSvg(i, false) : '').join('') + '</g>';
     if (interactive) s += '</g>';
@@ -1050,7 +1050,7 @@
         used.push({x,y,end:x+width});
         // 글자 테두리로 바탕을 깐다. 사각형 바탕을 따로 두면 크롬이 드래그 중 흰 상자로 잘못 그리는 일이 있었다
         s += `<g class="station-name" pointer-events="none" transform="translate(${x} ${y})">
-          <text font-size="${f}" font-weight="600" fill="#fff" stroke="#111214" stroke-width=".35em" stroke-linejoin="round" paint-order="stroke">${esc(t.name)}</text></g>`;
+          <text font-size="${f}" font-weight="600" fill="#fff">${esc(t.name)}</text></g>`;
       }
     }
     if (o.extra) s += o.extra;
@@ -1906,10 +1906,10 @@
     const tip = () => {
       const p = PL_[sel], q = pins[sel]; if (!q) return '';
       const l1 = p.name, l2 = p.kind + ' · ' + (p.h || '영업시간 정보 없음'), l3 = (p.m < 1000 ? p.m + 'm' : (p.m / 1000).toFixed(1) + 'km') + ' · 도보 ' + walkMin(p.m * 1.3) + '분';
-      const w = Math.max(tipW(l1, 13), tipW(l2, 11), tipW(l3, 11)) + 24;
+      const w = Math.max(tipW(l1, 13), tipW(l2, 9), tipW(l3, 9)) + 24;
       return `<g class="place-tip" transform="translate(${q.x} ${q.y}) scale(${1/n.scale})" pointer-events="none">
-        <path d="M-6 -17L0 -10L6 -17Z" fill="#F3F1E7"/><rect x="${-w/2}" y="-81" width="${w}" height="65" rx="8" fill="#F3F1E7"/>
-        <g fill="#111214" text-anchor="middle"><text y="-61" font-size="13" font-weight="700">${esc(l1)}</text><text y="-43" font-size="11">${esc(l2)}</text><text y="-27" font-size="11" font-weight="700">${esc(l3)}</text></g></g>`;
+        <path d="M-6 -17L0 -10L6 -17Z" fill="#F3F1E7"/><rect x="${-w/2}" y="-73" width="${w}" height="57" rx="8" fill="#F3F1E7"/>
+        <g fill="#111214" text-anchor="middle"><text y="-54" font-size="13" font-weight="700">${esc(l1)}</text><text y="-39" font-size="9">${esc(l2)}</text><text y="-25" font-size="9" font-weight="700">${esc(l3)}</text></g></g>`;
     };
     const extra = leaders.join('') + pins.map((_, i) => pinAt(i)).join('') + (pins[sel] ? tip() : '');
 

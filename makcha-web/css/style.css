@@ -409,3 +409,5 @@ section > aside.scroll{transition:margin-left .45s var(--ease),height .45s var(-
 .mk .mk-tip{opacity:0;pointer-events:none;transition:opacity .15s}
 .mk:hover .mk-tip{opacity:1}
 .mk{pointer-events:auto;cursor:default}
+/* 지도 글자: 검은 테두리 대신 은은한 그림자 (배경은 투명) */
+.station-name text,.mk-tip{filter:drop-shadow(0 0 2px rgba(17,18,20,.9)) drop-shadow(0 1px 1px rgba(17,18,20,.8))}
