@@ -484,7 +484,7 @@
   // 화면이 바뀔 때마다 기록을 하나씩 남긴다. 저절로 넘어가는 도입 재생은 따로 남기지 않고 다음 화면으로 바꿔치기한다
   let histKey = '', histJson = '';
   const INTRO = ['load', 'replay', 'reveal'];
-  const viewKey = () => S.screen !== 'home' ? S.screen + (S.screen === 'world' ? ':' + (S.wview || 'map') : S.screen === 'reach' ? ':' + (S.rview || 'map') : '')
+  const viewKey = () => S.screen !== 'home' ? S.screen + (S.screen === 'world' ? ':' + (S.wview || 'cmp') : S.screen === 'reach' ? ':' + (S.rview || 'map') : '')
     : INTRO.includes(S.phase) ? 'intro' : S.phase === 'pick' ? 'pick' : 'map';
   function syncHistory() {
     const k = viewKey(), st = { mk: 1, k, screen: S.screen, wview: S.wview, rview: S.rview, from: S.from, dest: S.dest, picked: S.picked, pickMap: S.pickMap, pickFor: S.pickFor, pickBack: S.pickBack };
@@ -498,7 +498,7 @@
     histKey = st.k === 'intro' ? 'pick' : st.k;
     if (st.k === 'pick' || st.k === 'intro') { goPick(Object.assign(shut, { screen: 'home', pickMap: false, pickFor: st.pickFor || 'dest', pickBack: st.pickBack || 'result' })); return; }
     const o = Object.assign(shut, { screen: st.screen, from: st.from, dest: st.dest, picked: st.picked });
-    if (st.wview) o.wview = st.wview;
+    o.wview = st.wview;   // 처음 보기(값 없음)로도 돌아가게 그대로 넣는다
     if (st.rview) o.rview = st.rview;
     if (st.k === 'map') enterMap(Object.assign(o, { pickMap: !!st.pickMap, pickFor: st.pickFor, pickBack: st.pickBack })); else setState(Object.assign(o, { phase: 'done' }));
   }
@@ -1339,7 +1339,7 @@
       if (s.menu) {
         const go = (fn) => () => { setState({ menu: false }); fn(); };
         const items = navDefs.map(([k, label, fn]) => [SCR[k][0], label, go(fn), cur === k]).concat([[SCR.flow[0], '화면 흐름도', go(set({ screen: 'flow' })), cur === 'flow']]);
-        const utils = [['첫 화면 (우주에서 내려오기)', () => { location.href = 'index.html'; }], ['지도만 둘러보기', go(() => enterMap({ screen: 'home', p: 1, t: NOW }))], ['단축키 (?)', set({ help: true, menu: false })], ['연결 끊김 화면', set({ degraded: true, menu: false })], ['처음부터 다시', go(goHome)]];
+        const utils = [['이야기 보기 (막차를 놓친 밤)', () => { location.href = 'story.html'; }], ['첫 화면 (우주에서 내려오기)', () => { location.href = 'index.html?space'; }], ['지도만 둘러보기', go(() => enterMap({ screen: 'home', p: 1, t: NOW }))], ['단축키 (?)', set({ help: true, menu: false })], ['연결 끊김 화면', set({ degraded: true, menu: false })], ['처음부터 다시', go(goHome)]];
         out += '<div class="fsmenu" role="dialog" aria-label="메뉴"><div style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 28px; border-bottom: 1.5px solid rgba(255,255,255,.55)"><span class="px" style="font-size: 18px">막지노선</span><button type="button" class="menub dark"' + ev({ click: set({ menu: false }) }) + ' aria-label="메뉴 닫기">닫기 ✕</button></div>' +
           '<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 28px">' + items.map(([n, l, fn, on], i) => '<button type="button" class="fsitem' + (on ? ' on' : '') + '"' + ev({ click: fn }) + ' style="animation-delay: ' + (0.04 * i + 0.1).toFixed(2) + 's"><i>(' + n + ')</i><span>' + l.replace(/내 /g, '내&nbsp;') + '</span><b aria-hidden="true">→</b></button>').join('') + '</div>' +
           '<div style="display: flex; gap: 28px; flex-wrap: wrap; padding: 20px 28px 26px; border-top: 1.5px solid rgba(255,255,255,.55)">' + utils.map(([l, fn]) => '<button type="button" class="fsutil"' + ev({ click: fn }) + '>' + l + '</button>').join('') + '<span style="margin-left: auto; font-size: 12px">시각화 2조 · 발표 2026.12.22</span></div></div>';
@@ -2129,7 +2129,7 @@
   }
 
   // ===== 07 다른 도시: 해외 메가맵(megamap-world)과 도시 비교(radial/compare)를 머리줄 아래에 그대로 띄운다 =====
-  const WORLD = [['map', '밤 지도', 'megamap-world/index.html?city=london'], ['cmp', '막차 비교', 'radial/compare.html?mode=all&cities=seoul,nyc,london']];
+  const WORLD = [['cmp', '막차 비교', 'radial/compare.html?mode=all&cities=seoul,nyc,london'], ['map', '밤 지도', 'megamap-world/index.html?city=london']];
   // ===== 08 해외도시 막차지도: 도쿄·뉴욕·런던·파리 메가맵 위에서 역별 막차 보기 (world-station/) =====
   const ABROAD = '<section data-k="abroad" class="world" aria-label="해외도시 막차지도"><iframe data-k="abroad-map" src="world-station/index.html?v=3&amp;city=tokyo" title="해외도시 막차지도"></iframe></section>';
   const OWN_CLOCK = (screen) => screen === 'world' || screen === 'abroad';   // 서울 시각·요일·접근 띠를 쓰지 않는 화면
@@ -2148,7 +2148,7 @@
       [F('01', SCR.home[1] + ' · 21:00에서 지금까지, 노선이 꺼지고 ' + startName + '에서 빛이 퍼짐', goHome), F('01-1', '지도 둘러보기 · 시간 막대, 확대·드래그', () => enterMap({ screen: 'home', p: 1, t: NOW })), F('01-2', '어디까지 가세요? · 출발·도착역 검색, 초성 검색, ⇅ 바꾸기', openPick)],
       [F('02', SCR.reach[1] + ' · 내 출발역에서 지금 떠나면 닿는 노선만 남고, 시간 따라 꺼짐 · 레이더', set({ screen: 'reach' })), F('03', '내 막차 · 남은 시간, 열차·환승역, 끊기면 N버스·택시·첫차', set({ screen: 'result' })), F('03-1', '지도 자세히 보기 · 역을 눌러 목적지 바꾸기', set({ screen: 'detail', popup: -1 }))],
       [F('04', SCR.near[1] + ' · 걸어갈 만한 역에서 타면 막차가 몇 시인지 비교', set({ screen: 'near', redit: null, zn: null })), F('05', SCR.first[1] + ' · 첫차까지 근처에서 기다릴 곳', set({ screen: 'first', zf: null })), F('06', '대합실 · 위 노선 지도, 아래 룸과 채팅', set({ screen: 'room' }))],
-      [F('07', '다른 도시 · 도쿄·뉴욕·런던·파리의 밤 지도와 막차 비교', set({ screen: 'world' })), F('08', SCR.abroad[1] + ' · 네 도시의 역과 랜드마크를 눌러 그 역 막차 보기', set({ screen: 'abroad' })), F('☰', '메뉴 · 이 흐름도, 단축키, 연결 끊김 화면', set({ menu: true }))],
+      [F('07', '다른 도시 · 서울과 다른 대도시의 막차 비교, 밤 지도', set({ screen: 'world' })), F('08', SCR.abroad[1] + ' · 네 도시의 역과 랜드마크를 눌러 그 역 막차 보기', set({ screen: 'abroad' })), F('☰', '메뉴 · 이 흐름도, 단축키, 연결 끊김 화면', set({ menu: true }))],
     ];
     let o = '<section data-k="flow" class="scroll" style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; overflow-y: auto; padding: 36px 48px; background: var(--bg-1)" aria-label="화면 흐름도"><div class="kicker">(09) 메뉴 › 화면 흐름도</div><h2 class="mega" style="margin: 10px 0 8px">화면 흐름도</h2><p style="margin: 0 0 32px; font-size: 16px; color: var(--fg-3)">화면이 이어지는 순서예요. 상자를 누르면 그 화면으로 가요.</p>';
     // 뱀 모양: 1줄 왼→오, 2줄 오→왼, 3줄 왼→오. 아래 화살표는 줄 끝 상자 밑에.

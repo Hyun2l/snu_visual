@@ -71,6 +71,17 @@ body.leave .stage{opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.loc-status:before{animation:none}.loc-status,.place,#px{transition:none}}
 
+/* 호박마차 (js/ride.js, 이야기에서 넘어왔을 때만) */
+@font-face{font-family:Galmuri9;src:url(../fonts/Galmuri9.woff2) format("woff2")}
+.ride{position:absolute;inset:0;width:100%;height:100%;z-index:2;image-rendering:pixelated;pointer-events:none}
+.ride-say{position:absolute;left:32px;bottom:44px;z-index:3;max-width:min(560px,35vw);pointer-events:none;word-break:keep-all;text-shadow:0 1px 6px #030710,0 0 18px #030710}
+.ride-say div{animation:say .7s var(--ease)}
+.ride-say strong{display:block;font-size:clamp(24px,3vw,44px);line-height:1.2;letter-spacing:-.02em}
+.ride-say span{display:block;margin-top:10px;font-size:clamp(14px,1.2vw,18px);color:#C2C1BB}
+@keyframes say{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:760px){.ride-say{left:20px;right:20px;bottom:auto;top:76px;max-width:none}}
+@media(prefers-reduced-motion:reduce){.ride-say div{animation:none}}
+
 /* 지구 자료 받는 동안 아래쪽 진행 줄 */
 .load-bar{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:4;background:#F3F1E7;transform:scaleX(0);transform-origin:0 0;transition:transform .2s linear}
 .load-bar[hidden]{display:none}
