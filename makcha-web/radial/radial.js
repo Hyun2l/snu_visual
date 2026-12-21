@@ -52,7 +52,8 @@
   const EMBED = q.has('embed');
   // 버스 막차: ?mode=bus → 같은 그림에 버스 자료(radial_bus.json)를 넣는다. 선 하나 = 버스 노선 하나 (서울·도쿄·뉴욕·런던·파리만)
   const BUS = q.get('mode') === 'bus', KIND = BUS ? '버스 막차' : '막차';
-  const BUS_ON = '#4B7FD6', BUS_NIGHT = '#5AA0FF'; // DESIGN.md 1-4 지도 위 버스 색
+  // 버스 선 색 = 도심에서 떠나는 막차 시간대. [이 시각 전까지, 색, 이름]. megamap-world/world.js 의 BANDS 와 같은 값
+  const BANDS = [[22 * 60, '#C24FB8', '22시 전'], [23 * 60, '#7A5CF0', '22시대'], [24 * 60, '#2C9BF0', '23시대'], [25 * 60, '#10B08C', '0시대'], [Infinity, '#F0C832', '1시 이후']], BUS_NIGHT = '#FFF3C4';
   if (BUS) {
     CITIES.splice(5); // 지방 도시는 정류장별 버스 막차 자료가 없다
     const info = {
@@ -90,8 +91,8 @@
   }
 
   // 노선 색과 배지 글자
-  function lineInfo(city, line, h24) {
-    if (BUS) return { color: h24 ? BUS_NIGHT : BUS_ON, badge: '', name: `${line}번`.replace(/번번$/, '번'), label: line }; // 바깥 글자는 노선 번호
+  function lineInfo(city, line, h24, tin) {
+    if (BUS) return { color: h24 ? BUS_NIGHT : BANDS.find(([end]) => tin < end)[1], badge: '', name: `${line}번`.replace(/번번$/, '번'), label: line }; // 바깥 글자는 노선 번호
     if (city === 'seoul') {
       const l = MAP.lines.find((x) => x.id === line); // js/data.js 의 노선 색 그대로
       const c = raw.cities.seoul;                     // 코레일 노선(경의중앙선 등)은 자료 파일의 색·이름·배지
@@ -124,7 +125,7 @@
     const key = `${city}|${day}`;
     if (data[key] || !raw?.cities[city]) return data[key] || null;
     const c = raw.cities[city];
-    const rays = c.days[day].filter((r) => r.tin >= EARLY).map((r) => ({ ...r, ...lineInfo(city, r.line), h24: false }));
+    const rays = c.days[day].filter((r) => r.tin >= EARLY).map((r) => ({ ...r, ...lineInfo(city, r.line, false, r.tin), h24: false }));
     const h24 = c.h24[day].map((r) => ({ ...r, ...lineInfo(city, r.line, true), h24: true, tin: Infinity }));
     const all = [...rays, ...h24];
     spread(all);
@@ -349,7 +350,7 @@
       : `선 하나 = ${city.centerKo} 근처에서 출발해 바깥으로 가는 막차 한 편. 가는 선은 막차가 떠나기 전까지, 굵은 선의 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`;
     $('credit').textContent = city.credit;
     const cover = raw?.cover?.[st.city]; // 버스만: 시간표를 구해 넣은 노선 비율과 빠진 이유
-    $('cover').hidden = !cover;
+    $('cover').hidden = !cover; $('key').hidden = !BUS;
     if (cover) $('cover').innerHTML = `<b>버스 반영률 <span class="num">약 ${cover.pct}%</span></b> ${cover.why}`;
     document.title = `막지노선 · ${city.ko} ${KIND} 지도`;
     document.querySelector('.cmp').href = BUS ? 'compare.html?mode=bus' : 'compare.html';

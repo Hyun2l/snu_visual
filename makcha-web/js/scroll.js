@@ -1,7 +1,7 @@
 // 지구(intro-px)에서 메가맵으로, 기기 위치로 한 번 더 확대한다.
 (() => {
   'use strict';
-  const NOW = MAP.now || 190; // 지금 = 00:10 (21:00부터 지난 분), 앱과 같게 발표용 고정 (js/geo.js)
+  const NOW = MAP.now || 200; // 지금 = 00:20 (21:00부터 지난 분), 앱과 같게 발표용 고정 (js/geo.js)
   const P = 1 / Math.min(devicePixelRatio, innerWidth <= 600 ? 2 : 1.5);
   const MW = 876, MH = 753;   // 지도 좌표 크기 (data.js 기준)
   const target = introLocation();
@@ -110,6 +110,8 @@
   const START_ZOOM = 1.15 - .15 * .16 / .22;   // 지구 마지막 장면과 같은 크기
   const fmtAlt = (km) => km >= 100 ? Math.round(km).toLocaleString('ko-KR') + ' km' : km >= 1 ? km.toFixed(1) + ' km' : Math.round(km * 1000) + ' m';
 
+  // 숫자마다 폭이 같은 칸 (css .dg): 고도가 바뀌어도 글자가 흔들리지 않는다
+  const boxed = (t) => t.replace(/\d/g, '<span class="dg">$&</span>');
   const altEl = document.getElementById('alt'), liveEl = document.getElementById('live'), clockEl = document.getElementById('clock');
   let leaving = false;
   const go = () => { if (leaving) return; leaving = true; try { sessionStorage.setItem('makcha-intro', '1'); } catch (e) {} document.body.classList.add('leave'); setTimeout(() => { location.href = Mega.original ? 'app.html?map=B' : 'app.html'; }, 600); };
@@ -173,7 +175,7 @@
     const { type } = e.data;
     if (type === 'px-load') bar.style.transform = 'scaleX(' + e.data.f + ')';
     if (type === 'px-ready' && !filmReady) { filmReady = true; bar.hidden = true; pxEl.contentWindow.postMessage({ type: 'px-play', R: globeR() }, '*'); }
-    if (type === 'px-alt') { lastKm = e.data.km; altEl.textContent = fmtAlt(lastKm); }
+    if (type === 'px-alt') { lastKm = e.data.km; altEl.innerHTML = boxed(fmtAlt(lastKm)); }
     if (type === 'px-done' || type === 'px-fail') startCity();
   });
   pxEl.contentWindow.postMessage('px-hello', '*');   // 이 파일보다 지구가 먼저 준비됐으면 다시 알려 달라고 한다
@@ -202,7 +204,7 @@
     drawCity(1, zoom, cityFocus(p), NOW, time, softAt(p));
     status.classList.toggle('finished', target.ready && p >= 0.68);
     place.classList.toggle('visible', target.ready && p >= 0.83);
-    altEl.textContent = fmtAlt(lerp(lastKm, 0.3, smooth(seg(p, CITY_P, 0.96))));   // 지구 장면이 끝난 높이에서 이어서
+    altEl.innerHTML = boxed(fmtAlt(lerp(lastKm, 0.3, smooth(seg(p, CITY_P, 0.96)))));   // 지구 장면이 끝난 높이에서 이어서
   }
   clockEl.textContent = CLOCK(NOW); liveEl.textContent = liveCount(NOW) + '개';
   requestAnimationFrame(frame);

@@ -21,6 +21,7 @@
   for (const [k, v] of [['seoul', '서울'], ...Object.entries(CITIES)]) {
     const a = document.createElement('a');
     a.textContent = v; a.href = k === 'seoul' ? '../megamap/' : `?city=${k}`;
+    if (k === 'seoul' && window.top !== window) { a.href = '../app.html'; a.target = '_top'; } // 메인 사이트 안에 떠 있으면 메인의 서울 지도로
     if (k === CITY) a.setAttribute('aria-current', 'page');
     nav.append(a);
   }
@@ -113,7 +114,9 @@
   const Q = new URLSearchParams(location.search);
   const T0 = 21 * 60, T1 = 28 * 60, SPEED = 14, HOLD = 2500; // 21시 → 새벽 4시, 1초에 14분, 끝에서 잠깐 멈췄다 다시
   const C_NODATA = '#C2C1BB'; // 시각 자료 없음: 회색 테두리 (DESIGN.md --fg-2)
-  const C_ON = '#4B7FD6', C_NIGHT = '#5AA0FF', C_OFF = '#252C3C'; // DESIGN.md 1-4 지도 위 버스 색
+  // 점 색 = 그 정류장의 막차 시간대 (네 도시 같은 기준). [이 시각 전까지, 색, 이름]. radial/radial.js 의 BANDS 와 같은 값
+  const BANDS = [[22 * 60, '#C24FB8', '22시 전'], [23 * 60, '#7A5CF0', '22시대'], [24 * 60, '#2C9BF0', '23시대'], [25 * 60, '#10B08C', '0시대'], [Infinity, '#F0C832', '1시 이후']];
+  const C_NIGHT = '#FFF3C4', C_OFF = '#252C3C'; // 밤새 다님 / 끊김 (DESIGN.md 1-4 꺼진 노선 색)
   const bus = { d: null, gap: null, on: true, t: Q.has('t') ? clamp(+Q.get('t') || T0, T0, T1) : T0, play: Q.get('play') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches, hold: 0 };
   const alive = (t) => t < 0 || t >= bus.t;
 
@@ -134,8 +137,9 @@
       }
       g.globalAlpha = 1;
     }
-    // 꺼진 점 → 아직 남은 점 → 밤새 다니는 점 순서로 칠해서, 켜진 점이 위에 오게
-    for (const [color, pick, r] of [[C_OFF, (v) => v >= 0 && v < now, base], [C_ON, (v) => v >= now, base], [C_NIGHT, (v) => v < 0, base * 1.3]]) {
+    // 꺼진 점 → 아직 남은 점(막차가 이른 것부터) → 밤새 다니는 점 순서로 칠해서, 늦게까지 켜진 점이 위에 오게
+    const on = BANDS.map(([end, color], i) => [color, (v) => v >= now && v < end && v >= (i ? BANDS[i - 1][0] : 0), base]);
+    for (const [color, pick, r] of [[C_OFF, (v) => v >= 0 && v < now, base], ...on, [C_NIGHT, (v) => v < 0, base * 1.3]]) {
       const size = Math.max(1, Math.round(r)), h = size / 2, hit = [];
       for (let i = 0; i < n; i++) {
         if (!pick(t[i])) continue;
@@ -175,12 +179,20 @@
     const dt = Math.min(ts - prev, 100); prev = ts;
     if (bus.play && bus.on && bus.d) {
       const was = Math.floor(bus.t);
-      if (bus.t >= T1) { bus.hold += dt; if (bus.hold > HOLD) { bus.t = T0; bus.hold = 0; } } else bus.t = Math.min(T1, bus.t + dt / 1000 * SPEED);
+      if (bus.t >= T1) { bus.hold += dt; if (bus.hold > HOLD) { bus.t = T0; bus.hold = 0; } } else bus.t = Math.min(T1, bus.t + dt / 1000 * SPEED * rate);
       if (Math.floor(bus.t) !== was) { busPanel(); draw(); }
     }
     requestAnimationFrame(tick);
   }
   $('lim').ontoggle = dock;
+  // 재생 속도 버튼: ×1 = 1초에 14분. 도시를 바꿔도 고른 속도가 이어지게 탭이 열려 있는 동안 기억한다 (모양은 radial/ 과 같음)
+  const RATES = [0.5, 1, 2, 4];
+  let rate = RATES.find((x) => x === +sessionStorage.getItem('world-rate')) || 1;
+  function speedChips() {
+    $('speed').innerHTML = '<span>재생 속도</span>' + RATES.map((x) => `<button class="num" data-rate="${x}" aria-pressed="${x === rate}" aria-label="재생 속도 ${x}배">×${x}</button>`).join('');
+  }
+  $('speed').onclick = (e) => { const b = e.target.closest('button'); if (b) { rate = +b.dataset.rate; sessionStorage.setItem('world-rate', rate); speedChips(); } };
+  speedChips();
   $('busPlay').onclick = () => { bus.play = !bus.play; if (bus.play && bus.t >= T1) bus.t = T0; bus.hold = 0; busState(); busPanel(); draw(); };
   $('busRange').min = T0; $('busRange').max = T1;
   $('busRange').oninput = (e) => { bus.t = +e.target.value; bus.play = false; bus.hold = 0; busState(); busPanel(); draw(); };
