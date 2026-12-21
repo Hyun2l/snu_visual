@@ -214,15 +214,10 @@
     if (!still) { const p = now % 1600 / 1600; x.strokeStyle = PAPER(.6 * (1 - p)); x.lineWidth = 2; arc(x, mx, my, 9 + p * 22); x.stroke(); }
     x.fillStyle = FG; x.strokeStyle = INK; x.lineWidth = 3; arc(x, mx, my, 7); x.stroke(); x.fill();
     x.font = '700 12px ' + FONT; x.textAlign = 'center'; x.lineWidth = 3; x.strokeText('나', mx, my + 19); x.fillStyle = FG; x.fillText('나', mx, my + 19);
-    // 위쪽 한 줄: 걸어서 탈 수 있는 가장 가까운 막차
-    const arrived = R.arrived && now - R.arrived.at < 2500 ? D.st[R.arrived.i][0] + ' 도착 · ' : '';
-    const where = R.real ? '내 위치' : R.target || arrived ? '데모 걷기' : D.st[D.from][0] + ' 기준';
-    const near = can ? arrived + D.st[can.i][0] + ' 막차까지 ' + hm(Math.floor(status(can).sp)) + ' 여유' : list.some((o) => o.open) ? '걸어서 탈 종점행 막차 없음' : '주변 역 종점행 막차 끝';
-    const bad = !can || status(can).sp < 10, small = cw < 600;
-    x.font = '700 ' + (small ? 12 : 14) + 'px ' + FONT;
-    const head = where + ' · ' + near, bw = Math.min(cw - 80, x.measureText(head).width + 28), bx = small ? 10 : (cw - bw) / 2, by = small ? 10 : 20;
-    x.fillStyle = 'rgba(17,18,20,.94)'; x.strokeStyle = bad ? BAD : LINE2; x.lineWidth = 1; x.beginPath(); x.roundRect(bx, by, bw, 34, 17); x.fill(); x.stroke();
-    x.fillStyle = bad ? BAD : FG; x.textAlign = 'center'; x.fillText(head, bx + bw / 2, by + 17.5, bw - 20);
+    // 화면 읽기용 한 줄 (그림에는 안 그림): 걸어서 탈 수 있는 가장 가까운 막차
+    const where = R.real ? '내 위치' : D.st[D.from][0] + ' 기준';
+    const near = can ? D.st[can.i][0] + ' 막차까지 ' + hm(Math.floor(status(can).sp)) + ' 여유' : list.some((o) => o.open) ? '걸어서 탈 종점행 막차 없음' : '주변 역 종점행 막차 끝';
+    const head = where + ' · ' + near;
     if (summary !== head) { summary = head; cv.setAttribute('aria-label', '지도 위 막차 레이더. ' + head); }
   }
   // 확인용: 지금 레이더가 무엇을 그리고 있나 (가운데, 레이더 안 역과 남는 분)

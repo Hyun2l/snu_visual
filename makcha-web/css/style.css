@@ -308,11 +308,11 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 .radar-key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .radar-key i{width:10px;height:10px;border-radius:50%;border:2px solid var(--fg)}
 .radar-key i.bad{border-color:var(--bad)}.radar-key i.off{border:1.5px dashed var(--fg-4)}.radar-key b{color:var(--bad)}
-.radar-hint{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:5;font-size:14px;color:var(--fg);text-shadow:0 0 4px var(--ink),0 0 2px var(--ink);white-space:nowrap;pointer-events:none}
+.radar-hint{position:absolute;left:50%;top:24px;transform:translateX(-50%);z-index:5;font-size:14px;color:var(--fg);text-shadow:0 0 4px var(--ink),0 0 2px var(--ink);white-space:nowrap;pointer-events:none}
 @media (max-width:760px){
   .map-ctl{top:8px!important;right:8px!important}
   .radar-key{left:8px;bottom:6px;gap:2px 8px;max-width:calc(100% - 16px);padding:6px 10px;font-size:11px}
-  .radar-hint{left:10px;top:50px;transform:none;font-size:12px}
+  .radar-hint{left:10px;top:14px;transform:none;font-size:12px}
 }
 
 /* 07 다른 도시 (js/app.js worldHtml): 해외 메가맵·도시 비교를 머리줄 아래에 띄움 */
