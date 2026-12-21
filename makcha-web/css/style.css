@@ -153,7 +153,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 
 /* 좁은 화면에서도 지도를 보면서 아래 정보를 스크롤한다. */
 @media (max-width: 760px) {
-  section:is([data-k="panel"],[data-k="reach"],[data-k="first"],[data-k="why"]) { flex-direction:column-reverse }
+  section:is([data-k="panel"],[data-k="reach"],[data-k="near"],[data-k="first"],[data-k="why"]) { flex-direction:column-reverse }
   section > aside.scroll { width:100%!important; height:57%; padding:16px!important }
   section[data-k="room"] { overflow-y:auto }
   section[data-k="room"] > div:first-child { flex-basis:36%!important }
@@ -316,7 +316,7 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
   .radar-ctl{right:8px;bottom:8px}.radar-key{left:8px;bottom:6px;gap:2px 8px;max-width:calc(100% - 64px);font-size:11px}
 }
 
-/* 06 다른 도시 (js/app.js worldHtml): 해외 메가맵·도시 비교를 머리줄 아래에 띄움 */
+/* 07 다른 도시 (js/app.js worldHtml): 해외 메가맵·도시 비교를 머리줄 아래에 띄움 */
 .worldb{height:52px;padding:0 20px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--fg);font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .world{position:absolute;top:var(--hd,56px);left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--ink)}
 .world-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;height:52px;padding:0 28px;border-bottom:1px solid var(--line)}
@@ -343,3 +343,5 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 @media (max-width:620px){.gapbox{left:auto!important;top:auto!important;right:12px;bottom:206px;width:auto!important;max-width:min(300px,calc(100vw - 24px))!important}}
 /* 메뉴 이름이 길어져 좁은 데스크톱에서는 가운데 맞춤 대신 줄에 맞춘다 */
 @media (max-width:1400px){.topnav{position:static!important;transform:none!important;margin:0 auto;gap:0!important}.topnav .navb{padding:0 9px}}
+/* 메뉴판: 항목이 8개라 낮은 휴대폰에서 첫 줄이 머리줄에 가리지 않게 줄 높이를 줄인다 */
+@media (max-width:620px) and (max-height:800px){.fsmenu{overflow-y:auto}.fsmenu>div{flex-shrink:0!important}.fsitem{padding:8px 0;gap:12px}.fsitem span{font-size:24px;line-height:1.2}.fsitem b{font-size:20px}}
