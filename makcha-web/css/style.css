@@ -300,23 +300,19 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 #app.side-off section > aside.scroll{display:none}
 @media (max-width:620px){.topbar{gap:6px!important;padding:0 10px!important}.route-t{font-size:14px;max-width:96px}.topr{gap:2px!important}.pillb{padding:0 6px}.pillb::after{left:6px;right:6px}.sideb{margin-left:-4px}}
 
-/* 02 꺼지는 내 지도: 지도 ↔ 레이더 바꾸기 (js/radar.js) */
-.rview{position:absolute;top:20px;left:20px;z-index:5;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(17,18,20,.92);border:1px solid var(--line)}
-.rview button{height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--fg-2);font-size:14px;font-weight:700;cursor:pointer}
-.rview button[aria-pressed=true]{background:var(--fg);color:var(--ink)}
-#radar{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
-.radar-ctl{position:absolute;right:20px;bottom:20px;z-index:5;display:flex;flex-direction:column;gap:8px}
-.radar-ctl .radar-b{border:1px solid var(--line-2);border-radius:50%;background:rgba(17,18,20,.92);font-size:18px}
-.radar-ctl .radar-b[aria-pressed=true]{background:var(--fg);color:var(--ink)}
-.radar-key{position:absolute;left:20px;bottom:20px;z-index:4;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:calc(100% - 100px);font-size:12px;color:var(--fg-2);pointer-events:none}
+/* 02 지금 갈 수 있는 역: 오른쪽 단추로 지도 위에 레이더 겹치기 (js/radar.js) */
+#radar{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none}
+.map-ctl .radar-b{border:1px solid var(--line-2);border-radius:50%;background:rgba(17,18,20,.92);font-size:18px}
+.map-ctl .radar-b[aria-pressed=true]{background:var(--fg);color:var(--ink)}
+.radar-key{position:absolute;left:20px;bottom:20px;z-index:4;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:calc(100% - 100px);padding:8px 14px;border-radius:8px;background:rgba(17,18,20,.9);border:1px solid var(--line);font-size:12px;color:var(--fg-2);pointer-events:none}
 .radar-key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .radar-key i{width:10px;height:10px;border-radius:50%;border:2px solid var(--fg)}
-.radar-key i.bad{border-color:var(--bad)}.radar-key i.off{border:1.5px solid var(--fg-4)}.radar-key b{color:var(--bad)}
-.radar-hint{position:absolute;right:72px;bottom:30px;z-index:5;font-size:14px;color:var(--fg)}
+.radar-key i.bad{border-color:var(--bad)}.radar-key i.off{border:1.5px dashed var(--fg-4)}.radar-key b{color:var(--bad)}
+.radar-hint{position:absolute;left:50%;top:24px;transform:translateX(-50%);z-index:5;font-size:14px;color:var(--fg);text-shadow:0 0 4px var(--ink),0 0 2px var(--ink);white-space:nowrap;pointer-events:none}
 @media (max-width:760px){
-  section.radar-on > aside.scroll{height:44%}
-  .rview{top:8px;left:8px}.rview button{height:32px;padding:0 10px;font-size:12px}
-  .radar-ctl{right:8px;bottom:8px}.radar-key{left:8px;bottom:6px;gap:2px 8px;max-width:calc(100% - 64px);font-size:11px}
+  .map-ctl{top:8px!important;right:8px!important}
+  .radar-key{left:8px;bottom:6px;gap:2px 8px;max-width:calc(100% - 16px);padding:6px 10px;font-size:11px}
+  .radar-hint{left:10px;top:14px;transform:none;font-size:12px}
 }
 
 /* 07 다른 도시 (js/app.js worldHtml): 해외 메가맵·도시 비교를 머리줄 아래에 띄움 */
