@@ -227,7 +227,7 @@
     x.strokeText('N', cx + Math.sin(na) * nr, cy - Math.cos(na) * nr); x.fillText('N', cx + Math.sin(na) * nr, cy - Math.cos(na) * nr);
     // 위쪽 한 줄: 걸어서 탈 수 있는 가장 가까운 막차
     const arrived = R.arrived && now - R.arrived.at < 2500 ? D.st[R.arrived.i][0] + ' 도착 · ' : '';
-    const near = can ? arrived + D.st[can.i][0] + ' 막차까지 ' + hm(Math.floor(status(can).sp)) + ' 여유' : list.some((o) => o.open) ? '걸어서 탈 수 있는 막차 없음' : '주변 역 막차 끝';
+    const near = can ? arrived + D.st[can.i][0] + ' 막차까지 ' + hm(Math.floor(status(can).sp)) + ' 여유' : list.some((o) => o.open) ? '걸어서 탈 종점행 막차 없음' : '주변 역 종점행 막차 끝';
     const bad = !can || status(can).sp < 10;
     x.font = '700 ' + (small ? 12 : 14) + 'px ' + FONT; const bw = x.measureText(near).width + 28, bx = small ? G.W - 12 - bw : cx - bw / 2, by = 20;
     x.fillStyle = INK; x.strokeStyle = bad ? BAD : LINE2; x.lineWidth = 1; x.beginPath(); x.roundRect(bx, by, bw, 34, 17); x.fill(); x.stroke();
