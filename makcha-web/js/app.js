@@ -2172,36 +2172,8 @@
   // ---------- 그리기 ----------
   let lastScreen = '', lastPhase = '', lastFor = '', lastROpen = false, lastRedit = null, lastTOpen = false, lastPf = null, chatLen = 0;
   window.addEventListener('resize', () => requestAnimationFrame(draw));
-  // 사이드바: 손가락·트랙패드로 튕기면 스르륵 접히고 펴진다. 머리줄 왼쪽 버튼으로도 된다
+  // 사이드바는 머리줄 왼쪽 버튼으로만 접고 편다 (스와이프로는 안 접힘). 접히고 펴질 때 스르륵 미끄러진다
   root.addEventListener('transitionend', (e) => { if (e.target.matches && e.target.matches('section > aside.scroll') && /margin-left|height/.test(e.propertyName)) requestAnimationFrame(draw); });   // 다 접히면 지도 크기를 다시 잰다
-  let sw = null, swX = 0, swT = 0;
-  const inSide = (e) => e.target.closest && e.target.closest('section > aside.scroll');
-  const SIDE_SCR = ['reach', 'result', 'near', 'first', 'room'];
-  const narrow = () => matchMedia('(max-width: 760px)').matches;
-  // 플링: 손가락을 빠르게 튕기면(0.5px/ms 이상) 짧게 밀어도 접히고 펴진다
-  root.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1 || !SIDE_SCR.includes(S.screen)) { sw = null; return; }
-    const t = e.touches[0], side = inSide(e);
-    const edge = narrow() ? t.clientY > innerHeight - 48 : t.clientX < 32;   // 접힌 뒤에는 화면 가장자리에서 튕겨 편다
-    sw = (S.sideOff ? edge : side) ? { x: t.clientX, y: t.clientY, t: performance.now(), top: side ? side.scrollTop : 0 } : null;
-  }, { passive: true });
-  root.addEventListener('touchend', (e) => {
-    if (!sw) return; const t = e.changedTouches[0], dt = Math.max(1, performance.now() - sw.t);
-    const dx = t.clientX - sw.x, dy = t.clientY - sw.y, st = sw; sw = null;
-    const along = narrow() ? dy : dx, across = narrow() ? dx : dy;   // 휴대폰은 아래 시트라 세로로 튕긴다
-    if (Math.abs(along) < Math.abs(across) * 1.5) return;
-    const fling = Math.abs(along) / dt > 0.5 || Math.abs(along) > 80;
-    if (!fling) return;
-    if (!S.sideOff && (narrow() ? along > 0 && st.top <= 0 : along < 0)) setState({ sideOff: true });
-    else if (S.sideOff && (narrow() ? along < 0 : along > 0)) setState({ sideOff: false });
-  }, { passive: true });
-  // 트랙패드: 패널 위에서 왼쪽으로 튕기면 접고, 접힌 뒤 왼쪽 가장자리에서 오른쪽으로 튕기면 편다
-  root.addEventListener('wheel', (e) => {
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !SIDE_SCR.includes(S.screen)) return;
-    const now = Date.now(); if (now - swT > 300) swX = 0; swT = now; swX += e.deltaX;
-    if (!S.sideOff && inSide(e) && swX > 80) { swX = 0; setState({ sideOff: true }); }
-    else if (S.sideOff && e.clientX < 160 && swX < -80) { swX = 0; setState({ sideOff: false }); }
-  }, { passive: true });
   // 목록(.stagger)의 칸은 멈춘 채 숨어 있다가, 화면에 보이면 하나씩 아래에서 떠오른다
   const staggerSeen = new WeakSet();
   const staggerIO = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => {
