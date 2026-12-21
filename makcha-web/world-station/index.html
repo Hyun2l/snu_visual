@@ -30,8 +30,9 @@ button,input{font-family:'Pretendard',sans-serif}
 .st.on circle.dot{fill:var(--fg)}
 .lbl{fill:var(--fg-2);font-size:12px;paint-order:stroke;stroke:var(--ink);stroke-width:3px;pointer-events:none}
 .lbl.on{fill:var(--fg);font-weight:700}
-.ring{fill:none;stroke:var(--bad);stroke-width:2;vector-effect:non-scaling-stroke}
+.ring{animation:none;opacity:1;fill:none;stroke:var(--bad);stroke-width:2;vector-effect:non-scaling-stroke}
 .zoom{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:36px;height:36px;padding:0;border:1px solid var(--line-2);border-radius:999px;background:rgba(17,18,20,.9);color:var(--fg);font-size:18px;line-height:1;cursor:pointer}
 .picks{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 90px)}
 .picks button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:rgba(17,18,20,.9);color:var(--fg-2);font-size:12px;font-weight:700;cursor:pointer}
 .picks button[aria-pressed="true"]{color:var(--ink);background:var(--fg);border-color:var(--fg)}
@@ -97,6 +98,7 @@ let DATA = null;
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const hhmm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const ink = (c) => (c === '#000000' ? 'var(--fg-2)' : c);   // 검정 노선(런던 노던선)은 어두운 바탕에서 안 보여 밝은 회색으로 (막차 비교·밤 지도와 같음)
 const city = () => DATA.cities.find((c) => c.id === S.city);
 const nameKo = (n) => (S.city === 'tokyo' && KO[n] ? KO[n] : '');
 const lineName = (n) => (S.city === 'tokyo' ? (LINE_KO[n] || n) : (S.city === 'paris' ? n + '호선' : S.city === 'nyc' ? n + ' 노선' : n));
@@ -114,7 +116,7 @@ function render() {
   const pad = 40, x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) - x0 + pad, h = Math.max(...ys) - y0 + pad;
   S.base = [x0, y0, w, h]; if (!S.vb) S.vb = S.base.slice();
   let o = '<g id="lines">';
-  c.lines.forEach((l) => l.paths.forEach((p) => { o += '<polyline points="' + p.map((q) => pr(q).map((v) => v.toFixed(1)).join(',')).join(' ') + '" fill="none" stroke="' + l.color + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".85"/>'; }));
+  c.lines.forEach((l) => l.paths.forEach((p) => { o += '<polyline points="' + p.map((q) => pr(q).map((v) => v.toFixed(1)).join(',')).join(' ') + '" fill="none" style="stroke:' + ink(l.color) + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".85"/>'; }));
   o += '</g><g id="sts">';
   c.stations.forEach((s, i) => { o += '<g class="st" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(s.name) + ' 막차 보기"><circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="14" fill="transparent"/><circle class="dot" cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="3.2"/></g>'; });
   o += '</g><g id="labels"></g><g id="mark"></g>';
@@ -129,16 +131,31 @@ function render() {
   if (S.st) byName(S.st, true); else card();
 }
 
-function labels() {   // 확대 정도에 맞춰 이름표 수를 줄인다 (고른 역과 자주 찾는 역은 늘 보인다)
-  const c = city(), pr = proj(c), sc = S.vb[2] / $('svg').clientWidth;
-  const keep = new Set(PICKS[S.city] || []); let o = '';
-  const seen = new Set();
-  c.stations.forEach((s, i) => {
-    const on = i === S.sel; if (seen.has(s.name) && !on) return;
-    if (!on && !keep.has(s.name) && S.vb[2] > S.base[2] * 0.34) return;
-    seen.add(s.name); const p = pr([s.lon, s.lat]); const k = nameKo(s.name);
-    o += '<text class="lbl' + (on ? ' on' : '') + '" x="' + (p[0] + 8 * sc).toFixed(1) + '" y="' + (p[1] - 6 * sc).toFixed(1) + '" style="font-size:' + (12 * sc).toFixed(2) + 'px;stroke-width:' + (3 * sc).toFixed(2) + 'px">' + esc(k ? k : s.name) + '</text>';
-  });
+const pxScale = () => { const r = $('svg').getBoundingClientRect(); return Math.max(S.vb[2] / r.width, S.vb[3] / r.height); };   // 화면 1px = 지도 몇 칸
+const ruler = document.createElement('canvas').getContext('2d'); const widths = new Map();
+function textW(t, bold) { const k = (bold ? 'b' : 'n') + t; if (!widths.has(k)) { ruler.font = (bold ? 700 : 400) + ' 12px Pretendard, sans-serif'; widths.set(k, ruler.measureText(t).width); } return widths.get(k); }
+
+function labels() {   // 확대 정도에 맞춰 이름표 수를 줄이고, 서로 겹치면 자리를 옮기거나 뺀다. 고른 역은 늘 보인다
+  if (!DATA || !S.vb || !$('svg').clientWidth) return;   // 자료를 받기 전에 화면 크기가 바뀌면 그릴 것이 없다
+  const c = city(), pr = proj(c), sc = pxScale();
+  const keep = new Set(PICKS[S.city] || []), close = S.vb[2] <= S.base[2] * 0.34;
+  const mid = [S.vb[0] + S.vb[2] / 2, S.vb[1] + S.vb[3] / 2], box = $('svg').getBoundingClientRect();
+  const at = c.stations.map((s) => { const p = pr([s.lon, s.lat]); return [(p[0] - mid[0]) / sc + box.width / 2, (p[1] - mid[1]) / sc + box.height / 2]; });   // 지도 안 px 자리
+  const used = [...$('picks').children, ...document.querySelectorAll('.zoom button')].map((e) => { const r = e.getBoundingClientRect(); return [r.left - box.left - 4, r.top - box.top - 4, r.right - box.left + 4, r.bottom - box.top + 4]; });
+  const hit = (a) => used.some((b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]);
+  const rank = (i) => (i === S.sel ? 0 : keep.has(c.stations[i].name) ? 1 : 2);
+  const order = c.stations.map((s, i) => i).filter((i) => rank(i) < 2 || close).sort((a, b) => rank(a) - rank(b));
+  let o = ''; const seen = new Set();
+  for (const i of order) {
+    const s = c.stations[i], on = i === S.sel; if (seen.has(s.name)) continue;
+    const name = nameKo(s.name) || s.name, w = textW(name, on), [x, y] = at[i], g = on ? 14 : 8;
+    // 오른쪽 위 → 왼쪽 위 → 오른쪽 아래 → 왼쪽 아래 순서로 빈 자리를 찾는다
+    const spots = [[x + g, y - 6], [x - g - w, y - 6], [x + g, y + 15], [x - g - w, y + 15]];
+    const free = spots.find(([l, b]) => !hit([l - 2, b - 12, l + w + 2, b + 4])) || (on ? spots[0] : null);
+    if (!free) continue;
+    seen.add(s.name); used.push([free[0] - 2, free[1] - 12, free[0] + w + 2, free[1] + 4]);
+    o += '<text class="lbl' + (on ? ' on' : '') + '" x="' + ((free[0] - box.width / 2) * sc + mid[0]).toFixed(2) + '" y="' + ((free[1] - box.height / 2) * sc + mid[1]).toFixed(2) + '" style="font-size:' + (12 * sc).toFixed(2) + 'px;stroke-width:' + (3 * sc).toFixed(2) + 'px">' + esc(name) + '</text>';
+  }
   $('labels').innerHTML = o;
   const s = c.stations[S.sel];
   if (s) { const p = pr([s.lon, s.lat]); $('mark').innerHTML = '<circle class="ring" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (11 * sc).toFixed(2) + '"/>'; } else $('mark').innerHTML = '';
@@ -169,7 +186,7 @@ function rowsFor(name) {   // 같은 이름의 역(환승 통로로 이어진 �
     const L = c.lines.find((l) => l.name === r.line) || null;
     const night = !!(L && L.night && L.night[S.day]); const t = r.t[S.day];
     const prev = byLine.get(r.line);
-    if (!prev || (t != null && (prev.t == null || t > prev.t))) byLine.set(r.line, { line: r.line, color: L ? L.color : '#9A9993', night, t });
+    if (!prev || (t != null && (prev.t == null || t > prev.t))) byLine.set(r.line, { line: r.line, color: L ? ink(L.color) : '#9A9993', night, t });
   }));
   return [...byLine.values()].sort((a, b) => (a.night - b.night) || ((a.t == null) - (b.t == null)) || (a.t - b.t));
 }
@@ -217,6 +234,7 @@ svg.addEventListener('pointerdown', (e) => { if (e.target.closest('.st')) return
 svg.addEventListener('pointermove', (e) => { if (!drag) return; S.vb = [drag.vb[0] - (e.clientX - drag.x) * drag.s, drag.vb[1] - (e.clientY - drag.y) * drag.s, drag.vb[2], drag.vb[3]]; applyVB(); });
 svg.addEventListener('pointerup', () => { if (drag) { drag = null; svg.classList.remove('drag'); labels(); } });
 addEventListener('resize', () => labels());
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => { widths.clear(); labels(); });   // 글꼴이 늦게 오면 글자 너비를 다시 잰다
 
 fetch('../../data/international/metro.json').then((r) => r.json()).then((d) => { DATA = d; if (!d.cities.some((c) => c.id === S.city)) S.city = 'tokyo'; render(); })
   .catch(() => { $('card').innerHTML = '<p class="empty">역 자료를 불러오지 못했어요. 새로고침해 주세요.</p>'; });
