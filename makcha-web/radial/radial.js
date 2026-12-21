@@ -265,7 +265,8 @@
     const cell = 8, used = new Set();
     const cx = W / 2 + view.x, cy = H / 2 + OY + view.y;
     const key = (x, y) => `${Math.round(x / cell)},${Math.round(y / cell)}`;
-    for (const r of ui) for (let x = r.left - 4; x <= r.right + 4; x += cell) for (let y = r.top - 4; y <= r.bottom + 4; y += cell) used.add(key(x, y)); // 화면 조각 자리
+    // 화면 조각 자리: 칸 번호로 돌아야 오른쪽·아래 끝 칸이 빠지지 않는다. 8px 여유를 둬 글자가 상자에 붙지 않게
+    for (const r of ui) for (let i = Math.round((r.left - 8) / cell); i <= Math.round((r.right + 8) / cell); i++) for (let j = Math.round((r.top - 8) / cell); j <= Math.round((r.bottom + 8) / cell); j++) used.add(`${i},${j}`);
     // 시간 눈금 글자 자리는 미리 비워 둔다 (행선지 글자가 덮지 않게)
     for (const t of ringTimes()) {
       const px = cx + Math.sin(RING_A) * rad(t) * view.s, py = cy - Math.cos(RING_A) * rad(t) * view.s;
@@ -465,8 +466,10 @@
     if (e.key === ' ') { e.preventDefault(); setPlay(!st.playing); }
   });
   chips(); resize();
-  // 버스: 반영률 줄 때문에 재생판 높이가 바뀌면 제목(휴대폰)과 원 크기를 다시 맞춘다
-  if (MODE !== 'train' && !EMBED) new ResizeObserver(([e]) => {
+  // 제목 상자는 글꼴·숫자가 들어오거나 도시·보기를 바꾸면 커진다 → 높이가 바뀔 때마다 원 크기와 글자 피할 자리를 다시 잰다
+  if (!EMBED) { let th = 0; new ResizeObserver(([e]) => { const h = Math.round(e.target.offsetHeight); if (h !== th) { th = h; resize(); } }).observe(document.querySelector('.title')); }
+  // 재생판 높이가 바뀌면 제목(휴대폰은 재생판 바로 위)과 원 크기를 다시 맞춘다
+  if (!EMBED) new ResizeObserver(([e]) => {
     document.documentElement.style.setProperty('--above', `${Math.round(e.target.offsetHeight) + 20}px`); resize();
   }).observe(document.querySelector('.player'));
   if (AUTO) setPlay(true); // 화면을 켜면 바로 재생 시작
