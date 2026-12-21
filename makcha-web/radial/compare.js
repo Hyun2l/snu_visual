@@ -45,7 +45,7 @@
 
   // ---- 3. 자료 준비 (radial.js 와 같은 규칙) -------------------------------
   function lineInfo(city, line) {
-    if (BUS) return { color: '#4B7FD6' };
+    if (BUS) return {}; // 버스 선 색은 원형 지도(radial.js)가 막차 시간대로 정한다
     if (city === 'seoul') { const l = MAP.lines.find((x) => x.id === line); return { color: l?.c || raw.cities.seoul.lines?.[line] || C.fg4 }; }
     return { color: raw.cities[city].lines[line] || C.fg4 };
   }
@@ -244,7 +244,7 @@
     document.title = '막지노선 · 도시 버스 막차 비교';
     $('title').textContent = '도시 버스 막차 비교'; $('titleEn').textContent = 'LAST BUS · CITY COMPARE';
     $('grid').setAttribute('aria-label', '도시별 버스 막차 원형 지도'); $('back').href = 'index.html?mode=bus';
-    $('basis').hidden = false;
+    $('basis').hidden = false; $('key').hidden = false;
     $('basis').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.basis === st.basis));
     $('curveNote').textContent = st.basis === 'all'
       ? '메가맵 범위 안 모든 버스 정류장 중 아직 버스가 남은 비율 (평일). 지도 범위는 도시마다 조금 다릅니다 · 점선은 절반(50%) 선 · 이름표는 절반 아래로 내려가는 시각.'

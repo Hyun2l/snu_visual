@@ -81,3 +81,11 @@ button{font-family:'Pretendard',sans-serif}
 .cover b{color:var(--fg)}
 .cover[hidden]{display:none}
 .keep{white-space:nowrap}
+
+/* 버스 선 색 설명: 막차 시간대 (radial.js 의 BANDS 와 같은 값). 글자에는 이 색을 쓰지 않는다 */
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:8px 0 0;font-size:11px;line-height:1;color:var(--fg-2)}
+.key[hidden]{display:none}
+.key span{display:inline-flex;align-items:center}
+.key i{width:8px;height:8px;margin-right:6px}
+.key b{font-weight:400}
+.key .lead{color:var(--fg-3)}
