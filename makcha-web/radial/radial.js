@@ -6,9 +6,11 @@
 //       서울 노선 색은 js/data.js 의 MAP, 해외 노선 색은 자료 파일 안의 공식 색.
 (() => {
   // ---- 1. 고정값 ----------------------------------------------------------
-  // 눈금: 모든 도시·요일이 같은 22:00~04:00 (원 크기·고리 간격도 같다 → 원끼리 바로 비교할 수 있다).
-  // 다섯 도시 막차가 22:16(서울 1호선 연천행)~02:17(파리 토요일)에 모두 들어간다. 1440 이상은 자정 넘음.
-  const T0 = 22 * 60, T1 = 28 * 60;
+  // 눈금: 모든 도시·요일이 같은 22:00~02:30 (원 크기·고리 간격도 같다 → 원끼리 바로 비교할 수 있다).
+  // 지하철 막차는 22:16(서울 1호선 연천행)~02:17(파리 토요일)에 모두 들어간다. 1440 이상은 자정 넘음.
+  // 버스 12개(서울 7·뉴욕 4·파리 1)는 02:30 넘어서까지 달려서 바깥 테두리에서 잘린다 (rad 가 02:30에서 멈춤).
+  // 서울 공항N6002 는 도심을 02:40에 떠나 원 안에 선이 없지만, 퍼센트에는 그대로 들어간다.
+  const T0 = 22 * 60, T1 = 26 * 60 + 30;
   const EARLY = T0;                                // 22시 전에 도심을 떠나는 '막차'는 눈금 밖이라 뺀다 (뉴욕 낮 전용 급행 1편)
   const CITIES = [
     { id: 'seoul', ko: '서울', en: 'SEOUL', centerKo: '서울시청',
@@ -51,7 +53,7 @@
   // 비교 화면(compare.html) 안에 넣을 때: ?embed=1 → 지도만 보이고, 시각은 바깥 화면이 알려 준다 (postMessage)
   const EMBED = q.has('embed');
   // 버스 막차: ?mode=bus → 같은 그림에 버스 자료(radial_bus.json)를 넣는다. 선 하나 = 버스 노선 하나 (서울·도쿄·뉴욕·런던·파리만)
-  // 지하철+버스: ?mode=all → 두 자료를 한 원에. 지하철 = 굵은 노선 색, 버스 = 얇은 무채색 (r.bus 로 구별)
+  // 지하철+버스: ?mode=all → 두 자료를 한 원에. 지하철 = 굵은 노선 색 실선, 버스 = 얇은 흰 실선 (밤새 다니는 노선도 실선, 바깥 '24시간' 테두리까지 이어짐. 다른 보기도 모두 실선)
   const BUS = q.get('mode') === 'bus', ALL = q.get('mode') === 'all', MODE = ALL ? 'all' : BUS ? 'bus' : 'train', KIND = ALL ? '지하철·버스 막차' : BUS ? '버스 막차' : '막차';
   // 버스 선 색 = 도심에서 떠나는 막차 시간대. [이 시각 전까지, 색, 이름]. megamap-world/world.js 의 BANDS 와 같은 값
   const BANDS = [[22 * 60, '#C24FB8', '22시 전'], [23 * 60, '#7A5CF0', '22시대'], [24 * 60, '#2C9BF0', '23시대'], [25 * 60, '#10B08C', '0시대'], [Infinity, '#F0C832', '1시 이후']], BUS_NIGHT = '#FFF3C4';
@@ -95,7 +97,7 @@
 
   // 노선 색과 배지 글자
   function lineInfo(city, line, h24, tin, bus) {
-    if (bus) return { color: ALL ? (h24 ? C.fg : C.fg2) : h24 ? BUS_NIGHT : BANDS.find(([end]) => tin < end)[1], badge: '', name: `${line}번`.replace(/번번$/, '번'), label: line }; // 바깥 글자는 노선 번호
+    if (bus) return { color: ALL ? C.fg : h24 ? BUS_NIGHT : BANDS.find(([end]) => tin < end)[1], badge: '', name: `${line}번`.replace(/번번$/, '번'), label: line }; // 바깥 글자는 노선 번호
     if (city === 'seoul') {
       const l = MAP.lines.find((x) => x.id === line); // js/data.js 의 노선 색 그대로
       const c = raw.cities.seoul;                     // 코레일 노선(경의중앙선 등)은 자료 파일의 색·이름·배지
@@ -250,9 +252,8 @@
         g.beginPath(); g.moveTo(x * rad(T0), y * rad(T0)); g.lineTo(x * r0, y * r0); g.stroke(); g.globalAlpha = 1;
       }
       g.strokeStyle = on ? r.color : OFF; g.lineWidth = (on ? (ALL ? (r.bus ? 1 : r.h24 ? 3 : 4) : r.h24 || r.bus ? 2 : 3) : ALL && r.bus ? 0.75 : 1.5) * k; // 선끼리 덜 겹치게 얇게
-      if (r.h24) g.setLineDash([2 * k, 5 * k]);
+      // 밤새 다니는 노선도 실선 (모든 보기). 밤새인지는 바깥 '24시간' 테두리까지 가는지로 알 수 있다
       g.beginPath(); g.moveTo(x * r0, y * r0); g.lineTo(x * r1, y * r1); g.stroke();
-      g.setLineDash([]);
       if (!r.h24) { // 안쪽 끝 = 도심 출발 점
         g.fillStyle = on ? r.color : OFF; g.beginPath(); g.arc(x * r0, y * r0, (on ? 3 : 1.8) * k, 0, Math.PI * 2); g.fill();
         g.fillStyle = C.ink; g.beginPath(); g.arc(x * r0, y * r0, (on ? 1.2 : 0.7) * k, 0, Math.PI * 2); g.fill();
@@ -349,7 +350,7 @@
     $('title').textContent = `${city.ko} ${KIND} 지도`;
     $('titleEn').textContent = `${city.en} · LAST ${ALL ? 'TRAIN + BUS' : BUS ? 'BUS' : 'TRAIN'} MAP`;
     $('note').textContent = ALL
-      ? `굵은 색 선 = ${city.centerKo} 근처에서 나가는 지하철 막차 한 편, 얇은 선 = 2km 안에서 나가는 버스 노선 하나의 막차. 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`
+      ? `굵은 색 선 = ${city.centerKo} 근처에서 나가는 지하철 막차 한 편, 얇은 흰 선 = 2km 안에서 나가는 버스 노선 하나의 막차. 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. 바깥 \'24시간\' 테두리까지 이어진 선은 밤새 다닙니다. 원은 02:30까지 그리고, 그보다 늦게 달리는 버스는 테두리에서 자릅니다. ${city.note}`
       : BUS
       ? `선 하나 = ${city.centerKo} 2km 안에서 출발해 바깥으로 가는 버스 노선 하나의 막차. 굵은 선의 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`
       : `선 하나 = ${city.centerKo} 근처에서 출발해 바깥으로 가는 막차 한 편. 가는 선은 막차가 떠나기 전까지, 굵은 선의 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`;
@@ -377,7 +378,7 @@
   $('slider').addEventListener('input', (e) => { st.t = +e.target.value; draw(); url(); });
 
 
-  // 재생 속도 버튼: 기본(×1) = 1초에 75.6분 (22:00~04:00 약 5초). ×0.5 느리게, ×2·×4 빠르게
+  // 재생 속도 버튼: 기본(×1) = 1초에 75.6분 (22:00~02:30 약 3.6초). ×0.5 느리게, ×2·×4 빠르게
   const BASE = 108 * 0.7, RATES = [0.5, 1, 2, 4];
   let rate = 1;
   function speedChips() {
@@ -385,7 +386,7 @@
   }
   $('speed').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { rate = +b.dataset.rate; speedChips(); } });
   speedChips();
-  // 자동 재생: 04:00에 닿으면 잠깐(1.2초) 멈춰 보여 준 뒤 22:00부터 다시. 멈춤을 누를 때까지 계속 돈다
+  // 자동 재생: 02:30에 닿으면 잠깐(1.2초) 멈춰 보여 준 뒤 22:00부터 다시. 멈춤을 누를 때까지 계속 돈다
   let lastTs = 0, endAt = 0;
   function tick(ts) {
     if (!st.playing) return;

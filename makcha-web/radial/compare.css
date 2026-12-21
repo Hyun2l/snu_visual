@@ -124,4 +124,5 @@ main{padding:0 24px}
 .key .ln{width:20px;height:0;border-top:1px solid var(--fg-2)}
 .key .ln.thick{border-top:4px solid var(--fg)}
 .key .ln.dash{border-top:2px dotted var(--fg)}
+.key .ln.wh{border-top:1px solid var(--fg)}
 .card .part{white-space:nowrap}
