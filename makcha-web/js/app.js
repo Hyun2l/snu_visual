@@ -1205,18 +1205,17 @@
       out += '<section data-k="reach"' + (radar ? ' class="radar-on"' : '') + ' style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; display: flex" aria-label="지금 갈 수 있는 역">';
       out += '<aside class="scroll" style="width: 380px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">' + reachHtml({ R, qt, openPick, choose }) + '</aside>';
       out += '<div style="position: relative; flex: 1; min-width: 0; background: #111214">';
-      out += '<div class="rview" role="group" aria-label="보기 바꾸기">' + [['map', '지도'], ['radar', '레이더']].map(([k, l]) => '<button type="button"' + ev({ click: set({ rview: k }) }) + ' aria-pressed="' + ((radar ? 'radar' : 'map') === k) + '">' + l + '</button>').join('') + '</div>';
-      if (radar) {
-        radarSync(qt);
-        out += window.MAKCHA_RADAR.html(ev);
-      } else {
+      // 레이더는 따로 화면을 바꾸지 않고, 오른쪽 단추로 이 지도 위에 겹친다 (js/radar.js)
+      {
       const zq = s.zq || defZ('zq');
       const nq = net(qt, zq.z, { dimLines: false, reach: R });
       const hQ = mapHandlers('zq', 'meet', 1, MAX_ZOOM);
       const fromMark = fromMarkSvg(nq.scale);
       out += mapWrap(hQ, mapSvg({ vb: vbStr(view(zq)), mode: 'meet', n: nq, extra: fromMark }));
-      out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5">' + zoomBtns(hQ) + '</div>';
-      out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid #323338; font-size: 12px; color: #C2C1BB"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 9px; height: 9px; background: #E2E1DB"></span>갈 수 있는 역</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 9px; height: 9px; background: #45464C"></span>막차 끊긴 역</span></div>';
+      if (radar) { radarSync(qt); out += window.MAKCHA_RADAR.html(); }
+      const radarBtns = window.MAKCHA_RADAR && LATLON ? window.MAKCHA_RADAR.buttons(ev, !!radar, (on) => setState({ rview: on ? 'radar' : 'map' })) : '';
+      out += '<div class="map-ctl" style="position: absolute; top: 20px; right: 20px; z-index: 5; display: flex; flex-direction: column; gap: 8px">' + zoomBtns(hQ) + radarBtns + '</div>';
+      if (!radar) out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid #323338; font-size: 12px; color: #C2C1BB"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 9px; height: 9px; background: #E2E1DB"></span>갈 수 있는 역</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 9px; height: 9px; background: #45464C"></span>막차 끊긴 역</span></div>';
       }
       out += '</div></section>';
     }
@@ -1478,7 +1477,15 @@
     const last = radarLast[day] || (radarLast[day] = ST.map((q) => (src[q[0]] == null ? null : src[q[0]])));
     radarColors = radarColors || ST.map((_, i) => { const c = [...new Set(MAP.stLines[i].map(LC))]; return c.length ? c : ['#9A9993']; });
     window.MAKCHA_RADAR.sync({ st: ST, ll: LATLON, colors: radarColors, last, t, from: S.from, walk: WALK_PER_MIN, redraw: () => setState({}),
-      pick: (i) => setState({ from: i, rOpen: false, rq: '', rsel: 0, zq: null }) });
+      pick: (i) => setState({ from: i, rOpen: false, rq: '', rsel: 0 }),
+      proj: MAP.proj, cam: () => view(S.zq || defZ('zq')), focus: radarFocus });
+  }
+  // 레이더 가운데(내 위치)로 지도를 옮긴다. fit(m) 이 있으면 그 반경이 지도 짧은 변의 42% 가 되게 확대도 맞춘다
+  function radarFocus(p, fit, cw, ch) {
+    const [x, y] = MAP.proj(p.lat, p.lon), cur = S.zq || defZ('zq');
+    let z = cur.z;
+    if (fit) { const q = MAP.proj(p.lat + fit / 110540, p.lon), ru = Math.hypot(q[0] - x, q[1] - y); z = Math.max(1, Math.min(MAX_ZOOM, 0.42 * Math.min(cw, ch) / (ru * Math.min(cw / W, ch / H)))); }
+    setState({ zq: { z, cx: x, cy: y } });
   }
 
   // 시간 막대 + 재생 (02·04가 같이 씀)
@@ -1556,7 +1563,7 @@
     const pct = all.length ? Math.round(live.length / all.length * 100) : 0;
     const tag = '';
     let o = '<div class="kicker">(02) 지금 갈 수 있는 역</div><h2 class="mega" style="margin: 6px 0 0; font-size: 28px">지금 떠나면 어디까지?</h2>';
-    o += '<p style="margin: 6px 0 14px; font-size: 14px; line-height: 1.5; color: #9A9993">' + (s.rview === 'radar' ? '주변 역까지 걸어가면 막차까지 몇 분 남나 · 종점까지 가는 막차 기준 · 역을 누르면 출발역 변경' : '불 켜진 역 = 갈 수 있는 역 · 막차 끊긴 역부터 꺼짐') + '</p>';
+    o += '<p style="margin: 6px 0 14px; font-size: 14px; line-height: 1.5; color: #9A9993">' + (s.rview === 'radar' ? '지도 위 레이더 · 가운데 = 내 위치 · 주변 역까지 걸어가면 막차까지 몇 분 남나 (종점까지 가는 막차 기준)' : '불 켜진 역 = 갈 수 있는 역 · 막차 끊긴 역부터 꺼짐') + '</p>';
     o += reachFromHtml(tag);
     o += '<div class="lcd led" style="margin-top: 18px; font-size: 64px; line-height: 1; color: #F3F1E7">' + CLOCKBOX(qt) + '</div>';
     o += '<p style="margin: 10px 0 8px; font-size: 16px; font-weight: 700; line-height: 1.45">' + (live.length ? CLOCKBOX(qt) + ' ' + esc(ON) + ' 출발 → <span style="color: #F3F1E7">' + pad3(live.length) + '개 역</span> 가능' : CLOCKBOX(qt) + ' ' + esc(ON) + ' 출발 → 갈 수 있는 역 없음') + '</p>';
