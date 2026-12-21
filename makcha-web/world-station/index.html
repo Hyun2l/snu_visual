@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다른 도시 역 막차 · 막지노선</title>
+<link rel="stylesheet" href="../css/style.css?v=139">
+<link rel="icon" href="data:,">
+<style>
+html,body{overflow:hidden;font-family:'Pretendard',sans-serif;color:var(--fg)}
+button,input{font-family:'Pretendard',sans-serif}
+.ws{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}
+.ws-top{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.seg{display:flex;padding:2px;border:1px solid var(--line-2);border-radius:999px;background:var(--bg-1)}
+.seg button{height:30px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--fg-2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--ink)}
+.find{position:relative;flex:1;min-width:180px;max-width:320px}
+.find input{width:100%;box-sizing:border-box;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg-1);color:var(--fg);font-size:14px;outline:none}
+.find input:focus{border-color:var(--fg-3)}
+.find ul{position:absolute;z-index:5;left:0;right:0;top:38px;margin:0;padding:4px;list-style:none;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2);max-height:260px;overflow:auto}
+.find li button{width:100%;text-align:left;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--fg);font-size:14px;cursor:pointer}
+.find li button:hover,.find li button:focus-visible{background:var(--bg-3)}
+.find li small{margin-left:8px;color:var(--fg-3);font-size:12px}
+.map{position:relative;min-height:0;overflow:hidden;background:var(--ink)}
+.map svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.map svg.drag{cursor:grabbing}
+.st{cursor:pointer}
+.st circle.dot{fill:var(--ink);stroke:var(--fg-2);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.st:hover circle.dot{stroke:var(--fg)}
+.st.on circle.dot{fill:var(--fg)}
+.lbl{fill:var(--fg-2);font-size:12px;paint-order:stroke;stroke:var(--ink);stroke-width:3px;pointer-events:none}
+.lbl.on{fill:var(--fg);font-weight:700}
+.ring{fill:none;stroke:var(--bad);stroke-width:2;vector-effect:non-scaling-stroke}
+.zoom{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px}
+.picks{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 90px)}
+.picks button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:rgba(17,18,20,.9);color:var(--fg-2);font-size:12px;font-weight:700;cursor:pointer}
+.picks button[aria-pressed="true"]{color:var(--ink);background:var(--fg);border-color:var(--fg)}
+.card{min-height:0;overflow:auto;padding:24px 22px;border-left:1px solid var(--line);background:var(--bg-1)}
+.card .kicker{display:block;margin-bottom:6px}
+.card h2{margin:0;font-size:28px;line-height:1.2;word-break:keep-all}
+.card h2 small{display:block;margin-top:4px;font-size:14px;font-weight:500;color:var(--fg-3)}
+.big{margin:22px 0 4px;font-size:14px;color:var(--fg-3)}
+.big b{display:block;margin-top:4px;font-size:44px;line-height:1;color:var(--fg)}
+.big b.night{font-size:28px}
+.rows{margin:18px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.rows li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.badge{flex:none;min-width:28px;height:28px;padding:0 8px;box-sizing:border-box;border-radius:14px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#111214}
+.rows .nm{flex:1;min-width:0;font-size:14px;color:var(--fg-2)}
+.rows .tm{font-size:18px;font-weight:700;color:var(--fg)}
+.rows .tm.off{font-size:14px;font-weight:500;color:var(--fg-4)}
+.note{margin:18px 0 0;font-size:12px;line-height:1.6;color:var(--fg-3)}
+.note b{color:var(--fg-2)}
+.empty{margin-top:24px;font-size:14px;color:var(--fg-3);line-height:1.6}
+@media (max-width:760px){
+  .ws{grid-template-columns:1fr;grid-template-rows:auto minmax(260px,1fr) auto}
+  .ws-top{grid-column:1;padding:10px 12px;gap:8px}
+  .find{max-width:none;flex-basis:100%}
+  .card{border-left:0;border-top:1px solid var(--line);max-height:46vh;padding:16px}
+  .card h2{font-size:22px}.big b{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="ws">
+  <div class="ws-top">
+    <div class="seg" role="group" aria-label="도시" id="cities"></div>
+    <div class="seg" role="group" aria-label="요일" id="days"></div>
+    <div class="find"><input id="q" type="search" placeholder="역 이름 검색" autocomplete="off" aria-label="역 이름 검색"><ul id="hits" hidden></ul></div>
+  </div>
+  <div class="map" id="map" aria-label="지하철 노선도, 역을 누르면 막차가 나와요">
+    <svg id="svg" role="img" aria-label="지하철 노선도"></svg>
+    <div class="picks" id="picks" aria-label="자주 찾는 역"></div>
+    <div class="zoom"><button class="zb" id="zin" type="button" aria-label="확대">+</button><button class="zb" id="zout" type="button" aria-label="축소">−</button></div>
+  </div>
+  <aside class="card" id="card" aria-live="polite"></aside>
+</div>
+<script>
+// 다른 도시에서 역을 누르면 그 역 막차를 보여 준다.
+// 자료: data/international/metro.json (공식 예정 시간표에서 뽑은 역별 막차 + 공식 좌표). 새로 지어낸 값은 없다.
+// 해외는 환승 경로 자료가 없어서 "목적지까지"가 아니라 "이 역에서 노선별 마지막 열차"만 보여 준다.
+const CITIES = [['tokyo', '도쿄'], ['nyc', '뉴욕'], ['london', '런던'], ['paris', '파리']];
+const DAYS = [['평일', 0], ['토', 1], ['일', 2]];
+const PICKS = {
+  tokyo: ['新宿', '六本木', '大手町', '浅草'],
+  nyc: ['Times Sq-42 St', 'Grand Central-42 St', '14 St-Union Sq', 'Fulton St'],
+  london: ['Oxford Circus', "King's Cross St. Pancras", 'Westminster', 'Bank'],
+  paris: ['Châtelet', 'Gare du Nord', 'Charles de Gaulle - Étoile', 'Opéra']
+};
+// 도쿄 역 이름은 한글 읽기를 같이 적는다 (자료에 없는 역은 일본어만)
+const KO = { '新宿': '신주쿠', '六本木': '롯폰기', '大手町': '오테마치', '浅草': '아사쿠사', '浅草橋': '아사쿠사바시', '新宿三丁目': '신주쿠산초메', '新宿西口': '신주쿠니시구치', '東新宿': '히가시신주쿠', '西新宿五丁目': '니시신주쿠고초메', '都庁前': '도초마에', '新橋': '신바시', '日本橋': '니혼바시', '日比谷': '히비야', '大門': '다이몬', '押上': '오시아게', '両国': '료고쿠', '築地市場': '쓰키지시조', '目黒': '메구로', '五反田': '고탄다', '九段下': '구단시타', '神保町': '진보초', '飯田橋': '이다바시', '青山一丁目': '아오야마잇초메', '麻布十番': '아자부주반', '汐留': '시오도메', '三田': '미타', '泉岳寺': '센가쿠지', '月島': '쓰키시마', '門前仲町': '몬젠나카초', '清澄白河': '기요스미시라카와', '練馬': '네리마', '代々木': '요요기', '国立競技場': '고쿠리쓰쿄기조', '蔵前': '구라마에', '本郷三丁目': '혼고산초메', '春日': '가스가', '水道橋': '스이도바시', '巣鴨': '스가모', '東銀座': '히가시긴자', '人形町': '닌교초', '勝どき': '가치도키', '中野坂上': '나카노사카우에', '市ヶ谷': '이치가야', '上野御徒町': '우에노오카치마치', '白金高輪': '시로카네타카나와', '白金台': '시로카네다이', '赤羽橋': '아카바네바시', '芝公園': '시바코엔', '御成門': '오나리몬', '内幸町': '우치사이와이초', '宝町': '다카라초', '東日本橋': '히가시니혼바시', '馬喰横山': '바쿠로요코야마', '岩本町': '이와모토초', '小川町': '오가와마치', '森下': '모리시타', '住吉': '스미요시', '本八幡': '모토야와타', '光が丘': '히카리가오카', '高島平': '다카시마다이라', '西馬込': '니시마고메' };
+const LINE_KO = { '浅草線': '아사쿠사선', '三田線': '미타선', '新宿線': '신주쿠선', '大江戸線': '오에도선' };
+
+const P = new URLSearchParams(location.search);
+const today = new Date().toLocaleDateString('en-US', { timeZone: 'Asia/Seoul', weekday: 'short' });
+const S = { city: P.get('city') || 'tokyo', day: today === 'Sat' ? 1 : today === 'Sun' ? 2 : 0, st: P.get('st') || null, sel: null, vb: null, base: null };
+let DATA = null;
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hhmm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const city = () => DATA.cities.find((c) => c.id === S.city);
+const nameKo = (n) => (S.city === 'tokyo' && KO[n] ? KO[n] : '');
+const lineName = (n) => (S.city === 'tokyo' ? (LINE_KO[n] || n) : (S.city === 'paris' ? n + '호선' : S.city === 'nyc' ? n + ' 노선' : n));
+
+function proj(c) {   // 경위도 → 화면 좌표 (도시 가운데 위도 기준으로 가로를 줄인다)
+  const lats = c.stations.map((s) => s.lat), lons = c.stations.map((s) => s.lon);
+  const lat0 = (Math.min(...lats) + Math.max(...lats)) / 2, k = Math.cos(lat0 * Math.PI / 180), F = 10000;
+  return ([lon, lat]) => [lon * k * F, -lat * F];
+}
+
+function render() {
+  const c = city(); const pr = proj(c);
+  const pts = c.stations.map((s) => pr([s.lon, s.lat]));
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const pad = 40, x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) - x0 + pad, h = Math.max(...ys) - y0 + pad;
+  S.base = [x0, y0, w, h]; if (!S.vb) S.vb = S.base.slice();
+  let o = '<g id="lines">';
+  c.lines.forEach((l) => l.paths.forEach((p) => { o += '<polyline points="' + p.map((q) => pr(q).map((v) => v.toFixed(1)).join(',')).join(' ') + '" fill="none" stroke="' + l.color + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".85"/>'; }));
+  o += '</g><g id="sts">';
+  c.stations.forEach((s, i) => { o += '<g class="st" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(s.name) + ' 막차 보기"><circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="14" fill="transparent"/><circle class="dot" cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="3.2"/></g>'; });
+  o += '</g><g id="labels"></g><g id="mark"></g>';
+  $('svg').innerHTML = o; applyVB(); labels();
+  $('svg').querySelectorAll('.st').forEach((g) => { const go = () => pick(+g.dataset.i, false); g.addEventListener('click', go); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+  $('cities').innerHTML = CITIES.map(([id, n]) => '<button type="button" data-c="' + id + '" aria-pressed="' + (id === S.city) + '">' + n + '</button>').join('');
+  $('days').innerHTML = DAYS.map(([n, d]) => '<button type="button" data-d="' + d + '" aria-pressed="' + (d === S.day) + '">' + n + '</button>').join('');
+  $('picks').innerHTML = (PICKS[S.city] || []).map((n) => '<button type="button" data-n="' + esc(n) + '">' + esc(nameKo(n) || n) + '</button>').join('');
+  $('cities').querySelectorAll('button').forEach((b) => b.onclick = () => { S.city = b.dataset.c; S.vb = null; S.sel = null; S.st = (PICKS[S.city] || [])[0]; render(); });
+  $('days').querySelectorAll('button').forEach((b) => b.onclick = () => { S.day = +b.dataset.d; $('days').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); card(); });
+  $('picks').querySelectorAll('button').forEach((b) => b.onclick = () => byName(b.dataset.n, true));
+  if (S.st) byName(S.st, true); else card();
+}
+
+function labels() {   // 확대 정도에 맞춰 이름표 수를 줄인다 (고른 역과 자주 찾는 역은 늘 보인다)
+  const c = city(), pr = proj(c), sc = S.vb[2] / $('svg').clientWidth;
+  const keep = new Set(PICKS[S.city] || []); let o = '';
+  const seen = new Set();
+  c.stations.forEach((s, i) => {
+    const on = i === S.sel; if (seen.has(s.name) && !on) return;
+    if (!on && !keep.has(s.name) && S.vb[2] > S.base[2] * 0.34) return;
+    seen.add(s.name); const p = pr([s.lon, s.lat]); const k = nameKo(s.name);
+    o += '<text class="lbl' + (on ? ' on' : '') + '" x="' + (p[0] + 8 * sc).toFixed(1) + '" y="' + (p[1] - 6 * sc).toFixed(1) + '" style="font-size:' + (12 * sc).toFixed(2) + 'px;stroke-width:' + (3 * sc).toFixed(2) + 'px">' + esc(k ? k : s.name) + '</text>';
+  });
+  $('labels').innerHTML = o;
+  const s = c.stations[S.sel];
+  if (s) { const p = pr([s.lon, s.lat]); $('mark').innerHTML = '<circle class="ring" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (11 * sc).toFixed(2) + '"/>'; } else $('mark').innerHTML = '';
+  $('svg').querySelectorAll('.st').forEach((g) => g.classList.toggle('on', +g.dataset.i === S.sel));
+}
+
+function applyVB() { $('svg').setAttribute('viewBox', S.vb.map((v) => v.toFixed(1)).join(' ')); }
+function zoomAt(f, cx, cy) {
+  const [x, y, w, h] = S.vb; const nw = Math.min(S.base[2] * 1.2, Math.max(S.base[2] / 40, w * f)), nh = nw * h / w;
+  if (cx == null) { cx = x + w / 2; cy = y + h / 2; }
+  S.vb = [cx - (cx - x) * nw / w, cy - (cy - y) * nh / h, nw, nh]; applyVB(); labels();
+}
+function centerOn(i, close) {
+  const c = city(), p = proj(c)([c.stations[i].lon, c.stations[i].lat]);
+  let [, , w, h] = S.vb; if (close) { w = Math.min(w, S.base[2] * 0.28); h = w * S.vb[3] / S.vb[2]; }
+  S.vb = [p[0] - w / 2, p[1] - h / 2, w, h]; applyVB();
+}
+function byName(n, close) { const i = city().stations.findIndex((s) => s.name === n); if (i >= 0) pick(i, close); else card(); }
+function pick(i, close) {
+  S.sel = i; S.st = city().stations[i].name; centerOn(i, close); labels(); card();
+  $('picks').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.n === S.st));
+  try { const u = new URL(location.href); u.searchParams.set('city', S.city); u.searchParams.set('st', S.st); history.replaceState(null, '', u); } catch (e) {}
+}
+
+function rowsFor(name) {   // 같은 이름의 역(환승 통로로 이어진 승강장들)을 합쳐 노선별 막차를 모은다
+  const c = city(), byLine = new Map();
+  c.stations.filter((s) => s.name === name).forEach((s) => s.last.forEach((r) => {
+    const L = c.lines.find((l) => l.name === r.line) || null;
+    const night = !!(L && L.night && L.night[S.day]); const t = r.t[S.day];
+    const prev = byLine.get(r.line);
+    if (!prev || (t != null && (prev.t == null || t > prev.t))) byLine.set(r.line, { line: r.line, color: L ? L.color : '#9A9993', night, t });
+  }));
+  return [...byLine.values()].sort((a, b) => (a.night - b.night) || ((a.t == null) - (b.t == null)) || (a.t - b.t));
+}
+
+function card() {
+  const c = city(); const s = c.stations[S.sel];
+  const dayName = DAYS[S.day][0] === '평일' ? '평일' : DAYS[S.day][0] + '요일';
+  let o = '<span class="kicker">' + esc(c.name) + ' · ' + dayName + ' 예정 시간표</span>';
+  if (!s) { $('card').innerHTML = o + '<p class="empty">지도에서 역을 누르거나 위에서 역 이름을 찾아 보세요.<br>그 역에서 노선별 마지막 열차 시각이 나와요.</p>' + foot(c); return; }
+  const rows = rowsFor(s.name); const k = nameKo(s.name);
+  const run = rows.filter((r) => !r.night && r.t != null); const allNight = rows.length && rows.every((r) => r.night);
+  o += '<h2>' + esc(k || s.name) + (k ? '<small>' + esc(s.name) + '</small>' : '') + '</h2>';
+  const nNight = rows.filter((r) => r.night).length;
+  if (allNight) o += '<p class="big">이 역 막차<b class="night">밤새 다녀요</b></p>';
+  else if (nNight) o += '<p class="big">이 역 막차<b class="night">밤새 다니는 노선 ' + nNight + '개</b></p>';
+  else if (run.length) { const last = Math.max(...run.map((r) => r.t)); o += '<p class="big">이 역 마지막 열차<b>' + hhmm(last) + '</b></p>'; }
+  else o += '<p class="big">이 요일에는 다니는 열차가 없어요</p>';
+  o += '<ul class="rows">' + rows.map((r) => '<li><span class="badge" style="background:' + r.color + '">' + esc(S.city === 'tokyo' ? lineName(r.line).slice(0, 1) : r.line) + '</span><span class="nm">' + esc(lineName(r.line)) + '</span>' +
+    (r.night ? '<span class="tm">밤새 운행</span>' : r.t == null ? '<span class="tm off">운행 없음</span>' : '<span class="tm">' + hhmm(r.t) + '</span>') + '</li>').join('') + '</ul>';
+  $('card').innerHTML = o + foot(c);
+}
+function foot(c) {
+  return '<p class="note">노선별로 이 역을 떠나는 <b>마지막 예정 열차</b> 시각이에요(방향 중 가장 늦은 것). 목적지까지 가는 막차는 아니에요.' +
+    (c.about ? '<br>' + esc(c.about) : '') + '<br>출처: ' + esc(c.credit || '') + '</p>';
+}
+
+// 검색
+$('q').addEventListener('input', () => {
+  const q = $('q').value.trim().toLowerCase(); const ul = $('hits');
+  if (!q) { ul.hidden = true; return; }
+  const c = city(); const seen = new Set();
+  const hits = c.stations.filter((s) => { const k = nameKo(s.name); const ok = s.name.toLowerCase().includes(q) || (k && k.includes(q)); if (!ok || seen.has(s.name)) return false; seen.add(s.name); return true; }).slice(0, 12);
+  ul.innerHTML = hits.length ? hits.map((s) => '<li><button type="button" data-n="' + esc(s.name) + '">' + esc(nameKo(s.name) || s.name) + (nameKo(s.name) ? '<small>' + esc(s.name) + '</small>' : '') + '</button></li>').join('') : '<li><button type="button" disabled>맞는 역 없음</button></li>';
+  ul.hidden = false; ul.querySelectorAll('button[data-n]').forEach((b) => b.onclick = () => { ul.hidden = true; $('q').value = ''; byName(b.dataset.n, true); });
+});
+$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = $('hits').querySelector('button[data-n]'); if (b) b.click(); } if (e.key === 'Escape') $('hits').hidden = true; });
+
+// 확대·이동 (휠, 끌기, 버튼)
+$('zin').onclick = () => zoomAt(0.7); $('zout').onclick = () => zoomAt(1 / 0.7);
+const svg = $('svg');
+const toSvg = (e) => { const r = svg.getBoundingClientRect(); const [x, y, w, h] = S.vb; const s = Math.max(w / r.width, h / r.height); const ox = x + (w - r.width * s) / 2, oy = y + (h - r.height * s) / 2; return [ox + (e.clientX - r.left) * s, oy + (e.clientY - r.top) * s, s]; };
+svg.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = toSvg(e); zoomAt(Math.exp(Math.max(-1, Math.min(1, e.deltaY / 300))), x, y); }, { passive: false });
+let drag = null;
+svg.addEventListener('pointerdown', (e) => { if (e.target.closest('.st')) return; drag = { x: e.clientX, y: e.clientY, vb: S.vb.slice(), s: toSvg(e)[2] }; svg.classList.add('drag'); svg.setPointerCapture(e.pointerId); });
+svg.addEventListener('pointermove', (e) => { if (!drag) return; S.vb = [drag.vb[0] - (e.clientX - drag.x) * drag.s, drag.vb[1] - (e.clientY - drag.y) * drag.s, drag.vb[2], drag.vb[3]]; applyVB(); });
+svg.addEventListener('pointerup', () => { if (drag) { drag = null; svg.classList.remove('drag'); labels(); } });
+addEventListener('resize', () => labels());
+
+fetch('../../data/international/metro.json').then((r) => r.json()).then((d) => { DATA = d; if (!d.cities.some((c) => c.id === S.city)) S.city = 'tokyo'; render(); })
+  .catch(() => { $('card').innerHTML = '<p class="empty">역 자료를 불러오지 못했어요. 새로고침해 주세요.</p>'; });
+</script>
+</body>
+</html>
