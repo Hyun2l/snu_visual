@@ -6,7 +6,7 @@
 <title>막지노선 · 도시 막차 비교</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
 <link rel="stylesheet" href="../css/style.css?v=120">
-<link rel="stylesheet" href="compare.css?v=14">
+<link rel="stylesheet" href="compare.css?v=15">
 <link rel="icon" href="data:,">
 </head>
 <body>
@@ -16,7 +16,7 @@
     <p class="en num" id="titleEn">LAST TRAIN · CITY COMPARE</p>
   </div>
   <div class="pick" role="group" aria-label="보일 도시">
-    <div class="mode" role="group" aria-label="지하철·버스 고르기"><a href="compare.html" data-mode="train">지하철</a><a href="compare.html?mode=bus" data-mode="bus">버스</a></div>
+    <div class="mode" role="group" aria-label="지하철·버스 고르기"><a href="compare.html?mode=all" data-mode="all">지하철+버스</a><a href="compare.html" data-mode="train">지하철</a><a href="compare.html?mode=bus" data-mode="bus">버스</a></div>
     <span class="lbl">보일 도시 <span class="num">(최대 3)</span></span>
     <div class="chips" id="cities"></div>
     <a class="back" id="back" href="index.html">한 도시 크게 보기</a>
@@ -25,6 +25,7 @@
 
 <main>
   <p class="key" id="key" hidden><span class="lead">막차 시각</span><span><i style="background:#7A5CF0"></i><b class="num">22</b>시대</span><span><i style="background:#2C9BF0"></i><b class="num">23</b>시대</span><span><i style="background:#10B08C"></i><b class="num">0</b>시대</span><span><i style="background:#F0C832"></i><b class="num">1</b>시 이후</span><span><i style="background:#FFF3C4"></i>밤새 다님</span></p>
+  <p class="key" id="keyAll" hidden><span><i class="ln thick"></i>지하철 (노선 색)</span><span><i class="ln"></i>버스</span><span><i class="ln dash"></i>밤새 다님</span></p>
   <section class="grid" id="grid" aria-label="도시별 막차 원형 지도"></section>
 
   <section class="cover" id="cover" aria-labelledby="coverTitle" hidden>
@@ -54,6 +55,6 @@
 </section>
 
 <script src="../js/data.js?v=1"></script>
-<script src="compare.js?v=18"></script>
+<script src="compare.js?v=19"></script>
 </body>
 </html>

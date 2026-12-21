@@ -82,6 +82,7 @@
     const left = view.x - W / 2 / view.s, top = view.y - H / 2 / view.s;
     for (const L of M.layers) {
       if (L.id === '02') drawBus(left, top); // 버스 점은 지하철 노선·글자 아래에 깐다
+      if (L.id === '03') drawMetro(left, top); // 지하철역 점은 노선 위, 랜드마크·글자 아래
       if (!L.on) continue;
       const lv = L.levels[z], f = lv.w / L.w; // 지도 px → 이 단계 px
       const ts = M.tile, sc = view.s / f;      // 이 단계 px → 화면 px
@@ -117,7 +118,7 @@
   // 점 색 = 그 정류장의 막차 시간대 (네 도시 같은 기준). [이 시각 전까지, 색, 이름]. radial/radial.js 의 BANDS 와 같은 값
   const BANDS = [[22 * 60, '#C24FB8', '22시 전'], [23 * 60, '#7A5CF0', '22시대'], [24 * 60, '#2C9BF0', '23시대'], [25 * 60, '#10B08C', '0시대'], [Infinity, '#F0C832', '1시 이후']];
   const C_NIGHT = '#FFF3C4', C_OFF = '#252C3C'; // 밤새 다님 / 끊김 (DESIGN.md 1-4 꺼진 노선 색)
-  const bus = { d: null, gap: null, on: true, t: Q.has('t') ? clamp(+Q.get('t') || T0, T0, T1) : T0, play: Q.get('play') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches, hold: 0 };
+  const bus = { d: null, gap: null, on: true, metro: null, metroOn: true, t: Q.has('t') ? clamp(+Q.get('t') || T0, T0, T1) : T0, play: Q.get('play') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches, hold: 0 };
   const alive = (t) => t < 0 || t >= bus.t;
 
   function drawBus(left, top) {
@@ -152,6 +153,23 @@
     }
   }
 
+  // ── 지하철 막차: 역마다 둥근 점 하나 (버스 정류장은 네모). 색은 버스와 같은 막차 시간대 ──
+  // 자료: metro/<도시>.json (pipeline/international/build_megamap_metro.py)
+  function drawMetro(left, top) {
+    if (!bus.metro || !bus.metroOn) return;
+    const { x, y, t } = bus.metro, now = Math.floor(bus.t);
+    const r = clamp(view.s / dpr * 24, 4, 11) * dpr;
+    const colorOf = (v) => v < 0 ? C_NIGHT : v < now ? C_OFF : BANDS.find(([end]) => v < end)[1];
+    for (const lit of [false, true]) for (let i = 0; i < x.length; i++) { // 꺼진 역 먼저, 켜진 역을 위에
+      if (alive(t[i]) !== lit) continue;
+      const sx = (x[i] - left) * view.s, sy = (y[i] - top) * view.s;
+      if (sx < -r * 2 || sy < -r * 2 || sx > W + r * 2 || sy > H + r * 2) continue;
+      g.beginPath(); g.arc(sx, sy, r + 1.5 * dpr, 0, Math.PI * 2); g.fillStyle = lit ? '#F3F1E7' : '#45464C'; g.fill(); // 테두리 (--fg / --line-2)
+      g.beginPath(); g.arc(sx, sy, r, 0, Math.PI * 2); g.fillStyle = '#05070d'; g.fill();
+      g.beginPath(); g.arc(sx, sy, r - dpr, 0, Math.PI * 2); g.fillStyle = colorOf(t[i]); g.fill();
+    }
+  }
+
   const $ = (id) => document.getElementById(id);
   const two = (v) => String(v).padStart(2, '0');
   // 흔들리지 않는 숫자: 글자마다 폭이 같은 칸에 넣고, 가장 긴 값(max, 예: '100%')보다 짧으면 앞을 안 보이는 글자로 채운다
@@ -162,14 +180,18 @@
     document.querySelectorAll('#busClock i').forEach((el, i) => { el.textContent = hhmm[i]; }); // 숫자마다 칸이 정해져 있어 안 흔들린다
     $('busRange').value = m;
     $('busRange').setAttribute('aria-valuetext', `${hhmm.slice(0, 2)}시 ${hhmm.slice(2)}분`);
-    const all = bus.d.t.length, left = bus.d.t.reduce((a, t) => a + alive(t), 0);
-    $('busPct').innerHTML = cells(`${Math.round(left / all * 100)}%`, '100%');
-    $('busCnt').innerHTML = cells(left.toLocaleString('en-US'), all.toLocaleString('en-US'));
-    $('busAll').textContent = all.toLocaleString('en-US');
+    // 지하철·버스 따로, 그리고 합쳐서 (합계 = 남은 역과 정류장을 더한 수 / 전체를 더한 수)
+    const count = (d) => [d.t.reduce((a, t) => a + alive(t), 0), d.t.length];
+    const rail = bus.metro ? count(bus.metro) : [0, 0], road = count(bus.d);
+    for (const [id, [left, all]] of [['sum', [rail[0] + road[0], rail[1] + road[1]]], ['rail', rail], ['road', road]]) {
+      if (!all) continue;
+      $(`${id}Pct`).innerHTML = cells(`${left && left < all ? clamp(Math.round(left / all * 100), 1, 99) : left ? 100 : 0}%`, '100%');
+      $(`${id}Cnt`).innerHTML = `${cells(left.toLocaleString('en-US'), all.toLocaleString('en-US'))}<wbr>/${all.toLocaleString('en-US')}`;
+    }
   }
   function busState() {
     $('busPlay').textContent = bus.play ? '멈추기' : '재생';
-    $('bus').hidden = !bus.on || !bus.d;
+    $('bus').hidden = !bus.d || !(bus.on || (bus.metroOn && bus.metro)); // 둘 다 끄면 시계도 숨긴다
     dock();
   }
   // 휴대폰: 아래 패널 높이만큼 도시·확대 버튼을 위로 올린다
@@ -177,14 +199,14 @@
   let prev = 0;
   function tick(ts) {
     const dt = Math.min(ts - prev, 100); prev = ts;
-    if (bus.play && bus.on && bus.d) {
+    if (bus.play && !$('bus').hidden) {
       const was = Math.floor(bus.t);
       if (bus.t >= T1) { bus.hold += dt; if (bus.hold > HOLD) { bus.t = T0; bus.hold = 0; } } else bus.t = Math.min(T1, bus.t + dt / 1000 * SPEED * rate);
       if (Math.floor(bus.t) !== was) { busPanel(); draw(); }
     }
     requestAnimationFrame(tick);
   }
-  $('lim').ontoggle = dock;
+  new ResizeObserver(dock).observe($('bus')); // 글꼴이 늦게 오거나 줄이 바뀌어 패널 높이가 달라져도 다시 맞춘다
   // 재생 속도 버튼: ×1 = 1초에 14분. 도시를 바꿔도 고른 속도가 이어지게 탭이 열려 있는 동안 기억한다 (모양은 radial/ 과 같음)
   const RATES = [0.5, 1, 2, 4];
   let rate = RATES.find((x) => x === +sessionStorage.getItem('world-rate')) || 1;
@@ -197,17 +219,18 @@
   $('busRange').min = T0; $('busRange').max = T1;
   $('busRange').oninput = (e) => { bus.t = +e.target.value; bus.play = false; bus.hold = 0; busState(); busPanel(); draw(); };
 
-  const load = (f) => fetch(`bus/${f}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const load = (f, dir = 'bus') => fetch(`${dir}/${f}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   // 도쿄만: 버스는 서지만 시각 자료를 못 구한 정류장 (makcha-web/tools/megamap-world/busgap.js)
-  Promise.all([load(CITY), CITY === 'tokyo' ? load('tokyo_nodata') : null]).then(([d, gap]) => {
-    bus.d = d; bus.gap = gap;
+  Promise.all([load(CITY), CITY === 'tokyo' ? load('tokyo_nodata') : null, load(CITY, 'metro').catch(() => null)]).then(([d, gap, metro]) => {
+    bus.d = d; bus.gap = gap; bus.metro = metro;
+    if (metro) $('railWhy').textContent = metro.about; else for (const id of ['sumBox', 'railBox', 'railCover']) $(id).hidden = true; // 지하철 자료를 못 읽으면 버스만
     if (gap) { $('busKnown').hidden = false; $('keyNo').hidden = false; $('keyNoCnt').textContent = gap.x.length.toLocaleString('en-US'); }
     // 반영률: 이 도시 버스 노선 가운데 시간표를 구해 넣은 비율과 빠진 이유
     $('covPct').textContent = `약 ${d.cover.pct}%`; $('covWhy').textContent = d.cover.why;
     // 한계점: 빠진 자료를 작은 글씨로. 한 줄 요약은 늘 보이고, 누르면 전부 펼쳐진다
     $('limShort').textContent = `한계점: ${d.limit}`;
     $('limFull').textContent = `${d.limits.join(' ')} 실제 운행이 아니라 예정 시간표이고, 예약해야 오는 버스와 내리기만 하는 곳은 뺐습니다.`;
-    $('busSrc').textContent = `버스 막차: ${d.credit} 들어 있는 버스: ${d.operators.join(', ')}. 기준 날짜 ${d.date}(수).`;
+    $('busSrc').textContent = `${metro ? `지하철 막차: ${metro.credit} ` : ''}버스 막차: ${d.credit} 들어 있는 버스: ${d.operators.join(', ')}. 기준 날짜 ${d.date}(수).`;
     busPanel(); busState(); draw(); requestAnimationFrame((ts) => { prev = ts; tick(ts); });
   }).catch(() => { bus.on = false; busState(); });
 
@@ -260,6 +283,10 @@
     lab.innerHTML = '<input type="checkbox" checked><span>버스 막차</span>';
     lab.firstChild.onchange = (e) => { bus.on = e.target.checked; busState(); draw(); };
     document.getElementById('layers').append(lab);
+    const rail = document.createElement('label');
+    rail.innerHTML = '<input type="checkbox" checked><span>지하철 막차</span>';
+    rail.firstChild.onchange = (e) => { bus.metroOn = e.target.checked; busState(); draw(); };
+    document.getElementById('layers').append(rail);
     for (const L of M.layers) {
       L.on = L.show && L.id !== '08'; // 도쿄 심야 버스 선은 시각과 상관없이 늘 켜져 있어, 시계와 헷갈리지 않게 처음엔 끈다
       empty[L.id] = L.levels.map((lv) => new Set(lv.empty));

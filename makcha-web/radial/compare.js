@@ -7,7 +7,7 @@
   // ---- 1. 고정값 (radial.js 와 같은 값) -----------------------------------
   const T0 = 22 * 60, T1 = 28 * 60;
   const MAX = 3;     // 한 번에 나란히 놓는 도시 수 (지도가 잘 보이게)
-  const START = ['seoul', 'tokyo', 'paris'];
+  const START = ['seoul', 'nyc', 'london'];
   // color = 유지율 곡선에서 도시를 구별하는 대표색 (곡선·이름표·카드 이름 앞 점에만 씀)
   const CITIES = [
     { id: 'seoul', ko: '서울', center: '서울시청', color: '#4DA3FF' }, // 서울 = 파랑
@@ -30,22 +30,24 @@
   // ---- 2. 상태 (주소창에 저장: ?cities=seoul,tokyo&t=1440) ----------------
   const q = new URLSearchParams(location.search);
   // 버스 막차 비교: ?mode=bus (자료 data/international/radial_bus.json, 서울과 해외 4개 도시)
-  const BUS = q.get('mode') === 'bus';
-  if (BUS) CITIES.splice(5); // 지방 도시는 정류장별 버스 막차 자료가 없다
+  // 지하철+버스: ?mode=all (두 자료를 한 원에 그리고, 비율은 지하철 막차와 버스 노선을 모두 더해 계산)
+  const BUS = q.get('mode') === 'bus', ALL = q.get('mode') === 'all', MODE = ALL ? 'all' : BUS ? 'bus' : 'train';
+  if (BUS || ALL) CITIES.splice(5); // 지방 도시는 정류장별 버스 막차 자료가 없다
   const ids = CITIES.map((c) => c.id);
+  const asked = (q.get('cities') || '').split(',').filter((x) => ids.includes(x));
   const st = {
-    on: new Set((q.has('cities') ? q.get('cities').split(',').filter((x) => ids.includes(x)) : START).slice(0, MAX)),
+    on: new Set((asked.length || q.get('cities') === '' ? asked : START).slice(0, MAX)), // 지방 도시만 고른 채 버스로 넘어오면 처음 도시로
     t: Math.min(T1, Math.max(T0, +(q.get('t') || T0))),
     playing: false,
     basis: BUS && q.get('basis') === 'all' ? 'all' : 'core', // 버스 곡선 기준: 도심 노선 / 지도 전체 정류장
     hot: null, // 마우스를 올린 도시 (곡선을 진하게)
   };
-  let raw = null;
+  let raw = null, rawBus = null; // 지하철 자료 / 버스 자료
   const data = {};
 
   // ---- 3. 자료 준비 (radial.js 와 같은 규칙) -------------------------------
   function lineInfo(city, line) {
-    if (BUS) return {}; // 버스 선 색은 원형 지도(radial.js)가 막차 시간대로 정한다
+    if (BUS || ALL) return {}; // 버스 선 색은 원형 지도(radial.js)가 막차 시간대로 정한다
     if (city === 'seoul') { const l = MAP.lines.find((x) => x.id === line); return { color: l?.c || raw.cities.seoul.lines?.[line] || C.fg4 }; }
     return { color: raw.cities[city].lines[line] || C.fg4 };
   }
@@ -64,15 +66,17 @@
     }
   }
   function prep(city) {
-    if (data[city] || !raw?.cities[city]) return data[city] || null;
-    const c = raw.cities[city];
-    const rays = c.days[0].filter((r) => r.tin >= T0).map((r) => ({ ...r, ...lineInfo(city, r.line), h24: false }));
-    const h24 = c.h24[0].map((r) => ({ ...r, ...lineInfo(city, r.line), h24: true, tin: Infinity }));
+    if (data[city]) return data[city];
+    const parts = [[BUS ? null : raw, false], [BUS || ALL ? rawBus : null, true]].filter(([j]) => j?.cities[city]).map(([j, bus]) => ({ ...j.cities[city], bus }));
+    if (parts.length < (ALL ? 2 : 1)) return null;
+    const rays = parts.flatMap((c) => c.days[0].filter((r) => r.tin >= T0).map((r) => ({ ...r, ...lineInfo(city, r.line), bus: c.bus, h24: false })));
+    const h24 = parts.flatMap((c) => c.h24[0].map((r) => ({ ...r, ...lineInfo(city, r.line), bus: c.bus, h24: true, tin: Infinity })));
     const all = [...rays, ...h24];
     spread(all);
     const tins = all.map((r) => r.tin).sort((a, b) => a - b);
-    return (data[city] = { all, tins, half: tins[Math.floor(tins.length / 2)], early: c.early || 0, stops: c.stops });
+    return (data[city] = { all, tins, half: tins[Math.floor(tins.length / 2)], early: parts.at(-1).early || 0, stops: parts.at(-1).stops });
   }
+  const MODEQ = MODE === 'train' ? '' : `mode=${MODE}&`;
   const alive = (r, t) => r.h24 || t < r.tin;
   const share = (d, t) => d.tins.filter((x) => x > t).length / d.tins.length; // 시각 t 에 남은 비율
   // 곡선에 쓸 값: 점 목록 [시각, 비율]. 도심 노선은 하나 끊길 때마다 계단, 정류장은 5분마다
@@ -101,8 +105,8 @@
     const grid = $('grid');
     if (!list.length) { grid.innerHTML = '<p class="empty">위에서 도시를 하나 이상 골라 주세요</p>'; grid.style.gridTemplateColumns = ''; return; }
     grid.innerHTML = list.map((c) => `<article class="card" data-city="${c.id}">
-      <div class="name"><b><i class="dot" style="background:${c.color}"></i>${c.ko}</b><span>${c.center}</span><a class="open" href="index.html?${BUS ? 'mode=bus&' : ''}city=${c.id}">크게 보기</a></div>
-      <iframe src="index.html?embed=1${BUS ? '&mode=bus' : ''}&city=${c.id}&t=${Math.round(st.t)}" title="${c.ko} 막차 원형 지도" loading="eager"></iframe>
+      <div class="name"><b><i class="dot" style="background:${c.color}"></i>${c.ko}</b><span>${c.center}</span><a class="open" href="index.html?${MODEQ}city=${c.id}">크게 보기</a></div>
+      <iframe src="index.html?embed=1&${MODEQ}city=${c.id}&t=${Math.round(st.t)}" title="${c.ko} 막차 원형 지도" loading="eager"></iframe>
       <div class="pct num"></div>
       <p class="sub"></p>
     </article>`).join('');
@@ -215,11 +219,15 @@
       card.classList.toggle('hot', st.hot === id);
       const fr = card.querySelector('iframe');           // 안의 원형 지도에 같은 시각 알려 주기 (공통 타임라인)
       fr.contentWindow?.postMessage({ type: 'radial-t', t: st.t }, location.origin);
-      card.querySelector('.open').href = `index.html?${BUS ? 'mode=bus&' : ''}city=${id}&t=${Math.round(st.t)}`;
+      card.querySelector('.open').href = `index.html?${MODEQ}city=${id}&t=${Math.round(st.t)}`;
       if (!d) { card.querySelector('.pct').textContent = ''; continue; }
       const n = d.all.length, on = d.all.filter((r) => alive(r, st.t)).length;
       card.querySelector('.pct').innerHTML = cells(`${Math.round(on / n * 100)}%`, '100%');
-      card.querySelector('.sub').innerHTML = `${BUS ? '도심에서 탈 수 있는 버스' : '탈 수 있는 막차'} <b class="num">${cells(String(on), String(n))}</b> / <span class="num">${n}</span><br>`
+      card.querySelector('.sub').innerHTML = `${ALL ? '도심에서 탈 수 있는 지하철·버스' : BUS ? '도심에서 탈 수 있는 버스' : '탈 수 있는 막차'} <b class="num">${cells(String(on), String(n))}</b> / <span class="num">${n}</span><br>`
+        + (ALL ? [['지하철', false], ['버스', true]].map(([ko, bus]) => { // 합친 비율 아래에 따로 센 비율도 함께
+          const part = d.all.filter((r) => r.bus === bus), left = part.filter((r) => alive(r, st.t)).length;
+          return `<span class="part">${ko} <b class="num">${cells(`${Math.round(left / part.length * 100)}%`, '100%')}</b> <span class="num">${cells(`(${left}`, `(${part.length}`)}/${part.length})</span></span>`;
+        }).join(' · ') + '<br>' : '')
         + (d.half === Infinity ? '절반 넘게 밤새 운행' : `절반이 끊기는 시각 <span class="num">${hhmm(d.half)}</span>`)
         + (BUS && d.early ? ` · <span class="num">22</span>시 전에 이미 끊긴 노선 <span class="num">${d.early}</span>` : '');
     }
@@ -227,19 +235,32 @@
     fit();
   }
   function url() {
-    const p = new URLSearchParams({ ...(BUS && { mode: 'bus', ...(st.basis === 'all' && { basis: 'all' }) }), cities: [...st.on].join(','), t: Math.round(st.t) });
+    const p = new URLSearchParams({ ...(MODE !== 'train' && { mode: MODE }), ...(st.basis === 'all' && { basis: 'all' }), cities: [...st.on].join(','), t: Math.round(st.t) });
     history.replaceState(null, '', `?${p}`);
+    for (const a of document.querySelectorAll('.mode a')) { // 지하철 ↔ 버스 ↔ 합쳐 보기로 바꿔도 고른 도시는 그대로
+      const m = a.dataset.mode; a.href = `compare.html?${m === 'train' ? '' : `mode=${m}&`}cities=${[...st.on].join(',')}`;
+    }
   }
   function all() { chips(); cards(); chart(); draw(); url(); }
 
   // 버스 반영률: 도시마다 비율과 빠진 이유 (자료 파일의 cover)
   function covers() {
     $('cover').hidden = false;
-    $('coverList').innerHTML = CITIES.map((c) => `<div><dt><i style="background:${c.color}"></i>${c.ko} <b class="num">약 ${raw.cover[c.id].pct}%</b></dt><dd>${raw.cover[c.id].why}</dd></div>`).join('');
+    $('coverList').innerHTML = CITIES.map((c) => `<div><dt><i style="background:${c.color}"></i>${c.ko} <b class="num">약 ${rawBus.cover[c.id].pct}%</b></dt><dd>${rawBus.cover[c.id].why}</dd></div>`).join('');
   }
   // 지하철·버스에 따라 바뀌는 글
   function texts() {
-    document.querySelectorAll('.mode a').forEach((a) => { if ((a.dataset.mode === 'bus') === BUS) a.setAttribute('aria-current', 'page'); });
+    document.querySelectorAll('.mode a').forEach((a) => { if (a.dataset.mode === MODE) a.setAttribute('aria-current', 'page'); });
+    if (ALL) {
+      document.title = '막지노선 · 도시 지하철·버스 막차 비교';
+      $('title').textContent = '도시 지하철·버스 막차 비교'; $('titleEn').textContent = 'LAST TRAIN + BUS · CITY COMPARE';
+      $('grid').setAttribute('aria-label', '도시별 지하철·버스 막차 원형 지도'); $('back').href = 'index.html?mode=all';
+      $('keyAll').hidden = false;
+      $('curveNote').textContent = '22:00에 도심에서 탈 수 있던 지하철 막차와 버스 노선을 모두 더해, 아직 남은 비율 (평일) · 점선은 절반(50%) 선 · 이름표는 절반이 끊기는 시각.';
+      $('foot').textContent = '굵은 색 선 = 도심에서 나가는 지하철 막차 한 편, 얇은 선 = 도심 2km 안에서 나가는 버스 노선 하나의 막차, 점선 = 밤새 다님. 퍼센트는 지하철 막차 수와 버스 노선 수를 더해 셉니다. 승객 수나 배차 간격은 넣지 않았습니다. '
+        + '한계점: 서울 버스는 2025년 3월 자료이고, 도쿄 버스는 자료를 구한 회사만 있어 노선 수가 적습니다. 도쿄 JR·사철, 런던 오버그라운드·엘리자베스선, 파리 RER·트램은 없습니다. 실제 운행이 아니라 예정 시간표입니다. '
+        + '출처: 서울 열린데이터광장 · 서울교통공사 · KRIC · 국가교통DB 대중교통 GTFS · 도쿄도 교통국 GTFS (CC BY 4.0) · 공공교통 오픈데이터센터(ODPT) · MTA · NJ TRANSIT · NICE · Bee-Line · Academy · Powered by TfL Open Data · Intalink · Metrobus · Green Line · Carousel · Île-de-France Mobilités';
+    }
     if (!BUS) return;
     document.title = '막지노선 · 도시 버스 막차 비교';
     $('title').textContent = '도시 버스 막차 비교'; $('titleEn').textContent = 'LAST BUS · CITY COMPARE';
@@ -322,9 +343,10 @@
   texts(); all();
   Promise.all([document.fonts.load("700 11px 'Zalando Sans Expanded'"), document.fonts.load('700 12px Pretendard')]).catch(() => {}).then(() => { chart(); draw(); });
   Promise.all([
-    fetch(`../../data/international/${BUS ? 'radial_bus' : 'radial_rays'}.json`).then((r) => r.json()),
-    BUS ? null : fetch('../../data/out/regional/radial_rays_regional.json').then((r) => r.json()).catch(() => null), // 지방 4개 도시
-  ]).then(([j, reg]) => { raw = j; if (raw.cover) { covers(); refit = true; } if (reg) Object.assign(raw.cities, reg.cities); chart(); draw(); })
+    BUS ? null : fetch('../../data/international/radial_rays.json').then((r) => r.json()),
+    BUS || ALL ? fetch('../../data/international/radial_bus.json').then((r) => r.json()) : null,
+    BUS || ALL ? null : fetch('../../data/out/regional/radial_rays_regional.json').then((r) => r.json()).catch(() => null), // 지방 4개 도시
+  ]).then(([j, b, reg]) => { raw = j; rawBus = b; if (b?.cover) { covers(); refit = true; } if (reg) Object.assign(raw.cities, reg.cities); chart(); draw(); })
     .catch((e) => { console.error(e); });
   if (AUTO) setPlay(true); // 화면을 켜면 바로 재생
   window.compare = { st, draw }; // 시험·발표 녹화용
