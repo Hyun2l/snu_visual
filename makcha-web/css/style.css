@@ -220,7 +220,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 
 /* 맨 위 승강장 접근 띠 (막차 띠 자리, 높이 40px: 열차 줄 + 선 + 역 이름 줄) */
 .aband{height:40px;display:flex;align-items:center;gap:14px;padding:0 28px;background:var(--bg-1);border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
-.aband-t{flex:none;color:var(--fg-3)}
+.aband-t{flex:none;width:120px;overflow:hidden;text-overflow:ellipsis;color:var(--fg-3)}
 .aband-track{position:relative;flex:1;min-width:0;height:40px}
 .aband-track>i{position:absolute;top:19px;height:2px}
 /* -o-o- : 선 위에 역 동그라미, 이름은 동그라미 아래, 열차는 선 위를 따라 움직인다 */
@@ -231,7 +231,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 .aband-st{color:var(--fg-3)}
 .aband-st.me{color:var(--fg);font-weight:700}
 .aband-tr{display:inline-flex;align-items:flex-end;gap:3px;color:var(--fg);font-size:11px;font-weight:700;transition:left 55s linear;z-index:1}
-.aband-n{flex:none;color:var(--fg-4)}
+.aband-n{flex:none;width:160px;overflow:hidden;text-overflow:ellipsis;text-align:right;color:var(--fg-4)}
 .aband-tr.tt{transition:left 1s linear}
 .aband-tr em{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
 .aband-tr.dim{color:var(--fg-3)}.aband-tr.dim svg{opacity:.45}
@@ -359,8 +359,8 @@ section > aside.scroll{transition:margin-left .45s var(--ease),height .45s var(-
 /* ===== 03 내 막차 (12/22 준혁 도안): 승강장 띠는 출발·도착 카드 안, 알림은 지도 위 동그라미, 구간·끊기면 칸은 접기 ===== */
 .rband{border-top:1px solid var(--line)}
 .rband .aband{height:auto;flex-wrap:wrap;gap:2px 10px;padding:8px 12px 4px;background:transparent;border:0;border-radius:0 0 12px 12px}
-.rband .aband-t{order:1}
-.rband .aband-n{order:2;margin-left:auto}
+.rband .aband-t{order:1;width:auto}
+.rband .aband-n{order:2;margin-left:auto;width:auto}
 .rband .aband-b{order:2}
 .rband .aband-track{order:3;flex:1 1 100%;height:42px}
 .rband .live-summary{flex-wrap:nowrap;padding:10px 12px}
@@ -392,7 +392,20 @@ section > aside.scroll{transition:margin-left .45s var(--ease),height .45s var(-
 @keyframes staggerIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .stagger>*{animation:staggerIn .5s var(--ease) both paused;animation-delay:var(--d,0s)}
 .stagger>:nth-child(2){--d:.05s}.stagger>:nth-child(3){--d:.1s}.stagger>:nth-child(4){--d:.15s}.stagger>:nth-child(5){--d:.2s}.stagger>:nth-child(6){--d:.25s}.stagger>:nth-child(7){--d:.3s}.stagger>:nth-child(8){--d:.35s}.stagger>:nth-child(9){--d:.4s}.stagger>:nth-child(10){--d:.45s}.stagger>:nth-child(n+11){--d:.5s}
-/* 구간 세로줄은 위에서 아래로 스르륵 자란다 */
-@keyframes barGrow{from{transform:scaleY(0)}to{transform:none}}
-.stagger .lbar{transform-origin:top;animation:barGrow .45s var(--ease) both paused;animation-delay:calc(var(--d,0s) + .1s)}
-@media (prefers-reduced-motion:reduce){.stagger>*,.stagger .lbar{animation:none}}
+@media (prefers-reduced-motion:reduce){.stagger>*{animation:none}}
+
+/* 재생: 동그라미 없이 흰 세모 / 일시정지 두 줄 */
+.playb{width:40px;height:40px;flex:none;display:grid;place-items:center;padding:0;border:0;background:transparent;cursor:pointer}
+.playb .pl{width:0;height:0;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent var(--fg)}
+.playb .pz{width:14px;height:18px;border:solid var(--fg);border-width:0 5px}
+.playb:hover .pl{border-left-color:var(--fg-soft)}
+/* 한 줄 칩: 옆으로 밀어 고르고, 고른 칸 아래로 흰 알약이 미끄러진다 */
+.segs{position:relative;display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.segs::-webkit-scrollbar{display:none}
+.segs-ind{position:absolute;left:0;top:0;height:30px;border-radius:999px;background:var(--fg);transition:transform .35s var(--ease),width .35s var(--ease);pointer-events:none}
+.segs>button{position:relative;flex:none;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--fg-2);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;scroll-snap-align:start;transition:color .35s var(--ease),border-color .35s var(--ease)}
+.segs>button[aria-pressed=true]{color:var(--ink);border-color:transparent;font-weight:700}
+/* 환승역 안내 */
+.mk .mk-tip{opacity:0;pointer-events:none;transition:opacity .15s}
+.mk:hover .mk-tip{opacity:1}
+.mk{pointer-events:auto;cursor:default}
