@@ -262,7 +262,7 @@ function show(n,at=0,pg=1){
   $('next').textContent=['다음','다른 대도시는?',TALK?'어떻게 비교했나':'그래서?','막지노선 보기',page<3?'다음 장':'그래서?','서비스 보기'][act]+' →';
   $('prev').disabled=pos===0&&page===1; pauseLabel(); fit(); lastCap=null;
 }
-const pauseLabel=()=>{ $('pause').textContent=playing?'멈추기':'재생'; };
+const pauseLabel=()=>{ $('pause').textContent=playing?'멈추기':'재생'; $('pause').setAttribute('aria-pressed',!playing); };
 function leave(url){ if(leaving) return; leaving=true; try{sessionStorage.setItem('makcha-story','1')}catch(e){} document.body.classList.add('leave'); setTimeout(()=>{location.href=url;},450); }
 const next=()=>act===4&&page<3?show(pos,0,page+1):act===3?leave('index.html?ride'):act===5?leave('app.html#result'):show(pos+1),
   prev=()=>act===4&&page>1?show(pos,0,page-1):show(pos-1,0,ORDER[pos-1]===4?3:1), skip=()=>leave('index.html?space');
