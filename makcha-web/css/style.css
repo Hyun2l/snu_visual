@@ -202,7 +202,8 @@ section[data-k]{animation:softIn .35s ease-out both}
 /* 지도 아래 시간 막대: 휴대폰에서는 두 줄 (위: 재생·시계·지금으로, 아래: 막대). 노선 수 글자는 숨긴다 */
 .hbar-clk{margin-left:8px}
 @media (max-width:620px){.hbar{left:12px!important;right:12px!important;bottom:12px!important;flex-wrap:wrap;gap:10px!important;padding:10px 12px!important}.hbar-track{order:3;flex:1 1 100%!important}.hbar-cnt{display:none}.hbar-mode{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbar-clk{width:auto!important;margin-left:auto;font-size:28px!important}.hcta{bottom:150px!important;gap:8px!important}.hcta button{height:44px!important;padding:0 16px!important;font-size:14px!important;white-space:nowrap}}
-.menub.ic{width:34px;padding:0!important;justify-content:center}.menub.ic i{width:16px}
+.menub.ic{width:34px;padding:0!important;justify-content:center}
+header .talkend{text-decoration:none;margin:0 4px}.menub.ic i{width:16px}
 
 /* 이모지는 모두 Mona12 픽셀 글꼴(흑백)로: 글꼴 목록 맨 앞에 두고 이모지 범위만 맡긴다. 한글·숫자는 그대로 프리텐다드 */
 @font-face{font-family:MonaHome;src:url(../fonts/Mona12.woff2) format("woff2");unicode-range:U+1F000-1FAFF,U+26A0-26A1;font-display:swap}
@@ -356,3 +357,19 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 .place-pin:focus-visible rect:nth-child(2){stroke:#F3F1E7;stroke-width:3}
 /* 메뉴판: 항목이 8개라 낮은 휴대폰에서 첫 줄이 머리줄에 가리지 않게 줄 높이를 줄인다 */
 @media (max-width:620px) and (max-height:800px){.fsmenu{overflow-y:auto}.fsmenu>div{flex-shrink:0!important}.fsitem{padding:8px 0;gap:12px}.fsitem span{font-size:24px;line-height:1.2}.fsitem b{font-size:20px}}
+
+/* 내 막차: '막차' 표시, '막차 시각 확인' 버튼과 펼친 칸 */
+.lastb{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:4px;background:var(--fg);color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap}
+.lastq{width:100%;height:44px;margin:0 0 12px;border:1px solid var(--fg);border-radius:999px;background:transparent;color:var(--fg);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.lastq:hover{background:var(--bg-3)}
+.lastp{margin:0 0 16px;padding:16px;border-radius:12px;background:var(--bg-2)}
+.lastp p{margin:0;font-size:14px;line-height:1.5;color:var(--fg-2);word-break:keep-all}
+.lastp .s{margin-top:8px}
+.lastp .t{display:flex;align-items:center;gap:12px;margin-top:4px;font-size:14px;color:var(--fg)}
+.lastp .t .num{font-size:44px;line-height:1.2;font-weight:700}
+.lastp em{font-style:normal;color:var(--bad)}
+.lastp ul{display:flex;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.lastp li{flex:1;min-width:0;padding:8px 0;border:1px solid var(--line-2);border-radius:8px;text-align:center;font-size:12px;font-weight:700;color:var(--fg-3)}
+.lastp li .num{display:block;font-size:14px}
+.lastp li.on{border-color:var(--fg);background:var(--fg);color:var(--ink)}
+@media (max-width:620px){header:has(.talkend) .tgrp .pillb:first-child,.talkend span{display:none}}
