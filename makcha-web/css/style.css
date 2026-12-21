@@ -336,3 +336,10 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 .picklist{height:min(240px,calc(100vh - 340px));min-height:96px;margin-top:8px;overflow-y:auto}
 .reachlist{height:210px;overflow-y:auto}
 @media (max-width:620px){.pickwrap{place-items:start center!important;padding-top:16px}}
+
+/* 첫차 기다리기: 장소 목록 펼치기·접기 */
+.placetgl{margin-top:8px;width:100%;height:44px;border:1px solid var(--line-2);border-radius:999px;background:transparent;color:var(--fg);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+/* 휴대폰: '밤 인프라 부족한 곳' 상자는 오른쪽 아래, 목적지 단추 위 */
+@media (max-width:620px){.gapbox{left:auto!important;top:auto!important;right:12px;bottom:206px;width:auto!important;max-width:min(300px,calc(100vw - 24px))!important}}
+/* 메뉴 이름이 길어져 좁은 데스크톱에서는 가운데 맞춤 대신 줄에 맞춘다 */
+@media (max-width:1400px){.topnav{position:static!important;transform:none!important;margin:0 auto;gap:0!important}.topnav .navb{padding:0 9px}}
