@@ -1,7 +1,7 @@
 // 지구(intro-px)에서 메가맵으로, 기기 위치로 한 번 더 확대한다.
 (() => {
   'use strict';
-  const NOW = MAP.now || 200; // 지금 = 00:20 (21:00부터 지난 분), 앱과 같게 발표용 고정 (js/geo.js)
+  const NOW = MAP.now || 205; // 지금 = 00:25 (21:00부터 지난 분), 앱과 같게 발표용 고정 (js/geo.js)
   const P = 1 / Math.min(devicePixelRatio, innerWidth <= 600 ? 2 : 1.5);
   const MW = 876, MH = 753;   // 지도 좌표 크기 (data.js 기준)
   const target = introLocation();
