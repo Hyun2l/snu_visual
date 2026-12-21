@@ -7,7 +7,7 @@
   // ---------- 상수 ----------
   let NOW = MAP.now || 205; // 지금 = 00:25 (21:00 기준 분). 발표용으로 고정, js/geo.js. 🚇 지금 모드를 켜면 실제 시각으로 바뀜
   const DUR = 15000;    // 21:00 → 지금, 인트로 약 15초 (노선이 많이 꺼지는 시각은 천천히, clockOf)
-  const ALARMS = [30, 10, 1];   // 막차 몇 분 전에 알려 줄지 (30분·10분·1분 전 세 번)
+  const ALARMS = [30, 20, 10, 5];   // 막차 몇 분 전에 알려 줄지 고를 수 있는 시각 (기본은 네 번 모두)
   const W = MAP.w, H = MAP.h;
   const ST = MAP.st, ORIG = MAP.orig;
   const HOME = ST[ORIG][0]; // 낙성대 전용 쉼터·채팅 자료의 기준
@@ -264,7 +264,7 @@
     } catch (e) { /* 소리 없음 */ }
     try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) { /* 진동 없음 */ }
   }
-  // 1초마다: ① 브라우저 탭 제목에 막차까지 남은 시간 ② 알림이 켜져 있으면 30·10·1분 전에 차임·진동·큰 알림
+  // 1초마다: ① 브라우저 탭 제목에 막차까지 남은 시간 ② 알림이 켜져 있으면 고른 시각(30·20·10·5분 전)에 차임·진동·큰 알림
   const fired = {};
   setInterval(() => {
     let P = null; try { P = myPlan(S.dest); } catch (e) { P = null; }
@@ -272,12 +272,35 @@
     const title = !has || S.phase === 'load' ? '막지노선' : left > 0 ? '⏳ ' + Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0') + ' · ' + ON + ' 막차 ' + P.ls : '🚫 막차 끊김 · ' + ON + ' ' + P.ls;
     if (document.title !== title) document.title = title;
     if (!S.alarmOn || !has) return;
-    ALARMS.forEach((m) => {
+    alarmPicked().forEach((m) => {
       const k = S.from + '>' + S.dest + ':' + P.lv + ':' + m;
       if (fired[k] || left > m * 60 || left <= (m - 1) * 60 - 30) return;   // 그 분이 된 순간에 한 번만 (페이지를 늦게 열면 이미 지난 알림은 건너뜀)
       fired[k] = 1; chime(); showToast('🔔 막차 ' + m + '분 전! ' + ON + ' ' + P.ls + ' 출발');
     });
   }, 1000);
+  // 막차 알림 종: 12×12 도트 그림. DESIGN.md 1-4 '도트 그림은 그림의 색 그대로'에 따라 노랑(#F0C832, 1시 이후 버스 띠와 같은 값)
+  const BELL = (() => {
+    const g = ['.....##.....', '....####....', '...##++##...', '..##+#####..', '..##+#####..', '..########..', '..########..', '.##########.', '############', '............', '....####....', '.....##.....'];
+    let r = '';
+    g.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') r += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + (c === '+' ? '#FFF3C4' : '#F0C832') + '"/>'; }));
+    return (px) => '<svg aria-hidden="true" viewBox="0 0 12 12" width="' + px + '" height="' + px + '" shape-rendering="crispEdges" style="flex: none; display: block">' + r + '</svg>';
+  })();
+  // 막차 알림에서 고른 시각 (칩을 눌러 켜고 끔). 아무것도 안 건드렸으면 네 번 모두
+  function alarmPicked() { return ALARMS.filter((m) => !(S.alarmOff || {})[m]); }
+  // 휴대폰 캘린더에 넣을 파일(.ics): 막차 출발 시각에 일정 하나 + 고른 시각마다 미리 알림.
+  // 캘린더 앱이 알려 주므로 이 페이지를 닫아도 울린다. 날짜는 서울 기준 '오늘 밤' (새벽 4시 전이면 어젯밤)
+  function makchaIcs(lv, title, place, note, mins) {
+    const KST = 9 * 3600000, now = new Date(Date.now() + KST);
+    const night = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (now.getUTCHours() < 4 ? 1 : 0), 21, 0) - KST;   // 오늘 밤 21:00 (서울)
+    const start = new Date(night + Math.floor(lv) * 60000), end = new Date(start.getTime() + 5 * 60000);
+    const z = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const t = (x) => String(x).replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//makjinoseon//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+      'UID:makcha-' + start.getTime() + '@makjinoseon', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(start), 'DTEND:' + z(end),
+      'SUMMARY:' + t(title), 'LOCATION:' + t(place), 'DESCRIPTION:' + t(note)]
+      .concat(...mins.map((m) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + t('막차 ' + m + '분 전 · ' + title), 'TRIGGER:-PT' + m + 'M', 'END:VALARM']))
+      .concat(['END:VEVENT', 'END:VCALENDAR']).join('\r\n') + '\r\n';
+  }
   function showToast(text) { clearTimeout(toastTimer); setState({ toast: text, toastOn: true }); toastTimer = setTimeout(() => setState({ toastOn: false }), 2800); }
 
   // 첫 화면 오른쪽 위 날짜: 페이지를 연 날의 서울 날짜 (예: 2026.12.22). 컴퓨터가 다른 나라 시간대여도 서울 기준
@@ -1634,6 +1657,40 @@
       });
       o += '<div style="position: relative; margin-top: 22px; padding-left: 4px">' + rows + '</div>';
     }
+    // 막차 알림 카드: 몇 분 전에 알릴지 칩으로 고르고(고른 칩 = 반전), 큰 버튼은 휴대폰 캘린더에 넣기, 작은 버튼은 이 화면에서 소리로 울리기
+    const picked = alarmPicked();
+    const alarmAt = ALARMS.map((m) => ({ m, t: lv - m, past: leftSec(lv) <= m * 60, on: picked.includes(m) }));
+    const live = alarmAt.filter((a) => a.on && !a.past);
+    const alarm = () => { const on = !S.alarmOn; setState({ alarmOn: on }); if (on) chime(); showToast(on ? (live.length ? '소리 알림 켰어요 · ' + live.map((a) => CLOCK(a.t)).join(' · ') : (lv > NOW ? '막차까지 ' + Math.round(lv - NOW) + '분 · 지금 출발' : '막차 이미 출발 · 아래 \'막차가 끊기면\' 확인')) : '소리 알림 껐어요'); };
+    const toCal = () => {
+      const title = '막차 ' + P.ls + ' ' + ON + ' → ' + dName;
+      const note = ON + ' ' + P.ls + ' 출발 · ' + (P.walk ? ST[P.walk.at][0] + '까지 도보 ' + P.walk.min + '분, ' + P.walk.bs + ' 탑승 · ' : '') + dName + ' ' + P.as + ' 도착 (막지노선)';
+      const blob = new Blob([makchaIcs(lv, title, ON + '역', note, live.map((a) => a.m))], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'makcha-' + P.ls.replace(':', '') + '.ics'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      showToast('📅 캘린더 파일을 열어 \'추가\'를 누르면 ' + live.map((a) => a.m + '분').join('·') + ' 전에 휴대폰이 알려 줘요');
+    };
+    if (has) {
+      const toggle = (m) => () => setState({ alarmOff: Object.assign({}, S.alarmOff, { [m]: !(S.alarmOff || {})[m] }) });
+      const chipB = (a) => '<button type="button"' + (a.past ? ' disabled' : ev({ click: toggle(a.m) })) + ' aria-pressed="' + (a.on && !a.past) + '" aria-label="막차 ' + a.m + '분 전 ' + CLOCK(a.t) + (a.past ? ' 지남' : '') + '" class="almchip" style="flex: 1; min-width: 0; height: 40px; padding: 0 2px; border-radius: 8px; font-family: inherit; cursor: ' + (a.past ? 'default' : 'pointer') + '; ' +
+        (a.past ? 'border: 1px solid #28292D; background: transparent; color: #6B6A65; text-decoration: line-through' : a.on ? 'border: 1px solid #F3F1E7; background: #F3F1E7; color: #111214' : 'border: 1px solid #45464C; background: transparent; color: #C2C1BB') + '">' +
+        '<span style="display: block; font-size: 12px; font-weight: 700; line-height: 1.2">' + a.m + '분 전</span><span class="num" style="display: block; font-size: 11px; line-height: 1.3">' + CLOCK(a.t) + '</span></button>';
+      const nextA = live[0];
+      o += '<section aria-label="막차 알림" class="almcard" style="margin-top: 16px; padding: 12px; border-radius: 12px; border: 1px solid ' + (s.alarmOn ? '#F3F1E7' : '#45464C') + '; background: #18191C">' +
+        '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700">' + BELL(16) + '막차 알림</span>' +
+        '<span style="font-size: 12px; color: #9A9993; white-space: nowrap"><span class="num" style="color: #F3F1E7; font-size: 14px">' + P.ls + '</span> ' + esc(ON) + ' 출발</span></div>' +
+        '<div role="group" aria-label="알림 받을 시각 고르기" style="margin-top: 10px; display: flex; gap: 6px">' + alarmAt.map(chipB).join('') + '</div>' +
+        '<button type="button"' + (live.length ? ev({ click: toCal }) : ' disabled') + ' style="margin-top: 8px; width: 100%; height: 40px; border-radius: 999px; border: 0; background: ' + (live.length ? '#F3F1E7' : '#2A2B30') + '; color: ' + (live.length ? '#111214' : '#6B6A65') + '; font-family: inherit; font-size: 14px; font-weight: 700; cursor: ' + (live.length ? 'pointer' : 'default') + '">휴대폰 캘린더에 알림 넣기</button>' +
+        // 소리 알림: 휴대폰 설정 화면처럼 '이름 + 설명 + 스위치' 한 줄. 켜짐 = 반전(흰 바탕 + 검은 손잡이)
+        '<button type="button" role="switch" aria-checked="' + s.alarmOn + '"' + ev({ click: alarm }) + ' style="display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 10px 0 0; border: 0; border-top: 1px solid #28292D; background: transparent; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer">' +
+          '<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">소리 알림</span>' +
+          '<span style="display: block; margin-top: 2px; font-size: 12px; color: #9A9993">' + (s.alarmOn && nextA ? '다음 알림 <span class="num" style="color: #F3F1E7">' + CLOCK(nextA.t) + '</span> · ' + nextA.m + '분 전' : '화면을 켜 두면 고른 시각에 울려요') + '</span></span>' +
+          '<span aria-hidden="true" style="position: relative; flex: none; width: 40px; height: 24px; border-radius: 999px; transition: background .2s; ' + (s.alarmOn ? 'background: #F3F1E7' : 'background: #28292D; box-shadow: inset 0 0 0 1px #45464C') + '">' +
+          '<span style="position: absolute; top: 3px; left: ' + (s.alarmOn ? 19 : 3) + 'px; width: 18px; height: 18px; border-radius: 999px; transition: left .2s; background: ' + (s.alarmOn ? '#111214' : '#9A9993') + '"></span></span></button>' +
+        (live.length ? '' : '<div style="margin-top: 6px; text-align: center; font-size: 12px; color: #9A9993">' + (picked.length ? '고른 알림 시각이 모두 지났어요' : '알림 받을 시각을 하나 이상 골라 주세요') + '</div>') +
+        '</section>';
+    }
     // 막차 끊기면? 갈 수 있는 방법을 바로 아래에
     o += '<div style="margin-top: 24px; display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 16px; font-weight: 700">막차가 끊기면</span></div>';
     o += nightGuideHtml(P, has ? Math.max(NOW, lv + 1) : NOW);   // 소외지역·한산한 역이면 이동/택시 추천
@@ -1642,13 +1699,8 @@
     o += '<button type="button"' + ev({ click: set({ screen: 'first', zf: null }) }) + ' style="margin-top: 14px; width: 100%; height: 46px; border-radius: 999px; border: 1px solid #45464C; background: transparent; color: #F3F1E7; font-size: 16px; font-weight: 700; cursor: pointer">주변 대기 장소 ›</button>';
     o += '<button type="button"' + ev({ click: set({ screen: 'room' }) }) + ' style="margin-top: 8px; width: 100%; height: 46px; border-radius: 999px; border: 0; background: #F3F1E7; color: #111214; font-size: 16px; font-weight: 700; cursor: pointer">대합실 가기</button>';
     o += '<div style="height: 1px; margin: 18px 0 10px; background: #28292D"></div>';
-    // 막차 알림: 30분·10분·1분 전 세 번. 이미 지난 시각은 '지남'으로 보여 준다. 화면을 켜 둔 동안 차임·진동으로 울림 (위 setInterval)
-    const alarmAt = ALARMS.map((m) => ({ m, t: lv - m, past: leftSec(lv) <= m * 60 }));
-    const alarm = () => { const on = !S.alarmOn; setState({ alarmOn: on }); if (on) chime(); const next = alarmAt.filter((a) => !a.past); showToast(on ? (next.length ? next.map((a) => CLOCK(a.t) + '(' + a.m + '분 전)').join(' · ') + '에 알림 · 화면 켜 두기' : (lv > NOW ? '막차까지 ' + Math.round(lv - NOW) + '분 · 지금 출발' : '막차 이미 출발 · 아래 \'막차 끊기면?\' 확인')) : '막차 알림 끔'); };
     const share = () => { const txt = '오늘 내 막차: ' + ON + ' ' + (has ? P.ls : '--:--') + ' → ' + dName + (has ? ' ' + P.as + ' 도착' : '') + ' (막지노선)'; const done = () => showToast('내 막차 복사됨'); try { navigator.clipboard.writeText(txt).then(done, () => showToast(txt)); } catch (e) { showToast(txt); } };
-    o += '<div style="display: flex; justify-content: space-between; gap: 8px"><button type="button"' + ev({ click: alarm }) + ' aria-pressed="' + s.alarmOn + '" style="border: 0; background: transparent; padding: 4px 0; color: ' + (s.alarmOn ? '#F3F1E7' : '#C2C1BB') + '; font-size: 14px; cursor: pointer; text-align: left">' + '<span class="mona" aria-hidden="true" style="font-size: 16px; vertical-align: -2px">🔔</span> ' + (s.alarmOn ? '막차 알림 끄기' : '막차 30·10·1분 전 알림') + '</button><button type="button"' + ev({ click: share }) + ' style="border: 0; background: transparent; padding: 4px 0; color: #C9C7BE; font-size: 14px; cursor: pointer; white-space: nowrap">친구에게 보내기</button></div>';
-    // 알림이 켜져 있으면 세 번의 알림 시각을 칩으로: 지난 건 흐리게, 다음 알림은 노랗게
-    if (s.alarmOn && has) { const nextI = alarmAt.findIndex((a) => !a.past); o += '<div style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap">' + alarmAt.map((a, i) => '<span class="num" style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; ' + (a.past ? 'color: #83827C; background: #1F2023; text-decoration: line-through' : i === nextI ? 'color: #111214; background: #F3F1E7; font-weight: 700' : 'color: #F3F1E7; background: rgba(243,241,231,.12)') + '">' + a.m + '분 전 ' + CLOCK(a.t) + (a.past ? ' 지남' : '') + '</span>').join('') + '</div>'; }
+    o += '<div style="display: flex; justify-content: flex-end; margin-top: 8px"><button type="button"' + ev({ click: share }) + ' style="border: 0; background: transparent; padding: 4px 0; color: #C9C7BE; font-size: 14px; cursor: pointer; white-space: nowrap">친구에게 보내기</button></div>';
     return o;
   }
 
