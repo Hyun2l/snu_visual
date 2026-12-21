@@ -5,7 +5,7 @@
   const { ev, esc, patch } = window.UI;
 
   // ---------- 상수 ----------
-  let NOW = MAP.now || 190; // 지금 = 00:10 (21:00 기준 분). 발표용으로 고정, js/geo.js. 🚇 지금 모드를 켜면 실제 시각으로 바뀜
+  let NOW = MAP.now || 200; // 지금 = 00:20 (21:00 기준 분). 발표용으로 고정, js/geo.js. 🚇 지금 모드를 켜면 실제 시각으로 바뀜
   const DUR = 15000;    // 21:00 → 지금, 인트로 약 15초 (노선이 많이 꺼지는 시각은 천천히, clockOf)
   const ALARMS = [30, 10, 1];   // 막차 몇 분 전에 알려 줄지 (30분·10분·1분 전 세 번)
   const W = MAP.w, H = MAP.h;
@@ -1072,7 +1072,7 @@
         // 격자 칸마다 큰 글자 한 자씩
         out += '<div class="hero" style="position: absolute; inset: 0; z-index: 20; background: #05070D; display: flex; flex-direction: column; padding: 28px 32px">' +
           '<div style="display: flex; justify-content: space-between" class="kicker"><span>(00) 불러오는 중</span><span>서울 · ' + DAYNAME[DAY()] + ' · 지하철 ' + NLINE + '개 노선</span><span>2026.12.22</span></div>' +
-          '<div class="grid5">' + ['막', '차', '대', '합', '실'].map((c, i) => '<div class="cell"><span class="px rise-up led" style="animation-delay: ' + (0.08 * i).toFixed(2) + 's">' + c + '</span><i>' + String(i + 1).padStart(2, '0') + '</i></div>').join('') + '</div>' +
+          '<div class="titlegrid">' + [...'막지노선'].map((c, i) => '<div class="cell"><span class="px rise-up led" style="animation-delay: ' + (0.08 * i).toFixed(2) + 's">' + c + '</span><i>' + String(i + 1).padStart(2, '0') + '</i></div>').join('') + '</div>' +
           '<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px"><div style="max-width: 420px; font-size: 16px; line-height: 1.6; color: var(--fg-2)">21:00부터 지금까지 꺼지는 서울의 노선, 그리고 내 막차</div>' +
           '<div style="text-align: right"><div class="lcd led" style="font-size: clamp(52px, 7vw, 108px); line-height: .8; color: var(--y)">' + CLOCKBOX(0) + '</div><div style="margin-top: 14px; width: 260px; height: 2px; margin-left: auto; background: var(--bg-3)"><div style="width: ' + (s.loadT * 100).toFixed(0) + '%; height: 100%; background: var(--y)"></div></div></div></div></div>';
       }

@@ -64,11 +64,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 /* 처음 불러오는 화면: 다섯 칸 격자 */
 .hero{gap:24px}
-.grid5{flex:1;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--bg-3);border-left:1px solid var(--bg-3)}
-.grid5 .cell{position:relative;display:grid;place-items:center;overflow:hidden;border-right:1px solid var(--bg-3);border-bottom:1px solid var(--bg-3)}
-.grid5 .cell span{font-size:clamp(90px,15vw,240px);line-height:1;color:#F4F1E8}
-.grid5 .cell:nth-child(2) span{color:var(--y)}
-.grid5 .cell i{position:absolute;left:12px;top:10px;font-style:normal;font-size:11px;color:var(--fg-4)}
+.titlegrid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--bg-3);border-left:1px solid var(--bg-3)}
+.titlegrid .cell{position:relative;display:grid;place-items:center;overflow:hidden;border-right:1px solid var(--bg-3);border-bottom:1px solid var(--bg-3)}
+.titlegrid .cell span{font-size:clamp(90px,15vw,240px);line-height:1;color:#F4F1E8}
+.titlegrid .cell:nth-child(2) span{color:var(--y)}
+.titlegrid .cell i{position:absolute;left:12px;top:10px;font-style:normal;font-size:11px;color:var(--fg-4)}
 
 /* 머리줄 */
 .navb{position:relative;height:56px;padding:0 12px;display:flex;align-items:center;gap:6px;background:transparent;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--fg-3);cursor:pointer;transition:color .25s}
@@ -117,13 +117,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 /* ===== 고해상도 도트 층: LED 점 글자, 계단 모서리, 점 격자 바탕 ===== */
 /* 큰 글자와 시계를 촘촘한 점으로 */
 .led{-webkit-mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 64%) 0 0/4px 4px;mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 64%) 0 0/4px 4px}
-.grid5 .cell span.led{-webkit-mask-size:6px 6px;mask-size:6px 6px;filter:none}
+.titlegrid .cell span.led{-webkit-mask-size:6px 6px;mask-size:6px 6px;filter:none}
 /* 계단 모서리 (2px 단위 도트) */
 .menub,.flowb{border-radius:0!important;clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
 /* 점 격자 바탕 */
 .hero,.fsmenu,section[data-k="flow"]{background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:6px 6px}
 .fsmenu{background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.2px)}
-.grid5 .cell{background:radial-gradient(rgba(243,241,231,.06) 1px,transparent 1.2px) 0 0/6px 6px}
+.titlegrid .cell{background:radial-gradient(rgba(243,241,231,.06) 1px,transparent 1.2px) 0 0/6px 6px}
 /* 노란 띠도 전광판처럼 */
 .ticker{position:relative}
 .ticker::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(transparent 55%,rgba(0,0,0,.22) 70%) 0 0/3px 3px}
@@ -172,7 +172,7 @@ section[data-k]{animation:softIn .35s ease-out both}
   .hero { padding:24px 16px!important }
   .hero .kicker { font-size:11px; letter-spacing:0 }
   .hero > div:last-child { flex-direction:column }
-  .grid5 .cell span { font-size:16vw }
+  .titlegrid .cell span { font-size:16vw }
   .mini { width:120px!important; height:103px!important; left:10px!important }
   .zoom-readout { left:10px!important; bottom:132px!important; transform:none!important }
   .legend { right:10px!important; padding:10px!important }
