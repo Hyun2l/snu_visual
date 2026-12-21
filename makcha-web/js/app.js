@@ -1221,10 +1221,10 @@
       const qt = s.qt == null ? NOW : s.qt, near = nearBoard(qt);
       const zn = s.zn || (near.shown.length ? insideMap(boxOf([FROMPT].concat(near.shown.map((r) => [ST[r.j][1], ST[r.j][2]])))) : defZ('zn'));
       const nn = net(qt, zn.z, { dimLines: false, reach: reachOf(s.from) });
-      const hN = mapHandlers('zn', 'meet', 1, MAX_ZOOM, zn);
+      const hN = mapHandlers('zn', 'slice', 1, MAX_ZOOM, zn);
       out += '<section data-k="near" style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; display: flex" aria-label="다른 역 막차">' +
         '<aside class="scroll" style="width: 420px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">' + nearHtml({ qt, near, swap }) + '</aside>' +
-        '<div style="position: relative; flex: 1; min-width: 0; background: #111214">' + mapWrap(hN, mapSvg({ vb: vbStr(view(zn)), mode: 'meet', n: nn, extra: nearMarks(near, nn.scale) + fromMarkSvg(nn.scale) })) +
+        '<div style="position: relative; flex: 1; min-width: 0; background: #111214">' + mapWrap(hN, mapSvg({ vb: vbStr(view(zn)), n: nn, extra: nearMarks(near, nn.scale) + fromMarkSvg(nn.scale) })) +
         '<div style="position: absolute; top: 20px; right: 20px; z-index: 5">' + zoomBtns(hN) + '</div></div></section>';
     }
 
@@ -1261,13 +1261,13 @@
           rM = rM.concat([Object.assign(own(rk, p0, bus.nos[0] + ' 승차', -.7), { r: rk.r1, c: '#5AA0FF' }), Object.assign(own(rk, p1, '하차', -.7), { r: rk.r1, c: '#5AA0FF' })]);
         }
       }
-      const hR = mapHandlers('zr', 'meet', 1, MAX_ZOOM, zr);
+      const hR = mapHandlers('zr', 'slice', 1, MAX_ZOOM, zr);
       out += '<section data-k="panel" style="position: absolute; top: var(--hd, 96px); left: 0; right: 0; bottom: 0; display: flex" aria-label="내 막차">';
       out += '<aside class="scroll" style="width: 420px; flex: none; padding: 24px 24px 28px; overflow-y: auto; background: #18191C; border-right: 1px solid #1F2023">';
       out += resultHtml({ P, has, dName, lv, rem, destLast, openPick, set, choose, D, swap });
       out += '</aside><div class="rmap" style="position: relative; flex: 1; min-width: 0; background: var(--ink)">';
       const rHit = s.redit ? ST.map((x, i) => ({ x: Rails.points[i][0], y: Rails.points[i][1], r: (9 / nr.k).toFixed(1), name: x[0], pick: () => { if (!moved) reditPick(i); } })) : null;
-      out += mapWrap(hR, mapSvg({ vb: vbStr(view(zr)), mode: 'meet', n: nr, route: rD, walk: rW, routeKey: rKey, k: rk, marks: rM, stHit: rHit }));
+      out += mapWrap(hR, mapSvg({ vb: vbStr(view(zr)), n: nr, route: rD, walk: rW, routeKey: rKey, k: rk, marks: rM, stHit: rHit }));
       out += '<div style="position: absolute; top: 20px; right: 20px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 12px">' + zoomBtns(hR) + alarmDotsHtml({ P, has, lv, dName }) + '</div>';
       if (bus) out += '<div style="position: absolute; left: 20px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 8px; background: rgba(16,16,18,.9); border: 1px solid #323338; font-size: 12px; color: #C2C1BB"><span style="width: 22px; height: 0; border-top: 3px solid #5AA0FF"></span> ' + esc(bus.nos.join(' → ')) + (bus.count ? ' · 정류장 ' + bus.count + '개 이동' : ' 전체 노선') + ' · 정류장을 이은 선</div>';
       out += '</div></section>';
