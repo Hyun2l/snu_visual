@@ -116,8 +116,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 /* ===== 고해상도 도트 층: LED 점 글자, 계단 모서리, 점 격자 바탕 ===== */
 /* 큰 글자와 시계를 촘촘한 점으로 */
-.led{-webkit-mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 64%) 0 0/4px 4px;mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 64%) 0 0/4px 4px}
-.titlegrid .cell span.led{-webkit-mask-size:6px 6px;mask-size:6px 6px;filter:none}
 /* 계단 모서리 (2px 단위 도트) */
 .menub,.flowb{border-radius:0!important;clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
 /* 점 격자 바탕 */
@@ -130,7 +128,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 /* 밑줄과 커서도 도트로 */
 .navb::after{height:2px}
 /* 시계는 지도 위에서도 읽히게 점을 굵게 */
-.lcd.led{-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 70%,transparent 76%);mask-image:radial-gradient(circle at 50% 50%,#000 70%,transparent 76%);-webkit-mask-size:3px 3px;mask-size:3px 3px}
 
 /* 화면 전환은 차분하게: 노란 막 대신 새 화면이 살짝 떠오름 */
 .wipe{display:none!important}

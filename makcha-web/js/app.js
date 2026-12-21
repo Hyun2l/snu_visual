@@ -1203,11 +1203,11 @@
       out += '<div style="position: relative; flex: 1; min-width: 0; background: #111214">';
       // 레이더는 따로 화면을 바꾸지 않고, 오른쪽 단추로 이 지도 위에 겹친다 (js/radar.js)
       {
-      const zq = s.zq || defZ('zq');
+      const zq = insideMap(s.zq || defZ('zq'));   // 지도 밖 검은 바탕이 보이도록 줌아웃되지 않게
       const nq = net(qt, zq.z, { dimLines: false, reach: R });
-      const hQ = mapHandlers('zq', 'meet', 1, MAX_ZOOM);
+      const hQ = mapHandlers('zq', 'slice', 1, MAX_ZOOM, zq);
       const fromMark = fromMarkSvg(nq.scale);
-      out += mapWrap(hQ, mapSvg({ vb: vbStr(view(zq)), mode: 'meet', n: nq, extra: fromMark }));
+      out += mapWrap(hQ, mapSvg({ vb: vbStr(view(zq)), n: nq, extra: fromMark }));
       if (radar) { radarSync(qt); out += window.MAKCHA_RADAR.html(); }
       const radarBtns = window.MAKCHA_RADAR && LATLON ? window.MAKCHA_RADAR.buttons(ev, !!radar, (on) => setState({ rview: on ? 'radar' : 'map' })) : '';
       out += '<div class="map-ctl" style="position: absolute; top: 20px; right: 20px; z-index: 5; display: flex; flex-direction: column; gap: 8px">' + zoomBtns(hQ) + radarBtns + '</div>';
@@ -1439,7 +1439,7 @@
     const s = S;
     const pick = (i) => { setState({ from: i, rOpen: false, rq: '', rsel: 0, zq: null }); beep(880); };
     if (!s.rOpen) {
-      return '<button type="button"' + ev({ click: () => setState({ rOpen: true, rq: '', rsel: 0 }) }) + ' aria-label="출발역 바꾸기, 지금 ' + esc(ON) + '" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #323338; background: #18191C; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer"><span aria-hidden="true" style="width: 10px; height: 10px; background: #F3F1E7"></span><span style="font-size: 12px; color: #9A9993">출발</span><span style="flex: 1; font-size: 16px; font-weight: 700">' + esc(ON) + tag + '</span><span style="font-size: 12px; color: #C2C1BB">변경</span></button>';
+      return '<button type="button"' + ev({ click: () => setState({ rOpen: true, rq: '', rsel: 0 }) }) + ' aria-label="출발역 바꾸기, 지금 ' + esc(ON) + '" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #323338; background: #18191C; color: #F3F1E7; font-family: inherit; text-align: left; cursor: pointer"><span style="font-size: 12px; color: #9A9993">출발</span><span style="flex: 1; font-size: 16px; font-weight: 700">' + esc(ON) + tag + '</span><span aria-hidden="true" style="flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: transparent; font-size: 11px; color: #9A9993">✕</span></button>';
     }
     const q = (s.rq || '').trim();
     const res = findSt(q, s.from, 5);
@@ -1578,7 +1578,7 @@
         '<span style="flex: 1; min-width: 0"><span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">' + (mine ? '<span style="font-size: 11px; font-weight: 700; color: #F3F1E7">내 도착역</span>' : '') + '<b style="font-size: 16px">' + name + '</b>' + (g.length > 1 ? '' : MAP.stLines[i].map((id) => chipHtml(chip(id))).join('')) + '</span></span>' +
         '<span style="flex: none; text-align: right">' + (gone
           ? '<span style="display: block; font-size: 14px; font-weight: 700; color: #FF7A66">끊김</span><span style="display: block; font-size: 11px; color: #9A9993">' + CLOCKBOX(R[i]) + ' 마감</span>'
-          : '<span style="display: block"><span class="num" style="font-size: 22px; color: #F3F1E7">' + CLOCKBOX(R[i]) + '</span><span style="font-size: 12px; color: #C2C1BB">까지 탑승</span></span><span style="display: block; font-size: 12px; color: ' + (left <= 10 ? '#FF7A66' : '#9A9993') + '">' + durBox(left) + ' 남음</span>') + '</span></button>';
+          : '<span style="display: block"><span class="num" style="font-size: 22px; color: #F3F1E7">' + CLOCKBOX(R[i]) + '</span></span><span style="display: block; font-size: 12px; color: ' + (left <= 10 ? '#FF7A66' : '#9A9993') + '">' + durBox(left) + ' 남음</span>') + '</span></button>';
     };
     o += '<div style="margin-top: 20px"><div style="font-size: 16px; font-weight: 700">곧 끊기는 역</div><div style="margin-top: 2px; font-size: 12px; color: #9A9993">' + esc(ON) + ' 탑승 마감 시각 · 누르면 내 막차</div></div>';
     if (D0 !== s.from && R[D0] > -1e8) o += row([D0], true);
