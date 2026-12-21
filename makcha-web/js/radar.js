@@ -1,12 +1,12 @@
 // 02 지금 갈 수 있는 역 · 지도 위 레이더 (PR #68, 이수 님 web/radar.js 를 막차웹에 옮긴 것)
 // 오른쪽 '레이더' 단추를 누르면 따로 화면을 바꾸지 않고, 지금 보고 있는 지도 위에 레이더를 겹쳐 그린다.
 // - 가운데가 나(내 위치, 못 찾으면 출발역). 바늘이 돌면서 주변 역을 훑고, 걸어가면 그 역 막차까지 몇 분 남는지 보여 준다
-// - 지도와 같은 실제 거리(직선)로 그린다. 고리 = 걸어서 5·10·20·30분
+// - 지도와 같은 실제 거리(직선)로 그린다. 바깥 원 = 2km, 안쪽 고리 = 걸어서 5·10·20·30분
 // - 색은 DESIGN.md 대로: 무채색 + 빨강(10분 미만·놓침). 역 점은 지도에 이미 있는 노선 색을 그대로 쓴다
 // - 📍/🧭 는 브라우저 위치를 이 화면에서만 쓰고 저장하거나 보내지 않는다
 // 역 막차 자료는 js/radar-last.js, 역·시각·출발역·지도 카메라는 app.js 가 sync() 로 넘겨준다.
 (function () {
-  const RINGS = [5, 10, 20, 30];
+  const RINGS = [5, 10, 20, 30], RANGE = 2000;                       // RANGE: 레이더 반경 2km (바깥 원)
   const SWEEP_MS = 4000, FAST = 20, FRONT = 0.35;                   // FAST: 데모 걷기 빠르기, FRONT: 앞쪽 부채꼴 ±20°
   const PI2 = Math.PI * 2;
   const css = getComputedStyle(document.documentElement), C = (n) => css.getPropertyValue('--' + n).trim() || null;
@@ -26,7 +26,7 @@
   const meters = (a, b) => Math.hypot((a.lat - b.lat) * mLat, (a.lon - b.lon) * mLon((a.lat + b.lat) / 2));
   const at = (i) => ({ lat: D.ll[i][0], lon: D.ll[i][1] });
   const open = (i) => D.last[i] != null && D.last[i] > D.t;
-  const reach = () => RINGS[RINGS.length - 1] * D.walk / 1.3;          // 레이더 반경: 걸어서 30분(직선 약 1.5km)
+  const reach = () => RANGE;                                          // 레이더 반경 2km. 그 안에 걷는 시간 고리(30분 = 직선 약 1.5km)
   // 걸어서 닿은 뒤 남는 시간(분). 0 보다 작으면 놓침. 걷는 시간은 '근처 역'과 같은 기준(직선 × 1.3 ÷ 분당 67m)
   const status = (o) => { const sp = D.last[o.i] - D.t - o.d * 1.3 / D.walk; return { sp, col: sp < 10 ? BAD : FG }; };
   const hm = (m) => (m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분' : m + '분');
@@ -46,7 +46,7 @@
   // 지도 위에 겹치는 canvas (누르기는 아래 지도로 그대로 간다) + 아래 설명 + 알림 한 줄
   function html() {
     return '<canvas id="radar" data-k="radar" role="img" aria-label="지도 위 막차 레이더. ' + summary + '"></canvas>' +
-      '<div class="radar-key"><span><i class="ok"></i>여유</span><span><i class="bad"></i>10분 미만</span><span><b>✕</b>걸어가면 놓침</span><span><i class="off"></i>막차 끝</span><span><b class="num" style="color:var(--fg)">+12</b> = 남는 분</span><span>고리 = 걸어서 <span class="num">5·10·20·30</span>분</span></div>' +
+      '<div class="radar-key"><span><i class="ok"></i>여유</span><span><i class="bad"></i>10분 미만</span><span><b>✕</b>걸어가면 놓침</span><span><i class="off"></i>막차 끝</span><span><b class="num" style="color:var(--fg)">+12</b> = 남는 분</span><span>고리 = 걸어서 <span class="num">5·10·20·30</span>분 · 바깥 원 <span class="num">2km</span></span></div>' +
       '<div id="radarHint" class="radar-hint" role="status">' + R.hint + '</div>';
   }
   // 오른쪽 단추들: 레이더 켜기/끄기, (켜져 있으면) 내 위치 따라가기, 데모 걷기
@@ -163,7 +163,8 @@
     x.fillStyle = 'rgba(17,18,20,.28)'; arc(x, 0, 0, RM); x.fill();
     x.lineWidth = 1 / pxm;
     for (let i = 0; i < 12; i++) { const a = i / 12 * PI2; x.strokeStyle = PAPER(.06); x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * RM, Math.sin(a) * RM); x.stroke(); }
-    for (const m of RINGS) { x.strokeStyle = PAPER(m === 10 ? .45 : .22); x.lineWidth = (m === RINGS[RINGS.length - 1] ? 1.5 : 1) / pxm; arc(x, 0, 0, m * D.walk / 1.3); x.stroke(); }
+    for (const m of RINGS) { x.strokeStyle = PAPER(m === 10 ? .45 : .22); x.lineWidth = 1 / pxm; arc(x, 0, 0, m * D.walk / 1.3); x.stroke(); }
+    x.strokeStyle = PAPER(.5); x.lineWidth = 1.5 / pxm; arc(x, 0, 0, RM); x.stroke();                          // 바깥 원 2km
     // 도는 바늘 (움직임 줄이기 설정이면 없음). 지나간 자리에 옅은 꼬리
     if (!still) {
       if (x.createConicGradient) { const g = x.createConicGradient(sw, 0, 0); g.addColorStop(0, PAPER(.22)); g.addColorStop(.22, PAPER(0)); g.addColorStop(1, PAPER(0)); x.fillStyle = g; arc(x, 0, 0, RM); x.fill(); }
@@ -176,6 +177,7 @@
     // 위쪽 이름표 자리: 걷는 시간 고리 글자
     x.textBaseline = 'middle'; x.textAlign = 'center'; x.font = '500 11px ' + FONT; x.lineWidth = 3; x.strokeStyle = INK; x.fillStyle = FG3;
     for (const m of RINGS) { const r = m * D.walk / 1.3 * pxm; if (r < 22) continue; x.strokeText(m + '분', mx, my - r + 9); x.fillText(m + '분', mx, my - r + 9); }
+    x.fillStyle = FG3; x.strokeText('2km', mx, my - Rpx + 9); x.fillText('2km', mx, my - Rpx + 9);
     x.fillStyle = PAPER(.4); for (const p of R.trail) { const [a, b] = scr(p); arc(x, a, b, 1.8); x.fill(); }
     // 역: 레이더 안에 있는 역만. 고리가 꽉 찰수록 여유, 빨강 = 10분 미만, ✕ = 걸어가면 놓침
     const list = [];
