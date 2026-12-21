@@ -51,10 +51,11 @@
   // 비교 화면(compare.html) 안에 넣을 때: ?embed=1 → 지도만 보이고, 시각은 바깥 화면이 알려 준다 (postMessage)
   const EMBED = q.has('embed');
   // 버스 막차: ?mode=bus → 같은 그림에 버스 자료(radial_bus.json)를 넣는다. 선 하나 = 버스 노선 하나 (서울·도쿄·뉴욕·런던·파리만)
-  const BUS = q.get('mode') === 'bus', KIND = BUS ? '버스 막차' : '막차';
+  // 지하철+버스: ?mode=all → 두 자료를 한 원에. 지하철 = 굵은 노선 색, 버스 = 얇은 무채색 (r.bus 로 구별)
+  const BUS = q.get('mode') === 'bus', ALL = q.get('mode') === 'all', MODE = ALL ? 'all' : BUS ? 'bus' : 'train', KIND = ALL ? '지하철·버스 막차' : BUS ? '버스 막차' : '막차';
   // 버스 선 색 = 도심에서 떠나는 막차 시간대. [이 시각 전까지, 색, 이름]. megamap-world/world.js 의 BANDS 와 같은 값
   const BANDS = [[22 * 60, '#C24FB8', '22시 전'], [23 * 60, '#7A5CF0', '22시대'], [24 * 60, '#2C9BF0', '23시대'], [25 * 60, '#10B08C', '0시대'], [Infinity, '#F0C832', '1시 이후']], BUS_NIGHT = '#FFF3C4';
-  if (BUS) {
+  if (BUS || ALL) {
     CITIES.splice(5); // 지방 도시는 정류장별 버스 막차 자료가 없다
     const info = {
       seoul: ['시내·마을·공항버스 (시외버스는 없음). 공항버스는 공항 가는 방향만 셉니다. 2025년 3월 평일 시간표라 지금과 다를 수 있고, 실제보다 이르게 적힌 노선이 있습니다.', '국가교통DB 대중교통 GTFS (2025년 3월) · 예정 시간표'],
@@ -63,7 +64,7 @@
       london: ['TfL 런던 버스와 시 밖에서 오는 일부 버스.', 'Powered by TfL Open Data · Intalink · Metrobus · Green Line · Carousel · 예정 시간표'],
       paris: ['일드프랑스 버스와 심야버스 녹틸리앙(N).', 'Île-de-France Mobilités GTFS · 예정 시간표'],
     };
-    for (const c of CITIES) [c.note, c.credit] = info[c.id];
+    for (const c of CITIES) [c.note, c.credit] = ALL ? [`지하철: ${c.note} 버스: ${info[c.id][0]}`, `${c.credit.replace(' · 예정 시간표', '')} · ${info[c.id][1]}`] : info[c.id];
   }
   const AUTO = !EMBED && q.get('play') !== '0'; // 자동 재생 (비교 화면 안에서는 비교 화면이 시각을 보내 주므로 끔, play=0이면 멈춘 채로)
   if (EMBED) document.documentElement.classList.add('embed');
@@ -73,7 +74,7 @@
     t: q.has('t') ? +q.get('t') : null, // 처음 시각 (없으면 눈금 시작)
     playing: false,
   };
-  let raw = null;      // radial_rays.json 전체
+  let raw = null, rawBus = null; // radial_rays.json(지하철) 전체, radial_bus.json(버스) 전체
   const data = {};     // "도시|요일" → { rays, h24 } (그릴 준비가 된 선들)
   const view = { s: 1, x: 0, y: 0 };  // 확대 배율, 화면 가운데에서 원 중심까지 옮긴 거리(css px)
   const cv = document.getElementById('cv'), g = cv.getContext('2d');
@@ -83,22 +84,24 @@
 
   // ---- 3. 자료 읽기 -------------------------------------------------------
   async function loadAll() {
-    raw = await fetch(`../../data/international/${BUS ? 'radial_bus' : 'radial_rays'}.json`).then((r) => r.json());
-    if (BUS) return;
+    const get = (f) => fetch(`../../data/international/${f}.json`).then((r) => r.json());
+    const [train, bus] = await Promise.all([BUS ? null : get('radial_rays'), BUS || ALL ? get('radial_bus') : null]);
+    rawBus = bus; raw = train || bus;
+    if (BUS || ALL) return;
     // 지방 4개 도시는 따로 만든 파일을 읽어 같은 자리(raw.cities)에 붙인다
     const reg = await fetch('../../data/out/regional/radial_rays_regional.json').then((r) => r.json()).catch(() => null);
     if (reg) Object.assign(raw.cities, reg.cities);
   }
 
   // 노선 색과 배지 글자
-  function lineInfo(city, line, h24, tin) {
-    if (BUS) return { color: h24 ? BUS_NIGHT : BANDS.find(([end]) => tin < end)[1], badge: '', name: `${line}번`.replace(/번번$/, '번'), label: line }; // 바깥 글자는 노선 번호
+  function lineInfo(city, line, h24, tin, bus) {
+    if (bus) return { color: ALL ? (h24 ? C.fg : C.fg2) : h24 ? BUS_NIGHT : BANDS.find(([end]) => tin < end)[1], badge: '', name: `${line}번`.replace(/번번$/, '번'), label: line }; // 바깥 글자는 노선 번호
     if (city === 'seoul') {
       const l = MAP.lines.find((x) => x.id === line); // js/data.js 의 노선 색 그대로
       const c = raw.cities.seoul;                     // 코레일 노선(경의중앙선 등)은 자료 파일의 색·이름·배지
       return { color: l?.c || c.lines?.[line] || C.fg4, badge: c.badges?.[line] || line, name: c.names?.[line] || `${line}호선` };
     }
-    const color = raw.cities[city].lines[line] || C.fg4;
+    const own = raw.cities[city].lines[line] || C.fg4, color = own === '#000000' ? C.fg2 : own; // 검정 노선(런던 노던선)은 어두운 바탕에서 안 보여 밝은 회색으로 (밤 지도와 같음)
     const fromData = raw.cities[city].badges?.[line];  // 자료 파일에 공식 노선 기호가 있으면 (도쿄: A·I·S·E, G·M·H·T·C·Y·Z·N·F)
     const badge = fromData !== undefined ? fromData : city === 'tokyo' ? TOEI[line] || '' : city === 'london' ? '' : line.replace(/X$/, '');
     const named = raw.cities[city].names?.[line];      // 자료 파일에 노선 이름이 있으면 (지방: 1호선, 동해선 …)
@@ -124,9 +127,9 @@
   function prep(city, day) {
     const key = `${city}|${day}`;
     if (data[key] || !raw?.cities[city]) return data[key] || null;
-    const c = raw.cities[city];
-    const rays = c.days[day].filter((r) => r.tin >= EARLY).map((r) => ({ ...r, ...lineInfo(city, r.line, false, r.tin), h24: false }));
-    const h24 = c.h24[day].map((r) => ({ ...r, ...lineInfo(city, r.line, true), h24: true, tin: Infinity }));
+    const parts = [[BUS ? null : raw, false], [rawBus, true]].filter(([j]) => j?.cities[city]).map(([j, bus]) => ({ ...j.cities[city], bus }));
+    const rays = parts.flatMap((c) => c.days[day].filter((r) => r.tin >= EARLY).map((r) => ({ ...r, ...lineInfo(city, r.line, false, r.tin, c.bus), bus: c.bus, h24: false })));
+    const h24 = parts.flatMap((c) => c.h24[day].map((r) => ({ ...r, ...lineInfo(city, r.line, true, null, c.bus), bus: c.bus, h24: true, tin: Infinity })));
     const all = [...rays, ...h24];
     spread(all);
     return (data[key] = { rays, h24, all });
@@ -238,7 +241,7 @@
 
   function rays(d, k) {
     // 꺼진 것 먼저, 켜진 것을 위에
-    const list = [...d.all].sort((p, q) => alive(p) - alive(q));
+    const list = [...d.all].sort((p, q) => alive(p) - alive(q) || q.bus - p.bus); // 합쳐 보기: 버스 위에 지하철
     g.lineCap = 'round';
     for (const r of list) {
       const on = alive(r), [r0, r1] = ends(r, k), x = Math.sin(r.da), y = -Math.cos(r.da);
@@ -246,7 +249,7 @@
         g.strokeStyle = on ? r.color : OFF; g.lineWidth = 1 * k; g.globalAlpha = on ? 0.35 : 1;
         g.beginPath(); g.moveTo(x * rad(T0), y * rad(T0)); g.lineTo(x * r0, y * r0); g.stroke(); g.globalAlpha = 1;
       }
-      g.strokeStyle = on ? r.color : OFF; g.lineWidth = (on ? (r.h24 ? 2 : BUS ? 2 : 3) : 1.5) * k; // 선끼리 덜 겹치게 얇게
+      g.strokeStyle = on ? r.color : OFF; g.lineWidth = (on ? (ALL ? (r.bus ? 1 : r.h24 ? 3 : 4) : r.h24 || r.bus ? 2 : 3) : ALL && r.bus ? 0.75 : 1.5) * k; // 선끼리 덜 겹치게 얇게
       if (r.h24) g.setLineDash([2 * k, 5 * k]);
       g.beginPath(); g.moveTo(x * r0, y * r0); g.lineTo(x * r1, y * r1); g.stroke();
       g.setLineDash([]);
@@ -275,7 +278,7 @@
       for (let p = -20; p <= 20; p += 4) used.add(key(px + 0.707 * p, py - 0.707 * p));
     }
     { const ny = cy - ((d.h24.length ? RIM() : rad(T1)) + 16) * view.s; for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) used.add(key(cx + i * cell, ny + j * cell)); } // '북' 글자 자리
-    const list = [...d.all].sort((p, q) => alive(q) - alive(p) || (q.tin === Infinity ? -1 : 0) || q.tin - p.tin);
+    const list = [...d.all].sort((p, q) => alive(q) - alive(p) || p.bus - q.bus || (q.tin === Infinity ? -1 : 0) || q.tin - p.tin);
     for (const r of list) {
       const on = alive(r), x = Math.sin(r.da), y = -Math.cos(r.da);
       const r1 = ends(r, k)[1] + 6 * k;
@@ -287,7 +290,7 @@
       // 배지 폭: 글자 하나·둘은 동그라미(18px), 한글 두 글자(경의·수인…)는 알약 모양으로 넓게
       const bt = r.badge ? r.badge.slice(0, 2) : '', kor = /[가-힣]/.test(bt);
       g.font = `700 11px Pretendard, sans-serif`;
-      const bw = BUS ? -4 : kor ? g.measureText(bt).width + 8 : 15, // 버스는 배지 없이 번호만
+      const bw = r.bus ? -4 : kor ? g.measureText(bt).width + 8 : 15, // 버스는 배지 없이 번호만
         total = bw + 4 + w1 + w2;
       // 겹침 검사 (화면 좌표)
       const sx = cx + x * r1 * view.s, sy = cy + y * r1 * view.s, cells = [];
@@ -306,7 +309,7 @@
       // 노선 배지 (노선 색 동그라미, 런던은 글자 없는 점)
       const bx = dir * bw / 2 * k;
       g.fillStyle = on ? r.color : OFF; g.beginPath();
-      if (BUS); else if (kor) g.roundRect(bx - bw / 2 * k, -7.5 * k, bw * k, 15 * k, 7.5 * k);
+      if (r.bus); else if (kor) g.roundRect(bx - bw / 2 * k, -7.5 * k, bw * k, 15 * k, 7.5 * k);
       else g.arc(bx, 0, (r.badge ? 7.5 : 5) * k, 0, Math.PI * 2);
       g.fill();
       if (r.badge) {
@@ -344,22 +347,24 @@
     $('cities').innerHTML = CITIES.map((c) => `<button role="tab" data-city="${c.id}" aria-selected="${c.id === st.city}">${c.ko}</button>`).join('');
     const city = CITIES.find((c) => c.id === st.city);
     $('title').textContent = `${city.ko} ${KIND} 지도`;
-    $('titleEn').textContent = `${city.en} · LAST ${BUS ? 'BUS' : 'TRAIN'} MAP`;
-    $('note').textContent = BUS
+    $('titleEn').textContent = `${city.en} · LAST ${ALL ? 'TRAIN + BUS' : BUS ? 'BUS' : 'TRAIN'} MAP`;
+    $('note').textContent = ALL
+      ? `굵은 색 선 = ${city.centerKo} 근처에서 나가는 지하철 막차 한 편, 얇은 선 = 2km 안에서 나가는 버스 노선 하나의 막차. 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`
+      : BUS
       ? `선 하나 = ${city.centerKo} 2km 안에서 출발해 바깥으로 가는 버스 노선 하나의 막차. 굵은 선의 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`
       : `선 하나 = ${city.centerKo} 근처에서 출발해 바깥으로 가는 막차 한 편. 가는 선은 막차가 떠나기 전까지, 굵은 선의 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. ${city.note}`;
     $('credit').textContent = city.credit;
-    const cover = raw?.cover?.[st.city]; // 버스만: 시간표를 구해 넣은 노선 비율과 빠진 이유
-    $('cover').hidden = !cover; $('key').hidden = !BUS;
+    const cover = rawBus?.cover?.[st.city]; // 버스만: 시간표를 구해 넣은 노선 비율과 빠진 이유
+    $('cover').hidden = !cover; $('key').hidden = !BUS; $('keyAll').hidden = !ALL;
     if (cover) $('cover').innerHTML = `<b>버스 반영률 <span class="num">약 ${cover.pct}%</span></b> ${cover.why}`;
     document.title = `막지노선 · ${city.ko} ${KIND} 지도`;
-    document.querySelector('.cmp').href = BUS ? 'compare.html?mode=bus' : 'compare.html';
-    document.querySelectorAll('.mode a').forEach((a) => { if ((a.dataset.mode === 'bus') === BUS) a.setAttribute('aria-current', 'page'); });
+    document.querySelector('.cmp').href = MODE === 'train' ? 'compare.html' : `compare.html?mode=${MODE}`;
+    document.querySelectorAll('.mode a').forEach((a) => { if (a.dataset.mode === MODE) a.setAttribute('aria-current', 'page'); });
   }
 
   function url() {
     if (EMBED) return;
-    const p = new URLSearchParams({ ...(BUS && { mode: 'bus' }), city: st.city, ...(st.t !== null && { t: Math.round(st.t) }) });
+    const p = new URLSearchParams({ ...(MODE !== 'train' && { mode: MODE }), city: st.city, ...(st.t !== null && { t: Math.round(st.t) }) });
     history.replaceState(null, '', `?${p}`);
   }
 
@@ -444,8 +449,8 @@
     const tip = $('tip');
     if (!best) { tip.hidden = true; return; }
     const r = best, gone = !alive(r);
-    tip.innerHTML = `<strong>${BUS ? r.name : r.dest}</strong>`
-      + `<div class="row"><span class="sw" style="background:${r.color}"></span>${BUS ? `${r.dest} 방면` : r.name}</div>`
+    tip.innerHTML = `<strong>${r.bus ? r.name : r.dest}</strong>`
+      + `<div class="row"><span class="sw" style="background:${r.color}"></span>${r.bus ? `${r.dest} 방면` : r.name}</div>`
       + (r.h24 ? `<div class="row">밤새 운행<span class="num">24h</span></div>`
         : `<div class="row${gone ? ' gone' : ''}">${r.from} 출발<span class="num">${hhmm(r.tin)}</span></div>`
         + `<div class="row">${r.to} 도착<span class="num">${hhmm(r.tout)}</span></div>`);
@@ -467,7 +472,7 @@
   });
   chips(); resize();
   // 버스: 반영률 줄 때문에 재생판 높이가 바뀌면 제목(휴대폰)과 원 크기를 다시 맞춘다
-  if (BUS && !EMBED) new ResizeObserver(([e]) => {
+  if (MODE !== 'train' && !EMBED) new ResizeObserver(([e]) => {
     document.documentElement.style.setProperty('--above', `${Math.round(e.target.offsetHeight) + 20}px`); resize();
   }).observe(document.querySelector('.player'));
   if (AUTO) setPlay(true); // 화면을 켜면 바로 재생 시작
