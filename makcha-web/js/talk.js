@@ -40,7 +40,10 @@ window.Talk = (() => {
       return '<li class="' + (own ? 'own' : '') + '" title="평일 ' + w + ', 토요일 ' + s + '"><strong>' + c.name + '</strong><div class="rail"><i class="bar2" style="left:' + Math.min(a, b) + '%;width:' + Math.abs(a - b) + '%"></i><i class="wd" style="left:' + a + '%"></i><i class="sat" style="left:' + b + '%"></i></div><span>' + (d ? Math.abs(d) + '분 ' + (d < 0 ? '일찍' : '늦게') : '같음') + '</span></li>';
     }).join('');
   }
-  $('days').onclick = (e) => { const b = e.target.closest('button'); if (b) { day = b.dataset.day; charts(); } };
-  $('panels').addEventListener('pointermove', hover); $('panels').addEventListener('pointerdown', hover); $('panels').addEventListener('pointerleave', leave);
-  charts(); shifts();
+  if ($('panels')) {   // 그래프 칸이 있을 때만
+    $('days').onclick = (e) => { const b = e.target.closest('button'); if (b) { day = b.dataset.day; charts(); } };
+    $('panels').addEventListener('pointermove', hover); $('panels').addEventListener('pointerdown', hover); $('panels').addEventListener('pointerleave', leave);
+    charts();
+  }
+  shifts();
 })();

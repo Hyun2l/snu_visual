@@ -10,7 +10,7 @@
 <meta name="description" content="막차를 놓친 어느 밤에서 시작해 서울과 다른 대도시의 밤을 비교하고, 막지노선으로 이어지는 이야기 인트로.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="css/story.css?v=2">
+<link rel="stylesheet" href="css/story.css?v=4">
 <link rel="icon" href="img/icon/icon-192.png">
 </head>
 <body data-act="1">
@@ -49,21 +49,78 @@
       <iframe id="cmp" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london" title="서울·뉴욕·런던 막차 비교"></iframe>
     </section>
     <!-- 여기부터 두 화면은 발표용 주소(talk.html, story.html?talk)에서만 나온다 -->
-    <section class="seoul data" data-scene="5" hidden>
+    <section class="seoul data" data-scene="5" data-page="1" hidden>
       <div class="txt">
-        <h1>여섯 도시의 시간표를 <br>한 기준으로 맞췄습니다</h1>
-        <dl class="steps">
-          <div><dt>모으기</dt><dd>각 도시 교통기관이 공개한 시간표를 받았습니다. 해외 정류장별 막차만 <b class="nw">48만 건</b>입니다.</dd></div>
-          <div><dt>맞추기</dt><dd>나라마다 다른 형식을 <b>노선·방향·역마다 마지막 출발 시각 하나</b>로 바꿨습니다. 자정을 넘으면 24시, 25시로 이어 셌습니다.</dd></div>
-          <div><dt>재기</dt><dd><b>절반이 끊기는 시각</b>, 막차가 가장 몰린 30분, 밤새 다니는 비율. 세 가지로 비교했습니다.</dd></div>
+        <p class="pg">데이터 1/3 · 모으기</p>
+        <h1>공개된 시간표로 <br>10개 도시의 밤을 모았습니다</h1>
+        <dl>
+          <div><dt>10곳</dt><dd>서울, 지방 4개 도시, 해외 5개 도시입니다.</dd></div>
+          <div><dt>628개</dt><dd>서울 1~9호선 평일 막차를 <b>노선·방향·역</b>마다 하나씩 센 수입니다.</dd></div>
+          <div><dt>48만 건</dt><dd>해외 정류장별 막차입니다. 지하철과 버스를 요일마다 셌습니다.</dd></div>
+          <div><dt>3개 요일</dt><dd>평일, 토요일, 일요일(휴일) 시간표를 따로 받았습니다.</dd></div>
         </dl>
-        <p class="src">그래프는 지하철·경전철 전체 역의 예정 시간표 기준입니다. 앞 화면은 도심에서 타는 막차 기준이라 시각이 다릅니다. 도쿄는 도에이 4개 노선만 있습니다. 48만 건은 버스를 포함해 요일별로 센 수입니다. 자료: 서울 열린데이터광장, KRIC, 도쿄도 교통국, LTA, TfL, Île-de-France Mobilités, MTA</p>
+        <p class="src">모두 예정 시간표이고, 실제 운행 기록은 아닙니다. 해외는 평일 2026-12-16, 토 12-19, 일 12-20 기준이고, 런던만 12월 공사 기간을 피해 2027년 1월 시간표를 썼습니다.</p>
       </div>
       <div class="viz">
-        <div class="vhead"><h2>막차가 남아 있는 역의 비율</h2><div class="seg" id="days" role="group" aria-label="요일"><button type="button" data-day="wd">평일</button><button type="button" data-day="sat">토요일</button></div></div>
-        <div class="panels" id="panels"></div>
-        <p class="read" id="readout" data-idle="점선은 서울, 가운데 가로선은 50%입니다. 그래프에 대면 시각마다 값을 볼 수 있습니다."></p>
+        <div class="vhead"><h2>어디서 받았나</h2></div>
+        <div class="srcs">
+          <div><h3>서울 <small>지하철 · 버스 · 승객</small></h3><dl>
+            <div><dt>1~8호선 막차</dt><dd>서울 열린데이터광장</dd></div>
+            <div><dt>9호선 막차</dt><dd>KRIC 철도데이터포털</dd></div>
+            <div><dt>시간대별 승차</dt><dd>서울 열린데이터광장 (2026년 11월)</dd></div>
+            <div><dt>N버스 정류장</dt><dd>서울시 노선별 정류소</dd></div>
+            <div><dt>버스 막차</dt><dd>국가교통DB GTFS (2025년 3월)</dd></div></dl></div>
+          <div><h3>지방 4개 도시</h3><dl>
+            <div><dt>부산 · 대구 · 광주 · 대전</dt><dd>KRIC 도시철도 운행정보</dd></div></dl></div>
+          <div><h3>해외 5개 도시</h3><dl>
+            <div><dt>도쿄</dt><dd>도쿄도 교통국 GTFS (도에이 4개 노선)</dd></div>
+            <div><dt>싱가포르</dt><dd>LTA DataMall</dd></div>
+            <div><dt>런던</dt><dd>TfL Open Data</dd></div>
+            <div><dt>파리</dt><dd>Île-de-France Mobilités GTFS</dd></div>
+            <div><dt>뉴욕</dt><dd>MTA GTFS</dd></div></dl></div>
+        </div>
       </div>
+    </section>
+
+    <section class="seoul data" data-scene="5" data-page="2" hidden>
+      <div class="txt">
+        <p class="pg">데이터 2/3 · 맞추기</p>
+        <h1>제각각인 시간표를 <br>한 기준으로 맞췄습니다</h1>
+        <dl class="steps">
+          <div><dt>이름</dt><dd>'군자(능동)'처럼 괄호가 붙은 역 이름을 '군자'로 묶었습니다. 해외는 승강장 단위 자료를 역 단위로 합쳤습니다.</dd></div>
+          <div><dt>시각</dt><dd>자정을 넘으면 <b>24시, 25시</b>로 이어 셌습니다. 그래야 00:30 막차가 23:50보다 늦게 계산됩니다.</dd></div>
+          <div><dt>하나만</dt><dd>같은 역, 같은 방향이면 행선지가 달라도 <b>가장 늦게 떠나는 열차 하나</b>만 남겼습니다.</dd></div>
+          <div><dt>빼기</dt><dd>밤 9시에 이미 다니지 않는 출퇴근 급행, 내리기만 하는 종점, 공사 기간은 뺐습니다.</dd></div>
+          <div><dt>밤샘</dt><dd>시간표가 다음 날로 넘어가는 뉴욕 지하철, 런던 토요일 Night Tube는 막차가 아니라 <b>밤새 운행</b>으로 셌습니다.</dd></div>
+        </dl>
+      </div>
+      <div class="viz">
+        <div class="vhead"><h2>예: 강남역 2호선 한 방향</h2></div>
+        <ul class="rows">
+          <li class="keep"><span>서울대입구행</span><b>24:46</b><em>남김</em></li>
+          <li><span>신도림행</span><b>24:33</b></li>
+          <li><span>홍대입구행</span><b>24:21</b></li>
+          <li><span>을지로입구행</span><b>24:09</b></li>
+          <li><span>성수행</span><b>23:53</b></li>
+        </ul>
+        <div class="flow"><div><b>2,207줄</b><span>서울 원자료 (행선지마다 한 줄)</span></div><i>→</i><div><b>628개</b><span>노선·방향·역마다 하나</span></div></div>
+        <p class="read">이렇게 맞춘 결과를 모든 화면이 같은 JSON 파일로 읽습니다. 처리: pipeline/의 Python 스크립트 · 규칙: docs/analysis-compare.md</p>
+      </div>
+    </section>
+
+    <section class="seoul data" data-scene="5" data-page="3" hidden>
+      <div class="txt">
+        <p class="pg">데이터 3/3 · 분석</p>
+        <h1>분석으로 찾은 서울의 밤, <br>그래서 만든 막지노선</h1>
+        <dl class="find">
+          <div><dt>94%</dt><dd><strong>한꺼번에 꺼진다</strong>평일 막차의 94%가 00:30~01:00에 떠납니다. 다른 도시는 43~62%입니다.<em>→ 몇 시까지 출발해야 하는지, 막차 알림</em></dd></div>
+          <div><dt>56분</dt><dd><strong>주말에 더 일찍 끊긴다</strong>토요일 막차가 평일보다 56분 이릅니다. 이만큼 앞당겨지는 도시는 서울뿐입니다.<em>→ 요일·시각마다 지금 갈 수 있는 역</em></dd></div>
+          <div><dt>0%</dt><dd><strong>밤새 다니는 역이 없다</strong>뉴욕은 평일에도 역의 82%, 런던은 토요일에 36%가 밤새 다닙니다.<em>→ 첫차 시각과 기다릴 곳, 해외 도시 역별 막차</em></dd></div>
+          <div><dt>75곳</dt><dd><strong>놓치면 갈 길이 없는 역</strong>서울 역의 30%는 300m 안에 N버스가 없고, 이 역들에서 하루 1,237명이 자정 넘어 탑니다.<em>→ 근처 역 막차, N버스·택시비·걷기</em></dd></div>
+        </dl>
+        <p class="src">지하철·경전철 전체 역의 예정 시간표 기준 · 56분은 역 절반의 막차가 떠난 시각의 차이 · 도쿄는 도에이 4개 노선만 · 승차량은 2026년 11월 하루 평균</p>
+      </div>
+      <iframe class="ring" id="cmp2" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london" title="서울·뉴욕·런던 막차 비교"></iframe>
     </section>
 
     <section class="seoul fin" data-scene="6" hidden>
@@ -97,7 +154,7 @@
   <script src="js/mega.js?v=130"></script>
   <script src="js/carriage.js?v=1"></script>
   <script src="js/talk-data.js?v=1"></script>
-  <script src="js/talk.js?v=1"></script>
-  <script src="js/story.js?v=3"></script>
+  <script src="js/talk.js?v=2"></script>
+  <script src="js/story.js?v=5"></script>
 </body>
 </html>

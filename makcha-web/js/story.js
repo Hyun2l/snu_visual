@@ -249,28 +249,31 @@ const END1=33, TALK=Q.has('talk');
 // 화면 번호(act): 0 놓친 밤, 1 서울, 2 대도시, 3 호박마차, 4 데이터, 5 결론. 발표(?talk)에서만 데이터와 결론을 넣는다
 const ORDER=TALK?[0,1,2,4,3,5]:[0,1,2,3], NAMES=['막차를 놓친 밤','서울의 밤','다른 대도시','막지노선','데이터','결론'];
 if(TALK){ document.body.classList.add('talk'); try{sessionStorage.setItem('makcha-talk','1')}catch(e){} }
+let page=1;   // 데이터 화면(act 4)은 세 장: 모으기, 맞추기, 재기
 let act=0,pos=0,t=0,last=0,playing=true,leaving=false,ready=false;
 const stopAt=Q.has('t')?+Q.get('t'):null;
-function show(n,at=0){
-  if(leaving) return; pos=clamp(n,0,ORDER.length-1); act=ORDER[pos]; t=at; playing=true;
+function show(n,at=0,pg=1){
+  if(leaving) return; page=pg; pos=clamp(n,0,ORDER.length-1); act=ORDER[pos]; t=at; playing=true;
   document.body.dataset.act=act+1;
-  document.querySelectorAll('[data-scene]').forEach(e=>{ e.hidden=!e.dataset.scene.includes(String(act+1)); });
+  document.querySelectorAll('[data-scene]').forEach(e=>{ e.hidden=!e.dataset.scene.includes(String(act+1))||(e.dataset.page&&+e.dataset.page!==page); });
   if(act===2&&!$('cmp').src) $('cmp').src=$('cmp').dataset.src;
+  if(act===4&&page===3&&!$('cmp2').src) $('cmp2').src=$('cmp2').dataset.src;   // 분석 끝에 원 그림을 한 번 더
   document.querySelectorAll('#steps button').forEach((b,i)=>{ i===pos?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'); });
-  $('next').textContent=['다음','다른 대도시는?',TALK?'어떻게 비교했나':'그래서?','막지노선 보기','그래서?','서비스 보기'][act]+' →';
-  $('prev').disabled=pos===0; pauseLabel(); fit(); lastCap=null;
+  $('next').textContent=['다음','다른 대도시는?',TALK?'어떻게 비교했나':'그래서?','막지노선 보기',page<3?'다음 장':'그래서?','서비스 보기'][act]+' →';
+  $('prev').disabled=pos===0&&page===1; pauseLabel(); fit(); lastCap=null;
 }
 const pauseLabel=()=>{ $('pause').textContent=playing?'멈추기':'재생'; };
 function leave(url){ if(leaving) return; leaving=true; try{sessionStorage.setItem('makcha-story','1')}catch(e){} document.body.classList.add('leave'); setTimeout(()=>{location.href=url;},450); }
-const next=()=>act===3?leave('index.html?ride'):act===5?leave('app.html#result'):show(pos+1), skip=()=>leave('index.html?space');
-$('next').onclick=next; $('prev').onclick=()=>show(pos-1); $('pause').onclick=()=>{playing=!playing;pauseLabel();}; $('skip').onclick=(e)=>{e.preventDefault();skip();};
+const next=()=>act===4&&page<3?show(pos,0,page+1):act===3?leave('index.html?ride'):act===5?leave('app.html#result'):show(pos+1),
+  prev=()=>act===4&&page>1?show(pos,0,page-1):show(pos-1,0,ORDER[pos-1]===4?3:1), skip=()=>leave('index.html?space');
+$('next').onclick=next; $('prev').onclick=prev; $('pause').onclick=()=>{playing=!playing;pauseLabel();}; $('skip').onclick=(e)=>{e.preventDefault();skip();};
 $('steps').innerHTML=ORDER.map((a,i)=>'<button type="button" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+NAMES[a]+'</span></button>').join('');
 $('steps').onclick=(e)=>{ const b=e.target.closest('button'); if(b) show(+b.dataset.i); };
 const keys=(e)=>{ if(e.repeat||e.metaKey||e.ctrlKey) return; const btn=e.target.closest&&e.target.closest('button,a');
   const inside=e.view!==window;   // 비교 화면 안에서는 Space 가 그 화면의 재생·멈춤이다
-  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!btn&&!inside)){ e.preventDefault(); if(act!==5) next(); } else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); if(pos) show(pos-1); } else if(e.key==='Escape'&&act!==5) skip(); };
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!btn&&!inside)){ e.preventDefault(); if(act!==5) next(); } else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); if(pos||page>1) prev(); } else if(e.key==='Escape'&&act!==5) skip(); };
 addEventListener('keydown',keys);
-$('cmp').addEventListener('load',()=>{ try{ $('cmp').contentWindow.addEventListener('keydown',(e)=>{ if(e.target.tagName!=='INPUT') keys(e); }); }catch(e){} });   // 비교 화면을 누른 뒤에도 → 가 듣게
+['cmp','cmp2'].forEach(id=>$(id).addEventListener('load',()=>{ try{ $(id).contentWindow.addEventListener('keydown',(e)=>{ if(e.target.tagName!=='INPUT') keys(e); }); }catch(e){} }));   // 비교 화면을 누른 뒤에도 → 가 듣게
 addEventListener('pageshow',(e)=>{ if(e.persisted){ leaving=false; document.body.classList.remove('leave'); show(0); } });   // 뒤로 가기로 돌아왔을 때
 
 // 도트 화면 맞추기: 가로 화면은 전체, 세로 화면(휴대폰)은 크게 확대하고 주인공을 따라간다
