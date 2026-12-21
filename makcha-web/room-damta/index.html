@@ -64,7 +64,7 @@ form{display:flex;align-items:center;gap:10px;border-radius:12px;padding:8px 8px
 .ride{position:fixed;transform:translate(-50%,0);z-index:5;height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--amber);color:#1a1004;font-weight:700;cursor:pointer;box-shadow:0 0 0 8px rgba(255,178,62,.14),0 0 40px rgba(255,150,40,.45);animation:pu 1.2s ease-in-out infinite}
 @keyframes pu{50%{box-shadow:0 0 0 14px rgba(255,178,62,.06),0 0 60px rgba(255,150,40,.6)}}
 .ride[hidden],.light[hidden]{display:none}
-.light{position:fixed;transform:translate(-50%,0);z-index:5;border:1px solid rgba(255,178,62,.5);background:rgba(0,0,0,.5);color:var(--amber);font-size:15px;font-weight:600;cursor:pointer;padding:10px 20px;border-radius:999px;backdrop-filter:blur(6px);box-shadow:0 0 30px rgba(255,140,40,.25)}
+.light{position:fixed;transform:translate(-50%,0);z-index:5;border:1px solid rgba(255,178,62,.5);background:rgba(0,0,0,.5);color:var(--amber);font-size:15px;font-weight:600;cursor:pointer;padding:10px 20px;border-radius:999px;white-space:nowrap;backdrop-filter:blur(6px);box-shadow:0 0 30px rgba(255,140,40,.25)}
 .end{position:fixed;left:50%;top:24vh;transform:translateX(-50%);z-index:3;text-align:center;opacity:0;transition:opacity 1.4s;pointer-events:none;width:min(520px,90%)}
 .end.on{opacity:1;pointer-events:auto}
 .end b{display:block;color:var(--fg);font-size:26px;font-weight:600;text-shadow:0 2px 20px rgba(0,0,0,.9)}
@@ -92,7 +92,7 @@ button:focus-visible,#say:focus-visible,select:focus-visible{outline:2px solid v
 <div class="bar">
   <div class="board" aria-live="polite">
     <div class="b1"><span class="tag">내 막차</span><b id="bTrain">00:25 성수행</b><span class="dir" id="bDir">잠실 방면 · 2호선</span><em id="bLeft">30:00</em></div>
-    <div class="b2" id="bTick">같이 기다리는 8명 · 남은 막차 7대 · 오늘 막차 탄 사람 1,083명</div>
+    <div class="b2" id="bTick">같이 기다리는 8명(예시) · 남은 막차 7대</div>
   </div>
   <div class="row2">
     <div class="seg" id="place" role="group" aria-label="자리"><button aria-pressed="true" data-p="0">승강장</button><button aria-pressed="false" data-p="1">벤치</button><button aria-pressed="false" data-p="2">3번 출구 쪽</button></div>
@@ -102,7 +102,7 @@ button:focus-visible,#say:focus-visible,select:focus-visible{outline:2px solid v
   <form id="f"><div class="nick"><span>나</span><b id="nick">2호선 후드</b><button type="button" id="dice" aria-label="별명 바꾸기" title="별명 바꾸기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg></button></div><input id="say" maxlength="60" autocomplete="off" placeholder="한 모금 내뱉듯 한마디" aria-label="한마디"><button class="send">내뱉기</button></form>
 </div>
 <div class="ctl"><button id="play" aria-pressed="true">멈추기</button><button data-sp="1" aria-pressed="true">1×</button><button data-sp="4" aria-pressed="false">4×</button><button id="again">처음부터</button></div>
-<p class="note" id="note">담배의 고리 하나가 막차 한 대이고, 떠날 때마다 재가 떨어져요. 시간표는 낙성대 2호선 예시예요.</p>
+<p class="note" id="note">담배의 고리 하나가 막차 한 대이고, 떠날 때마다 재가 떨어져요. 시간표는 낙성대 2호선 평일 실제 막차(서울교통공사)예요.</p>
 <div class="join" id="join" hidden><b>대합실 채팅 입장</b><p id="jp">입장 코드와 이름을 넣으면 14기 사람들과 같이 말할 수 있어요.</p><input id="jc" placeholder="입장 코드" autocomplete="off"><input id="jn" placeholder="이름" maxlength="20" autocomplete="off"><span class="msg" id="jm"></span><div class="jr"><button class="no" id="jx" type="button">나중에</button><button class="ok" id="jb" type="button">입장</button></div></div>
 <script>
 // 낙성대 2호선 평일 막차 (분, 자정 넘으면 +1440)
@@ -304,9 +304,11 @@ function drawScale(tip) {
   const { d, r } = CG, narrow = W / dpr < 600, fs = (narrow ? 9.5 : 11) * dpr;
   g.save(); g.textAlign = 'center'; g.textBaseline = 'top';
   TR.forEach((tr, i) => {
-    const x = tX(tr.t), row = i % 2, [ax, ay] = L2W(x, r + d * .35), me = i === MINE, gn = gone.has(i), y2 = ay + d * .55 + (narrow ? i % 3 : row) * fs * (narrow ? 1.35 : 2.6);
+    // 넓은 화면: 짝수 번째는 담배 아래, 홀수 번째는 담배 위에 적어서 아래 전광판에 잘리지 않게 한다
+    const x = tX(tr.t), row = i % 2, up = !narrow && row === 1, me = i === MINE, gn = gone.has(i);
+    let [ax, ay] = L2W(x, up ? -r - d * .35 : r + d * .35), y2 = narrow ? ay + d * .55 + (i % 3) * fs * 1.35 : up ? ay - d * .55 - fs * 2.3 : ay + d * .55;
     g.globalAlpha = gn && !me ? .32 : 1;
-    g.strokeStyle = me ? 'rgba(255,120,80,.9)' : 'rgba(255,178,62,.45)'; g.lineWidth = dpr; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax, y2 - 3 * dpr); g.stroke();
+    g.strokeStyle = me ? 'rgba(255,120,80,.9)' : 'rgba(255,178,62,.45)'; g.lineWidth = dpr; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax, up ? y2 + fs * 2.3 + 3 * dpr : y2 - 3 * dpr); g.stroke();
     g.font = `${me ? 700 : 600} ${fs}px Pretendard,sans-serif`; g.fillStyle = me ? '#ff7a55' : '#ffb23e'; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 6 * dpr;
     g.fillText(hm(tr.t), ax, y2);
     if (!narrow || me) { g.font = `500 ${fs * .92}px Pretendard,sans-serif`; g.fillStyle = me ? '#ffb39a' : 'rgba(243,241,231,.6)'; g.fillText(me ? (narrow ? '내 막차' : `내 막차 · ${tr.d}`) : tr.d, ax, y2 + fs * 1.25); }
@@ -428,7 +430,7 @@ function panel() {
   else if (missed) { E.textContent = '놓침'; E.className = 'warn'; }
   else if (atTrain === MINE) { E.textContent = '도착'; E.className = 'blink'; }
   else { E.textContent = mmss(left); E.className = left <= 5 ? 'warn' : ''; }
-  $('bTick').textContent = liveOn ? `지금 접속 ${waitingCount()}명 · 남은 막차 ${TR.length - gone.size}대 · 오늘 대합실 한마디 ${((window.MAKCHA_LIVE || {}).total || 0).toLocaleString('ko-KR')}개` : `같이 기다리는 ${waitingCount()}명 · 남은 막차 ${TR.length - gone.size}대 · 오늘 막차 탄 사람 ${rodeCount.toLocaleString('ko-KR')}명`;
+  $('bTick').textContent = liveOn ? `지금 접속 ${waitingCount()}명 · 남은 막차 ${TR.length - gone.size}대 · 오늘 대합실 한마디 ${((window.MAKCHA_LIVE || {}).total || 0).toLocaleString('ko-KR')}개` : `같이 기다리는 ${waitingCount()}명(예시) · 남은 막차 ${TR.length - gone.size}대`;
   const end = (rode || missed) && (now >= T1 - 1 || performance.now() - Math.max(rideAt, missAt) > 3500);
   $('end').classList.toggle('on', !!end); $('smoke').style.opacity = end ? .15 : 1;
   $('eb').textContent = rode ? `${hm(M.t)} ${M.d}행을 탔어요` : '막차를 놓쳤어요';
@@ -450,7 +452,7 @@ function tick(ts) {
   }
   if (lighted && ember > .05) { const tx = CG.L - (CG.L - CG.F) * burnFrac(); if (prevTip != null && prevTip > tx) ash += prevTip - tx; prevTip = tx; } else prevTip = null;
   drawBG(ts); const tip = drawCig(ts); drawScale(tip); tipW = [tip.twx, tip.twy]; lighter(ts); drawFX(ts, dt, tip); overlay(ts);
-  $('light').hidden = lighted; if (!lighted) { $('light').style.left = (CG.cx / dpr) + 'px'; $('light').style.top = (CG.cy / dpr - CG.d / dpr - 86) + 'px'; }
+  $('light').hidden = lighted; if (!lighted) { $('light').style.left = (CG.cx / dpr) + 'px'; $('light').style.top = (CG.cy / dpr - CG.d / dpr - 150) + 'px'; }
   if (!$('ride').hidden) { $('ride').style.left = (tip.twx / dpr) + 'px'; $('ride').style.top = (tip.twy / dpr - 150) + 'px'; }
   panel(); requestAnimationFrame(tick);
 }
@@ -501,7 +503,7 @@ function liveSync() {
   if (!liveOn && (L.status === 'live' || L.status === 'need_code')) {
     liveOn = true; $('smoke').innerHTML = ''; L.msgs.forEach((m) => liveSeen.add(m.id));
     L.msgs.filter((m) => m.kind === 'text').slice(-3).forEach((m, i) => setTimeout(() => showLive(m), 900 + i * 1600));
-    $('note').textContent = '진짜 대합실 채팅이에요. 담배의 고리 하나가 막차 한 대예요. 시간표는 낙성대 2호선 예시예요.';
+    $('note').textContent = '진짜 대합실 채팅이에요. 담배의 고리 하나가 막차 한 대예요. 시간표는 낙성대 2호선 평일 실제 막차(서울교통공사)예요.';
   }
   if (!liveOn) return;
   L.msgs.forEach((m) => { if (liveSeen.has(m.id)) return; liveSeen.add(m.id); showLive(m); });
