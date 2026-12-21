@@ -119,3 +119,9 @@ main{padding:0 24px}
 .key i{width:8px;height:8px;margin-right:6px}
 .key b{font-weight:400}
 .key .lead{color:var(--fg-3)}
+
+/* 지하철+버스 합쳐 보기의 선 설명: 굵은 선 = 지하철, 얇은 선 = 버스 */
+.key .ln{width:20px;height:0;border-top:1px solid var(--fg-2)}
+.key .ln.thick{border-top:4px solid var(--fg)}
+.key .ln.dash{border-top:2px dotted var(--fg)}
+.card .part{white-space:nowrap}

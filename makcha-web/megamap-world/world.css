@@ -41,6 +41,17 @@ button,a{font-family:inherit}
 .sum{margin:0;flex:1;min-width:0}
 .sum strong{display:block;font-size:14px;font-weight:600}
 .sum small{display:block;margin-top:5px;font-size:11px;color:var(--fg-3)}
+/* 합쳐서 · 지하철역 · 버스 정류장 비율을 나란히 */
+.pcts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:12px 0 4px}
+.pcts div{padding:9px 10px;border:1px solid var(--line);border-radius:8px}
+.pcts div[hidden]{display:none}
+.pcts .all{border-color:var(--fg-3)}
+.pcts dt{display:flex;align-items:center;font-size:12px;line-height:1;color:var(--fg-2);white-space:nowrap}
+.pcts dt i{width:8px;height:8px;margin-right:6px;background:var(--fg-2)}
+.pcts dt .rail{border-radius:50%}
+.pcts dd{margin:7px 0 0;font-size:20px;font-weight:700;line-height:1}
+.pcts .cnt{margin-top:6px;font-size:11px;font-weight:500;color:var(--fg-3);white-space:nowrap}
+.pcts .cells .off{display:none}
 #busPlay{flex:none;width:68px;height:34px;padding:0;font-size:14px;color:var(--ink);background:var(--fg);border:0;border-radius:8px;cursor:pointer}
 .bus input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:6px 0 0;background:transparent;cursor:pointer}
 .bus input::-webkit-slider-runnable-track{height:2px;background:var(--line-2)}
@@ -74,6 +85,7 @@ button,a{font-family:inherit}
 
 .cover{margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line);font-size:12px;line-height:1.5;color:var(--fg-2);word-break:keep-all}
 .cover strong{color:var(--fg)}
+.cover.rail{margin-top:4px;padding-top:0;border-top:0}
 .lim{margin-top:4px;font-size:11px;line-height:1.5;color:var(--fg-3)}
 .lim summary{cursor:pointer;list-style:none}
 .lim summary::-webkit-details-marker{display:none}
@@ -99,6 +111,10 @@ button,a{font-family:inherit}
 }
 @media (max-width:640px){
   .clock{font-size:22px}
+  .pcts{gap:6px}
+  .pcts div{padding:8px}
+  .pcts dd{font-size:18px}
+  .pcts .cnt{font-size:10.5px;letter-spacing:-.02em;white-space:normal}
   .bus .top{gap:10px}
   #busPlay{width:60px}
   .sum small{font-size:10.5px;letter-spacing:-.02em;white-space:nowrap}
