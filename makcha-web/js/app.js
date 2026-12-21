@@ -479,6 +479,31 @@
   if (location.hash === '#reach' || location.hash === '#radar') Object.assign(S, { screen: 'reach', rview: location.hash === '#radar' ? 'radar' : 'map', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 꺼지는 내 지도 · 레이더 (확인용)
   LOOKS.onReady(() => setState({}));   // 캐릭터 그림(img/chars.png)을 불러오면 다시 그림
   if (location.hash === '#pick') Object.assign(S, { phase: 'pick', p: 1, t: NOW, loadT: 1, q: '', sel: 0, zh: pickCamera(S.from), zhTouched: true });
+  // ---------- 브라우저 뒤로·앞으로 ----------
+  // 화면이 바뀔 때마다 기록을 하나씩 남긴다. 저절로 넘어가는 도입 재생은 따로 남기지 않고 다음 화면으로 바꿔치기한다
+  let histKey = '', histJson = '';
+  const INTRO = ['load', 'replay', 'reveal'];
+  const viewKey = () => S.screen !== 'home' ? S.screen + (S.screen === 'world' ? ':' + (S.wview || 'map') : S.screen === 'reach' ? ':' + (S.rview || 'map') : '')
+    : INTRO.includes(S.phase) ? 'intro' : S.phase === 'pick' ? 'pick' : 'map';
+  function syncHistory() {
+    const k = viewKey(), st = { mk: 1, k, screen: S.screen, wview: S.wview, rview: S.rview, from: S.from, dest: S.dest, picked: S.picked, pickMap: S.pickMap, pickFor: S.pickFor, pickBack: S.pickBack };
+    const j = JSON.stringify(st); if (j === histJson) return;
+    try { history[histKey && histKey !== 'intro' && histKey !== k ? 'pushState' : 'replaceState'](st, ''); } catch (e) { /* 기록을 못 남겨도 화면은 그대로 */ }
+    histKey = k; histJson = j;
+  }
+  // 기록에 적힌 화면으로 돌아간다. 역 고르기 창은 지금 고른 출발·도착을 그대로 둔다
+  function restoreView(st) {
+    const shut = { menu: false, help: false, tOpen: false, redit: null, rq2: '', rOpen: false, rq: '', popup: -1, hplay: false, p: 1, t: NOW, loadT: 1 };
+    histKey = st.k === 'intro' ? 'pick' : st.k;
+    if (st.k === 'pick' || st.k === 'intro') { goPick(Object.assign(shut, { screen: 'home', pickMap: false, pickFor: st.pickFor || 'dest', pickBack: st.pickBack || 'result' })); return; }
+    const o = Object.assign(shut, { screen: st.screen, from: st.from, dest: st.dest, picked: st.picked });
+    if (st.wview) o.wview = st.wview;
+    if (st.rview) o.rview = st.rview;
+    if (st.k === 'map') enterMap(Object.assign(o, { pickMap: !!st.pickMap, pickFor: st.pickFor, pickBack: st.pickBack })); else setState(Object.assign(o, { phase: 'done' }));
+  }
+  window.addEventListener('popstate', (e) => { if (e.state && e.state.mk) restoreView(e.state); });
+  // 담타처럼 다른 페이지에 갔다가 뒤로 왔을 때: 처음부터 재생하지 않고 보던 화면을 연다 (새로고침은 예전 그대로)
+  const cameBack = (performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward' && history.state && history.state.mk ? history.state : null;
   // 도착역 고르기를 열면서, 지금 보던 자리에서 선택한 출발역까지 0.9초 동안 날아간다
   function goPick(extra) {
     const a = S.screen === 'home' && S.phase === 'reveal' && !S.zhTouched
@@ -1299,7 +1324,7 @@
       out += '<header style="position: absolute; top: 0; left: 0; right: 0; z-index: 30; background: var(--ink)">' +
         '<div class="topbar" style="height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid #1F2023">' +
         (['reach', 'result', 'near', 'first', 'room'].includes(s.screen) ? '<button type="button" class="sideb"' + ev({ click: () => setState({ sideOff: !S.sideOff }) }) + ' aria-label="' + (s.sideOff ? '사이드바 펼치기' : '사이드바 접기') + '" aria-expanded="' + !s.sideOff + '"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M8 3.5v13"/></svg></button>' : '') +
-        '<button type="button"' + ev({ click: goHome }) + ' style="display: flex; align-items: center; gap: 10px; background: transparent; border: 0; padding: 0; color: var(--fg); cursor: pointer"><span class="route-t">' + esc(ON) + (s.picked ? ' → ' + esc(dName) : '') + '</span></button>' +
+        '<button type="button" class="route-b"' + ev({ click: () => openPick('dest') }) + ' title="출발·도착 다시 고르기" style="display: flex; align-items: center; gap: 10px; background: transparent; border: 0; padding: 0; color: var(--fg); cursor: pointer"><span class="route-t">' + esc(ON) + (s.picked ? ' → ' + esc(dName) : '') + '</span></button>' +
         '<nav class="topnav" style="position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 4px" aria-label="주요 화면">' +
         navDefs.map(([k, label, fn]) => '<button type="button" class="navb' + (cur === k ? ' on' : '') + '"' + ev({ click: fn }) + (cur === k ? ' aria-current="page"' : '') + '><i>' + SCR[k][0] + '</i>' + label + '</button>').join('') + '</nav>' +
         '<div class="topr" style="margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 10px">' +
@@ -2156,6 +2181,7 @@
     const log = document.getElementById('chatlog');
     const nLog = S.mine.length + (window.MAKCHA_LIVE ? window.MAKCHA_LIVE.total : 0);
     if (log && nLog !== chatLen) { log.scrollTop = log.scrollHeight; chatLen = nLog; }
+    syncHistory();
   }
 
   // 키보드
@@ -2186,6 +2212,7 @@
   document.addEventListener('mouseup', () => { drag = null; });
 
   window.addEventListener('makcha-live', () => setState({}));
+  if (cameBack) restoreView(cameBack);
   draw();
   setInterval(tick, 50);
 })();
