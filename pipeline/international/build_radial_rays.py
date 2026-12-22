@@ -19,11 +19,15 @@
   data/international/metro.json                             런던·뉴욕 좌표·색
   data/raw/international/toei_train_gtfs.zip (gitignore)    도쿄 도에이 지하철 GTFS (열차별, CC BY 4.0)
   data/raw/international/odpt/ (gitignore)                  도쿄메트로 열차 시간표·역 (ODPT, 원본은 재배포 안 함)
+  data/raw/international/odpt/TWR-Train-GTFS.zip (gitignore) 도쿄 린카이선 GTFS (ODPT, 없으면 빼고 만듦)
+  data/raw/international/odpt/MIR-Train-GTFS.zip (gitignore) 도쿄 쓰쿠바 익스프레스 GTFS (ODPT, 없으면 빼고 만듦)
+  data/raw/international/odpt/Yurikamome-StationTimetable.json (gitignore) 도쿄 유리카모메 역 시간표 (ODPT, 없으면 빼고 만듦)
   data/raw/international/idfm_gtfs.zip (gitignore)          파리 좌표·색
 출력:
   data/international/radial_rays.json
 
 실행:  python3 pipeline/international/build_radial_rays.py
+       python3 pipeline/international/build_radial_rays.py tokyo   ← 도쿄만 다시 만들고 다른 도시는 지금 파일 그대로 둠
 표준 라이브러리만 씁니다.
 """
 import csv
@@ -33,6 +37,7 @@ import io
 import json
 import math
 import os
+import sys
 import zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -50,6 +55,9 @@ CENTERS = {
 DAYS = ['weekday', 'saturday', 'sunday']
 MIN_STOPS = 3        # 역이 이보다 적은 무리는 버림 (짧은 회차 열차)
 MIN_OUT_KM = 1.5     # 바깥 끝이 안쪽 끝보다 이만큼은 더 멀어야 '나가는 막차'
+# 도심 밖을 옆으로 지나는 노선만 예외: 린카이선은 도쿄역에서 5~8km 떨어진 바다 쪽을 돌아서,
+# 신키바 방향(東雲 5.6km → 新木場 6.6km)도 집에 가는 막차인데 1.5km 규칙에 걸려 빠졌다.
+MIN_OUT_KM_LINE = {'りんかい線': 0.5}
 EARLIEST = 600       # 10:00 보다 이른 '막차 시각'은 원본 오류(첫차가 잘못 잡힘)로 보고 버림
 
 
@@ -491,7 +499,7 @@ def trip_rays(cid, trips):
         o = max(after, key=lambda p: p[0][0])
         (din, _), nin, tin = pts[i]
         (dout, aout), nout, tout = o
-        if dout < din + MIN_OUT_KM or tin < EARLIEST:
+        if dout < din + MIN_OUT_KM_LINE.get(line, MIN_OUT_KM) or tin < EARLIEST:
             continue
         ray = {'line': line, 'dest': dest or nout, 'from': nin, 'to': nout, 'tin': tin, 'tout': tout,
                'a': round(aout, 4), 'km': round(dout, 1)}
@@ -565,7 +573,65 @@ def tokyo():
                 pts.append((names[sid], xy[sid][0], xy[sid][1], m(tt)))
         dest = names.get((x.get('odpt:destinationStation') or [''])[0], '')
         trips.append((line, CAL.get(x['odpt:calendar'], []), dest, pts))
-    print(f'  도쿄 열차: 도에이 {n_toei}편 + 도쿄메트로 {len(trips) - n_toei}편')
+    n_metro = len(trips) - n_toei
+
+    # 3) 지하철처럼 타는 그 밖의 노선 GTFS (ODPT, 원본이 있을 때만)
+    #    린카이선: 오다이바를 지남. 노선 색은 자료 값.
+    #    쓰쿠바 익스프레스: 아키하바라 출발, 도심 구간 지하. 자료에 색이 없어 회사 CI 색(DIC255 = C100 M70 K30)을 씀.
+    EXTRA = [('TWR-Train-GTFS.zip', 'R', None), ('MIR-Train-GTFS.zip', 'TX', '#0036B3')]
+    n_extra = {}
+    for fname, code, color in EXTRA:
+        path = os.path.join(raw, 'odpt', fname)
+        if not os.path.exists(path):
+            continue
+        z = zipfile.ZipFile(path)
+        stops = {r['stop_id']: r for r in rd('stops.txt')}
+        routes = {r['route_id']: r for r in rd('routes.txt')}
+        for r in routes.values():
+            lines[r['route_long_name']] = color or '#' + r['route_color'].upper()
+            badges[r['route_long_name']] = code  # 공식 노선 기호
+        svc = {r['service_id']: [i for i, k in enumerate(('monday', 'saturday', 'sunday')) if r[k] == '1'] for r in rd('calendar.txt')}
+        st = {}
+        for r in rd('stop_times.txt'):
+            st.setdefault(r['trip_id'], []).append(r)
+        before = len(trips)
+        for t in rd('trips.txt'):
+            seq = sorted(st.get(t['trip_id'], []), key=lambda r: int(r['stop_sequence']))
+            pts = [(stops[r['stop_id']]['stop_name'], float(stops[r['stop_id']]['stop_lat']), float(stops[r['stop_id']]['stop_lon']),
+                    m(r['departure_time'] or r['arrival_time'])) for r in seq
+                   if r['stop_id'] in stops and (r['departure_time'] or r['arrival_time'])]
+            trips.append((routes[t['route_id']]['route_long_name'], svc.get(t['service_id'], []), t['trip_headsign'], pts))
+        n_extra[code] = len(trips) - before
+    # 4) 유리카모메 (오다이바). 열차별이 아니라 '역별' 시간표라서, 신바시 출발 한 편을 다음 역마다
+    #    '같은 행선지로 그 시각 뒤 첫 출발'로 이어 붙여 열차 한 편으로 만든다. 도심 쪽으로 오는 방향은 어차피 빠지므로 바깥 방향만.
+    yk = os.path.join(raw, 'odpt', 'Yurikamome-StationTimetable.json')
+    yr = os.path.join(raw, 'odpt', 'railway_Yurikamome.json')
+    if os.path.exists(yk) and os.path.exists(yr):
+        rail = json.load(open(yr, encoding='utf-8'))[0]
+        name = rail['dc:title']
+        lines[name], badges[name] = rail['odpt:color'].upper(), rail.get('odpt:lineCode', 'U')
+        order = [s['odpt:station'] for s in sorted(rail['odpt:stationOrder'], key=lambda s: s['odpt:index'])]
+        tt = {}
+        for x in json.load(open(yk, encoding='utf-8')):
+            if x['odpt:railDirection'].endswith('Outbound'):
+                tt[(x['odpt:station'], x['odpt:calendar'])] = sorted(
+                    (m(o['odpt:departureTime']), (o.get('odpt:destinationStation') or [''])[0])
+                    for o in x['odpt:stationTimetableObject'] if o.get('odpt:departureTime'))
+        before = len(trips)
+        for cal in {c for _, c in tt}:
+            for t0, dest in tt.get((order[0], cal), []):
+                pts, t = [], t0
+                for sid in order:
+                    if sid == dest:
+                        break  # 종점은 출발 시각이 없어 뺌
+                    nxt = next((tm for tm, d in tt.get((sid, cal), []) if d == dest and tm >= t), None)
+                    if nxt is None or sid not in xy:
+                        break
+                    t = nxt
+                    pts.append((names[sid], xy[sid][0], xy[sid][1], t))
+                trips.append((name, CAL.get(cal, []), names.get(dest, ''), pts))
+        n_extra['U'] = len(trips) - before
+    print(f'  도쿄 열차: 도에이 {n_toei}편 + 도쿄메트로 {n_metro}편 + 그 밖 {n_extra}')
     return {'lines': lines, 'badges': badges, 'days': trip_rays('tokyo', trips), 'h24': [[], [], []]}
 
 
@@ -613,7 +679,12 @@ def main():
         'source': 'pipeline/international/build_radial_rays.py',
         'cities': {},
     }
+    only = sys.argv[1:]  # 도시 이름을 주면 그 도시만 새로 만들고 나머지는 지금 파일 그대로
+    if only:
+        out['cities'] = json.load(open(OUT, encoding='utf-8'))['cities']
     for cid, fn in [('seoul', seoul), ('london', london), ('nyc', nyc), ('tokyo', tokyo), ('paris', paris)]:
+        if only and cid not in only:
+            continue
         r = fn()
         if r is None:
             continue
