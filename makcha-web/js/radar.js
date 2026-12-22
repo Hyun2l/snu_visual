@@ -47,7 +47,7 @@
   // 지도 위에 겹치는 canvas (누르기는 아래 지도로 그대로 간다) + 아래 설명 + 알림 한 줄
   function html() {
     return '<canvas id="radar" data-k="radar" role="img" aria-label="지도 위 막차 레이더. ' + summary + '"></canvas>' +
-      '<div class="radar-key"><span><i class="ok"></i>걸어가도 여유</span><span><i class="bad"></i>10분 미만 남음</span><span><b>✕</b>걸어가면 놓침</span><span><i class="off"></i>막차 끝</span><span><b class="num" style="color:var(--fg)">00:37</b> = 그 역 막차 시각</span><span>고리 = 걸어서 <span class="num">5·10·20·30</span>분 · 바깥 원 <span class="num">2km</span></span></div>' +
+      '<div class="radar-key"><span><em>🚶</em>걸어가도 여유</span><span><em>🏃</em>10분 미만 남음</span><span><em>🚕</em>걸어가면 놓침</span><span><em>❌</em>막차 끝</span><span><b class="num">00:00</b> = 막차 시간</span></div>' +
       '<div id="radarHint" class="radar-hint" role="status">' + R.hint + '</div>';
   }
   // 오른쪽 단추들: 레이더 켜기/끄기, (켜져 있으면) 내 위치 따라가기, 데모 걷기
@@ -176,11 +176,12 @@
     if (face !== null) { const a = Math.PI / 2 - face; x.fillStyle = PAPER(.1); x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, RM, a - FRONT, a + FRONT); x.closePath(); x.fill(); }
     flat();
     // 위쪽 이름표 자리: 걷는 시간 고리 글자
-    x.textBaseline = 'middle'; x.textAlign = 'center'; x.font = '500 11px ' + FONT; x.lineWidth = 3; x.strokeStyle = INK; x.fillStyle = FG3;
-    for (const m of RINGS) { const r = m * D.walk / 1.3 * pxm; if (r < 22) continue; x.strokeText(m + '분', mx, my - r + 9); x.fillText(m + '분', mx, my - r + 9); }
+    x.textBaseline = 'middle'; x.textAlign = 'center'; x.font = '500 10px ' + FONT; x.lineWidth = 3; x.strokeStyle = INK; x.fillStyle = FG3;   // 고리와 안 겹치게 고리 바로 안쪽에 작게
+    for (const m of RINGS) { const r = m * D.walk / 1.3 * pxm; if (r < 30) continue; x.strokeText('도보 ' + m + '분', mx, my - r + 9); x.fillText('도보 ' + m + '분', mx, my - r + 9); }
     x.fillStyle = FG3; x.strokeText('2km', mx, my - Rpx + 9); x.fillText('2km', mx, my - Rpx + 9);
     x.fillStyle = PAPER(.4); for (const p of R.trail) { const [a, b] = scr(p); arc(x, a, b, 1.8); x.fill(); }
-    // 역: 레이더 안에 있는 역만. 고리가 꽉 찰수록 여유, 빨강 = 10분 미만, ✕ = 걸어가면 놓침
+    // 역: 레이더 안에 있는 역만. 고리가 꽉 찰수록 여유, 빨강 = 10분 미만. 밝기는 처음보다 10% 더 (LIT)
+    const LIT = 1.1;
     const list = [];
     D.ll.forEach((_, i) => {
       if (D.last[i] == null) return;
@@ -191,9 +192,9 @@
       const r = 9 + (still ? 0 : glow * 3);
       if (o.open) {
         const s = status(o);
-        x.globalAlpha = .55 + glow * .45; x.strokeStyle = PAPER(.25); x.lineWidth = 3; arc(x, px, py, r); x.stroke();
+        x.globalAlpha = Math.min(1, (.55 + glow * .45) * LIT); x.strokeStyle = PAPER(.25 * LIT); x.lineWidth = 3; arc(x, px, py, r); x.stroke();
         x.strokeStyle = s.col; arc(x, px, py, r, -Math.PI / 2, s.sp < 0 ? Math.PI * 1.5 : -Math.PI / 2 + Math.max(.12, Math.min(1, s.sp / 60)) * PI2); x.stroke();
-      } else { x.globalAlpha = .45 + glow * .4; x.strokeStyle = FG3; x.lineWidth = 1.5; x.setLineDash([2, 3]); arc(x, px, py, r); x.stroke(); x.setLineDash([]); }
+      } else { x.globalAlpha = Math.min(1, (.45 + glow * .4) * LIT); x.strokeStyle = FG3; x.lineWidth = 1.5; x.setLineDash([2, 3]); arc(x, px, py, r); x.stroke(); x.setLineDash([]); }
       x.globalAlpha = 1;
     });
     spots = list; list.sort((a, b) => a.d - b.d);
@@ -202,9 +203,9 @@
     const line = (p, col) => { x.strokeStyle = col; x.lineWidth = 2; x.setLineDash([2, 5]); x.beginPath(); x.moveTo(mx, my); x.lineTo(p[0], p[1]); x.stroke(); x.setLineDash([]); };
     if (can) line([can.x, can.y], status(can).col);
     if (R.target) line(scr(R.target), PAPER(.45));
-    // 역마다 그 역 막차 시각 (00:37). 빨강 = 걸어가면 10분 미만 남음, ✕ = 걸어가면 놓침, 끝 = 막차 끝. 가장 가까운 탈 수 있는 역은 이름도
+    // 역마다 표시 + 그 역 막차 시각: 🚶 걸어가도 여유, 🏃 10분 미만(빨강), 🚕 걸어가면 놓침, ❌ 막차 끝. 가장 가까운 탈 수 있는 역은 이름도
     for (const o of list) {
-      const s = o.open ? status(o) : null, tag = !s ? '끝' : (s.sp < 0 ? '✕ ' : '') + clock(D.last[o.i]);
+      const s = o.open ? status(o) : null, tag = !s ? '❌' : (s.sp < 0 ? '🚕 ' : s.sp < 10 ? '🏃 ' : '🚶 ') + clock(D.last[o.i]);
       const txt = o === can ? D.st[o.i][0] + ' ' + tag : tag;
       x.font = '700 ' + (o === can ? 14 : 12) + 'px ' + FONT; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = INK; x.fillStyle = !s ? FG3 : s.col;
       x.strokeText(txt, o.x, o.y - 21); x.fillText(txt, o.x, o.y - 21);
