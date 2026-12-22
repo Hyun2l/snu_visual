@@ -2128,7 +2128,7 @@
   // 발표용 주소(talk.html)를 한 번이라도 연 브라우저면 위쪽 막대에 '결론' 버튼을 늘 보여 준다 (새 탭, app.html 로 바로 들어와도)
   const TALK = (() => { try { return /[?&]talk\b/.test(location.search) || !!sessionStorage.getItem('makcha-talk') || !!localStorage.getItem('makcha-talk'); } catch (e) { return false; } })();
   // ===== 05 해외도시 막차지도: 도쿄·뉴욕·런던·파리 메가맵 위에서 역별 막차 보기 (world-station/) =====
-  const ABROAD = '<section data-k="abroad" class="world" aria-label="해외도시 막차지도"><iframe data-k="abroad-map" src="world-station/index.html?v=5&amp;city=tokyo" title="해외도시 막차지도"></iframe></section>';
+  const ABROAD = '<section data-k="abroad" class="world" aria-label="해외도시 막차지도"><iframe data-k="abroad-map" src="world-station/index.html?v=6&amp;city=tokyo" title="해외도시 막차지도"></iframe></section>';
   const OWN_CLOCK = (screen) => screen === 'abroad';   // 서울 시각·요일·접근 띠를 쓰지 않는 화면
 
   // ===== 06 화면 흐름도 (상자 + 화살표) =====
