@@ -319,6 +319,7 @@ new ResizeObserver(resize).observe(cv);
 if (document.fonts) document.fonts.addEventListener('loadingdone', draw);
 
 playLabel(); chips();
-fetch('../../data/international/metro.json').then((r) => r.json()).then((d) => { DATA = d; return open(); }).then(() => requestAnimationFrame((t) => { prev = t; tick(t); })).catch(fail);
+// no-cache: 자료만 바뀌어도 브라우저에 남은 옛 자료를 쓰지 않게 매번 바뀌었는지 물어본다 (그대로면 다시 받지 않는다)
+fetch('../../data/international/metro.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { DATA = d; return open(); }).then(() => requestAnimationFrame((t) => { prev = t; tick(t); })).catch(fail);
 window.worldStation = { S, view, get G() { return G; }, get shown() { return shown; } };   // 시험용
 })();
