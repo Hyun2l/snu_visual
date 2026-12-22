@@ -7,7 +7,7 @@ const CITIES = [['tokyo', '도쿄'], ['nyc', '뉴욕'], ['london', '런던'], ['
 const TILES = { tokyo: 'tokyo', nyc: 'newyork', london: 'london', paris: 'paris' };
 const DAYS = [['평일', 0], ['토', 1], ['일', 2]];
 const PICKS = {
-  tokyo: ['新宿', '六本木', '大手町', '浅草', '台場', '秋葉原'],
+  tokyo: ['新宿', '渋谷', '銀座', '六本木', '大手町', '浅草', '台場', '秋葉原'],
   nyc: ['Times Sq-42 St', 'Grand Central-42 St', '14 St-Union Sq', 'Fulton St'],
   london: ['Oxford Circus', "King's Cross St. Pancras", 'Westminster', 'Bank'],
   paris: ['Châtelet', 'Gare du Nord', 'Charles de Gaulle - Étoile', 'Opéra']
@@ -41,7 +41,7 @@ const LIFT = { '#222D65': '#8C9BF0', '#0036B3': '#5B86FF' };
 const ink = (c) => (c === '#000000' ? C.fg2 : LIFT[c] || c);   // 검정 노선(런던 노던선)과 짙은 남색 노선(린카이선·쓰쿠바 익스프레스)은 어두운 바탕에서 안 보여 밝게
 const cityName = () => CITIES.find(([id]) => id === S.city)[1];
 
-// ---------- 자료: 같은 이름이고 400m 안이면 한 역으로 묶는다 (뉴욕 86 St 처럼 이름만 같은 먼 역은 따로) ----------
+// ---------- 자료: 같은 이름이고 400m(도쿄는 신주쿠처럼 큰 역이 있어 500m) 안이면 한 역으로 묶는다 (뉴욕 86 St 처럼 이름만 같은 먼 역은 따로) ----------
 let DATA = null, M = null, G = null, ready = 0;
 const built = {};
 function build(id, m) {
@@ -49,10 +49,11 @@ function build(id, m) {
   const px = (lon, lat) => [(lon - m.geo.lon0) / m.geo.lon_span * m.width, (m.geo.lat0 - lat) / m.geo.lat_span * m.height];
   const dist = (a, b) => Math.hypot((a.lon - b.lon) * k, a.lat - b.lat) * 111200;
   const lineOf = new Map(c.lines.map((l) => [l.name, l]));
+  const near0 = id === 'tokyo' ? 500 : 400, same = (n) => n.replace(/ケ/g, 'ヶ');   // 市ケ谷 = 市ヶ谷
   const sts = [];
   for (const s of c.stations) if (s.ko) koOf.set(s.name, s.ko);
   for (const s of c.stations) {
-    let q = sts.find((x) => x.name === s.name && dist(x, s) < 400);
+    let q = sts.find((x) => same(x.name) === same(s.name) && dist(x, s) < near0);
     if (!q) { const [x, y] = px(s.lon, s.lat); sts.push(q = { name: s.name, lon: s.lon, lat: s.lat, x, y, rows: new Map() }); }
     for (const r of s.last) {
       const row = q.rows.get(r.line) || { line: r.line, t: [null, null, null] };
