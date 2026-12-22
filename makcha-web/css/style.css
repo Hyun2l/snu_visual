@@ -213,7 +213,8 @@ section[data-k]{animation:softIn .35s ease-out both}
 
 /* 맨 위 승강장 접근 띠 (막차 띠 자리, 높이 40px: 열차 줄 + 선 + 역 이름 줄) */
 .aband{height:40px;display:flex;align-items:center;gap:14px;padding:0 28px;background:var(--bg-1);border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
-.aband-t{flex:none;width:120px;overflow:hidden;text-overflow:ellipsis;color:var(--fg-3)}
+.aband-t{flex:none;width:150px;overflow:hidden;text-overflow:ellipsis;color:var(--fg-3)}
+.aband-ms{display:none}
 .aband-track{position:relative;flex:1;min-width:0;height:40px}
 .aband-track>i{position:absolute;top:19px;height:2px}
 /* -o-o- : 선 위에 역 동그라미, 이름은 동그라미 아래, 열차는 선 위를 따라 움직인다 */
@@ -230,7 +231,7 @@ section[data-k]{animation:softIn .35s ease-out both}
 .aband-tr.dim{color:var(--fg-3)}.aband-tr.dim svg{opacity:.45}
 .aband-miss{color:var(--fg-2)}
 .aband-b{flex:none;height:20px;padding:0 10px;border-radius:999px;border:1px solid var(--fg);background:transparent;color:var(--fg);font-size:11px;font-weight:700;cursor:pointer}
-@media (max-width:620px){header .aband{padding:0 12px;gap:8px}header .aband-t{display:none}header .aband-st:nth-of-type(2),header .aband-st:nth-of-type(4){display:none}}
+@media (max-width:620px){header .aband{padding:0 12px;gap:8px}header .aband-t{display:none}header .aband-ms{display:inline}header .aband-st:nth-of-type(2),header .aband-st:nth-of-type(4){display:none}}
 
 /* 자동 재생 중에는 배경과 노선을 하나의 레이어로 확대한다. */
 .replay-camera{will-change:transform;transition:transform 65ms linear}

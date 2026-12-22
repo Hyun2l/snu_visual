@@ -50,7 +50,7 @@ h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.0
 .src{margin:clamp(10px,2vh,20px) 0 0;font-size:clamp(12px,.8vw,15px);line-height:1.6;color:var(--fg-3)}
 .sky{position:relative;min-height:0;overflow:hidden}
 .sky canvas{position:absolute;inset:0;width:100%;height:100%}
-.clock{position:absolute;right:28px;top:16px;font-size:clamp(40px,5.4vw,80px);font-weight:700;line-height:1;text-shadow:0 2px 16px #05070d}
+.clock{position:absolute;right:28px;top:16px;font-variant-numeric:tabular-nums;font-size:clamp(40px,5.4vw,80px);font-weight:700;line-height:1;text-shadow:0 2px 16px #05070d}
 
 .world{display:grid;grid-template-rows:auto minmax(0,1fr)}
 .ask{padding:8px 28px 0;text-align:center}

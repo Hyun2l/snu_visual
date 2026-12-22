@@ -462,7 +462,7 @@
     const transfer = g !== legs[0];
     const sp = SP.strip(MAP, g, 4), n = sp.sts.length, c = LC(id);
     const x = (p) => (8 + p * 84 / (n - 1)).toFixed(2) + '%';
-    let o = '<div class="aband">' + (transfer ? '<b>환승</b>' : '') + '<span class="aband-t">' + esc(g[3]) + '행</span><div class="aband-track">';
+    let o = '<div class="aband">' + (transfer ? '<b>환승</b>' : '') + '<span class="aband-t">' + esc(g[3]) + '행 ' + '__STAMP__' + '</span><div class="aband-track">';
     o += '<i style="left: ' + x(0) + '; right: ' + (100 - parseFloat(x(n - 1))).toFixed(2) + '%; background: ' + c + '"></i>';
     o += sp.sts.map((k, i) => '<span class="aband-st' + (i === sp.me ? ' me' : '') + '" style="left: ' + x(i) + '; --c: ' + c + '">' + esc(ST[k][0]) + '</span>').join('');
     // 실시간은 '지금 이 순간'만 알려 줘서, 고른 시각(예: 23:45)에는 시간표로 그 시각의 열차 위치를 만든다
@@ -476,9 +476,11 @@
         (q ? '<em>' + etaText(q) + '</em>' : '') + (t.last ? '<b>막차</b>' : '') + '</span>';
     }).join('');
     const stamp = live ? String(LT.updated.getHours()).padStart(2, '0') + ':' + String(LT.updated.getMinutes()).padStart(2, '0') + ' 실시간' : '시간표';
-    const note = '<span class="aband-n">' + (!list.length ? '열차 없음 · ' + stamp : first && first.last ? '<b class="aband-miss">이번이 막차</b> · ' + stamp
-      : inc[1] ? '<b class="aband-miss">놓치면 +' + Math.max(1, inc[1].eta - inc[0].eta) + '분</b> · ' + stamp : stamp) + '</span>';
-    return o + '</div>' + note + switchView + '</div>';
+    // '시간표'(또는 실시간 시각)는 왼쪽 '○○행' 옆에 붙인다. 왼쪽 이름이 숨는 좁은 화면에서만 오른쪽에 그대로 둔다
+    const ms = (sep) => '<span class="aband-ms">' + sep + stamp + '</span>';
+    const note = '<span class="aband-n">' + (!list.length ? '열차 없음' + ms(' · ') : first && first.last ? '<b class="aband-miss">이번이 막차</b>' + ms(' · ')
+      : inc[1] ? '<b class="aband-miss">놓치면 +' + Math.max(1, inc[1].eta - inc[0].eta) + '분</b>' + ms(' · ') : ms('')) + '</span>';
+    return o.replace('__STAMP__', stamp) + '</div>' + note + switchView + '</div>';
   }
   // 첫 화면(index.html)의 '내 막차 찾기'로 오면 인트로를 건너뛰고 바로 목적지 창을 연다
   if (location.hash === '#result') Object.assign(S, { picked: true, screen: 'result', phase: 'done', p: 1, t: NOW, loadT: 1 });   // 바로 내 막차 (확인용)
@@ -1342,7 +1344,7 @@
         '<nav class="topnav" aria-label="주요 화면">' +
         navDefs.map(([k, label, fn]) => '<button type="button" class="navb' + (cur === k ? ' on' : '') + '"' + ev({ click: fn }) + (cur === k ? ' aria-current="page"' : '') + '><i>' + SCR[k][0] + '</i>' + label + '</button>').join('') + '</nav></div>' +
         // 가운데: 지금 보는 경로와 시각. 경로를 누르면 출발·도착을 다시 고른다 (01 에서는 고른 뒤 01 로 돌아온다)
-        '<div class="topc"><button type="button" class="route-b"' + ev({ click: () => openPick('dest', s.screen) }) + ' title="출발·도착 다시 고르기"><span class="route-t"><span>' + esc(ON) + '</span>' + (isHome && !s.picked ? '' : '→<span>' + esc(ST[s.dest][0]) + '</span>') + '</span></button>' +
+        '<div class="topc">' + (OWN_CLOCK(s.screen) ? '' : '<button type="button" class="route-b"' + ev({ click: () => openPick('dest', s.screen) }) + ' title="출발·도착 다시 고르기"><span class="route-t"><span>' + esc(ON) + '</span>' + (isHome && !s.picked ? '' : '→<span>' + esc(ST[s.dest][0]) + '</span>') + '</span></button>') +   // 해외도시에서는 서울 경로(낙성대 → …)를 숨긴다
         (OWN_CLOCK(s.screen) ? '' : timeBox(shown)) + '</div>' +   // 해외도시 막차지도는 자기 시계를 써서 서울 시각을 숨긴다
         '<div class="topr">' +
         (TALK ? '<button type="button" class="endb"' + ev({ click: () => { location.href = 'talk.html?end'; } }) + ' title="발표 결론 화면으로">결론 →</button>' : '') +   // 발표용 주소를 연 브라우저에서만
