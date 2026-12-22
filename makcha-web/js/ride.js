@@ -9,7 +9,7 @@
   const rider = new Image(); rider.src = 'img/story/character_sheet.png';
   for (const n of ['9']) document.fonts.load(n + 'px Galmuri9', '막').catch(() => {});
   const S = () => Math.max(2, Math.round(Math.min(innerWidth, innerHeight * 1.6) / 300));   // 도트 하나의 크기
-  let s = 0, t0 = performance.now(), go = null, said = -1;
+  let s = 0, t0 = performance.now(), go = null, said = -1; const rang = {};
   function frame(now) {
     const t = (now - t0) / 1000; if (go == null && bar.hidden) go = t;
     const u = go == null ? 0 : Math.max(0, Math.min(1, (t - go - .5) / 4.6)), k = S();
@@ -17,6 +17,10 @@
     const W = cv.width, H = cv.height;
     const at = (q) => { const v = go == null ? 0 : Math.max(0, Math.min(1, (q - go - .5) / 4.6)), e = v * v * (3 - 2 * v); return { x: W * (.26 + .24 * e) + Math.sin(e * Math.PI) * W * .1, y: H * (.66 - .16 * e) - Math.sin(e * Math.PI) * H * .14 + Math.sin(q * 2.4) * 3 * (1 - e) }; };
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+    if (typeof StorySound !== 'undefined') {   // 효과음: 떠 있을 때 반짝, 지구로 날아갈 때 바람
+      if (!rang.up && t > .4) { rang.up = 1; StorySound.wake(); setTimeout(() => StorySound.play('twinkle'), 150); }
+      if (!rang.go && go != null && t > go + .5) { rang.go = 1; StorySound.play('fall', 4.6); StorySound.play('twinkle'); }
+    }
     if (u < 1) {
       const p = at(t), z = Math.pow(1 - u, 1.5) * .96 + .04; cv.style.opacity = u > .86 ? (1 - u) / .14 : Math.min(1, t * 2);
       g.translate(p.x, p.y); g.scale(z, z); g.translate(-p.x, -p.y);

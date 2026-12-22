@@ -200,10 +200,7 @@
   const DEFZ = { z: 1, cx: CTR[0], cy: CTR[1] };   // 첫 화면 지도는 한강 중심
   function pickCamera(from) {
     const [x,y] = Rails.points[from];
-    const z = 2.4;
-    const scale = Math.max(innerWidth/W,innerHeight/H)*z;
-    // 선택 창 왼쪽에 출발역이 보이도록 한다. 좁은 화면에서는 역을 중앙에 둔다.
-    return {z, cx:x+(innerWidth > 760 ? (innerWidth+440)/4/scale : 0), cy:y};
+    return {z:2.4, cx:x, cy:y};   // 출발역이 화면 가운데
   }
   // 시내버스 막차: 추정(기점 22:40 출발·20km/h) 대신, 낙성대 정류소를 실제로 마지막에 지난 시각으로 (js/buslast.js, PR #18)
   // 요일별: BUSLAST 는 12/13(일) 실측이라 주말 자료. 평일 실측(window.BUSLAST_WK, 같은 모양)이 생기면 평일에 그걸 쓰고,
