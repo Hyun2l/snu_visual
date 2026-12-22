@@ -338,7 +338,8 @@
     tShown = Math.max(0, Math.min(300, Math.round(shown)));
     const col = (name, unit, list, cur) => '<div class="tcol" role="listbox" tabindex="0" aria-label="' + name + '"' + ev({ wheel: rollTime, scroll: () => { readTime(); clearTimeout(tWait); tWait = setTimeout(() => readTime(true), 120); } }) + '>' +
       list.map((v, k) => '<div role="option" aria-selected="' + (k === cur) + '"' + ev({ click: (e) => e.currentTarget.parentNode.scrollTo({ top: k * TROW, behavior: 'smooth' }) }) + '>' + v + '<small>' + unit + '</small></div>').join('') + '</div>';
-    return '<div class="timew">' + (!nowOn && NOW === PRESET && !TALKING ? '<span class="tpre">예시</span>' : '') + '<div class="timeb"' + ev({ pointerenter: (e) => { if (e.pointerType === 'mouse') setState({ tOpen: true }); }, pointerleave: (e) => { if (e.pointerType === 'mouse') closeTime(); } }) + '>' +
+    // '예시'는 빼지 않고 숨긴다: 빼면 옆의 시·분 칸이 새로 그려져 맨 위(21시)로 돌아간다
+    return '<div class="timew"><span class="tpre"' + (!nowOn && NOW === PRESET && !TALKING ? '' : ' hidden') + '>예시</span><div class="timeb"' + ev({ pointerenter: (e) => { if (e.pointerType === 'mouse') setState({ tOpen: true }); }, pointerleave: (e) => { if (e.pointerType === 'mouse') closeTime(); } }) + '>' +
       '<button type="button" class="route-c num"' + ev({ click: (e) => { if (e.pointerType === 'mouse') setState({ tOpen: true }); else if (S.tOpen) closeTime(); else setState({ tOpen: true }); } }) + ' aria-expanded="' + !!S.tOpen + '" title="시각 바꾸기">' + CLOCKBOX(shown) + '</button>' +
       (S.tOpen ? '<div class="tdrop"><div class="tcols num" role="group" aria-label="시각 바꾸기">' +
         col('시', '시', ['21', '22', '23', '00', '01', '02'], Math.floor(tShown / 60)) +
