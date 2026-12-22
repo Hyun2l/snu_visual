@@ -10,7 +10,7 @@
 <meta name="description" content="막차를 놓친 어느 밤에서 시작해 서울과 다른 대도시의 밤을 비교하고, 막지노선으로 이어지는 이야기 인트로.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="css/story.css?v=19">
+<link rel="stylesheet" href="css/story.css?v=20">
 <link rel="icon" href="img/icon/icon-192.png">
 </head>
 <body data-act="1">
@@ -132,27 +132,37 @@
     </section>
 
     <section class="dx rv" data-scene="6" data-page="1" hidden>
-      <header class="dx-h"><span><b>막지노선</b> · 셀프 리뷰</span><ol class="dx-pg"><li class=on><b>01</b> 잘한 점</li><li class=on><b>02</b> 아쉬운 점</li><li class=on><b>03</b> 앞으로</li></ol></header>
+      <header class="dx-h"><span><b>막지노선</b> · Self-review &amp; To-be develop</span><ol class="dx-pg"><li><b>01</b> 잘한 점</li><li><b>02</b> 아쉬운 점</li><li class=on><b>03</b> 앞으로</li></ol></header>
       <h1>만들면서 지킨 것, 아직 못 한 것, <em>그리고 다음</em></h1>
-      <p class="dx-sub">공개된 예정 시간표로 만든 첫 버전. 실제 서비스까지 가려면 무엇이 남았는지 정리함</p>
+      <p class="dx-sub">공개된 예정 시간표로 만든 첫 버전(v1). 실제 서비스까지 가려면 무엇이 남았는지 정리함</p>
       <div class="rv-grid">
-        <article class="good"><header><span class="k">잘한 점</span><h3>신경 쓴 것</h3></header>
+        <article class="good"><header><span class="k">01 잘한 점</span><h3>신경 쓴 것</h3></header>
           <ol>
-            <li><b>같은 기준으로 비교</b><span>공개 자료만으로 6개 도시 4,503단위를 노선·방향·역 하나로 맞춰, 서울이 어디서 다른지 숫자로 보임</span></li>
-            <li><b>데이터 → 기능</b><span>분석에서 찾은 문제마다 기능을 붙임. 한꺼번에 꺼지니까 '몇 시까지 출발', 갈 길 없는 역이 있으니까 '근처 역 · N버스'</span></li>
-            <li><b>한 화면에 답 하나</b><span>막차 · 자정대 승차 · N버스 거리 · 기다릴 곳을 역 하나로 합쳐 '몇 시까지 출발해야 하나'만 크게 보여 줌</span></li>
-            <li><b>덜어내기</b><span>대합실 · 담타 · 메뉴를 줄이고, 막차가 떠나면 '막차 끊김'과 대안만 보이게 함</span></li>
+            <li><b>같은 기준으로 비교</b><span>6개 도시 4,503단위를 노선·방향·역 하나로 맞춰, 서울이 어디서 다른지 숫자로 보임</span></li>
+            <li><b>데이터 → 기능</b><span>분석에서 찾은 문제마다 기능을 붙임. 한꺼번에 꺼지니까 '몇 시까지 출발', 갈 길 없는 역이니까 '근처 역 · N버스'</span></li>
+            <li><b>한 화면에 답 하나</b><span>막차 · 자정대 승차 · N버스 거리 · 기다릴 곳을 역 하나로 합쳐 '몇 시까지 출발'만 크게</span></li>
+            <li><b>덜어내기</b><span>대합실 · 담타 · 메뉴를 줄이고, 막차가 떠나면 '막차 끊김'과 대안만</span></li>
           </ol></article>
-        <article class="gap"><header><span class="k">아쉬운 점 → 이렇게 보강</span><h3>한계를 알고, 다음에 채울 것</h3></header>
-          <ul>
-            <li><p><b>예정 시간표</b>지연 · 임시 열차 · 공사는 모름</p><i>→</i><p><b>실시간 도착 정보</b>열차 위치로 막차 시각을 그때그때 고침</p></li>
-            <li><p><b>버스는 지도에 없음</b>정류장별 버스 막차 자료는 모았지만 노선을 못 그림</p><i>→</i><p><b>버스 · N버스까지</b>지하철이든 버스든 진짜 마지막 차를 바로 보여 줌</p></li>
-            <li><p><b>역 기반</b>주소로 목적지를 못 찾고, 거리는 직선거리</p><i>→</i><p><b>주소 검색 · 실제 걷는 길</b>집 앞까지 몇 시에 출발해야 하는지</p></li>
-            <li><p><b>놓친 사람은 모름</b>승차 자료는 막차를 탄 사람만 셈</p><i>→</i><p><b>쓰면서 쌓는 수요</b>'놓쳤어요' 기록으로 진짜 필요한 곳을 찾음</p></li>
-          </ul></article>
+        <article class="bad"><header><span class="k">02 아쉬운 점</span><h3>아직 못 한 것</h3></header>
+          <ol>
+            <li><b>예정 시간표</b><span>지연 · 임시 열차 · 공사는 반영 못 함</span></li>
+            <li><b>버스는 지도에 없음</b><span>정류장별 버스 막차 자료는 모았지만 노선을 못 그려 경로에 못 넣음</span></li>
+            <li><b>역 기반</b><span>주소로 목적지를 못 찾고, 걷는 거리는 직선거리</span></li>
+            <li><b>놓친 사람은 모름</b><span>승차 자료는 막차를 탄 사람만 셈</span></li>
+          </ol></article>
+        <article class="next"><header><span class="k">03 앞으로</span><h3>To-be develop</h3></header>
+          <div class="stage"><p class="st-h"><b>다음</b> 이미 모은 자료부터</p><ul>
+            <li><b>지하철이든 버스든 진짜 마지막 차</b><span>모아 둔 일반버스 702노선 첫·막차로 더 늦은 쪽을 바로</span></li>
+            <li><b>실시간 도착 정보</b><span>열차 위치로 막차 시각을 그때그때 고침</span></li>
+            <li><b>주소 검색 · 실제 걷는 길</b><span>집 앞까지 몇 시에 출발해야 하는지</span></li></ul></div>
+          <div class="stage"><p class="st-h"><b>출시</b> 실제 서비스로</p><ul>
+            <li><b>앱 · 위치 기반 막차 알림</b><span>폰을 안 봐도 출발할 때를 알려 줌</span></li>
+            <li><b>쓰면서 쌓는 수요</b><span>'놓쳤어요' 기록으로 진짜 필요한 곳을 찾음</span></li>
+            <li><b>여행지까지</b><span>해외 도시 역별 막차를 넓혀 감</span></li></ul></div>
+        </article>
       </div>
-      <div class="rv-goal"><span class="fmt">목표</span><p>디벨롭해서 <b>실제 서비스로 출시</b> · 앱으로 위치 기반 막차 알림</p></div>
-      <footer class="dx-f"><span>한계 근거 · docs/analysis-regional.md 9. 한계, docs/analysis-compare.md · 버스 자료 docs/extra-bus-wait.md</span><span>다음 → 결론</span></footer>
+      <div class="rv-goal"><span class="fmt">목표</span><p>v1은 발표용 웹. 디벨롭해서 <b>실제로 쓰는 서비스로 출시</b>하는 것</p></div>
+      <footer class="dx-f"><span>한계 근거 · docs/analysis-regional.md 9. 한계 · 버스 자료 docs/extra-bus-wait.md (일반버스 702노선, 국가교통DB GTFS)</span><span>다음 → 결론</span></footer>
     </section>
 
     <section class="fin" data-scene="6" data-page="2" hidden>
