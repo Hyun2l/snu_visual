@@ -1440,14 +1440,41 @@
     radarColors = radarColors || ST.map((_, i) => { const c = [...new Set(MAP.stLines[i].map(LC))]; return c.length ? c : ['#9A9993']; });
     window.MAKCHA_RADAR.sync({ st: ST, ll: LATLON, colors: radarColors, last, t, from: S.from, walk: WALK_PER_MIN, redraw: () => setState({}),
       pick: (i) => setState({ from: i }),
-      proj: MAP.proj, cam: () => view(insideMap(S.zq || defZ('zq'))), focus: radarFocus });
+      proj: MAP.proj, cam: () => view(insideMap(S.zq || defZ('zq'))), focus: radarFocus, flying: () => radarFly });
   }
-  // 레이더 가운데(내 위치)로 지도를 옮긴다. fit(m) 이 있으면 그 반경이 지도 짧은 변의 42% 가 되게 확대도 맞춘다
+  // 레이더 가운데(내 위치)로 지도를 부드럽게 옮긴다. fit(m) 이 있으면 그 반경이 지도 짧은 변의 42% 가 되게 확대도 맞춘다
   function radarFocus(p, fit, cw, ch) {
     const [x, y] = MAP.proj(p.lat, p.lon), cur = S.zq || defZ('zq');
     let z = cur.z;
     if (fit) { const q = MAP.proj(p.lat + fit / 110540, p.lon), ru = Math.hypot(q[0] - x, q[1] - y); z = Math.max(1, Math.min(MAX_ZOOM, 0.42 * Math.min(cw, ch) / (ru * Math.max(cw / W, ch / H)))); }
-    setState({ zq: { z, cx: x, cy: y } });
+    flyZq(insideMap(cur), insideMap({ z, cx: x, cy: y }));
+  }
+  // 지도 카메라를 a 에서 b 로 날린다. 멀면 살짝 물러났다가 다가가서(van Wijk 확대·이동 곡선) 휙 지나가지 않는다.
+  // 도중에 손으로 지도를 움직이거나 레이더를 끄면 그 자리에서 멈춘다
+  let radarFly = false, flyId = 0;
+  function flyZq(a, b) {
+    const id = ++flyId, vw = seen()[0], w0 = vw / a.z, w1 = vw / b.z, dx = b.cx - a.cx, dy = b.cy - a.cy, d = Math.hypot(dx, dy);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { radarFly = false; setState({ zq: b }); return; }
+    let len, at;   // len: 곡선 길이, at(길이) → [이동한 비율, 보이는 폭]
+    if (d < 0.01) { len = Math.abs(Math.log(w1 / w0)) / Math.SQRT2; const g = Math.sign(w1 - w0); at = (q) => [0, w0 * Math.exp(g * Math.SQRT2 * q)]; }
+    else {
+      const r = (w, k) => { const v = (w1 * w1 - w0 * w0 + k * 4 * d * d) / (4 * w * d); return Math.log(Math.sqrt(v * v + 1) - v); };
+      const r0 = r(w0, 1), r1 = r(w1, -1); len = (r1 - r0) / Math.SQRT2;
+      at = (q) => { const c = Math.cosh(r0), h = Math.SQRT2 * q + r0; return [w0 / (2 * d) * (c * Math.tanh(h) - Math.sinh(r0)), w0 * c / Math.cosh(h)]; };
+    }
+    const ms = Math.max(700, Math.min(2200, len * 900));
+    let sent = a, f = 0, prev = 0; radarFly = true; setState({ zq: a });
+    const step = (now) => {
+      if (id !== flyId) return;
+      if (S.zq !== sent || S.rview !== 'radar' || S.screen !== 'reach') { radarFly = false; return; }
+      const gap = prev ? now - prev : 0; prev = now;
+      f = Math.min(1, f + (gap > 500 ? gap : Math.min(gap, 34)) / ms);   // 출발역이 바뀌며 화면이 잠깐 멈칫해도 그만큼 건너뛰지 않고 이어서 간다
+      const [u, w] = at(len * f * f * (3 - 2 * f));   // 천천히 출발해 천천히 멈춘다
+      sent = f < 1 ? { z: vw / w, cx: a.cx + dx * u, cy: a.cy + dy * u } : b;
+      setState({ zq: sent });
+      if (f < 1) requestAnimationFrame(step); else radarFly = false;
+    };
+    requestAnimationFrame(step);
   }
 
   // 시간 막대 + 재생 (02·04가 같이 씀)
