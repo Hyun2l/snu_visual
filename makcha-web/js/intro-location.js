@@ -1,4 +1,34 @@
-// 위치는 도입부에서 한 번만 읽고, 좌표 전송이나 저장 없이 지도 좌표로 바꾼다.
+// 현재 위치 핀 📍 (Mona12 컬러 이모지의 픽셀): [색, 모양]. 핀 끝이 (0,0), 한 칸이 1. 도입부와 앱 지도가 같은 그림을 쓴다
+const MAKCHA_PIN = [
+  ['#82AEC0', 'M-1-1H0V0H1V-5H-1z'],
+  ['#2F7889', 'M-2-5H-1V-4H1V-5H2V-6H-2z'],
+  ['#F44336', 'M-3-6H-2V-5H2V-6H3V-10H2V-11H-2V-10H-3z'],
+  ['#FF7555', 'M-2-7H-1V-8H0V-9H1V-10H-1V-9H-2z'],
+];
+
+// 위치는 한 번만 읽고, 좌표 전송이나 저장 없이 지도 좌표로 바꾼다. 도입부(index.html)와 앱(app.html)이 같이 쓴다.
+// 가까운 역을 찾으면 {name, approx, point} 를 돌려주고 이 탭에 역 이름만 적어 둔다. 못 찾으면 {error}
+function nearestStation({latitude: lat, longitude: lon, accuracy}) {
+  if (accuracy > 3000) return {error:'위치 오차가 커요'};
+  const point = MAP.proj(lat, lon);
+  const [[a,b],[c,d]] = GEO.M;
+  const det = a*d - b*c;
+  let best = Infinity, name = '';
+  for (const [n,x,y] of MAP.st) {
+    const dx = x - point[0], dy = y - point[1];
+    const east = (d*dx - b*dy) / det * Math.cos(lat*Math.PI/180);
+    const north = (a*dy - c*dx) / det;
+    const distance = Math.hypot(east, north) * 111200;
+    if (distance < best) { best = distance; name = n; }
+  }
+  if (!name || best > 5000) return {error:'가까운 수도권 역 없음'};
+  const approx = accuracy > 500;
+  try {
+    sessionStorage.setItem('makcha-nearest', JSON.stringify({name, approx, at:Date.now()}));
+  } catch {}
+  return {name, approx, point};
+}
+
 function introLocation() {
   // 새 위치 확인에 실패했을 때 지난번 역을 현재 위치로 표시하지 않는다.
   try { sessionStorage.removeItem('makcha-nearest'); } catch {}
@@ -30,27 +60,10 @@ function introLocation() {
 
   function locate({coords}) {
     if (target.ready) return;
-    const {latitude: lat, longitude: lon, accuracy} = coords;
-    if (accuracy > 3000) return example('위치 오차가 커요');
-
     // 역 이름은 가까운 역에서 가져오되, 빛은 기기에서 받은 지점에 켠다.
-    const point = MAP.proj(lat, lon);
-    const [[a,b],[c,d]] = GEO.M;
-    const det = a*d - b*c;
-    let best = Infinity, nearest = '';
-    for (const [name,x,y] of MAP.st) {
-      const dx = x - point[0], dy = y - point[1];
-      const east = (d*dx - b*dy) / det * Math.cos(lat*Math.PI/180);
-      const north = (a*dy - c*dx) / det;
-      const distance = Math.hypot(east, north) * 111200;
-      if (distance < best) { best = distance; nearest = name; }
-    }
-    if (!nearest || best > 5000) return example("가까운 수도권 역 없음");
-    const approx = accuracy > 500;
-    try {
-      sessionStorage.setItem('makcha-nearest', JSON.stringify({name:nearest, approx, at:Date.now()}));
-    } catch {}
-    finish(point, stationName(nearest), (approx ? '대략적인 위치' : '내 위치') + ' · 가장 가까운 역',
+    const {error, name, approx, point} = nearestStation(coords);
+    if (error) return example(error);
+    finish(point, stationName(name), (approx ? '대략적인 위치' : '내 위치') + ' · 가장 가까운 역',
       approx ? '대략적인 위치를 찾았어요' : '내 위치를 찾았어요', false);
   }
 

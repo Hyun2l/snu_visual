@@ -1,7 +1,7 @@
 // 막차 원형 지도 (도쿄 막차 지도처럼): 선 하나 = 도심에서 바깥으로 나가는 막차 한 편.
 //   안쪽 끝 = 도심 쪽 역에서 그 막차가 떠나는 시각, 바깥 끝 = 가장 멀리 기록된 역에 닿는 시각 (반지름 = 시각).
 //   각도 = 도심에서 본 그 막차의 방향 (겹치지 않게 조금씩 벌림). 바깥 끝에 노선 배지 + 행선지.
-//   재생하면 도심 출발 시각이 지난 막차부터 꺼지고, 아직 달리는 열차는 점으로 바깥으로 나간다.
+//   재생하면 도심 출발 시각이 지난 막차부터 꺼진다.
 // 자료: data/international/radial_rays.json (pipeline/international/build_radial_rays.py 가 만든다)
 //       서울 노선 색은 js/data.js 의 MAP, 해외 노선 색은 자료 파일 안의 공식 색.
 (() => {
@@ -51,7 +51,7 @@
   // ---- 2. 상태 ------------------------------------------------------------
   const q = new URLSearchParams(location.search);
   // 비교 화면(compare.html) 안에 넣을 때: ?embed=1 → 지도만 보이고, 시각은 바깥 화면이 알려 준다 (postMessage)
-  const EMBED = q.has('embed');
+  const EMBED = q.has('embed'), BARE = q.has('bare'); // bare: 칸이 낮을 때 행선지 글자를 빼고 원을 키운다
   // 버스 막차: ?mode=bus → 같은 그림에 버스 자료(radial_bus.json)를 넣는다. 선 하나 = 버스 노선 하나 (서울·도쿄·뉴욕·런던·파리만)
   // 지하철+버스: ?mode=all → 두 자료를 한 원에. 지하철 = 굵은 노선 색 실선, 버스 = 얇은 흰 실선 (밤새 다니는 노선도 실선, 가장 바깥 02:30 고리까지 이어짐. 버스는 버스만 보기에서도 흰 선)
   const BUS = q.get('mode') === 'bus', ALL = q.get('mode') === 'all', MODE = ALL ? 'all' : BUS ? 'bus' : 'train', KIND = ALL ? '지하철·버스 막차' : BUS ? '버스 막차' : '막차';
@@ -167,7 +167,7 @@
     OY = (top + bottom) / 2 - H / 2;
     R0 = W < 820 ? Math.min(W * 0.36, (bottom - top) / 2 - 40) : Math.max(150, Math.min((bottom - top) / 2 - 44, W / 2 - 230));
     FS = W < 820 ? 11 : 12; // 행선지 글자 크기 (겹치지 않게 작게: 큰 화면 12px, 휴대폰 11px)
-    if (EMBED) { OY = 0; R0 = Math.max(70, (Math.min(W, H) / 2 - 78) / 0.97); FS = 11; } // 비교 화면 칸: 바깥 글자 자리(약 80px)만 남기고 꽉 차게 // 바깥 글자 자리만 남기고 꽉 차게
+    if (EMBED) { OY = 0; R0 = BARE ? Math.max(30, Math.min(W / 2 - 4, H / 2 - 26) / 0.97) : Math.max(70, (Math.min(W, H) / 2 - 78) / 0.97); FS = 11; } // 비교 화면 칸: 바깥 글자 자리(약 80px)만 남기고 꽉 차게 // 바깥 글자 자리만 남기고 꽉 차게
     draw();
   }
 
@@ -247,17 +247,8 @@
       g.strokeStyle = on ? r.color : OFF; g.lineWidth = (on ? (r.bus ? 1.25 : ALL ? (r.h24 ? 3 : 4) : r.h24 ? 2 : 3) : r.bus ? 0.75 : 1.5) * k; // 버스는 얇은 흰 선(1.25), 지하철은 굵은 노선 색
       // 밤새 다니는 노선도 실선 (모든 보기). 02:30 넘어서도 다니는지는 가장 바깥 02:30 고리까지 닿는지로 알 수 있다
       g.beginPath(); g.moveTo(x * r0, y * r0); g.lineTo(x * r1, y * r1); g.stroke();
-      if (!r.h24) { // 안쪽 끝 = 도심 출발 점
-        g.fillStyle = on ? r.color : OFF; g.beginPath(); g.arc(x * r0, y * r0, (on ? 3 : 1.8) * k, 0, Math.PI * 2); g.fill();
-        g.fillStyle = C.ink; g.beginPath(); g.arc(x * r0, y * r0, (on ? 1.2 : 0.7) * k, 0, Math.PI * 2); g.fill();
-      }
-      // 이미 떠난 막차가 아직 달리는 중이면, 지금 위치에 점 (도심에선 못 타지만 열차는 바깥으로 가는 중)
-      if (!on && st.t < r.tout) {
-        const rr = rad(st.t);
-        g.fillStyle = r.color; g.beginPath(); g.arc(x * rr, y * rr, 3 * k, 0, Math.PI * 2); g.fill();
-      }
     }
-    labels(d, k);
+    if (!BARE) labels(d, k);
   }
 
   // 바깥 끝: 노선 배지 + 행선지 (12px, 휴대폰·비교 화면 11px) + 도심 출발 시각 (11px). 선 방향을 따라 눕혀 쓰고, 왼쪽 절반은 뒤집지 않게.
@@ -273,7 +264,8 @@
       for (let p = -20; p <= 20; p += 4) used.add(key(px + 0.707 * p, py - 0.707 * p));
     }
     { const ny = cy - ((d.h24.length ? RIM() : rad(T1)) + 16) * view.s; for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) used.add(key(cx + i * cell, ny + j * cell)); } // '북' 글자 자리
-    const list = [...d.all].sort((p, q) => alive(q) - alive(p) || p.bus - q.bus || (q.tin === Infinity ? -1 : 0) || q.tin - p.tin);
+    // 자리를 고르는 순서에 '켜짐·꺼짐'을 넣지 않는다: 넣으면 막차가 하나 끊길 때마다 이름표가 사라지고 옮겨 다녀 화면이 움찔거린다
+    const list = [...d.all].sort((p, q) => p.bus - q.bus || q.h24 - p.h24 || q.tin - p.tin);
     for (const r of list) {
       const on = alive(r), x = Math.sin(r.da), y = -Math.cos(r.da);
       const r1 = ends(r, k)[1] + 6 * k;

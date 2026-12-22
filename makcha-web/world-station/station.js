@@ -62,22 +62,35 @@ function build(id, m) {
     }
   }
   // 노선 그림: 선을 가장 가까운 역 몫으로 나눠, 그 역의 막차가 지나면 그 구간이 꺼진다
+  // 같은 색 선은 한 줄로: 상·하행이나 행선지마다 조금씩 어긋난 선로를, 먼저 그린 같은 색 선이 SNAP(약 120m) 안에 있으면 그 위로 옮긴다
+  const SNAP = 40, rails = new Map(), cell = (x, y) => Math.floor(x / SNAP) + ',' + Math.floor(y / SNAP);
+  const lay = (color, a, b) => {
+    const m = rails.get(color) || new Map(), n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 8)); rails.set(color, m);
+    for (let i = 0; i <= n; i++) { const q = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n], k = cell(q[0], q[1]); if (!m.has(k)) m.set(k, []); m.get(k).push(q); }
+  };
+  const snap = (color, p) => {
+    const m = rails.get(color); let q = null, bd = SNAP * SNAP; if (!m) return null;
+    for (const dx of [-SNAP, 0, SNAP]) for (const dy of [-SNAP, 0, SNAP]) for (const o of m.get(cell(p[0] + dx, p[1] + dy)) || []) { const d = (o[0] - p[0]) ** 2 + (o[1] - p[1]) ** 2; if (d < bd) { bd = d; q = o; } }
+    return q;
+  };
   const segs = c.lines.map((l) => {
     const own = sts.map((s, i) => i).filter((i) => sts[i].rows.has(l.name)), by = new Map(), done = new Set();
     const near = (p) => { let b = -1, bd = Infinity; for (const i of own) { const d = (sts[i].x - p[0]) ** 2 + (sts[i].y - p[1]) ** 2; if (d < bd) { bd = d; b = i; } } return b; };
     const add = (i, a, b) => { if (!by.has(i)) by.set(i, new Path2D()); const q = by.get(i); q.moveTo(a[0], a[1]); q.lineTo(b[0], b[1]); };
     for (const path of l.paths) {
-      let a = null, ai = -1;
+      let a = null, ai = -1; const fresh = [];
       path.forEach((q, n) => {
-        const b = px(q[0], q[1]);
+        const p = px(q[0], q[1]), on = snap(l.color, p), b = on || p;
         if (a && n < path.length - 1 && Math.hypot(a[0] - b[0], a[1] - b[1]) < 8) return;   // 너무 촘촘한 점은 건너뛴다
         const bi = near(b);
         if (a) {
           const ka = a.map(Math.round).join(), kb = b.map(Math.round).join(), key = ka < kb ? ka + '|' + kb : kb + '|' + ka;
           if (!done.has(key)) { done.add(key); if (ai === bi) add(ai, a, b); else { const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; add(ai, a, mid); add(bi, mid, b); } }
         }
-        a = b; ai = bi;
+        if (a && !(on && a.on)) fresh.push([a, b]);
+        a = [b[0], b[1]]; a.on = !!on; ai = bi;
       });
+      for (const [p, q] of fresh) lay(l.color, p, q);   // 이 경로에서 새로 나온 선로만 다음 경로의 기준이 된다
     }
     return { l, by };
   });
@@ -154,10 +167,6 @@ function render() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = C.ink; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = view.s < 1;
   const layer = (id) => { const L = M.layers.find((x) => x.id === id); if (L) drawTiles(L, left, top); };
   layer('01');
-  if (S.city === 'tokyo') {   // 도쿄는 막차 시각이 없는 노선이 많다. 지도에 그려 둔 전체 노선을 흐리게 깔아 어디로 다니는지는 보여 준다 (멀리서는 겹쳐 그려 굵게)
-    const L = M.layers.find((x) => x.id === '02'), d = zoom < 0.5 ? 0.8 / zoom : 0;
-    g.globalAlpha = 0.6; for (const [dx, dy] of d ? [[d, 0], [-d, 0], [0, d], [0, -d]] : [[0, 0]]) drawTiles(L, left + dx, top + dy); g.globalAlpha = 1;
-  }
   // 노선: 꺼진 선을 먼저, 켜진 선을 위에
   g.setTransform(view.s, 0, 0, view.s, -left * view.s, -top * view.s); g.lineCap = g.lineJoin = 'round';
   const w = clamp(zoom * 26, 2, 7) / zoom, ls = lineState();
@@ -212,9 +221,16 @@ function pickMark(m) {
   let b = -1, bd = Infinity; G.sts.forEach((s, i) => { const d = G.dist(s, { lat: m[1], lon: m[2] }); if (d < bd) { bd = d; b = i; } });
   pick(b, 0.6, [m[0], m[1], m[2], bd]);
 }
+// 도시·요일: 버튼은 한 번만 만들고, 흰 표시(.segs-ind)가 고른 버튼으로 미끄러진다 (앱의 거리·장소 탭과 같은 모양)
+function segs(id, key, list, cur) {
+  const g = $(id);
+  if (!g.children.length) g.innerHTML = '<i class="segs-ind" aria-hidden="true"></i>' + list.map(([n, v]) => '<button type="button" data-' + key + '="' + v + '">' + n + '</button>').join('');
+  for (const b of g.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset[key] === String(cur));
+  const b = g.querySelector('[aria-pressed="true"]'), i = g.firstElementChild;
+  i.style.width = b.offsetWidth + 'px'; i.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+}
 function chips() {
-  $('cities').innerHTML = CITIES.map(([id, n]) => '<button type="button" data-c="' + id + '" aria-pressed="' + (id === S.city) + '">' + n + '</button>').join('');
-  $('days').innerHTML = DAYS.map(([n, d]) => '<button type="button" data-d="' + d + '" aria-pressed="' + (d === S.day) + '">' + n + '</button>').join('');
+  segs('cities', 'c', CITIES.map(([id, n]) => [n, id]), S.city); segs('days', 'd', DAYS, S.day);
   $('picks').innerHTML = PICKS[S.city].map((n) => '<button type="button" data-n="' + esc(n) + '" aria-pressed="' + (!S.mark && n === S.st) + '">' + esc(nameKo(n) || n) + '</button>').join('');
   $('marks').innerHTML = MARKS[S.city].map((m, i) => '<button type="button" data-m="' + i + '" aria-pressed="' + !!(S.mark && S.mark[0] === m[0]) + '">' + esc(m[0]) + '</button>').join('');
 }
@@ -230,7 +246,7 @@ function card() {
   o += '<h2>' + esc(k || s.name) + (k ? '<small>' + esc(s.name) + '</small>' : '') + '</h2>';
   if (nights === rows.length) o += '<p class="big">이 역 막차<b class="night">밤새 다녀요</b></p>';
   else if (nights) o += '<p class="big">이 역 막차<b class="night">밤새 다니는 노선 ' + nights + '개</b></p>';
-  else if (run.length) { const last = Math.max(...run.map((r) => r.t)); o += '<p class="big">이 역 마지막 열차<b class="num">' + hhmm(last) + '</b></p><p class="left' + (last < S.t ? ' gone' : '') + '">' + hhmm(S.t) + ' 기준 ' + (last < S.t ? '끊겼어요' : left(last) + ' 남음') + '</p>'; }
+  else if (run.length) { const last = Math.max(...run.map((r) => r.t)); o += '<p class="big">이 역 마지막 열차<b class="num">' + hhmm(last) + '</b></p><p class="left' + (last < S.t ? ' gone' : '') + '">' + (last < S.t ? '끊겼어요' : left(last) + ' 남음') + '</p>'; }
   else o += '<p class="big">이 요일에는 다니는 열차가 없어요</p>';
   o += '<ul class="rows">' + rows.map((r) => { const gone = !r.night && r.t != null && r.t < S.t; return '<li' + (gone ? ' class="gone"' : '') + '><span class="badge" style="background:' + r.c + '">' + esc(S.city === 'tokyo' ? lineName(r.line).slice(0, 1) : r.line) + '</span><span class="nm">' + esc(lineName(r.line)) + '</span>' +
     (r.night ? '<span class="tm">밤새 운행</span>' : r.t == null ? '<span class="tm none">운행 없음</span>' : '<span class="tm num">' + hhmm(r.t) + '</span>') + '</li>'; }).join('') + '</ul>';
@@ -238,7 +254,7 @@ function card() {
 }
 const ABOUT = () => (G.c.about || '').split(/(?<=\.)\s+/).filter((x) => !/json/.test(x)).join(' ');   // 파일 이름이 적힌 문장은 화면에 안 쓴다
 const foot = () => '<p class="note">노선별로 이 역을 떠나는 <b>마지막 예정 열차</b> 시각이에요(방향 중 가장 늦은 것). 목적지까지 가는 막차는 아니에요. 지도의 선은 가장 가까운 역의 막차가 지나면 꺼져요.' +
-  (ABOUT() ? '<br>' + esc(ABOUT()) : '') + (S.city === 'tokyo' ? '<br>지도의 흐린 선은 막차 시각 자료가 없는 노선이에요.' : '') + '<br>출처: ' + esc(G.c.credit || '') + (S.city === 'tokyo' ? '<br>교통사업자가 제공한 자료를 바탕으로 했지만 정확·완전하다고 보장되지 않아요. 교통사업자에게 문의하지 마시고 <a href="https://github.com/Hyun2l/snu_visual/issues" target="_blank" rel="noopener">여기</a>로 알려 주세요.' : '') + '<br>지도: © OpenStreetMap contributors</p>';
+  (ABOUT() ? '<br>' + esc(ABOUT()) : '') + '<br>출처: ' + esc(G.c.credit || '') + (S.city === 'tokyo' ? '<br>교통사업자가 제공한 자료를 바탕으로 했지만 정확·완전하다고 보장되지 않아요. 교통사업자에게 문의하지 마시고 <a href="https://github.com/Hyun2l/snu_visual/issues" target="_blank" rel="noopener">여기</a>로 알려 주세요.' : '') + '<br>지도: © OpenStreetMap contributors</p>';
 
 // ---------- 시계 ----------
 function clock() {

@@ -106,7 +106,7 @@
     if (!list.length) { grid.innerHTML = '<p class="empty">위에서 도시를 하나 이상 골라 주세요</p>'; grid.style.gridTemplateColumns = ''; return; }
     grid.innerHTML = list.map((c) => `<article class="card" data-city="${c.id}">
       <div class="name"><b><i class="dot" style="background:${c.color}"></i>${c.ko}</b><span>${c.center}</span><a class="open" href="index.html?${MODEQ}city=${c.id}">크게 보기</a></div>
-      <iframe src="index.html?embed=1&${MODEQ}city=${c.id}&t=${Math.round(st.t)}" title="${c.ko} 막차 원형 지도" loading="eager"></iframe>
+      <iframe src="index.html?embed=1${q.has('bare') ? '&bare=1' : ''}&${MODEQ}city=${c.id}&t=${Math.round(st.t)}" title="${c.ko} 막차 원형 지도" loading="eager"></iframe>
       <div class="pct num"></div>
       <p class="sub"></p>
     </article>`).join('');
