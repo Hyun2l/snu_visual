@@ -61,6 +61,8 @@ h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.0
 .world{background:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr)}
 .ask{padding:clamp(12px,2.4vh,28px) 28px 0;text-align:center}
 .ask h1{font-family:'Pretendard',sans-serif;font-size:clamp(30px,4vw,72px)}
+.asub{margin:6px 0 clamp(6px,1.4vh,16px);font-size:clamp(12px,1vw,18px);line-height:1.5;color:var(--fg-3)}
+.asub b{display:block;font-size:clamp(14px,1.4vw,26px);font-weight:600;color:var(--fg-2)}
 .world iframe{width:100%;height:100%;border:0;background:var(--ink)}
 #cmp,#cmp2{opacity:0}#cmp.on,#cmp2.on{opacity:1}   /* 다 그려지기 전의 모양(제목·버튼)은 보이지 않게 */
 
@@ -136,7 +138,7 @@ h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.0
 .fun i,.rb i{display:block;width:calc(var(--w)*1%);min-width:2px;border-radius:3px;background:var(--line-2);animation:grow calc(var(--w)*16ms) .35s linear both}
 .fun div+div i{background:var(--fg)}
 .rb .hot i{background:var(--red)}
-.pane:not(.seen) .rb i,.out:not(.seen) .fun i{animation:none;clip-path:inset(0 100% 0 0)}
+.pane:not(.seen) .rb i{animation:none;clip-path:inset(0 100% 0 0)}
 @keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 
 /* 01 수집: 옆으로 밀면 빨간 줄·숫자·제목이 막차 → 사람 → 장소로 옮겨 간다 */
@@ -155,7 +157,7 @@ h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.0
 .dx-three .on{border-color:var(--fg-3)}
 .dx-three h3{transition:color .5s}.dx-three .on h3{color:var(--red)}
 .dx-three header{display:flex;align-items:baseline;gap:10px}
-.dx-three ul{flex:1;display:grid;grid-template-rows:repeat(4,1fr);margin:0;padding:0;list-style:none}
+.dx-three ul{flex:1;display:grid;grid-template-rows:repeat(3,1fr);margin:0;padding:0;list-style:none}
 .dx-three li{display:grid;grid-template-columns:1fr auto;align-content:center;align-items:center;column-gap:12px;padding:clamp(6px,1.1vh,12px) 0;border-top:1px solid var(--line);font-size:clamp(13px,1vw,18px);font-weight:600}
 .dx-three li em{grid-row:2;font-style:normal;font-weight:400;font-size:clamp(11px,.8vw,14px);color:var(--fg-3)}
 .dx-three li b{grid-row:1/3;grid-column:2;font-size:clamp(14px,1.3vw,24px);text-align:right}
@@ -195,6 +197,7 @@ h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.0
 .dx-merge b{color:var(--fg)}
 .dx-merge>b{font-size:clamp(15px,1.2vw,22px)}
 .dx-merge i{font-style:normal;color:var(--fg-3)}
+.dx-merge em{margin-left:auto;font-style:normal;color:var(--fg-3)}
 
 /* 03 분석(다음 버튼으로만)과 회고: 옆으로 한 번에 한 쪽씩 넘긴다. 왼쪽은 하려는 말, 오른쪽은 근거 */
 .roll{position:relative;flex:1;gap:64px;min-height:0;display:flex;margin-top:clamp(10px,2vh,24px);overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
@@ -220,9 +223,10 @@ h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.0
 .rb .hot{color:var(--fg)}
 .rb i{height:clamp(28px,7vh,72px)}
 .rb b{text-align:right;color:var(--fg);font-size:clamp(16px,1.5vw,28px)}
-.dx-svc{grid-template-columns:1fr;gap:0;list-style:none}
+.svcp{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:clamp(8px,1.6vh,20px)}
+.dx-svc{display:grid;grid-auto-rows:1fr;margin:0;padding:0;list-style:none}
 .dx-svc li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);align-items:center;gap:clamp(20px,3.4vw,64px)}
-.dx-svc li+li{border-top:1px solid var(--line)}
+.dx-svc li{border-top:1px solid var(--line)}
 .dx-svc span{font-size:clamp(14px,1.2vw,22px);color:var(--fg-3)}
 .dx-svc b{font-size:clamp(18px,2vw,38px);line-height:1.3}
 .rv ol:not(.dx-pg){display:grid;grid-auto-rows:1fr;margin:0;padding:0;list-style:none}
@@ -237,6 +241,47 @@ h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.0
 .stage .st-h b{margin-right:8px;color:var(--fg)}
 .stage ul{flex:1;display:grid;grid-auto-rows:1fr;margin:0;padding:0;list-style:none}
 .stage li{display:grid;align-content:center;gap:4px;border-top:1px solid var(--line)}
+
+/* 04 도시마다 막차가 몰린 시간: 막대가 시작 자리(--l, %)와 길이(--w, %)를 갖는다 */
+.dx>.pane{flex:1 1 0;margin-top:clamp(10px,2vh,24px)}
+.rng{gap:clamp(10px,2.4vh,30px)}
+.rng li::before{content:'';grid-area:1/2;height:1px;background:var(--line)}
+.rng li>span{grid-area:1/1}.rng li>b{grid-area:1/3}
+.rng i{grid-area:1/2;position:relative;height:clamp(22px,5vh,54px);margin-left:calc(var(--l)*1%)}
+.rng .ax::before{display:none}
+.rng .ax div{grid-area:1/2;display:flex;justify-content:space-between;font-size:clamp(11px,.85vw,15px)}
+/* 05 네 칸: 옆으로 밀면 빨강(--c)이 다음 칸으로 옮겨 간다 */
+.four{flex:1;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:clamp(8px,1.4vh,20px) var(--gap);margin-top:clamp(12px,2.6vh,30px)}
+.four article{--c:var(--fg-3);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(4px,1vh,16px);padding:clamp(8px,1.5vh,24px) clamp(14px,1.5vw,28px);border:1px solid var(--line);border-radius:12px;background:var(--bg-1);transition:border-color .5s}
+.four .on{--c:var(--red);border-color:var(--fg-3)}
+.four header{display:flex;align-items:center;gap:clamp(10px,1.2vw,20px)}
+.four .n{flex:none;font-size:clamp(26px,2.8vw,54px);line-height:1;letter-spacing:-.02em;transition:color .5s}.four .on .n{color:var(--red)}
+.four i,.four em{font-style:normal;transition:background-color .5s}
+.four .note{margin:0;font-size:clamp(11px,.9vw,15px);color:var(--fg-3)}
+.four ul{display:grid;gap:clamp(1px,.5vh,10px);margin:0;padding:0;list-style:none}
+.ends,.sh li,.tp li{display:grid;grid-template-columns:clamp(68px,6.6vw,126px) 1fr;align-items:center;gap:clamp(3px,.8vh,12px) 12px;white-space:nowrap;font-size:clamp(11px,.95vw,17px);color:var(--fg-2)}
+.dots,.stn{display:flex;justify-content:space-between}
+.dots{position:relative;align-items:center}
+.dots::before,.last2::after{content:'';position:absolute;left:0;right:0;height:2px;background:var(--fg)}
+.last2::before{background:var(--line-2)}.last2::after{right:auto;width:14.3%;background:var(--c)}
+.dots i{position:relative;z-index:1;width:12px;height:12px;border-radius:50%;background:var(--line-2)}
+.dots .go{background:var(--fg)}.last2 .go{background:var(--c)}
+.stn em{color:var(--fg-3)}.stn em:nth-child(2){margin-right:auto;margin-left:clamp(8px,1.6vw,30px)}
+.gap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:clamp(11px,.95vw,17px);color:var(--fg-3)}
+.gap i{flex:0 0 100%;padding:clamp(6px,1.1vh,14px);border-radius:3px;background:var(--c);text-align:center;font-weight:700;color:var(--ink)}
+.sh div{display:flex;gap:2px}
+.sh i{padding:clamp(3px,.6vh,8px) 8px;border-radius:3px;background:var(--bg-3);font-weight:700;white-space:nowrap;overflow:hidden;color:var(--fg)}.sh .no{background:var(--c);color:var(--ink)}
+.tp li{grid-template-columns:clamp(68px,6.6vw,126px) 1fr clamp(44px,4vw,72px);row-gap:0}
+.tp i{height:clamp(8px,1.3vh,16px);border-radius:3px;background:var(--c)}.tp b{text-align:right;color:var(--fg)}
+/* 큰 화면에서는 뒤쪽 자리에서도 읽히게 작은 글자를 키우고 밝게 (팀 최종본의 기준) */
+@media (min-width:1200px) and (min-height:781px){
+  .dx{--fg-3:#B5B4AE}
+  .dx .dx-sub{font-size:1.3vw}.dx .dx-f{font-size:.86vw}
+  .dx-kpi small,.dx-three li em,.dx-three caption,.dx-three thead th,.pane .st small,.pane .how,.steps li i,.four .note,.rng .ax div{font-size:1vw}
+  .dx-three li,.pane .st p,.rv .pane li span{font-size:1.2vw}
+  .steps li,.dx-merge,.fun div,.raw code{font-size:1.05vw}
+  .ends,.gap,.sh li,.tp li{font-size:1.08vw}
+}
 
 /* 회고 마지막 칸의 목표 한 줄 */
 .goal{margin:0;padding-top:clamp(12px,2.2vh,26px);border-top:1px solid var(--fg-3);font-size:clamp(20px,2.3vw,44px);font-weight:700;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
@@ -265,6 +310,9 @@ h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.0
   .dx{padding:16px}.dx-h{flex-direction:column;align-items:flex-start}.dx-pg li{padding:4px 8px;font-size:11px}
   .dx-kpi,.dx-three,.dx-flow{grid-template-columns:1fr}.dx-three,.dx-flow{flex:none}
   .dx-kpi::before{display:none}.dx-kpi .on{border-color:var(--red)}
+  .four{grid-template:none/1fr;flex:none}
+  .sh li{grid-template-columns:34px 1fr}.sh i{padding-inline:2px}
+  .rng .ax span:nth-child(even){display:none}
   .dx-flow .arrow{transform:rotate(90deg);justify-self:center}
   .dx-f{display:none}
   .pane{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px;overflow-y:auto}

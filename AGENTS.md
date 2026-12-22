@@ -19,7 +19,7 @@
 | 1 막차를 놓친 밤 | 픽셀 영상, 효과음 | `story.html`, `js/story.js`, `js/story-sound.js`, `css/story.css` |
 | 2 서울의 밤 | 숫자 4개와 꺼지는 지도 | `story.html`, `js/story.js` |
 | 3 다른 대도시 | 서울·뉴욕·런던 원 | `radial/` (발표용 배치는 `js/story.js`) |
-| 4 데이터 | 수집·정제·분석 세 장 | `story.html`, `css/story.css` |
+| 4 데이터 | 수집, 정제, 분석(네 쪽을 옆으로), 12분, 네 가지 숫자까지 다섯 장 | `story.html`, `css/story.css` |
 | 5 막지노선 | 호박마차 → 우주에서 서울로 | `js/story.js` → `index.html`, `js/ride.js`, `intro-px/` |
 | 앱 시연 | 꺼지는 서울, 내 막차, 갈 수 있는 역, 첫차 | `app.html`, `js/app.js`, `css/style.css`, 레이더 `js/radar.js` |
 | 앱 시연: 해외도시 | 도쿄·뉴욕·런던·파리 | `world-station/` |
