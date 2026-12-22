@@ -416,12 +416,43 @@ def odpt_last(operator, station_rows, railway_rows, trains):
     return lines, stations
 
 
+def without_skips(paths):
+    """급행이 역을 건너뛴 구간을 뺀다. 같은 노선의 다른 열차가 두 역 사이의 역에 서고, 그렇게 가도 거리가 1.6배 안이면 건너뛴 것으로 본다."""
+    import math
+    far = lambda a, b: math.hypot((a[0] - b[0]) * 0.8123, a[1] - b[1])  # 0.8123 = cos(북위 35.68도)
+    paths = [[tuple(point) for point in path] for path in paths]
+
+    def skipped(a, b):
+        for path in paths:
+            for i in (i for i, point in enumerate(path) if point == a):
+                for j in (j for j, point in enumerate(path) if point == b):
+                    part = path[min(i, j):max(i, j) + 1]
+                    if len(part) > 2 and sum(map(far, part, part[1:])) <= 1.6 * far(a, b):
+                        return True
+        return False
+
+    kept, seen = [], set()
+    for path in paths:
+        run = [path[0]]
+        for a, b in zip(path, path[1:]):
+            edge = frozenset((a, b))
+            if edge in seen or skipped(a, b):
+                kept.append(run)
+                run = [b]
+            else:
+                seen.add(edge)
+                run.append(b)
+        kept.append(run)
+    return [[list(point) for point in run] for run in kept if len(run) >= 2]
+
+
 def tokyo_with(marker, lines, stations, after=False):
     """지금 metro.json 의 도쿄에서 id 에 marker 가 든 것만 새것으로 바꾼다. after 면 뒤에 붙인다 (같은 이름 역은 앞에 있는 것이 먼저 뽑힌다)."""
     old = next(item for item in json.loads(OUT.read_text(encoding="utf-8"))["cities"] if item["id"] == "tokyo")
     keep = lambda item: str(item["id"]).startswith("odpt.") and marker not in str(item["id"])
     join = lambda new, key: [item for item in old[key] if keep(item)] + new if after else new + [item for item in old[key] if keep(item)]
     all_lines, all_stations = join(lines, "lines"), join(stations, "stations")
+    all_lines = [{**item, "paths": without_skips(item["paths"])} for item in all_lines]
     print(f"{marker}: 노선 {len(lines)} 역 {len(stations)} / 도쿄 전체 노선 {len(all_lines)}")
     metro = {item["name"].replace("支線", "") for item in all_lines if "TokyoMetro" in str(item["id"])}
     extra = any(EXTRA_MARK in str(item["id"]) for item in all_lines)
