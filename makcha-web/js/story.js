@@ -276,7 +276,7 @@ $('steps').innerHTML=ORDER.map((a,i)=>'<button type="button" data-i="'+i+'"><i>'
 $('steps').onclick=(e)=>{ const b=e.target.closest('button'); if(b) show(+b.dataset.i); };
 const keys=(e)=>{ if(e.repeat||e.metaKey||e.ctrlKey) return; const btn=e.target.closest&&e.target.closest('button,a');
   const inside=e.view!==window;   // 비교 화면 안에서는 Space 가 그 화면의 재생·멈춤이다
-  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!btn&&!inside)){ e.preventDefault(); if(act!==5) next(); } else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); if(pos||page>1) prev(); } else if(e.key==='Escape'&&act!==5) skip(); };
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!btn&&!inside)){ e.preventDefault(); if(act!==5||page<2) next(); } else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); if(pos||page>1) prev(); } else if(e.key==='Escape'&&act!==5) skip(); };
 addEventListener('keydown',keys);
 ['cmp','cmp2'].forEach(id=>$(id).addEventListener('load',()=>{ try{ $(id).contentWindow.addEventListener('keydown',(e)=>{ if(e.target.tagName!=='INPUT') keys(e); }); }catch(e){} }));
 // 3번 다른 대도시와 데이터 3장의 원 그림: 원 세 개만 크게, 고르기 버튼과 아래 설명은 숨김 (앱의 비교 화면은 그대로)
