@@ -311,17 +311,10 @@ section > aside.scroll{transition:margin-left .45s var(--ease),height .45s var(-
   .radar-hint{left:10px;top:14px;transform:none;font-size:12px}
 }
 
-/* 07 다른 도시 (js/app.js worldHtml): 해외 메가맵·도시 비교를 머리줄 아래에 띄움 */
-.worldb{height:52px;padding:0 20px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--fg);font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+/* 05 해외도시 막차지도 (js/app.js ABROAD): world-station 을 머리줄 아래에 띄움 */
 .world{position:absolute;top:var(--hd,56px);left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--ink)}
-.world-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;height:52px;padding:0 28px;border-bottom:1px solid var(--line)}
-.world-bar p{margin:0;font-size:14px;color:var(--fg);word-break:keep-all}
-.world-bar p span{margin-left:10px;font-size:12px;color:var(--fg-3)}
-.world-seg{flex:none;display:flex;padding:2px;border:1px solid var(--line-2);border-radius:999px;background:var(--bg-1)}
-.world-seg button{height:30px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--fg-2);font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
-.world-seg button[aria-pressed="true"]{background:var(--fg);color:var(--ink)}
 .world iframe{flex:1;width:100%;min-height:0;border:0;display:block}
-@media (max-width:620px){.world-bar{padding:0 12px}.world-bar p span{display:none}.hcta{flex-wrap:wrap;justify-content:center;width:calc(100% - 24px)}}
+@media (max-width:620px){.hcta{flex-wrap:wrap;justify-content:center;width:calc(100% - 24px)}}
 @media (max-width:620px){.fsitem span{font-size:clamp(28px,4.4vh,40px)}} /* 항목 7개가 휴대폰 한 화면에 들어오게 */
 
 /* 흔들림 막기: 흘러가는 시계의 숫자 칸 (0.9em = 이 글꼴에서 가장 넓은 숫자 0 의 폭) */
