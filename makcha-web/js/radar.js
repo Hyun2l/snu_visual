@@ -47,7 +47,7 @@
   // 지도 위에 겹치는 canvas (누르기는 아래 지도로 그대로 간다) + 아래 설명 + 알림 한 줄
   function html() {
     return '<canvas id="radar" data-k="radar" role="img" aria-label="지도 위 막차 레이더. ' + summary + '"></canvas>' +
-      '<div class="radar-key"><span><em>🚶</em>걸어가도 여유</span><span><em>🏃</em>10분 미만 남음</span><span><em>🚕</em>걸어가면 놓침</span><span><em>❌</em>막차 끝</span><span><b class="num">00:00</b> = 막차 시간</span></div>' +
+      '<div class="radar-key"><span title="걸어가도 여유" aria-label="흰 원, 걸어가도 여유"><i class="ok"></i><em>🚶</em></span><span title="10분 미만 남음" aria-label="붉은 원, 10분 미만 남음"><i class="bad"></i><em>🏃</em></span><span title="걸어가면 놓침" aria-label="엑스, 걸어가면 놓침"><b>✕</b><em>🚕</em></span><span title="막차 끝" aria-label="점선 원, 막차 끝"><i class="off"></i><em>❌</em></span><span><b class="num">00:00</b> = 막차 시간</span></div>' +
       '<div id="radarHint" class="radar-hint" role="status">' + R.hint + '</div>';
   }
   // 오른쪽 단추들: 레이더 켜기/끄기, (켜져 있으면) 내 위치 따라가기, 데모 걷기
