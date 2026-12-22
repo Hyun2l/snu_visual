@@ -277,6 +277,6 @@ h2{margin:0;font-size:clamp(18px,1.5vw,28px);line-height:1.3;font-weight:700}
 @media (max-width:1100px) and (min-width:901px){.dx{padding-left:28px;padding-right:28px}.dx-lens,.rv-grid{gap:8px}.dx-lens article{padding:10px 12px}}
 @media (max-height:700px) and (min-width:901px){
   .dx{padding-top:10px}.dx h1{margin-top:6px;font-size:clamp(20px,2.3vw,34px)}.dx .dx-sub{font-size:12px}
-  .dx-lens .wide .ring{min-height:200px}.dx-lens .how{display:none}.dx-svc p{padding:5px 8px;font-size:11px}.dx-f{padding-top:6px}
+  .dx-lens .wide .ring{min-height:190px}.dx-lens .how{font-size:10px}.dx-lens .st p{padding:5px 8px}.dx-lens article{gap:4px}.dx-svc p{padding:5px 8px;font-size:11px}.dx-f{padding-top:6px}
   .rv-grid li span{font-size:11px}.rv-goal{padding:6px 14px}
 }
