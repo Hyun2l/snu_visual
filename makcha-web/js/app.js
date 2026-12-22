@@ -1345,6 +1345,7 @@
         '<div class="topc"><button type="button" class="route-b"' + ev({ click: () => openPick('dest', s.screen) }) + ' title="출발·도착 다시 고르기"><span class="route-t"><span>' + esc(ON) + '</span>' + (isHome && !s.picked ? '' : '→<span>' + esc(ST[s.dest][0]) + '</span>') + '</span></button>' +
         (OWN_CLOCK(s.screen) ? '' : timeBox(shown)) + '</div>' +   // 해외도시 막차지도는 자기 시계를 써서 서울 시각을 숨긴다
         '<div class="topr">' +
+        (TALK ? '<button type="button" class="endb"' + ev({ click: () => { location.href = 'talk.html?end'; } }) + ' title="발표 결론 화면으로">결론 →</button>' : '') +   // 발표용 주소를 연 브라우저에서만
         '<button type="button" class="menub ic"' + ev({ click: set({ menu: true }) }) + ' aria-label="메뉴 열기" aria-expanded="' + s.menu + '"><span aria-hidden="true" style="display: inline-flex; flex-direction: column; gap: 3px"><i></i><i></i><i></i></span></button></div></div>' +
         (s.picked && !OWN_CLOCK(s.screen) && s.screen !== 'result' ? approachHtml(P.s || []) : '') + '</header>';   // 내 막차에서는 띠를 왼쪽 출발·도착 카드 안에 넣는다
       if (s.menu) {
@@ -2124,8 +2125,8 @@
     return o + '</div></section>';
   }
 
-  // 발표용 주소(talk.html)로 들어온 창이면 위쪽 막대에 '결론' 버튼을 늘 보여 준다
-  const TALK = (() => { try { return !!sessionStorage.getItem('makcha-talk'); } catch (e) { return false; } })();
+  // 발표용 주소(talk.html)를 한 번이라도 연 브라우저면 위쪽 막대에 '결론' 버튼을 늘 보여 준다 (새 탭, app.html 로 바로 들어와도)
+  const TALK = (() => { try { return /[?&]talk\b/.test(location.search) || !!sessionStorage.getItem('makcha-talk') || !!localStorage.getItem('makcha-talk'); } catch (e) { return false; } })();
   // ===== 05 해외도시 막차지도: 도쿄·뉴욕·런던·파리 메가맵 위에서 역별 막차 보기 (world-station/) =====
   const ABROAD = '<section data-k="abroad" class="world" aria-label="해외도시 막차지도"><iframe data-k="abroad-map" src="world-station/index.html?v=5&amp;city=tokyo" title="해외도시 막차지도"></iframe></section>';
   const OWN_CLOCK = (screen) => screen === 'abroad';   // 서울 시각·요일·접근 띠를 쓰지 않는 화면

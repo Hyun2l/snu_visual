@@ -248,7 +248,7 @@ const CAPS4=[[0,'이런 밤을 막을 수는 없을까?'],[2.6,'어, 저건…']
 const END1=33, TALK=Q.has('talk');
 // 화면 번호(act): 0 놓친 밤, 1 서울, 2 대도시, 3 호박마차, 4 데이터, 5 결론. 발표(?talk)에서만 데이터와 결론을 넣는다
 const ORDER=TALK?[0,1,2,4,3,5]:[0,1,2,3], NAMES=['막차를 놓친 밤','서울의 밤','다른 대도시','막지노선','데이터','결론'];
-if(TALK){ document.body.classList.add('talk'); try{sessionStorage.setItem('makcha-talk','1')}catch(e){} }
+if(TALK){ document.body.classList.add('talk'); try{sessionStorage.setItem('makcha-talk','1');localStorage.setItem('makcha-talk','1')}catch(e){} }
 let page=1;   // 데이터 화면(act 4)은 세 장: 모으기, 맞추기, 재기
 let act=0,pos=0,t=0,last=0,playing=true,leaving=false,ready=false,gate=false;
 const stopAt=Q.has('t')?+Q.get('t'):null;
