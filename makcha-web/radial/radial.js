@@ -342,7 +342,6 @@
     $('cities').innerHTML = CITIES.map((c) => `<button role="tab" data-city="${c.id}" aria-selected="${c.id === st.city}">${c.ko}</button>`).join('');
     const city = CITIES.find((c) => c.id === st.city);
     $('title').textContent = `${city.ko} ${KIND} 지도`;
-    $('titleEn').textContent = `${city.en} · LAST ${ALL ? 'TRAIN + BUS' : BUS ? 'BUS' : 'TRAIN'} MAP`;
     $('note').textContent = ALL
       ? `굵은 색 선 = ${city.centerKo} 근처에서 나가는 지하철 막차 한 편, 얇은 흰 선 = 2km 안에서 나가는 버스 노선 하나의 막차. 안쪽 끝은 도심 출발 시각, 바깥 끝은 가장 멀리 닿는 시각입니다. 가장 바깥 02:30 고리까지 닿은 선은 02:30 넘어서도(또는 밤새) 다닙니다. ${city.note}`
       : BUS
@@ -395,7 +394,7 @@
   function setPlay(on) {
     if (on && st.playing) return; // 이미 재생 중이면 그대로
     st.playing = on; lastTs = 0; endAt = 0;
-    $('playIcon').textContent = on ? '❚❚' : '▶';
+    $('playIcon').className = on ? 'pz' : 'pl';
     $('play').setAttribute('aria-label', on ? '멈춤' : '재생');
     if (on) { if (st.t >= T1) st.t = T0; requestAnimationFrame(tick); } else url();
   }

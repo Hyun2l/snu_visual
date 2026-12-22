@@ -6,8 +6,7 @@ button,a{font-family:'Pretendard',sans-serif}
 
 /* 위: 제목 + 도시 고르기 */
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:calc(20px + env(safe-area-inset-top)) 24px 12px}
-.ttl h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.02em}
-.ttl .en{margin:6px 0 0;font-size:11px;font-weight:500;letter-spacing:.32em;color:var(--fg-3)}
+.ttl h1{margin:0;font-size:16px;font-weight:700}
 .pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pick .lbl{font-size:12px;color:var(--fg-3)}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
@@ -21,9 +20,9 @@ main{padding:0 24px}
 
 /* 도시 원 카드: 고른 도시 수만큼 한 줄에 나란히 */
 .grid{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:12px;max-width:1600px;margin:0 auto}
-.card{position:relative;background:var(--bg-1);border:1px solid var(--line);border-radius:14px;padding:12px 12px 14px;display:flex;flex-direction:column;align-items:center;transition:border-color .2s}
+.card{position:relative;background:var(--bg-1);border:1px solid var(--line);border-radius:12px;padding:12px 12px 14px;display:flex;flex-direction:column;align-items:center;transition:border-color .2s}
 .card.hot{border-color:var(--line-2)}
-.card iframe{width:100%;max-width:640px;aspect-ratio:1/1;display:block;border:0;border-radius:10px;background:var(--ink)} /* 안에 원형 지도(index.html?embed=1) 그대로 */
+.card iframe{width:100%;max-width:640px;aspect-ratio:1/1;display:block;border:0;border-radius:8px;background:var(--ink)} /* 안에 원형 지도(index.html?embed=1) 그대로 */
 .grid.fit iframe{max-width:none;aspect-ratio:auto;height:var(--map,400px)} /* 버스: 높이는 compare.js 의 fit() 이 정함 */
 .card .name{display:flex;align-items:baseline;justify-content:space-between;width:100%;margin-bottom:4px}
 .card .name b{font-size:16px;font-weight:700}
@@ -42,7 +41,7 @@ main{padding:0 24px}
 .legend button{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg-2);font-size:12px;font-weight:600;cursor:default;display:inline-flex;align-items:center}
 .legend button .num{margin-left:6px;color:var(--fg);font-size:12px}
 .legend button[aria-pressed="true"]{border-color:var(--line-2);background:var(--bg-2)}
-.curve{max-width:1600px;margin:16px auto 0;background:var(--bg-1);border:1px solid var(--line);border-radius:14px;padding:16px 16px 8px}
+.curve{max-width:1600px;margin:16px auto 0;background:var(--bg-1);border:1px solid var(--line);border-radius:12px;padding:16px 16px 8px}
 .ch h2{margin:0;font-size:16px;font-weight:700}
 .ch p{margin:4px 0 0;font-size:12px;color:var(--fg-3)}
 #chart{width:100%;height:260px;display:block;margin-top:8px;overflow:visible}
@@ -54,13 +53,12 @@ main{padding:0 24px}
 /* 세 원 위 가운데 큰 시계: 아래로 내려도 위에 붙어 있어 시각이 계속 보인다 */
 .now{position:sticky;top:0;z-index:4;display:flex;justify-content:center;padding:6px 0 10px;pointer-events:none}
 .now .clock{padding:6px 18px;border-radius:999px;background:rgba(17,18,20,.85);font-size:44px;line-height:1;min-width:5.2ch;text-align:center;color:var(--fg)}
-@media (max-width:640px){.now .clock{font-size:32px}}
+@media (max-width:640px){.now .clock{font-size:28px}}
 /* 아래로 내려 위 시계가 카드 숫자(가운데 도시 %)를 가리게 되면, 큰 시계는 숨기고 아래 재생판에 작은 시계를 띄운다 */
 .pclock{display:none;flex:none;min-width:4.4ch;font-size:18px;font-weight:700;color:var(--fg)}
 body.stuck .now{visibility:hidden}
 body.stuck .pclock{display:block}
 .player input{flex:1;min-width:0}
-.play{width:40px;height:40px;flex:none;border-radius:50%;border:0;background:var(--fg);color:var(--ink);font-size:16px;cursor:pointer;display:grid;place-items:center;padding:0}
 
 /* 휴대폰: 여백·글자 조금 작게 (한 줄 칸 수는 compare.js 가 화면 폭으로 정함) */
 @media (max-width:640px){
@@ -98,12 +96,12 @@ body.stuck .pclock{display:block}
 .basis button[aria-pressed="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
 
 /* 버스 반영률: 도시마다 비율과 빠진 이유 */
-.cover{max-width:1600px;margin:16px auto 0;background:var(--bg-1);border:1px solid var(--line);border-radius:14px;padding:16px}
+.cover{max-width:1600px;margin:16px auto 0;background:var(--bg-1);border:1px solid var(--line);border-radius:12px;padding:16px}
 .cover[hidden]{display:none}
 .cover h2{margin:0;font-size:16px;font-weight:700}
 .cover p{margin:4px 0 0;font-size:12px;color:var(--fg-3)}
 .cover dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin:14px 0 0}
-.cover dt{font-size:13px;font-weight:700;color:var(--fg-2)}
+.cover dt{font-size:14px;font-weight:700;color:var(--fg-2)}
 .cover dt i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .cover dt b{margin-left:4px;font-size:16px;color:var(--fg)}
 .cover dd{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--fg-3);word-break:keep-all}
