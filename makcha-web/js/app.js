@@ -1326,7 +1326,7 @@
         '<div class="topr">' +
         (TALK ? '<button type="button" class="endb"' + ev({ click: () => { location.href = 'talk.html?end'; } }) + ' aria-label="발표 결론 화면으로" title="발표 결론 화면으로"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>' : '') +   // 발표용 주소를 연 브라우저에서만
         '<button type="button" class="menub ic"' + ev({ click: set({ menu: true }) }) + ' aria-label="메뉴 열기" aria-expanded="' + s.menu + '"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></div></div>' +
-        (s.picked && !OWN_CLOCK(s.screen) ? approachHtml(P.s || []) : '') + '</header>';   // 출발·도착을 고른 뒤에만 머리줄 바로 아래에 열차 띠가 나온다
+        ((BAND = s.picked && !OWN_CLOCK(s.screen) && !(s.screen === 'result' && has && leftSec(lv) < 1)) ? approachHtml(P.s || []) : '') + '</header>';   // 출발·도착을 고른 뒤에만 머리줄 바로 아래에 열차 띠가 나온다. 내 막차에서 막차가 떠났으면 띠를 숨긴다 (#118)
       if (s.menu) {
         const go = (fn) => () => { setState({ menu: false }); fn(); };
         const items = navDefs.map(([k, label, fn]) => [SCR[k][0], label, go(fn), cur === k]).concat([[SCR.flow[0], '화면 흐름도', go(set({ screen: 'flow' })), cur === 'flow']]);
@@ -2190,11 +2190,12 @@
       if (staggerIO) staggerIO.observe(el); else el.getAnimations({ subtree: true }).forEach((a) => a.play());
     });
   }
+  let BAND = false;   // 이번 화면에 머리줄 열차 띠가 있는지
   function draw() {
     syncDay();
-    root.style.setProperty('--hd', S.picked && !OWN_CLOCK(S.screen) ? '96px' : '56px');
     root.classList.toggle('side-off', !!S.sideOff);
     patch(root, build);
+    root.style.setProperty('--hd', BAND ? '96px' : '56px');   // 머리줄 아래 열차 띠가 있을 때만 머리줄을 높인다 (build 가 BAND 를 정함)
     playStagger();
     root.querySelectorAll('.segs').forEach((g) => {   // 고른 칸 아래로 흰 알약이 미끄러져 간다
       const b = g.querySelector('[aria-pressed="true"]'), i = g.querySelector('.segs-ind'); if (!b || !i) return;
