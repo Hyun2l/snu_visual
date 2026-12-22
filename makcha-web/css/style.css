@@ -433,3 +433,7 @@ section > aside.scroll:has(.swipe){overflow-x:hidden}
 /* 지도 글자: 검은 테두리 대신 은은한 그림자 (배경은 투명) */
 /* 그림자 필터(drop-shadow)는 쓰지 않는다: 이름 600여 개를 매 순간 다시 그려 검색바·지도가 버벅였다 */
 .station-name text,.mk-tip{paint-order:stroke;stroke:rgba(17,18,20,.85);stroke-width:.24em;stroke-linejoin:round}
+/* 발표용(talk.html) 창에서만 나오는 결론 버튼 */
+.endb{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--fg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.endb:hover{background:#fff}.endb:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+@media (max-width:620px){.endb{height:30px;padding:0 9px;font-size:12px}}
