@@ -249,10 +249,10 @@ const END1=33, TALK=Q.has('talk');
 // 화면 번호(act): 0 놓친 밤, 1 서울, 2 대도시, 3 호박마차, 4 데이터, 5 결론. 발표(?talk)에서만 데이터와 결론을 넣는다
 const ORDER=TALK?[0,1,2,4,3,5]:[0,1,2,3], NAMES=['막차를 놓친 밤','서울의 밤','다른 대도시','막지노선','데이터','결론'];
 if(TALK){ document.body.classList.add('talk'); try{sessionStorage.setItem('makcha-talk','1');localStorage.setItem('makcha-talk','1')}catch(e){} }
-// 데이터(act 4)는 다섯 장, 결론(act 5)은 두 장이다. 한 장 안의 순서는 data-step:
+// 데이터(act 4)는 여섯 장(마지막은 문장 한 줄), 결론(act 5)은 두 장이다. 한 장 안의 순서는 data-step:
 // 수집·정제·마지막 장(data-swipe)은 옆으로 밀면 빨간 강조가 다음 칸으로 가고 '다음'은 바로 다음 장으로,
 // 분석(data-roll=btn)은 '다음'으로만, 회고(data-roll=x)는 '다음'이나 밀어서 넘긴다. 둘 다 옆으로 한 쪽씩
-const PAGES=(a)=>a===4?5:a===5?2:1;
+const PAGES=(a)=>a===4?6:a===5?2:1;
 let page=1,step=1,steps=1,sec=null;
 const roll=()=>sec&&sec.querySelector('[data-roll]'), swipe=()=>sec&&'swipe' in sec.dataset;
 function setStep(n,how='smooth'){
