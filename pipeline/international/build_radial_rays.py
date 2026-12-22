@@ -53,6 +53,9 @@ CENTERS = {
 DAYS = ['weekday', 'saturday', 'sunday']
 MIN_STOPS = 3        # 역이 이보다 적은 무리는 버림 (짧은 회차 열차)
 MIN_OUT_KM = 1.5     # 바깥 끝이 안쪽 끝보다 이만큼은 더 멀어야 '나가는 막차'
+# 도심 밖을 옆으로 지나는 노선만 예외: 린카이선은 도쿄역에서 5~8km 떨어진 바다 쪽을 돌아서,
+# 신키바 방향(東雲 5.6km → 新木場 6.6km)도 집에 가는 막차인데 1.5km 규칙에 걸려 빠졌다.
+MIN_OUT_KM_LINE = {'りんかい線': 0.5}
 EARLIEST = 600       # 10:00 보다 이른 '막차 시각'은 원본 오류(첫차가 잘못 잡힘)로 보고 버림
 
 
@@ -494,7 +497,7 @@ def trip_rays(cid, trips):
         o = max(after, key=lambda p: p[0][0])
         (din, _), nin, tin = pts[i]
         (dout, aout), nout, tout = o
-        if dout < din + MIN_OUT_KM or tin < EARLIEST:
+        if dout < din + MIN_OUT_KM_LINE.get(line, MIN_OUT_KM) or tin < EARLIEST:
             continue
         ray = {'line': line, 'dest': dest or nout, 'from': nin, 'to': nout, 'tin': tin, 'tout': tout,
                'a': round(aout, 4), 'km': round(dout, 1)}
