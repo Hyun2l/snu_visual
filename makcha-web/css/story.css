@@ -273,3 +273,10 @@ h2{margin:0;font-size:clamp(18px,1.5vw,28px);line-height:1.3;font-weight:700}
   .dx-lens .wide .ring{min-height:236px}.dx-lens .wide .st p small{display:none}
   .dx-svc{margin-top:8px}.dx-svc p{padding:6px 10px;font-size:12px}
 }
+/* 더 작은 화면(4:3 프로젝터 1024×768 등): 데이터 3장 · 셀프 리뷰가 한 화면에 들어가게 자동으로 줄임 */
+@media (max-width:1100px) and (min-width:901px){.dx{padding-left:28px;padding-right:28px}.dx-lens,.rv-grid{gap:8px}.dx-lens article{padding:10px 12px}}
+@media (max-height:700px) and (min-width:901px){
+  .dx{padding-top:10px}.dx h1{margin-top:6px;font-size:clamp(20px,2.3vw,34px)}.dx .dx-sub{font-size:12px}
+  .dx-lens .wide .ring{min-height:200px}.dx-lens .how{display:none}.dx-svc p{padding:5px 8px;font-size:11px}.dx-f{padding-top:6px}
+  .rv-grid li span{font-size:11px}.rv-goal{padding:6px 14px}
+}
