@@ -21,7 +21,8 @@
 - **오사카 (제외)**: Osaka Metro·오사카 시티버스 모두 공개 시간표 파일이 없다. 회사 사이트는 허가 없는 사용·전재·배포를 금지한다. 확인한 곳은 `osaka_excluded_20261214.json`.
 - **도쿄메트로 (원본은 올리지 않음)**: ODPT(공공교통 오픈데이터센터) 열차 시간표에서 역별 막차만 뽑아 `metro.json` 에 넣었다. 라이선스(공공교통 오픈데이터 기본 라이선스 8조)가 원본을 거의 복원할 수 있는 형태의 재배포를 금지하므로 원본은 커밋하지 않는다.
   - 다시 만들기: 원본이 있는 컴퓨터에서 `python3 pipeline/international/build_world_metro.py tokyometro` → `python3 pipeline/international/build_megamap_metro.py`. 도에이와 다른 노선은 그대로 둔다.
-  - 해외도시 막차지도는 막차 자료가 없는 노선(JR·다른 사철)을 흐린 선으로만 보여 준다.
+  - 해외도시 막차지도에는 막차 자료가 없는 노선(JR·다른 사철)을 그리지 않는다.
+  - 도쿄 노선의 선 모양은 OpenStreetMap 선로다(© OpenStreetMap contributors, ODbL). ODPT 에는 선로 모양이 없어 예전에는 역과 역을 곧은 선으로 이었다. 도쿄를 다시 만들었으면 `python3 pipeline/international/build_tokyo_tracks.py` 도 돌린다.
 - **홍콩 (비워 둠)**: 지하철(MTR)은 시간표가 공개되지 않아 실시간 API 를 밤새 관측해야 하고, 토·일 값은 주말 밤에만 얻을 수 있다. 평일·주말이 다 모이면 버스와 함께 다음 PR 로 올린다. 관측·정리 스크립트(`hk_mtr_poll.py`, `hk_mtr_last_trains.py`)는 이 PR 에 들어 있다.
 
 ## 파일 모양

@@ -14,19 +14,15 @@
 <meta property="og:description" content="서울 지하철 막차 지도. 지금 출발역에서 막차가 언제 끊기는지, 어디까지 갈 수 있는지 보여 줘요.">
 <meta name="description" content="막지노선 · 서울 지하철 막차 지도. 지금 출발역에서 막차가 언제 끊기는지, 어디까지 갈 수 있는지, 놓치면 N버스·택시·첫차는 어떤지 보여 줘요.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=166">
+<link rel="stylesheet" href="css/style.css?v=170">
 <link rel="icon" href="img/icon/icon-192.png">
 </head>
 <body>
 <div id="app" aria-live="off"></div>
 <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
-  <filter id="halo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.5"></feGaussianBlur></filter>
-  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
   <pattern id="dotbg" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#111214"></rect><rect x="2" y="2" width="2" height="2" fill="#222327"></rect></pattern>
-  <filter id="glowy" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
   <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A3D" stop-opacity="0.55"></stop><stop offset="0.6" stop-color="#7A2E4A" stop-opacity="0.25"></stop><stop offset="1" stop-color="#000000" stop-opacity="0"></stop></linearGradient>
 </defs></svg>
-<script>/* 처음 들어오면(이번 창에서 도입부를 안 봤으면) 우주 도입부부터 */try{if(!sessionStorage.getItem('makcha-intro')&&!location.hash)location.replace('index.html'+location.search)}catch(e){}</script>
 <script src="js/data.js?v=110"></script>
   <script src="js/nbus.js?v=110"></script>
   <script src="js/night-stops.js?v=110"></script>
@@ -51,10 +47,11 @@
 <script src="js/xfer.js?v=110"></script>
 <script src="js/hubs.js?v=110"></script>
 <script src="js/looks.js?v=110"></script>
+<script src="js/intro-location.js?v=113"></script>
 <script src="js/radar-last.js?v=127"></script>
 <script src="js/radar.js?v=151"></script>
 <script src="js/install.js?v=1"></script>
-<script src="js/app.js?v=180"></script>
+<script src="js/app.js?v=184"></script>
 <script type="module" src="js/chat-live.js?v=112"></script>
 <script type="module" src="js/live-trains.js?v=111"></script>
 <script type="module" src="js/taxi-fare.js?v=111"></script>

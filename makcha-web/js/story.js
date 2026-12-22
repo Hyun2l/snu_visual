@@ -231,14 +231,14 @@ function drawSeoul(t){
   const d=Math.min(devicePixelRatio||1,2),w=Math.round(map.clientWidth*d),h=Math.round(map.clientHeight*d); if(!w||!h) return;
   if(map.width!==w||map.height!==h){map.width=w;map.height=h;baseKey='';}
   const [cx,cy]=MAP.proj(37.545,126.99),s=Math.max(w/700,h/600),ox=w/2-cx*s,oy=h/2-cy*s;
-  const key=[w,h,Mega.revision].join(); if(key!==baseKey){ baseKey=key; baseMap=baseMap||document.createElement('canvas'); baseMap.width=w;baseMap.height=h; const b=baseMap.getContext('2d'); b.fillStyle='#05070d'; b.fillRect(0,0,w,h); Mega.draw(b,w,h,s,ox,oy,null,1); b.fillStyle='rgba(5,7,13,.45)'; b.fillRect(0,0,w,h); }
-  // 21:00 → 01:20 을 12초에. 자정까지는 빨리, 막차가 몰린 00:30~01:00 은 천천히. 끝에서 3초 쉬고 다시
-  const u=t%15, m=u<4?lerp(0,180,u/4):u<12?lerp(180,260,(u-4)/8):260;
+  const key=[w,h,Mega.revision].join(); if(key!==baseKey){ baseKey=key; baseMap=baseMap||document.createElement('canvas'); baseMap.width=w;baseMap.height=h; const b=baseMap.getContext('2d'); b.fillStyle='#05070d'; b.fillRect(0,0,w,h); Mega.draw(b,w,h,s,ox,oy,null,1); b.fillStyle='rgba(5,7,13,.36)'; b.fillRect(0,0,w,h); }
+  // 21:00 → 01:20 을 12초에. 자정까지는 빨리, 막차가 몰린 00:30~01:00 은 천천히. 다 꺼지면 그대로 멈춰 있고, 시각 옆 버튼을 눌러야 처음부터 다시 켜진다
+  const u=t, m=u<4?lerp(0,180,u/4):u<12?lerp(180,260,(u-4)/8):260;
   mg.setTransform(1,0,0,1,0,0); mg.drawImage(baseMap,0,0); mg.setTransform(s,0,0,s,ox,oy); mg.lineCap='round';
   mg.strokeStyle='#252C3C'; mg.lineWidth=1.6; for(const g of SEG) if(g.off<=m) mg.stroke(g.p);
   mg.lineWidth=2.6; for(const g of SEG) if(g.off>m){ mg.strokeStyle=g.c; mg.stroke(g.p); }
   mg.setTransform(1,0,0,1,0,0);
-  const a=21*60+Math.floor(m); $('seoulClock').textContent=String(Math.floor(a/60)%24).padStart(2,'0')+':'+String(a%60).padStart(2,'0');
+  const a=21*60+Math.floor(m); $('seoulClock').innerHTML=(String(Math.floor(a/60)%24).padStart(2,'0')+':'+String(a%60).padStart(2,'0')).replace(/\d/g,'<i>$&</i>');   // 숫자마다 같은 폭의 칸(css .clock i). tabular-nums 는 0에 빗금이 생겨 쓰지 않는다
 }
 
 // ---------- 막 넘기기 ----------
@@ -249,48 +249,71 @@ const END1=33, TALK=Q.has('talk');
 // 화면 번호(act): 0 놓친 밤, 1 서울, 2 대도시, 3 호박마차, 4 데이터, 5 결론. 발표(?talk)에서만 데이터와 결론을 넣는다
 const ORDER=TALK?[0,1,2,4,3,5]:[0,1,2,3], NAMES=['막차를 놓친 밤','서울의 밤','다른 대도시','막지노선','데이터','결론'];
 if(TALK){ document.body.classList.add('talk'); try{sessionStorage.setItem('makcha-talk','1');localStorage.setItem('makcha-talk','1')}catch(e){} }
-let page=1;   // 데이터 화면(act 4)은 세 장: 모으기, 맞추기, 재기
+// 데이터(act 4)는 다섯 장, 결론(act 5)은 두 장이다. 한 장 안의 순서는 data-step:
+// 수집·정제·마지막 장(data-swipe)은 옆으로 밀면 빨간 강조가 다음 칸으로 가고 '다음'은 바로 다음 장으로,
+// 분석(data-roll=btn)은 '다음'으로만, 회고(data-roll=x)는 '다음'이나 밀어서 넘긴다. 둘 다 옆으로 한 쪽씩
+const PAGES=(a)=>a===4?5:a===5?2:1;
+let page=1,step=1,steps=1,sec=null;
+const roll=()=>sec&&sec.querySelector('[data-roll]'), swipe=()=>sec&&'swipe' in sec.dataset;
+function setStep(n,how='smooth'){
+  step=clamp(n,1,steps); sec.style.setProperty('--at',step);
+  sec.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('on',+e.dataset.step===step));
+  sec.querySelectorAll('.on').forEach(e=>e.classList.add('seen'));   // seen: 막대가 이때부터 자란다
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) how='instant';
+  const b=roll(); if(!b){ if(swipe()&&how!=='instant') sec.querySelector('.dx-three .on,.dx-flow .on,.dx-merge.on,.four .on').scrollIntoView({block:'nearest',behavior:how}); return; }   // 휴대폰: 강조한 칸이 보이게
+  const p=b.children[step-1];
+  if(how) b.scrollTo({left:p.offsetLeft,behavior:how});
+}
+// 수집·정제: 미는 만큼 빨간 줄이 따라오고, 놓으면 가까운 칸에 멈춘다. 트랙패드는 한 번 밀 때 한 칸
+document.querySelectorAll('[data-swipe]').forEach(s=>{ let d=null,w=null;
+  s.addEventListener('pointerdown',e=>{ if(e.isPrimary&&e.button===0) d={id:e.pointerId,x:e.clientX,y:e.clientY,from:step,on:false}; });
+  addEventListener('pointermove',e=>{ if(!d||e.pointerId!==d.id) return; const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.on){ if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)) return d=null; if(Math.abs(dx)<10) return; d.on=true; s.classList.add('drag'); }
+    const at=clamp(d.from-dx/Math.min(260,s.clientWidth/3),1,steps); if(Math.round(at)!==step) setStep(Math.round(at)); s.style.setProperty('--at',at); });
+  const up=e=>{ if(!d||e.pointerId!==d.id) return; const {on,from,x}=d,dx=e.clientX-x; d=null; if(!on) return; s.classList.remove('drag'); setStep(e.type==='pointerup'&&step===from&&Math.abs(dx)>56?from-Math.sign(dx):step); };
+  addEventListener('pointerup',up); addEventListener('pointercancel',up);
+  s.addEventListener('wheel',e=>{ if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return; e.preventDefault(); w=w||{x:0}; clearTimeout(w.t); w.t=setTimeout(()=>{w=null},140);
+    if(w.done) return; w.x+=e.deltaX; if(Math.abs(w.x)>40){ w.done=true; setStep(step+Math.sign(w.x)); } },{passive:false}); });
+// 회고: 휠·손가락으로 넘겨도 단계가 따라온다. 버튼으로 넘기는 중간에는 바꾸지 않게, 멈춘 뒤에 센다
+document.querySelectorAll('[data-roll=x]').forEach(b=>{ let w=0; b.addEventListener('scroll',()=>{ clearTimeout(w); w=setTimeout(()=>{ if(b!==roll()) return;
+  const at=b.scrollLeft+b.clientWidth/2, i=[...b.children].findLastIndex(p=>p.offsetLeft<=at)+1; if(i&&i!==step) setStep(i,null); },90); }); });
 let act=0,pos=0,t=0,last=0,playing=true,leaving=false,ready=false,gate=false;
 const stopAt=Q.has('t')?+Q.get('t'):null;
-function show(n,at=0,pg=1){
+function show(n,at=0,pg=1,st=1){
   if(leaving) return; page=pg; pos=clamp(n,0,ORDER.length-1); act=ORDER[pos]; t=at; playing=true; gate=false; document.body.classList.remove('gate'); StorySound.scene(act,at); StorySound.run(true);
   document.body.dataset.act=act+1;
   document.querySelectorAll('[data-scene]').forEach(e=>{ e.hidden=!e.dataset.scene.includes(String(act+1))||(e.dataset.page&&+e.dataset.page!==page); });
+  sec=document.querySelector('main>section:not([hidden])'); steps=Math.max(1,...[...sec.querySelectorAll('[data-step]')].map(e=>+e.dataset.step));
+  sec.querySelectorAll('.seen').forEach(e=>e.classList.remove('seen')); setStep(swipe()?1:st,'instant');
   ['cmp','cmp2'].forEach(id=>{ if(ringOn(id)){ ringLoad(id); ringStart(id); } else ringStop(id); });   // 원 그림: 3번 화면(cmp), 데이터 3장(cmp2)
   document.querySelectorAll('#steps button').forEach((b,i)=>{ i===pos?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'); });
-  soundLabel(); $('next').textContent=['다음','다른 대도시는?',TALK?'어떻게 비교했나':'그래서?','막지노선 보기',page<5?'다음 장':'그래서?',page<2?'결론':'서비스 보기'][act]+' →';
-  $('prev').disabled=pos===0&&page===1; pauseLabel(); fit(); dxFit(); ringFit(); lastCap=null;
+  soundLabel(); const end=act===5&&page===PAGES(5); $('next').textContent='다음 →'; $('next').hidden=end; document.body.classList.toggle('ended',end);   // 마지막 장: 버튼이 사라지고 화면이 닫힌다
+  $('prev').disabled=pos===0; pauseLabel(); fit(); lastCap=null;
 }
-// 데이터·셀프 리뷰 장: 넓고 낮은 창(노트북 브라우저 1440×800, 모니터 1920×950 등)에서 아래가 잘리지 않게, 넘치면 장 전체를 조금씩 줄여 한 화면에 맞춘다 (휴대폰은 스크롤)
-function dxFit(){ document.querySelectorAll('.dx').forEach(s=>{ s.style.zoom=''; if(s.hidden||innerWidth<=900) return; let z=1; while(s.scrollHeight>s.clientHeight+1&&z>.72){ z=+(z-.02).toFixed(2); s.style.zoom=z; } }); }
-addEventListener('resize',dxFit);
 const pauseLabel=()=>{ $('pause').textContent=playing?'멈추기':'재생'; $('pause').setAttribute('aria-pressed',!playing); };
 // 소리 버튼: 효과음이 있는 막(1번 놓친 밤, 5번 막지노선)에서만 보인다
 const soundLabel=()=>{ const b=$('snd'),on=StorySound.on(); b.textContent=on?'소리 끄기':'소리 켜기'; b.setAttribute('aria-pressed',on); };
 StorySound.onchange=soundLabel; $('snd').onclick=()=>StorySound.toggle();
 // 발표용은 첫 화면에서 기다렸다가 눌러야 시작한다: 인사하는 동안 영상이 지나가지 않고, 브라우저가 소리를 막지도 않는다
 function start(){ gate=false; document.body.classList.remove('gate'); playing=true; pauseLabel(); $('next').textContent='다음 →'; StorySound.wake(); StorySound.scene(0,0); StorySound.run(true); }
-$('start').onclick=start;
+$('start').onclick=start; $('seoulAgain').onclick=()=>show(pos);
 function leave(url){ if(leaving) return; leaving=true; StorySound.end(); try{sessionStorage.setItem('makcha-story','1')}catch(e){} document.body.classList.add('leave'); setTimeout(()=>{location.href=url;},450); }
-const next=()=>gate?start():act===4&&page<5||act===5&&page<2?show(pos,0,page+1):act===3?leave('index.html?ride'):act===5?leave('app.html#result'):show(pos+1),
-  prev=()=>(act===4||act===5)&&page>1?show(pos,0,page-1):show(pos-1,0,ORDER[pos-1]===4?5:1), skip=()=>leave('index.html?space');
+const next=()=>gate?start():step<steps&&!swipe()?setStep(step+1):page<PAGES(act)?show(pos,0,page+1):act===3?leave('index.html?ride'):act===5?null:show(pos+1),
+  prev=()=>step>1&&!swipe()?setStep(step-1):page>1?show(pos,0,page-1,99):pos&&show(pos-1,0,PAGES(ORDER[pos-1]),99), skip=()=>leave('index.html?space');
 $('next').onclick=next; $('prev').onclick=prev; $('pause').onclick=()=>{ if(gate) return start(); playing=!playing; StorySound.run(playing); pauseLabel(); }; $('skip').onclick=(e)=>{e.preventDefault();skip();};
 $('steps').innerHTML=ORDER.map((a,i)=>'<button type="button" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+NAMES[a]+'</span></button>').join('');
 $('steps').onclick=(e)=>{ const b=e.target.closest('button'); if(b) show(+b.dataset.i); };
 const keys=(e)=>{ if(e.repeat||e.metaKey||e.ctrlKey) return; const btn=e.target.closest&&e.target.closest('button,a');
   const inside=e.view!==window;   // 비교 화면 안에서는 Space 가 그 화면의 재생·멈춤이다
-  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!btn&&!inside)){ e.preventDefault(); if(act!==5||page<2) next(); } else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); if(pos||page>1) prev(); } else if(e.key==='Escape'&&act!==5) skip(); };
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!btn&&!inside)){ e.preventDefault(); next(); } else if(swipe()&&(e.key==='ArrowDown'||e.key==='ArrowUp')){ e.preventDefault(); setStep(step+(e.key==='ArrowDown'?1:-1)); } else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prev(); } else if(e.key==='Escape'&&act!==5) skip(); };
 addEventListener('keydown',keys);
 ['cmp','cmp2'].forEach(id=>$(id).addEventListener('load',()=>{ try{ $(id).contentWindow.addEventListener('keydown',(e)=>{ if(e.target.tagName!=='INPUT') keys(e); }); }catch(e){} }));
 // 3번 다른 대도시와 데이터 3장의 원 그림: 원 세 개만 크게, 고르기 버튼과 아래 설명은 숨김 (앱의 비교 화면은 그대로)
 const BIG='.head,.key,.cover,.curve,.foot,.card .sub,.card .name span,.card .name a.open,.player{display:none!important}body{padding-bottom:76px!important}main{padding:0 16px!important}.grid{gap:16px!important}.card{padding:10px 12px 12px!important}.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.card iframe{max-width:none!important;width:100%!important}.card .pct{font-size:clamp(16px,8vw,40px)!important;letter-spacing:0!important}.card .name b{font-size:clamp(13px,5vw,20px)!important}.now{padding:4px 0 6px!important}.now .clock{font-size:clamp(20px,9vw,36px)!important}body.stuck .now{visibility:visible!important}';
 // 3번은 화면을 꽉 채운다: 원 크기 = 칸 너비와 남은 높이 중 작은 쪽. 휴대폰은 세 원을 아래로 쌓는다
-const BIG3='html,body{overflow-x:hidden}body{padding-bottom:0!important}main{padding:0!important}.grid{gap:0!important;max-width:none!important}.now{padding:0!important}.now .clock{font-size:clamp(36px,3vw,60px)!important}.card{padding:0!important;border:0!important;background:none!important}.card .name{justify-content:center!important;margin:0!important}.card .name b{font-size:clamp(20px,1.8vw,34px)!important}.card .pct{margin:0!important;font-size:clamp(32px,3vw,60px)!important}.card .pct .off{display:none!important}@media(min-width:760px){body{min-height:100vh!important;display:flex;flex-direction:column;justify-content:center}.card iframe{--s:min(calc(33.3vw - 40px),calc(100vh - 80px - 8vw));width:100%!important;height:var(--s)!important;aspect-ratio:auto!important}}@media(max-width:759px){.grid{grid-template-columns:1fr!important}}';
-// 데이터 3장(cmp2)은 칸이 작다: 카드 테두리 없이 이름 옆에 비율을 두고, 원 지도는 RING2 크기로 그린 뒤 통째로 줄여 둥근 모양이 다 보이게 한다
-const RING2=150, BIG2='html,body{overflow:hidden}body{padding-bottom:0!important;min-height:100vh!important;display:flex;flex-direction:column;justify-content:center}main{padding:0 10px!important;width:100%;box-sizing:border-box}.grid{gap:10px!important}.now{padding:2px 0!important}.now .clock{font-size:clamp(18px,6vw,34px)!important;padding:3px 10px!important}.card{display:grid!important;grid-template-columns:auto auto;justify-content:center;column-gap:8px;row-gap:4px;align-items:center!important;padding:0!important;border:0!important;background:none!important}.card .name{grid-area:1/1;margin:0!important;width:auto!important}.card .name b{font-size:clamp(11px,3.4vw,20px)!important}.card .pct{grid-area:1/2;margin:0!important;font-size:clamp(11px,3.3vw,20px)!important}.card .pct .off{display:none!important}.card iframe{grid-area:2/1/3/3;justify-self:center;max-width:none!important;border-radius:50%!important}';
-function ringFit(){ try{ const d=$('cmp2').contentDocument; d.querySelectorAll('.card iframe').forEach(f=>{ const c=f.parentNode, w=c.clientWidth, h=d.documentElement.clientHeight-d.querySelector('.now').offsetHeight-c.querySelector('.name').offsetHeight-14, z=Math.max(40,Math.min(w,h));
-  f.style.cssText='width:'+RING2+'px!important;height:'+RING2+'px!important;transform:scale('+z/RING2+');transform-origin:top center;margin:0 '+(z-RING2)/2+'px '+(z-RING2)+'px'; }); }catch(e){} }
-addEventListener('resize',ringFit);
+// 3번 분석 ①은 칸이 낮아서 도시 이름과 비율을 한 줄에 두고, 원은 행선지 글자 없이(?bare) 크게
+const BIG2='body{justify-content:flex-start!important}.now{padding:6px 0 0!important}.now .clock{font-size:clamp(22px,2vw,36px)!important}.card{display:grid!important;grid-template-columns:1fr 1fr;align-items:center;gap:0 12px}.card .name{width:auto!important;justify-content:flex-end!important}.card .name b,.card .pct{font-size:clamp(15px,1.5vw,28px)!important}.card .pct{grid-area:1/2}.card iframe{grid-column:1/3;--s:min(calc(33.3vw - 8px),calc(100vh - 34px - 4.4vw))!important}';
+const BIG3='html,body{overflow-x:hidden}body{padding-bottom:0!important}main{padding:0!important}.grid{width:100%;gap:0!important;max-width:none!important}main{display:flex;flex-direction:column}.now{order:1;position:static!important;padding:clamp(14px,3.4vh,36px) 0 0!important}.now .clock{min-width:0!important;padding:0!important;background:none!important;font-size:clamp(36px,3vw,60px)!important}.again{width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#C2C1BB;pointer-events:auto;cursor:pointer}.again:hover{color:#F3F1E7}.again:focus-visible{outline:2px solid #F3F1E7}.nowin{display:flex;align-items:center}.card{padding:0!important;border:0!important;background:none!important}.card .name{justify-content:center!important;margin:0!important}.card .name b{font-size:clamp(20px,1.8vw,34px)!important}.card .pct{margin:0!important;font-size:clamp(32px,3vw,60px)!important}.card .pct .off{display:none!important}@media(min-width:760px){body{min-height:100vh!important;display:flex;flex-direction:column;justify-content:center}.card iframe{--s:min(calc(33.3vw - 40px),calc(100vh - 84px - 8vw - 3.4vh));width:100%!important;height:var(--s)!important;aspect-ratio:auto!important}}@media(max-width:759px){.grid{grid-template-columns:1fr!important}main{padding-bottom:56px!important}.now{position:fixed!important;top:auto;left:0;right:0;bottom:0;padding:4px 0!important;background:#111214}}';
 // 3번 원은 02:30까지 한 번만 재생하고 멈춘다(마지막 비율을 두고 말할 수 있게). 다시 들어오면 22:00부터 새로 재생
 // 원 그림은 무거워서 시작 화면에서 미리 불러와 22:00 모습으로 그려 둔다(ringLoad). 화면에 들어오면 재생만 하고, 나가면 멈춘다
 const ring=(id)=>{ try{ return $(id).contentWindow.compare; }catch(e){ return null; } };
@@ -298,10 +321,14 @@ function ringOn(id){ return id==='cmp'?act===2:act===4&&page===3; }
 function ringLoad(id){ const f=$(id); if(!f.src) f.src=f.dataset.src; }
 function ringStart(id){ const c=ring(id); if(!c||!$(id).classList.contains('on')) return; c.st.t=1320; c.draw(); if(!c.st.playing) $(id).contentDocument.getElementById('play').click(); }
 function ringStop(id){ const c=ring(id); if(c&&c.st.playing) c.st.playing=false; }
-setInterval(()=>{ const c=act===2&&ring('cmp'); if(c&&c.st.playing&&c.st.t>=1590) c.st.playing=false; },200);
+setInterval(()=>{ const c=ring(act===2?'cmp':'cmp2'); if(c&&c.st.playing&&c.st.t>=1590) c.st.playing=false; },200);
 const ringReady=(d)=>{ const m=[...d.querySelectorAll('.card iframe')]; return m.length&&m.every(f=>{ const s=f.contentDocument&&f.contentDocument.getElementById('stats'); return s&&/%/.test(s.textContent); }); };   // 원 세 개가 자료를 받아 그렸는지
 ['cmp','cmp2'].forEach(id=>$(id).addEventListener('load',()=>{ let n=0;
-  try{ const d=$(id).contentDocument, st=d.createElement('style'); st.textContent=BIG+(id==='cmp'?BIG3:BIG2); d.head.appendChild(st); $(id).contentWindow.dispatchEvent(new Event('resize')); if(id==='cmp2') ringFit(); }catch(e){}
+  try{ const d=$(id).contentDocument, st=d.createElement('style'); st.textContent=BIG+(id==='cmp'?BIG3:BIG3.replace('760px','200px').replace(/@media\(max-width:759px\).*$/,'')+BIG2);   // 데이터 3장은 칸이 좁아도 원 세 개를 나란히
+    d.head.appendChild(st);
+    const clk=d.getElementById('clock'),box=d.createElement('div'),again=d.createElement('button'); box.className='nowin'; clk.replaceWith(box);   // 시각 옆: 22:00부터 다시 보기
+    again.className='again'; again.type='button'; again.title='처음부터 다시 보기'; again.setAttribute('aria-label','처음부터 다시 보기'); again.innerHTML=$('seoulAgain').innerHTML; again.onclick=()=>ringStart(id);
+    box.append(clk,again); $(id).contentWindow.dispatchEvent(new Event('resize')); }catch(e){}
   const wait=setInterval(()=>{ let ok=true; try{ ok=ringReady($(id).contentDocument); }catch(e){} if(!ok&&++n<100) return;   // 5초가 지나면 있는 그대로 보여 준다
     clearInterval(wait); $(id).classList.add('on'); if(ringOn(id)) ringStart(id); if(id==='cmp'&&TALK) ringLoad('cmp2'); },50); }));
 addEventListener('pageshow',(e)=>{ if(e.persisted){ leaving=false; document.body.classList.remove('leave'); show(0); } });   // 뒤로 가기로 돌아왔을 때

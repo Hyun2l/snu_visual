@@ -2,7 +2,7 @@
 // 지구 자료를 받는 동안에는 마차가 제자리에 떠 있어 기다리는 화면이 되기도 한다.
 (() => {
   if (!/[?&]ride\b/.test(location.search)) return;
-  const LINES = [[0, '막지노선', '막차를 놓치지 않게 돕는 서울 밤 지도'], [4.6, '지금 떠나면 어디까지 갈 수 있는지', '노선이 꺼지는 순서대로 보여 줍니다'], [9.2, '내 막차는 몇 시인지', '놓쳤다면 N버스·택시·첫차까지 알려 줍니다']];
+  const LINES = [[0, '막지노선', '막차를 놓치지 않게 돕는 서울 밤 지도'], [4.6, '지금 나가면 집에 갈 수 있을까요?', '노선이 꺼지는 순서대로 보여 줍니다'], [9.2, '내 막차는 몇 시인지', '놓쳤다면 N버스·택시·첫차까지 알려 줍니다']];
   const stage = document.querySelector('.stage'), bar = document.getElementById('loadBar');
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), box = document.createElement('div');
   cv.className = 'ride'; cv.setAttribute('aria-hidden', 'true'); box.className = 'ride-say'; box.setAttribute('role', 'status'); stage.append(cv, box);

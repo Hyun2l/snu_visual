@@ -10,7 +10,7 @@
 <meta name="description" content="막차를 놓친 어느 밤에서 시작해 서울과 다른 대도시의 밤을 비교하고, 막지노선으로 이어지는 이야기 인트로.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="css/story.css?v=28">
+<link rel="stylesheet" href="css/story.css?v=31">
 <link rel="icon" href="img/icon/icon-192.png">
 </head>
 <body data-act="1">
@@ -36,54 +36,55 @@
         </dl>
         <p class="src">1~9호선 전체 역의 막차 예정 시간표 기준 · 56분은 역 절반의 막차가 떠난 시각의 차이 · 자료: 서울 열린데이터광장, KRIC</p>
       </div>
-      <div class="sky"><canvas id="seoul" role="img" aria-label="밤 9시부터 새벽 1시 20분까지 서울 지하철 노선이 꺼지는 지도"></canvas><div class="clock" id="seoulClock">21:00</div></div>
+      <div class="sky"><canvas id="seoul" role="img" aria-label="밤 9시부터 새벽 1시 20분까지 서울 지하철 노선이 꺼지는 지도"></canvas><div class="now"><div class="clock" id="seoulClock">21:00</div><button class="again" id="seoulAgain" type="button" title="처음부터 다시 보기" aria-label="처음부터 다시 보기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg></button></div></div>
     </section>
 
     <section class="world keep" data-scene="3" hidden>
       <div class="ask">
-        <h1>새벽 2시 30분, 도심에서 탈 수 있는 노선은 얼마나 남았을까요?</h1>
-        <p class="asub">평일 밤 10시에 남아 있던 도심 출발 지하철·버스 노선 가운데, 새벽 2시 30분에도 다니는 비율</p>
+        <h1>그렇다면 다른 도시는?</h1>
+        <p class="asub"><b>새벽 2시 30분, 도심에서 탈 수 있는 노선은 얼마나 남았을까요?</b> <span>평일 밤 10시에 남아 있던 도심 출발 지하철·버스 노선 가운데, 새벽 2시 30분에도 다니는 비율</span></p>
       </div>
       <iframe id="cmp" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london&amp;play=0" title="서울·뉴욕·런던 막차 비교"></iframe>
     </section>
     <!-- 여기부터 두 화면은 발표용 주소(talk.html, story.html?talk)에서만 나온다 -->
-    <section class="dx" data-scene="5" data-page="1" hidden>
-      <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li class=on><b>01</b> 수집</li><li><b>02</b> 정제</li><li><b>03</b> 분석과 서비스</li></ol></header>
-      <h1>공개 자료에서 <em>막차, 사람, 장소</em> 정보를 모았습니다</h1>
+    <section class="dx" data-scene="5" data-page="1" data-swipe hidden>
+      <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li class="on"><b>01</b> 수집</li><li><b>02</b> 정제</li><li><b>03</b> 분석과 서비스</li></ol></header>
+      <h1>공개 자료에서 막차, 사람, 장소 정보를 모았습니다</h1>
       <p class="dx-sub">막차 시각에 더해, 밤에 얼마나 타는지와 역 주변에 무엇이 있는지까지 모았습니다.</p>
       <div class="dx-kpi">
-        <div class="on"><b>4,503</b><span>개<br><small>서울과 해외 5개 도시의 평일 막차</small></span></div>
-        <div><b>10,192</b><span>명<br><small>서울 자정대 하루 승차</small></span></div>
-        <div><b>1,605</b><span>곳<br><small>역 500m 안의 찜질방, 사우나, PC방 (열린데이터광장 인허가)</small></span></div>
+        <div data-step="1"><b>4,503</b><span>개<br><small>서울과 해외 5개 도시의 평일 막차</small></span></div>
+        <div data-step="2"><b>10,192</b><span>명<br><small>서울 자정대 하루 승차</small></span></div>
+        <div data-step="3"><b>1,605</b><span>곳<br><small>역 500m 안의 찜질방, 사우나, PC방 (열린데이터광장 인허가)</small></span></div>
       </div>
-      <div class="dx-three fill">
-        <article class="on"><header><span class="k">막차</span><h3>언제 끊기나</h3></header><ul>
+      <div class="dx-three">
+        <article data-step="1"><header><h3>언제 끊기나</h3></header><ul>
           <li>서울 1~9호선 막차와 첫차<em>열린데이터광장 API, KRIC</em><b>628</b></li>
           <li>해외 5개 도시 막차<em>도쿄, 싱가포르, 런던, 파리, 뉴욕 GTFS</em><b>3,875</b></li>
           <li>해외 정류장별 막차 (버스 포함)<em>같은 GTFS, 요일별</em><b>48만</b></li></ul></article>
-        <article><header><span class="k">사람</span><h3>얼마나 타나</h3></header><ul>
-          <li>역별 시간대 승차<em>열린데이터광장 2026년 11월</em><b>241역</b></li>
-          <li>23시, 0시, 1시대 승차<em>하루 평균 (월 합계 ÷ 30)</em><b>62,768 → 10,192 → 15</b></li></ul></article>
-        <article><header><span class="k">장소</span><h3>놓치면 어디로</h3></header><ul>
-          <li>심야버스(N버스) 정류장<em>서울시 노선별 정류소 정보</em><b>18개 노선, 1,511곳</b></li>
-          <li>일반버스 첫차와 막차<em>서울시 버스노선 OA-15066</em><b>702노선</b></li></ul>
-          <div class="sepa"><span>밤에 한산한 역<em>승차 인원, 주변 밤샘 영업점과 CCTV 수로 판단</em></span><b>35곳</b></div></article>
+        <article data-step="2"><header><h3>얼마나 타나</h3></header><table>
+          <caption>241역 승차, 하루 평균 (월 합계 ÷ 30) · 열린데이터광장 2026년 11월</caption>
+          <thead><tr><th scope="col">시간대</th><th scope="col">하루 평균 승차 인원</th></tr></thead>
+          <tbody><tr><th scope="row">23시대</th><td>62,768</td></tr><tr><th scope="row">0시대</th><td>10,192</td></tr><tr><th scope="row">1시대</th><td>15</td></tr></tbody></table></article>
+        <article data-step="3"><header><h3>놓치면 어디로</h3></header><ul>
+          <li>심야버스(N버스) 정류장<em>18개 노선, 서울시 노선별 정류소 정보</em><b>1,511곳</b></li>
+          <li>일반버스 첫차와 막차<em>서울시 버스노선 OA-15066</em><b>702노선</b></li>
+          <li>밤에 한산한 역<em>승차 인원, 주변 밤샘 영업점과 CCTV 수로 판단</em><b>35곳</b></li></ul></article>
       </div>
       <footer class="dx-f"><span>모두 공개된 예정 시간표이며, 실제 운행 기록은 아닙니다. 해외 기준일: 평일 2026-12-16, 토 12-19, 일 12-20 (런던 2027-01-13/16/17)</span><span>원자료 data/raw → 결과 data/out</span></footer>
     </section>
 
-    <section class="dx" data-scene="5" data-page="2" hidden>
-      <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li><b>01</b> 수집</li><li class=on><b>02</b> 정제</li><li><b>03</b> 분석과 서비스</li></ol></header>
-      <h1>자료마다 <em>기재 방식</em>이 달라서, 하나의 기준으로 맞췄습니다</h1>
+    <section class="dx" data-scene="5" data-page="2" data-swipe hidden>
+      <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li><b>01</b> 수집</li><li class="on"><b>02</b> 정제</li><li><b>03</b> 분석과 서비스</li></ol></header>
+      <h1>자료마다 기재 방식이 달라서, 하나의 기준으로 맞췄습니다</h1>
       <p class="dx-sub">맨 위는 강남역 2호선의 실제 값이고, 아래 둘은 형식을 보여 주는 예시입니다.</p>
       <div class="dx-flow">
-        <div class="raws">
-          <div class="raw"><span class="fmt"><b class="ft">JSON</b>서울 API, 강남역 실제 값</span><code>"STATION_NM": "강남"<br>"SUBWAYENAME": "서울대입구"<br>"LEFTTIME": "<mark>24:46:30</mark>"</code></div>
-          <div class="raw"><span class="fmt"><b class="ft">CSV</b>해외 GTFS, 형식 예시</span><code>stop_id, departure_time<br>…, <mark>25:01:00</mark></code></div>
-          <div class="raw"><span class="fmt"><b class="ft">XLSX</b>KRIC 9호선, 형식 예시</span><code><mark>4138-05:52</mark>+4136-05:56</code></div>
+        <div class="raws" data-step="1">
+          <div class="raw"><span class="fmt"><b>JSON</b> 서울 API, 강남역 실제 값</span><code>"STATION_NM": "강남"<br>"SUBWAYENAME": "서울대입구"<br>"LEFTTIME": "<mark>24:46:30</mark>"</code></div>
+          <div class="raw"><span class="fmt"><b>CSV</b> 해외 GTFS, 형식 예시</span><code>stop_id, departure_time<br>…, <mark>25:01:00</mark></code></div>
+          <div class="raw"><span class="fmt"><b>XLSX</b> KRIC 9호선, 형식 예시</span><code><mark>4138-05:52</mark>+4136-05:56</code></div>
         </div>
         <div class="arrow">→</div>
-        <div class="steps">
+        <div class="steps" data-step="2">
           <ol>
             <li><b>이름</b>괄호를 떼고 역 이름을 통일 <i>군자(능동) → 군자</i></li>
             <li><b>시각</b>자정이 넘으면 24시, 25시로 쓰고 분으로 계산 <i>24:46:30 → 1,486분</i></li>
@@ -93,69 +94,73 @@
           </ol>
         </div>
         <div class="arrow">→</div>
-        <div class="out">
+        <div class="out" data-step="3">
           <span class="fmt">결과 한 줄</span>
-          <p class="mid"><span>강남역 2호선 내선</span><b>24:46</b></p>
-          <div class="fun"><div><i style="width:100%"></i><span>서울 원자료 <b>2,207줄</b></span></div><div><i class="r" style="width:28.5%"></i><span>정리 후 <b>628개</b></span></div></div>
+          <p><span>강남역 2호선 내선</span><b>24:46</b></p>
+          <div class="fun"><div><i style="--w:100"></i><span>서울 원자료 <b>2,207줄</b></span></div><div><i style="--w:28.5"></i><span>정리 후 <b>628개</b></span></div></div>
         </div>
       </div>
-      <div class="dx-merge"><span class="fmt">역 하나로 합치기</span><b>낙성대</b><span>막차 <b>00:59</b></span><i>+</i><span>자정대 하루 <b>54명</b></span><i>+</i><span>가장 가까운 심야버스 <b>172m</b> (N75)</span><i>+</i><span>기다릴 곳 <b>8곳</b></span><em>막지노선에서는 한 화면에 보여 줍니다</em></div>
+      <div class="dx-merge" data-step="4"><span class="fmt">역 하나로 합치기</span><b>낙성대</b><span>막차 <b>00:59</b></span><i>+</i><span>자정대 하루 <b>54명</b></span><i>+</i><span>가장 가까운 심야버스 <b>172m</b> (N75)</span><i>+</i><span>기다릴 곳 <b>8곳</b></span><em>막지노선에서는 한 화면에 보여 줍니다</em></div>
       <footer class="dx-f"><span>처리: pipeline/의 Python 스크립트 (seoul_api.py, build_line9_kric.py, compare_cities.py 등). 규칙: docs/data-contract.md, analysis-compare.md</span><span>결과 data/out/*.json</span></footer>
     </section>
 
     <section class="dx keep" data-scene="5" data-page="3" hidden>
-      <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li><b>01</b> 수집</li><li><b>02</b> 정제</li><li class=on><b>03</b> 분석과 서비스</li></ol></header>
-      <h1>같은 기준으로 세 번 비교하니 <em>서울의 밤</em>이 보였습니다</h1>
+      <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li><b>01</b> 수집</li><li><b>02</b> 정제</li><li class="on"><b>03</b> 분석과 서비스</li></ol></header>
+      <h1>같은 기준으로 세 번 비교하니 서울의 밤이 보였습니다</h1>
       <p class="dx-sub">해외 도시, 요일, 서울 역끼리 세 가지로 나눠 비교했습니다.</p>
-      <div class="dx-lens">
-        <article class="wide"><header><span class="k">① 해외 도시와 비교</span><h3>한꺼번에 끊기고, 밤새 다니는 지하철이 없습니다</h3></header>
-          <iframe class="ring" id="cmp2" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london&amp;play=0" title="서울·뉴욕·런던 막차 비교"></iframe>
-          <div class="st"><p><b>94%</b>00:30~01:00에 떠나는 평일 막차<br><small>다른 도시는 43~62%</small></p><p><b>0%</b>밤새 지하철이 다니는 역 (버스 제외)<br><small>뉴욕 평일 82%, 런던 토요일 36%</small></p></div>
-          <span class="how">잰 법: 30분 구간별 막차 수, 밤새 다니는 비율</span></article>
-        <article><header><span class="k">② 요일별 비교</span><h3>평일엔 1시 가까이, 주말엔 자정 전에 끊깁니다</h3></header>
-          <p class="lg">00:00에 막차가 남아 있는 서울 역 비율</p>
-          <ul class="rb dy"><li><span>평일</span><i style="width:100%"></i><b>100%</b></li><li class="on"><span>토요일</span><i style="width:17.2%"></i><b>17%</b></li><li class="on"><span>일요일</span><i style="width:16.7%"></i><b>17%</b></li></ul>
-          <div class="st"><p><b>83%</b>토요일과 일요일, 자정 전에 막차가 끝난 역<br><small>평일 자정엔 모든 역에 남아 있음</small></p></div>
-          <span class="how">잰 법: 같은 노선, 방향, 역끼리 평일, 토요일, 일요일 시간표 비교</span></article>
-        <article><header><span class="k">③ 서울 역끼리 비교</span><h3>밤 12시 넘어 1만 명이 타지만,<br>심야버스가 먼 역도 있습니다</h3></header>
-          <ul class="rb"><li><span>23시대</span><i style="width:100%"></i><b>62,768</b></li><li class="on"><span>0시대</span><i style="width:16.2%"></i><b>10,192</b></li><li><span>1시대</span><i style="width:.6%"></i><b>15</b></li></ul>
-          <div class="st"><p><b>75곳</b>300m 안에 심야버스 정류장이 없는 역<br><small>서울 역의 30%</small></p><p><b>18곳</b>심야버스도 없고 주변도 한산한 역<br><small>예: 동작, 이촌, 잠원, 행당</small></p></div>
-          <span class="how">잰 법: 역과 심야버스 정류장 사이 직선거리, 자정대 승차 인원</span></article>
+      <div class="roll" data-roll="btn">
+        <article class="pane tall" data-step="1"><header><span class="k">① 해외 도시와 비교</span><h2>한꺼번에 끊기고, 밤새 다니는 지하철이 없습니다</h2>
+            <div class="st"><p><b>94%</b>00:30~01:00에 떠나는 평일 막차<small>다른 도시는 43~62%</small></p><p><b>0%</b>밤새 지하철이 다니는 역 (버스 제외)<small>뉴욕 평일 82%, 런던 토요일 36%</small></p></div>
+            <span class="how">잰 법: 30분 구간별 막차 수, 밤새 다니는 비율</span></header>
+          <iframe class="ring" id="cmp2" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london&amp;play=0&amp;bare=1" title="서울·뉴욕·런던 막차 비교"></iframe></article>
+        <article class="pane" data-step="2"><header><span class="k">② 요일별 비교</span><h2>평일엔 1시 가까이, 주말엔 자정 전에 끊깁니다</h2>
+            <div class="st"><p><b>83%</b>토요일과 일요일, 자정 전에 막차가 끝난 역<small>평일 자정엔 모든 역에 남아 있음</small></p></div>
+            <span class="how">잰 법: 같은 노선, 방향, 역끼리 평일, 토요일, 일요일 시간표 비교</span></header>
+          <div class="chart"><p class="lg">00:00에 막차가 남아 있는 서울 역 비율</p>
+            <ul class="rb"><li><span>평일</span><i style="--w:100"></i><b>100%</b></li><li class="hot"><span>토요일</span><i style="--w:17.2"></i><b>17%</b></li><li class="hot"><span>일요일</span><i style="--w:16.7"></i><b>17%</b></li></ul></div></article>
+        <article class="pane" data-step="3"><header><span class="k">③ 서울 역끼리 비교</span><h2>밤 12시 넘어 1만 명이 타지만, 심야버스가 먼 역도 있습니다</h2>
+            <div class="st"><p><b>75곳</b>300m 안에 심야버스 정류장이 없는 역<small>서울 역의 30%</small></p><p><b>18곳</b>심야버스도 없고 주변도 한산한 역<small>예: 동작, 이촌, 잠원, 행당</small></p></div>
+            <span class="how">잰 법: 역과 심야버스 정류장 사이 직선거리, 자정대 승차 인원</span></header>
+          <div class="chart"><p class="lg">서울 지하철 시간대별 하루 평균 승차 (명)</p>
+            <ul class="rb"><li><span>23시대</span><i style="--w:100"></i><b>62,768</b></li><li class="hot"><span>0시대</span><i style="--w:16.2"></i><b>10,192</b></li><li><span>1시대</span><i style="--w:.6"></i><b>15</b></li></ul></div></article>
+        <article class="pane svcp" data-step="4"><header><h2>그래서 막지노선</h2></header><ul class="dx-svc">
+          <li><span>① 한꺼번에 끊기니까</span><b>몇 시까지 출발해야 하는지, 막차 알림</b></li>
+          <li><span>② 요일마다 다르니까</span><b>요일과 시각에 맞춰 지금 갈 수 있는 역</b></li>
+          <li><span>① 밤새 다니지 않으니까</span><b>첫차와 기다릴 곳, 해외 역별 막차</b></li>
+          <li><span>③ 근처에 심야버스가 없는 역도 있으니까</span><b>근처 역 막차, 심야버스, 예상 택시비</b></li></ul></article>
       </div>
-      <div class="dx-svc"><span class="fmt">그래서 막지노선</span>
-        <p><small>① 한꺼번에 끊기니까</small>몇 시까지 출발해야 하는지, 막차 알림</p>
-        <p><small>② 요일마다 다르니까</small>요일과 시각에 맞춰 지금 갈 수 있는 역</p>
-        <p><small>① 밤새 다니지 않으니까</small>첫차와 기다릴 곳, 해외 역별 막차</p>
-        <p><small>③ 근처에 심야버스가 없는 역도 있으니까</small>근처 역 막차, 심야버스, 예상 택시비</p></div>
       <footer class="dx-f"><span>①②는 지하철과 경전철 전체 역의 예정 시간표, ③은 서울 1~9호선 249개 역 기준입니다. 도쿄는 도에이 4개 노선만, 승차는 2026년 11월 하루 평균입니다.</span><span>docs/analysis-compare.md, analysis-regional.md</span></footer>
     </section>
 
-    <section class="dx dx4" data-scene="5" data-page="4" hidden>
-      <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li><b>01</b> 수집</li><li><b>02</b> 정제</li><li class=on><b>03</b> 분석과 서비스</li></ol></header>
-      <h1>서울 막차의 절반은 <em>12분 사이</em>에 떠납니다</h1>
+    <section class="dx" data-scene="5" data-page="4" hidden>
+      <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li><b>01</b> 수집</li><li><b>02</b> 정제</li><li class="on"><b>03</b> 분석과 서비스</li></ol></header>
+      <h1>서울 막차의 절반은 12분 사이에 떠납니다</h1>
       <p class="dx-sub">조금만 늦어도 갈아탈 다음 막차까지 함께 끊깁니다.</p>
-      <article class="sp on"><header><span class="k">평일 밤, 얼마나 한꺼번에 끊길까</span><h3>서울은 12분, 다른 도시는 19~34분이 걸립니다</h3>
-        <p>막차 네 대 중 한 대가 떠난 때부터 네 대 중 세 대가 떠난 때까지 걸린 시간. 막대가 짧을수록 한꺼번에 끊깁니다.</p></header>
-        <ul class="span"><li class=on><span>서울</span><div><i style="left:65.00%;width:15.00%"></i></div><b>12분</b></li><li><span>파리</span><div><i style="left:71.25%;width:23.75%"></i></div><b>19분</b></li><li><span>도쿄</span><div><i style="left:28.75%;width:25.00%"></i></div><b>20분</b></li><li><span>런던</span><div><i style="left:47.50%;width:35.00%"></i></div><b>28분</b></li><li><span>싱가포르</span><div><i style="left:10.00%;width:42.50%"></i></div><b>34분</b></li></ul>
-        <div class="ax"><span>23:50</span><span>00:10</span><span>00:30</span><span>00:50</span><span>01:10</span></div></article>
+      <article class="pane" data-step="1"><header><span class="k">평일 밤, 얼마나 한꺼번에 끊길까</span><h2>서울은 12분, 다른 도시는 19~34분이 걸립니다</h2>
+          <span class="how">막차 네 대 중 한 대가 떠난 때부터 네 대 중 세 대가 떠난 때까지 걸린 시간. 막대가 짧을수록 한꺼번에 끊깁니다.</span></header>
+        <div class="chart"><ul class="rb rng">
+          <li class="hot"><span>서울</span><i style="--l:65;--w:15"></i><b>12분</b></li><li><span>파리</span><i style="--l:71.25;--w:23.75"></i><b>19분</b></li><li><span>도쿄</span><i style="--l:28.75;--w:25"></i><b>20분</b></li><li><span>런던</span><i style="--l:47.5;--w:35"></i><b>28분</b></li><li><span>싱가포르</span><i style="--l:10;--w:42.5"></i><b>34분</b></li>
+          <li class="ax" aria-hidden="true"><div><span>23:50</span><span>00:10</span><span>00:30</span><span>00:50</span><span>01:10</span></div></li></ul></div></article>
       <footer class="dx-f"><span>지하철만 센 값입니다. 서울은 1~9호선(코레일, 신분당선 제외), 도쿄는 도에이 4개 노선 기준입니다. 뉴욕은 역의 82%가 평일에 밤새 운행해서 이 비교에서 뺐습니다.</span></footer>
     </section>
 
-    <section class="dx dx5" data-scene="5" data-page="5" hidden>
-      <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li><b>01</b> 수집</li><li><b>02</b> 정제</li><li class=on><b>03</b> 분석과 서비스</li></ol></header>
-      <h1>막차 시각만 알아서는 <em>집에 못 갈 수도</em> 있습니다</h1>
+    <section class="dx" data-scene="5" data-page="5" data-swipe hidden>
+      <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li><b>01</b> 수집</li><li><b>02</b> 정제</li><li class="on"><b>03</b> 분석과 서비스</li></ol></header>
+      <h1>막차 시각만 알아서는 집에 못 갈 수도 있습니다</h1>
       <p class="dx-sub">막차마다 종착지가 다르고, 놓치면 첫차까지 오래 기다려야 합니다.</p>
       <div class="four">
-        <article class="on"><header><b class="n">40%</b><h3>막차 열 대 중 네 대는 종착지가 다릅니다</h3></header>
-          <div class="line"><div class="row"><span>00:46 열차</span><div class="dots full"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="row r"><span>00:59 막차</span><div class="dots"><i class=on></i><i class=on></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="row"><span></span><div class="dots lab"><em>낙성대</em><em>서울대입구</em><em></em><em></em><em></em><em></em><em></em><em>신도림</em></div></div></div>
+        <article data-step="1"><header><b class="n">40%</b><h3>막차 열 대 중 네 대는 종착지가 다릅니다</h3></header>
+          <div class="ends"><span>00:46 열차</span><div class="dots"><i class="go"></i><i class="go"></i><i class="go"></i><i class="go"></i><i class="go"></i><i class="go"></i><i class="go"></i><i class="go"></i></div>
+            <span>00:59 막차</span><div class="dots last2"><i class="go"></i><i class="go"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span></span><div class="stn"><em>낙성대</em><em>서울대입구</em><em>신도림</em></div></div>
           <p class="note">그래서 행선지를 잘 확인해야 합니다. 다섯 정거장 이상 가려면 보통 18분 먼저 타야 합니다.</p></article>
-        <article><header><b class="n">4시간 42분</b><h3>막차를 놓치면 첫차까지 기다리는 시간</h3></header>
-          <div class="gap"><i>지하철이 다니지 않는 시간</i><div class="lab"><span>평일 막차</span><span>평일 첫차</span></div></div>
+        <article data-step="2"><header><b class="n">4시간 42분</b><h3>막차를 놓치면 첫차까지 기다리는 시간</h3></header>
+          <div class="gap"><i>지하철이 다니지 않는 시간</i><span>평일 막차</span><span>평일 첫차</span></div>
           <p class="note">247개 역 중앙값 (역마다 4시간 9분~5시간 16분)</p></article>
-        <article><header><b class="n">1,237명</b><h3>근처에 심야버스가 없는 역에서 밤 12시대에 타는 승객</h3></header>
-          <ul class="sh"><li><span>역</span><div><i style="width:70%">심야버스 있음 70%</i><i class="r" style="width:30%">없음 30%</i></div></li><li><span>승객</span><div><i style="width:88%">심야버스 있음 88%</i><i class="r" style="width:12%">12%</i></div></li></ul>
+        <article data-step="3"><header><b class="n">1,237명</b><h3>근처에 심야버스가 없는 역에서 밤 12시대에 타는 승객</h3></header>
+          <ul class="sh"><li><span>역</span><div><i style="width:70%">심야버스 있음 70%</i><i class="no" style="width:30%">없음 30%</i></div></li><li><span>승객</span><div><i style="width:88%">심야버스 있음 88%</i><i class="no" style="width:12%">12%</i></div></li></ul>
           <p class="note">하루 평균 인원이며, 상수역이 101명으로 가장 많습니다.</p></article>
-        <article><header><b class="n">26%</b><h3>밤 12시대 승객 넷 중 한 명은 10개 역에서 탑니다</h3></header>
+        <article data-step="4"><header><b class="n">26%</b><h3>밤 12시대 승객 넷 중 한 명은 10개 역에서 탑니다</h3></header>
           <ul class="tp"><li><span>홍대입구</span><i style="width:100%"></i><b>418명</b></li><li><span>강남</span><i style="width:90%"></i><b>376명</b></li><li><span>사당</span><i style="width:69.4%"></i><b>290명</b></li><li><span>건대입구</span><i style="width:68.2%"></i><b>285명</b></li><li><span>합정</span><i style="width:66.7%"></i><b>279명</b></li></ul>
           <p class="note">하루 평균 승차 인원</p></article>
       </div>
@@ -163,22 +168,22 @@
     </section>
 
     <section class="dx rv" data-scene="6" data-page="1" hidden>
-      <header class="dx-h"><span><b>막지노선</b> · Self-review &amp; To-be develop</span><ol class="dx-pg"><li><b>01</b> 잘한 점</li><li><b>02</b> 아쉬운 점</li><li class=on><b>03</b> 앞으로</li></ol></header>
-      <h1>&lt; 만들면서 지킨 것, 아직 못 한 것, <em>그리고 다음 계획</em>입니다 &gt;</h1>
-            <div class="rv-grid">
-        <article class="good"><header><span class="k">01</span><h3>잘한 점</h3></header>
+      <header class="dx-h"><span><b>막지노선</b> · Self-review &amp; To-be develop</span><ol class="dx-pg"><li data-step="1"><b>01</b> 잘한 점</li><li data-step="2"><b>02</b> 아쉬운 점</li><li data-step="3"><b>03</b> 앞으로</li></ol></header>
+      <h1>만들면서 지킨 것, 아직 못 한 것, 그리고 다음 계획입니다</h1>
+      <div class="roll" data-roll="x">
+        <article class="pane" data-step="1"><header><h2>잘한 점</h2></header>
           <ol>
             <li><b>데이터 통합 분석</b><span>6개 도시 막차 4,503개를 노선, 방향, 역 기준 하나로 맞춰서, 서울이 어디서 다른지 숫자로 비교</span></li>
             <li><b>데이터를 기능으로 연결</b><span>한꺼번에 끊기니까 '몇 시까지 출발', 근처에 심야버스가 없는 역도 있으니까 '근처 역과 심야버스'</span></li>
             <li><b>UX/UI Design</b><span>막차, 승차 인원, 심야버스 거리, 기다릴 곳을 역 하나로 합치고, 화면에는 '몇 시까지 출발'만 크게 표시</span></li>
             <li><b>화면 단순화</b><span>덜 쓰는 메뉴는 줄이고, 막차가 떠나면 '막차 끊김'과 다른 방법만 표시</span></li>
           </ol></article>
-        <article class="bad two"><header><span class="k">02</span><h3>아쉬운 점</h3></header>
+        <article class="pane" data-step="2"><header><h2>아쉬운 점</h2></header>
           <ol>
             <li><b>예정 시간표만 사용</b><span>지연, 임시 열차, 공사는 아직 반영하지 못함</span></li>
             <li><b>버스 경로 안내 없음</b><span>정류장별 버스 막차 자료는 모았지만, 노선을 그리지 못해 경로 안내에는 아직 넣지 못함</span></li>
           </ol></article>
-        <article class="next"><header><span class="k">03</span><h3>앞으로</h3></header>
+        <article class="pane" data-step="3"><header><h2>앞으로</h2></header><div class="stages">
           <div class="stage"><p class="st-h"><b>다음</b> 이미 모은 자료부터</p><ul>
             <li><b>버스 막차까지 안내</b><span>모아 둔 버스 702개 노선 자료 활용</span></li>
             <li><b>실시간 도착 정보</b><span>열차 위치를 받아 막차 시각에 바로 반영</span></li>
@@ -187,20 +192,20 @@
             <li><b>앱과 위치 기반 막차 알림</b><span>출발할 때가 되면 알림</span></li>
             <li><b>막차 놓친 기록 활용</b><span>'놓쳤어요' 기록을 모아 정말 필요한 곳 찾기</span></li>
             <li><b>해외 도시로 확대</b><span>여행지에서도 역별 막차 확인</span></li></ul></div>
-        </article>
+        </div><p class="goal">더 다듬어서 실제로 쓰는 서비스로 출시하려고 합니다</p></article>
       </div>
-      <div class="rv-goal"><span class="fmt">목표</span><p>더 다듬어서 <b>실제로 쓰는 서비스로 출시</b>하려고 합니다</p></div>
-      <footer class="dx-f"><span>한계 근거: docs/analysis-regional.md 9. 한계. 버스 자료: docs/extra-bus-wait.md (일반버스 702노선, 서울 열린데이터광장)</span><span>다음 → 결론</span></footer>
+      <footer class="dx-f"><span>한계 근거: docs/analysis-regional.md 9. 한계. 버스 자료: docs/extra-bus-wait.md (일반버스 702노선, 서울 열린데이터광장)</span></footer>
     </section>
 
-    <section class="fin" data-scene="6" data-page="2" hidden>
-      <h1>막차는 못 늘려도, <br>놓치지 않게 할 수는 있습니다</h1>
+    <section class="fin last" data-scene="6" data-page="2" hidden>
+      <h1><span class="a">막차는 못 늘려도, </span><span class="b">놓치지 않게 할 수는 있습니다</span></h1>
+      <p class="card"><b>막지노선</b>시각화 2조</p>
     </section>
   </main>
 
   <footer class="bar">
     <nav id="steps" aria-label="이야기 순서"></nav>
-    <div class="ctl"><button id="pause" type="button" data-scene="124">멈추기</button><button id="prev" type="button">← 이전</button><button id="next" type="button" class="go">다음 →</button></div>
+    <div class="ctl"><button id="pause" type="button" data-scene="124">멈추기</button><button id="prev" type="button">← 이전</button><button id="next" type="button">다음 →</button></div>
   </footer>
 
   <script src="js/data.js?v=110"></script>
@@ -210,6 +215,6 @@
   <script src="js/mega.js?v=130"></script>
   <script src="js/carriage.js?v=1"></script>
   <script src="js/story-sound.js?v=1"></script>
-  <script src="js/story.js?v=25"></script>
+  <script src="js/story.js?v=26"></script>
 </body>
 </html>
