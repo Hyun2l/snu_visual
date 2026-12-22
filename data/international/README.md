@@ -20,7 +20,7 @@
 ### 빠진 것과 이유
 - **오사카 (제외)**: Osaka Metro·오사카 시티버스 모두 공개 시간표 파일이 없다. 회사 사이트는 허가 없는 사용·전재·배포를 금지한다. 확인한 곳은 `osaka_excluded_20261214.json`.
 - **도쿄메트로 (보류)**: 공식 GTFS 가 ODPT(일본 공공교통 오픈데이터센터)에 있지만 개발자 계정 승인이 필요하다 (현재 승인 대기). 라이선스(공공교통 오픈데이터 기본 라이선스 8조)는 원본을 거의 복원할 수 있는 형태의 재배포를 금지한다. 역별 막차만 뽑은 표는 원본을 복원할 수 없지만, 공개 저장소에 올릴지는 리드와 정한다.
-  - 원본(ODPT 열차 시간표)이 있는 컴퓨터에서 `python3 pipeline/international/build_world_metro.py tokyometro` 를 실행하면 `metro.json` 의 도쿄에 역별 막차가 더해진다. 이어서 `build_megamap_metro.py` 를 실행하면 밤 지도의 역 점도 바뀐다. 원본은 커밋하지 않는다. `build_world_metro.py tokyo` 를 다시 돌리면 도에이만 남으니 `tokyometro` 를 한 번 더 실행한다.
+  - 원본(ODPT 열차 시간표)이 있는 컴퓨터에서 `python3 pipeline/international/build_world_metro.py tokyometro` 를 실행하면 `metro.json` 의 도쿄에 역별 막차가 더해진다. 이어서 `build_megamap_metro.py` 를 실행하면 밤 지도의 역 점도 바뀐다. 원본은 커밋하지 않는다. `build_world_metro.py tokyo` 는 도에이 부분만 새로 만들고 도쿄메트로는 그대로 둔다.
   - 그 전까지 해외도시 막차지도는 도쿄메트로 등 막차 자료가 없는 노선을 흐린 선으로만 보여 준다 (OpenStreetMap 으로 그린 `megamap-world` 의 노선 그림).
 - **홍콩 (비워 둠)**: 지하철(MTR)은 시간표가 공개되지 않아 실시간 API 를 밤새 관측해야 하고, 토·일 값은 주말 밤에만 얻을 수 있다. 평일·주말이 다 모이면 버스와 함께 다음 PR 로 올린다. 관측·정리 스크립트(`hk_mtr_poll.py`, `hk_mtr_last_trains.py`)는 이 PR 에 들어 있다.
 
@@ -74,15 +74,15 @@
 |---|---|---|---|
 | 런던 | 317 | Tube 11개 + DLR | TfL Route/Sequence API |
 | 뉴욕 | 491 | 29 | MTA 지하철 GTFS |
-| 도쿄 | 106 | 도에이 4개 | 도에이 GTFS (mdb-3176) |
+| 도쿄 | 119 | 도에이 4개 + 닛포리·도네리 라이너 | ODPT 공개 자료 (CC BY 4.0, 2026-12-22 받음) |
 | 파리 | 321 | 메트로 16개 | 일드프랑스 GTFS (2026-12-14 받음) |
 
-네 도시 모두 막차 파일의 역 id 와 좌표 파일의 역 id 가 빠짐없이 맞았다. 좌표를 짐작해서 채우지 않았다.
+런던·뉴욕·파리는 막차 파일의 역 id 와 좌표 파일의 역 id 가 빠짐없이 맞았다. 도쿄는 `tokyo_toei_*` 막차 파일 대신 ODPT 열차 시간표에서 바로 계산한다. 그 막차 파일은 종점에 도착하는 열차까지 세어 17개 역이 실제보다 늦다 (예: 니시마고메 00:32, 실제 출발 23:49). 좌표를 짐작해서 채우지 않았다.
 
 - 다시 만들기: 저장소 루트에서 `python3 pipeline/international/build_world_metro.py`. 도시 이름을 주면 그 도시만 다시 만들고 나머지는 그대로 둔다 (예: `... build_world_metro.py paris`).
 - 파리는 승강장(방향별) 405곳을 GTFS 의 `parent_station`(역)으로 묶었다. 같은 이름이어도 GTFS 에서 역 번호가 다르면 따로 남는다 (그래서 메트로 역 수보다 조금 많다).
 - 빠짐: 싱가포르는 좌표 파일에 키가 필요하고, 키 없이 좌표를 지어 넣지 않았다. 도쿄메트로·홍콩·오사카는 원래 자료가 없다.
-- 다시 만들 때 필요한 원본은 `data/raw/international/` 에 둔다 (깃 제외). 런던은 TfL API. 뉴욕은 `nyc_subway_gtfs.zip`. 도에이는 `toei_train_gtfs.zip`. 파리는 `idfm_gtfs.zip` (전체 zip 이 아니어도 `routes.txt`, `stops.txt`, `trips.txt`, `shapes.txt` 만 있으면 된다).
+- 다시 만들 때 필요한 원본은 `data/raw/international/` 에 둔다 (깃 제외). 런던은 TfL API. 뉴욕은 `nyc_subway_gtfs.zip`. 도에이는 `odpt_public/` 의 `Station.json`, `Railway.json`, `TrainTimetable.json`. 파리는 `idfm_gtfs.zip` (전체 zip 이 아니어도 `routes.txt`, `stops.txt`, `trips.txt`, `shapes.txt` 만 있으면 된다).
 
 ## 좌표를 붙인 버스 막차 (그림 아님)
 
