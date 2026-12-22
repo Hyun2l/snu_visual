@@ -254,3 +254,12 @@ h2{margin:0;font-size:clamp(18px,1.5vw,28px);line-height:1.3;font-weight:700}
 @media (max-width:900px){.rv-grid{flex:none;grid-template-columns:1fr}.rv .gap li{grid-template-columns:1fr;gap:4px}.rv .gap li i{transform:rotate(90deg);height:18px}.rv-goal{flex-direction:column;align-items:flex-start}}
 .rv-grid{min-height:auto}
 @media (max-height:780px){.rv h1{margin-top:8px;font-size:clamp(22px,2.6vw,40px)}.rv .dx-sub{font-size:13px}.rv-grid{margin-top:10px}.rv .good li{padding:6px 0}.rv .good span,.rv .gap li p{font-size:12px;line-height:1.4}.rv .gap li p{padding:7px 10px}.rv-goal{margin-top:8px;padding:8px 16px}.rv-goal p{font-size:15px}}
+/* 데이터 3장: 낮은 화면(프로젝터 1280×720 등)에서 아래 '그래서 막지노선' 띠가 위 칸과 겹치지 않게 */
+.dx-lens{min-height:auto}
+@media (max-height:780px){
+  .dx h1{margin-top:8px;font-size:clamp(22px,2.5vw,40px)}.dx .dx-sub{font-size:13px}
+  .dx-lens{margin-top:8px;gap:10px}.dx-lens article{gap:5px;padding:10px 14px}
+  .dx-lens h3{font-size:14px}.dx-lens .st p{padding:6px 8px;font-size:11px}.dx-lens .st b{font-size:20px}
+  .dx-lens .wide .ring{min-height:236px}.dx-lens .wide .st p small{display:none}
+  .dx-svc{margin-top:8px}.dx-svc p{padding:6px 10px;font-size:12px}
+}
