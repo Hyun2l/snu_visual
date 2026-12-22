@@ -229,6 +229,7 @@
   // ---------- 상태 ----------
   let S = { alertOpen: false, picked: false, screen: 'home', phase: 'load', p: 0, t: 0, rs: 0, from: START, pickFor: 'dest', pickBack: 'result', qt: null, qplay: false, zq: null, dest: START === NOWON ? IDX('강남') : NOWON, q: '', sel: 0, pickMap: false, zh: DEFZ, zr: null, zd: null, zm: null, menu: false, sound: false, alarms: [], almOpen: false, gaps: false, quiet: false, toast: '', toastOn: false, art: '1', where: '1', look: LOOKS.load(), lookTmp: null, tpN: 0, alertPick: '', char2: 2, char1: 0, picker: false, pickTmp: -1, tab: 'st', draft: '', mine: [{ st: 'run', text: '지금 개찰구 뛰는 중', time: CLOCK(NOW - -1) }], myStatus: 'run', popup: -1, hover: -1, mx: -1, my: -1, bub: 0, loadT: 0, ht: null, hplay: false, paused: false, zhTouched: false, sec: 0, react: '', liked: {}, degraded: false, coach: 0 };
   const mountAt = Date.now();
+  let fixedAt = mountAt;   // 고정 시각을 고른 때 (시각을 바꾸면 다시 0초부터)
   let t0 = Date.now();
   let lookAsked = false, alertAt = 0;
   let drag = null, pinch = null, moved = false, coachSeen = false, holdAt = 0, reactAt = 0, myBubAt = 0, toastTimer = 0, ac = null, myBub = '';
@@ -251,10 +252,10 @@
     if (!S.sound) return;
     try { const C = ac || (ac = new (window.AudioContext || window.webkitAudioContext)()); const o = C.createOscillator(), g = C.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = 0.04; o.connect(g); g.connect(C.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, C.currentTime + 0.25); o.stop(C.currentTime + 0.26); } catch (e) { /* 소리 없음 */ }
   }
-  // 화면이 가리키는 지금 시각(21:00 기준 분, 초까지). 고정 시각이면 화면을 연 뒤 흐른 시간을 더하고,
+  // 화면이 가리키는 지금 시각(21:00 기준 분, 초까지). 고정 시각이면 그 시각을 고른 뒤 흐른 시간을 1분 안에서만 더하고,
   // 🚇 지금 모드면 실제 시계를 그대로 쓴다 (NOW 가 이미 30초마다 실제 시각으로 바뀌므로 흐른 시간을 또 더하면 안 됨)
   const curMin = () => {
-    if (!nowOn) return NOW + (Date.now() - mountAt) / 60000;
+    if (!nowOn) return NOW + Math.min((Date.now() - fixedAt) / 60000, 59 / 60);   // 머리줄 시계가 멈춰 있으니 그 분(예: 00:25)을 넘기지 않는다. 안 그러면 창을 오래 열어 둘 때 안 떠난 막차가 '끊김'이 된다
     if (nowNote) return NOW;   // 막차 시간대 밖이면 가까운 끝 시각에 고정
     const d = new Date(); return (d.getHours() * 60 + d.getMinutes() - 1260 + 1440) % 1440 + d.getSeconds() / 60;
   };
@@ -311,7 +312,7 @@
   }
   setInterval(() => { if (nowOn && !S.tOpen && realNow()[0] !== NOW) goRealNow(); }, 30000);
   function setNow(t) {
-    nowOn = false; NOW = t; nowNote = '';
+    nowOn = false; NOW = t; nowNote = ''; fixedAt = Date.now();
     const o = { ht: null, hplay: false, qt: null, qplay: false };
     if (S.phase === 'done' || S.phase === 'map' || S.phase === 'pick') o.t = NOW;
     setState(o);
