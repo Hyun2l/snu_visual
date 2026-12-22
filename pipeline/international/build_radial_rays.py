@@ -20,6 +20,7 @@
   data/raw/international/toei_train_gtfs.zip (gitignore)    도쿄 도에이 지하철 GTFS (열차별, CC BY 4.0)
   data/raw/international/odpt/ (gitignore)                  도쿄메트로 열차 시간표·역 (ODPT, 원본은 재배포 안 함)
   data/raw/international/odpt/TWR-Train-GTFS.zip (gitignore) 도쿄 린카이선 GTFS (ODPT, 없으면 빼고 만듦)
+  data/raw/international/odpt/MIR-Train-GTFS.zip (gitignore) 도쿄 쓰쿠바 익스프레스 GTFS (ODPT, 없으면 빼고 만듦)
   data/raw/international/idfm_gtfs.zip (gitignore)          파리 좌표·색
 출력:
   data/international/radial_rays.json
@@ -573,26 +574,34 @@ def tokyo():
         trips.append((line, CAL.get(x['odpt:calendar'], []), dest, pts))
     n_metro = len(trips) - n_toei
 
-    # 3) 린카이선 GTFS (오다이바를 지나는 도쿄임해고속철도. 원본이 있을 때만)
-    twr = os.path.join(raw, 'odpt', 'TWR-Train-GTFS.zip')
-    if os.path.exists(twr):
-        z = zipfile.ZipFile(twr)
+    # 3) 지하철처럼 타는 그 밖의 노선 GTFS (ODPT, 원본이 있을 때만)
+    #    린카이선: 오다이바를 지남. 노선 색은 자료 값.
+    #    쓰쿠바 익스프레스: 아키하바라 출발, 도심 구간 지하. 자료에 색이 없어 회사 CI 색(DIC255 = C100 M70 K30)을 씀.
+    EXTRA = [('TWR-Train-GTFS.zip', 'R', None), ('MIR-Train-GTFS.zip', 'TX', '#0036B3')]
+    n_extra = {}
+    for fname, code, color in EXTRA:
+        path = os.path.join(raw, 'odpt', fname)
+        if not os.path.exists(path):
+            continue
+        z = zipfile.ZipFile(path)
         stops = {r['stop_id']: r for r in rd('stops.txt')}
         routes = {r['route_id']: r for r in rd('routes.txt')}
         for r in routes.values():
-            lines[r['route_long_name']] = '#' + r['route_color'].upper()
-            badges[r['route_long_name']] = 'R'  # 린카이선 공식 노선 기호
+            lines[r['route_long_name']] = color or '#' + r['route_color'].upper()
+            badges[r['route_long_name']] = code  # 공식 노선 기호
         svc = {r['service_id']: [i for i, k in enumerate(('monday', 'saturday', 'sunday')) if r[k] == '1'] for r in rd('calendar.txt')}
         st = {}
         for r in rd('stop_times.txt'):
             st.setdefault(r['trip_id'], []).append(r)
+        before = len(trips)
         for t in rd('trips.txt'):
             seq = sorted(st.get(t['trip_id'], []), key=lambda r: int(r['stop_sequence']))
             pts = [(stops[r['stop_id']]['stop_name'], float(stops[r['stop_id']]['stop_lat']), float(stops[r['stop_id']]['stop_lon']),
                     m(r['departure_time'] or r['arrival_time'])) for r in seq
                    if r['stop_id'] in stops and (r['departure_time'] or r['arrival_time'])]
             trips.append((routes[t['route_id']]['route_long_name'], svc.get(t['service_id'], []), t['trip_headsign'], pts))
-    print(f'  도쿄 열차: 도에이 {n_toei}편 + 도쿄메트로 {n_metro}편 + 린카이선 {len(trips) - n_toei - n_metro}편')
+        n_extra[code] = len(trips) - before
+    print(f'  도쿄 열차: 도에이 {n_toei}편 + 도쿄메트로 {n_metro}편 + 그 밖 {n_extra}')
     return {'lines': lines, 'badges': badges, 'days': trip_rays('tokyo', trips), 'h24': [[], [], []]}
 
 
