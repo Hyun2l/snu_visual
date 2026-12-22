@@ -18,6 +18,7 @@ CITIES = {"tokyo": "tokyo", "nyc": "newyork", "london": "london", "paris": "pari
 # 화면에 그대로 나온다: 어떤 노선이 들어 있고 무엇이 빠졌는지
 ABOUT = {
     "tokyo": "도에이 지하철 4개 노선만 있어요. 도쿄메트로·JR·사철은 역별 막차 자료가 없어 뺐어요.",
+    "tokyo+metro": "도에이와 도쿄메트로 지하철이에요. JR·사철은 역별 막차 자료가 없어 뺐어요.",
     "newyork": "뉴욕 지하철 전체예요. 모든 역에 밤새 다니는 노선이 있어 100%로 남아요.",
     "london": "런던 지하철 11개 노선과 DLR이에요. 오버그라운드·엘리자베스선은 없어요.",
     "paris": "파리 메트로 16개 노선이에요. RER·트램은 없어요.",
@@ -44,7 +45,7 @@ def main():
         out = {
             "city": key,
             "unit": "x, y 는 메가맵 그림 픽셀. t 는 평일 막차를 0시부터 센 분 (1440 이상은 자정 넘김), -1 은 밤새 다님",
-            "about": ABOUT[key],
+            "about": ABOUT["tokyo+metro" if any(str(line["id"]).startswith("odpt.") for line in city["lines"]) else key],
             "credit": city["credit"],
             "x": [row[0] for row in rows], "y": [row[1] for row in rows], "t": [row[2] for row in rows],
         }

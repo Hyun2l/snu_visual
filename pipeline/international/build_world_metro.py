@@ -10,6 +10,7 @@
 필요한 원본 (data/raw/international/, git 에 올리지 않음):
   nyc_subway_gtfs.zip   뉴욕 지하철 GTFS
   toei_train_gtfs.zip   도에이 지하철 GTFS (mdb-3176)
+  odpt/                 도쿄메트로 열차 시간표·역·노선 (ODPT, 재배포 금지)
   idfm_gtfs.zip         파리 일드프랑스 GTFS (있으면 파리를 넣고, 없으면 건너뜀)
 런던은 TfL API 에서 바로 받는다.
 """
@@ -408,6 +409,87 @@ def toei():
     )
 
 
+METRO_CREDIT = "도쿄메트로: 공공교통 오픈데이터센터(ODPT) 열차 시간표에서 계산."
+
+
+def tokyometro():
+    """지금 metro.json 의 도쿄에 도쿄메트로 역별 막차를 더한다 (도에이 부분은 그대로 둔다).
+
+    원본은 커밋하지 않는다: data/raw/international/odpt/ 의 tokyometro_train_timetable.json, station_*.json, railway_TokyoMetro.json.
+    결과에는 역마다 노선별 마지막 출발 시각만 남아, 원본 시간표로 되돌릴 수 없다.
+    """
+    folder = RAW / "odpt"
+    need = [folder / "tokyometro_train_timetable.json", folder / "railway_TokyoMetro.json"]
+    station_files = sorted(folder.glob("station_*.json"))
+    missing = [str(path.relative_to(ROOT)) for path in need if not path.exists()] + ([] if station_files else ["data/raw/international/odpt/station_*.json"])
+    if missing:
+        raise SystemExit("도쿄메트로 원본이 없습니다: " + ", ".join(missing))
+    read = lambda path: json.loads(path.read_text(encoding="utf-8"))
+    info = {}
+    for path in station_files:
+        for row in read(path):
+            if row.get("geo:lat") and row["owl:sameAs"].startswith("odpt.Station:TokyoMetro."):
+                info[row["owl:sameAs"]] = row
+    railways = {row["owl:sameAs"]: row for row in read(need[1])}
+    calendars = {"odpt.Calendar:Weekday": [0], "odpt.Calendar:SaturdayHoliday": [1, 2], "odpt.Calendar:Saturday": [1], "odpt.Calendar:Holiday": [2]}
+
+    def minute(text):
+        hour, mins = (int(part) for part in text.split(":")[:2])
+        return (hour + 24 if hour < 4 else hour) * 60 + mins  # 04시 전은 전날 밤 운행
+
+    last = defaultdict(lambda: defaultdict(lambda: [None, None, None]))
+    orders = defaultdict(set)
+    no_calendar, no_station = set(), set()
+    for train in read(need[0]):
+        railway = train["odpt:railway"]
+        days = calendars.get(train["odpt:calendar"])
+        if days is None:
+            no_calendar.add(train["odpt:calendar"])
+            continue
+        order = []
+        for stop in train["odpt:trainTimetableObject"]:
+            key = stop.get("odpt:departureStation") or stop.get("odpt:arrivalStation")
+            if key not in info:
+                no_station.add(key)
+                continue
+            order.append(key)
+            if stop.get("odpt:departureTime") and stop.get("odpt:departureStation"):  # 도착만 하는 종점은 막차가 아니다
+                value = minute(stop["odpt:departureTime"])
+                for day in days:
+                    old = last[railway][key][day]
+                    if old is None or value > old:
+                        last[railway][key][day] = value
+        orders[railway].add(tuple(order))
+    if no_calendar:
+        print("모르는 요일 구분이라 뺀 열차:", sorted(no_calendar))
+    if no_station:
+        print("좌표가 없거나 다른 회사 역이라 뺀 역:", len(no_station))
+
+    point = lambda key: (round(info[key]["geo:long"], 5), round(info[key]["geo:lat"], 5))
+    lines, stations = [], []
+    for railway, times in sorted(last.items()):
+        row = railways[railway]
+        lines.append({
+            "id": railway, "name": row["dc:title"], "color": row["odpt:color"].upper(), "night": [False, False, False],
+            "paths": unique_paths([[point(key) for key in order] for order in orders[railway] if len(order) >= 2]),
+        })
+        for key, values in sorted(times.items()):
+            lon, lat = point(key)
+            stations.append({"id": key, "name": info[key]["dc:title"], "ko": info[key].get("odpt:stationTitle", {}).get("ko", ""), "lon": lon, "lat": lat,
+                             "last": [{"line": row["dc:title"], "t": values}]})
+    old = next(item for item in json.loads(OUT.read_text(encoding="utf-8"))["cities"] if item["id"] == "tokyo")
+    is_metro = lambda item: str(item["id"]).startswith("odpt.")
+    toei_lines = [item for item in old["lines"] if not is_metro(item)]
+    toei_stations = [item for item in old["stations"] if not is_metro(item)]
+    print(f"도쿄메트로 노선 {len(lines)} 역 {len(stations)} · 도에이 노선 {len(toei_lines)} 역 {len(toei_stations)}")
+    return city(
+        "tokyo", "도쿄",
+        f"도에이 지하철 {len(toei_lines)}개 노선과 도쿄메트로 {len({item['name'].replace('支線', '') for item in lines})}개 노선. JR·사철은 없습니다.",
+        "東京都交通局 GTFS (CC BY 4.0). " + METRO_CREDIT,
+        toei_lines + lines, toei_stations + stations,
+    )
+
+
 def paris():
     path = RAW / "idfm_gtfs.zip"
     # 전체 zip(약 170MB)이 아니어도 routes·stops·trips·shapes 만 들어 있으면 된다.
@@ -490,8 +572,9 @@ def paris():
 def main():
     # 도시 이름을 주면 그 도시만 다시 만들고, 나머지는 지금 metro.json 에 있는 것을 그대로 둔다.
     #   python3 pipeline/international/build_world_metro.py paris
+    #   python3 pipeline/international/build_world_metro.py tokyometro   (도쿄에 도쿄메트로만 더하기)
     import sys
-    makers = {"london": london, "nyc": nyc, "tokyo": toei, "paris": paris}
+    makers = {"london": london, "nyc": nyc, "tokyo": toei, "tokyometro": tokyometro, "paris": paris}
     chosen = sys.argv[1:]
     if chosen:
         old = json.loads(OUT.read_text(encoding="utf-8"))["cities"] if OUT.exists() else []
