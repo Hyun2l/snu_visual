@@ -10,7 +10,7 @@
 <meta name="description" content="막차를 놓친 어느 밤에서 시작해 서울과 다른 대도시의 밤을 비교하고, 막지노선으로 이어지는 이야기 인트로.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="css/story.css?v=20">
+<link rel="stylesheet" href="css/story.css?v=21">
 <link rel="icon" href="img/icon/icon-192.png">
 </head>
 <body data-act="1">
@@ -39,11 +39,11 @@
       <div class="sky"><canvas id="seoul" role="img" aria-label="밤 9시부터 새벽 1시 20분까지 서울 지하철 노선이 꺼지는 지도"></canvas><div class="clock" id="seoulClock">21:00</div></div>
     </section>
 
-    <section class="world" data-scene="3" hidden>
+    <section class="world keep" data-scene="3" hidden>
       <div class="ask">
         <h1>서울이 이런데, 다른 대도시는?</h1>
       </div>
-      <iframe id="cmp" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london" title="서울·뉴욕·런던 막차 비교"></iframe>
+      <iframe id="cmp" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london&amp;play=0" title="서울·뉴욕·런던 막차 비교"></iframe>
     </section>
     <!-- 여기부터 두 화면은 발표용 주소(talk.html, story.html?talk)에서만 나온다 -->
     <section class="dx" data-scene="5" data-page="1" hidden>
@@ -104,13 +104,13 @@
       <footer class="dx-f"><span>처리: pipeline/ 의 Python 스크립트 (seoul_api.py, build_line9_kric.py, compare_cities.py …) · 규칙: docs/data-contract.md, analysis-compare.md</span><span>결과 data/out/*.json</span></footer>
     </section>
 
-    <section class="dx" data-scene="5" data-page="3" hidden>
+    <section class="dx keep" data-scene="5" data-page="3" hidden>
       <header class="dx-h"><span><b>막지노선</b> · 데이터 처리와 분석</span><ol class="dx-pg"><li><b>01</b> 수집</li><li><b>02</b> 정제</li><li class=on><b>03</b> 분석 → 서비스</li></ol></header>
       <h1>같은 잣대로 세 번 재니 보인 서울의 밤, <em>그래서 막지노선</em></h1>
       <p class="dx-sub">한 도시만 보면 늦은지 이른지 모름. 해외 · 요일 · 서울 안, 세 방향으로 같은 계산을 적용해 비교함</p>
       <div class="dx-lens">
         <article class="wide"><header><span class="k">① 해외와</span><h3>한꺼번에 꺼지고, 밤새 다니는 역이 없음</h3></header>
-          <iframe class="ring" id="cmp2" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london" title="서울·뉴욕·런던 막차 비교"></iframe>
+          <iframe class="ring" id="cmp2" data-src="radial/compare.html?mode=all&amp;cities=seoul,nyc,london&amp;play=0" title="서울·뉴욕·런던 막차 비교"></iframe>
           <div class="st"><p><b>94%</b>평일 막차가 00:30~01:00에 몰림<br><small>다른 도시 43~62%</small></p><p><b>0%</b>밤새 다니는 역<br><small>뉴욕 82%, 런던 토 36%</small></p></div>
           <span class="how">잰 법 · 30분 구간마다 막차 수, 밤샘 단위 ÷ 전체 단위</span></article>
         <article><header><span class="k">② 요일과</span><h3>평일엔 1시 가까이, 주말엔 자정 전에 꺼짐</h3></header>
@@ -182,6 +182,6 @@
   <script src="js/mega.js?v=130"></script>
   <script src="js/carriage.js?v=1"></script>
   <script src="js/story-sound.js?v=1"></script>
-  <script src="js/story.js?v=19"></script>
+  <script src="js/story.js?v=20"></script>
 </body>
 </html>
