@@ -1720,7 +1720,8 @@
       o += optsHtml(optsOf(P, has, has ? Math.max(NOW, lv + 1) : NOW));
       o += '<p style="margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: #83827C">N버스 운행시간·배차간격은 서울시 공개 시간표예요. 정류장에 오는 시각은 공개되지 않아요. 택시비는 서울시 요금표에 직선거리 × 1.3을 넣은 어림이라 신호 대기·서울 밖 할증·호출료가 빠져 있어요.</p>';
     }
-    o += '<button type="button"' + ev({ click: set({ screen: 'first', zf: null }) }) + ' style="margin-top: 14px; width: 100%; height: 46px; border-radius: 999px; border: 1px solid #45464C; background: transparent; color: #F3F1E7; font-size: 16px; font-weight: 700; cursor: pointer">주변 대기 장소 ›</button>';
+    // 막차가 끊긴 뒤에는 위 '첫차 기다리기 ›' 칸이 같은 화면으로 가므로 이 버튼은 막차 전에만 둔다
+    if (has && !gone) o += '<button type="button"' + ev({ click: set({ screen: 'first', zf: null }) }) + ' style="margin-top: 14px; width: 100%; height: 46px; border-radius: 999px; border: 1px solid #45464C; background: transparent; color: #F3F1E7; font-size: 16px; font-weight: 700; cursor: pointer">주변 대기 장소 ›</button>';
     o += '<div style="height: 1px; margin: 18px 0 10px; background: #28292D"></div>';
     const share = () => { const txt = '오늘 내 막차: ' + ON + ' ' + (has ? P.ls : '--:--') + ' → ' + dName + (has ? ' ' + P.as + ' 도착' : '') + ' (막지노선)'; const done = () => showToast('내 막차 복사됨'); try { navigator.clipboard.writeText(txt).then(done, () => showToast(txt)); } catch (e) { showToast(txt); } };
     o += '<div style="display: flex; justify-content: flex-end; margin-top: 8px"><button type="button"' + ev({ click: share }) + ' style="border: 0; background: transparent; padding: 4px 0; color: #C2C1BB; font-size: 14px; cursor: pointer; white-space: nowrap">친구에게 보내기</button></div>';
@@ -1810,8 +1811,8 @@
     opts.push({ icon: '<span class="mona" aria-hidden="true">🚖</span>', name: '택시', sub: P.km + 'km · 약 ' + P.tm + '분', cost: WON(fare.won) });
     const F = firstOf();
     opts.push({ icon: '<span class="mona" aria-hidden="true">🚇</span>', name: '첫차 기다리기',
-      sub: F ? LN(F.l) + ' ' + F.to + '행 ' + CLOCK(F.t) : ON + ' 첫차 정보 없음',
-      cost: '', go: () => setState({ screen: 'first', zf: null }) });
+      sub: F ? LN(F.l) + ' ' + F.to + '행 ' + CLOCK(F.t) + ' · 주변 대기 장소' : ON + ' 첫차 정보 없음 · 주변 대기 장소',
+      cost: '<span aria-hidden="true" style="font-size: 22px; line-height: 1">›</span>', go: () => setState({ screen: 'first', zf: null }) });
     return opts;
   }
   const optsHtml = (opts) => '<div class="stagger" style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px">' +
