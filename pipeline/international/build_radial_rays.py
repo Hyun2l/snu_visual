@@ -21,6 +21,7 @@
   data/raw/international/odpt/ (gitignore)                  도쿄메트로 열차 시간표·역 (ODPT, 원본은 재배포 안 함)
   data/raw/international/odpt/TWR-Train-GTFS.zip (gitignore) 도쿄 린카이선 GTFS (ODPT, 없으면 빼고 만듦)
   data/raw/international/odpt/MIR-Train-GTFS.zip (gitignore) 도쿄 쓰쿠바 익스프레스 GTFS (ODPT, 없으면 빼고 만듦)
+  data/raw/international/odpt/Yurikamome-StationTimetable.json (gitignore) 도쿄 유리카모메 역 시간표 (ODPT, 없으면 빼고 만듦)
   data/raw/international/idfm_gtfs.zip (gitignore)          파리 좌표·색
 출력:
   data/international/radial_rays.json
@@ -601,6 +602,35 @@ def tokyo():
                    if r['stop_id'] in stops and (r['departure_time'] or r['arrival_time'])]
             trips.append((routes[t['route_id']]['route_long_name'], svc.get(t['service_id'], []), t['trip_headsign'], pts))
         n_extra[code] = len(trips) - before
+    # 4) 유리카모메 (오다이바). 열차별이 아니라 '역별' 시간표라서, 신바시 출발 한 편을 다음 역마다
+    #    '같은 행선지로 그 시각 뒤 첫 출발'로 이어 붙여 열차 한 편으로 만든다. 도심 쪽으로 오는 방향은 어차피 빠지므로 바깥 방향만.
+    yk = os.path.join(raw, 'odpt', 'Yurikamome-StationTimetable.json')
+    yr = os.path.join(raw, 'odpt', 'railway_Yurikamome.json')
+    if os.path.exists(yk) and os.path.exists(yr):
+        rail = json.load(open(yr, encoding='utf-8'))[0]
+        name = rail['dc:title']
+        lines[name], badges[name] = rail['odpt:color'].upper(), rail.get('odpt:lineCode', 'U')
+        order = [s['odpt:station'] for s in sorted(rail['odpt:stationOrder'], key=lambda s: s['odpt:index'])]
+        tt = {}
+        for x in json.load(open(yk, encoding='utf-8')):
+            if x['odpt:railDirection'].endswith('Outbound'):
+                tt[(x['odpt:station'], x['odpt:calendar'])] = sorted(
+                    (m(o['odpt:departureTime']), (o.get('odpt:destinationStation') or [''])[0])
+                    for o in x['odpt:stationTimetableObject'] if o.get('odpt:departureTime'))
+        before = len(trips)
+        for cal in {c for _, c in tt}:
+            for t0, dest in tt.get((order[0], cal), []):
+                pts, t = [], t0
+                for sid in order:
+                    if sid == dest:
+                        break  # 종점은 출발 시각이 없어 뺌
+                    nxt = next((tm for tm, d in tt.get((sid, cal), []) if d == dest and tm >= t), None)
+                    if nxt is None or sid not in xy:
+                        break
+                    t = nxt
+                    pts.append((names[sid], xy[sid][0], xy[sid][1], t))
+                trips.append((name, CAL.get(cal, []), names.get(dest, ''), pts))
+        n_extra['U'] = len(trips) - before
     print(f'  도쿄 열차: 도에이 {n_toei}편 + 도쿄메트로 {n_metro}편 + 그 밖 {n_extra}')
     return {'lines': lines, 'badges': badges, 'days': trip_rays('tokyo', trips), 'h24': [[], [], []]}
 
