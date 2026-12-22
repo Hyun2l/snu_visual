@@ -74,12 +74,13 @@
 |---|---|---|---|
 | 런던 | 317 | Tube 11개 + DLR | TfL Route/Sequence API |
 | 뉴욕 | 491 | 29 | MTA 지하철 GTFS |
-| 도쿄 | 119 | 도에이 4개 + 닛포리·도네리 라이너 | ODPT 공개 자료 (CC BY 4.0, 2026-12-22 받음) |
+| 도쿄 | 163 | 도에이 4개 + 닛포리·도네리 라이너 + 린카이선·유리카모메·쓰쿠바 익스프레스 | 도에이: ODPT 공개 자료 (CC BY 4.0, 2026-12-22 받음). 세 노선: Wikidata (CC0, 2026-12-22 받음) |
 | 파리 | 321 | 메트로 16개 | 일드프랑스 GTFS (2026-12-14 받음) |
 
 런던·뉴욕·파리는 막차 파일의 역 id 와 좌표 파일의 역 id 가 빠짐없이 맞았다. 도쿄는 `tokyo_toei_*` 막차 파일 대신 ODPT 열차 시간표에서 바로 계산한다. 그 막차 파일은 종점에 도착하는 열차까지 세어 17개 역이 실제보다 늦다 (예: 니시마고메 00:32, 실제 출발 23:49). 좌표를 짐작해서 채우지 않았다.
 
 - 다시 만들기: 저장소 루트에서 `python3 pipeline/international/build_world_metro.py`. 도시 이름을 주면 그 도시만 다시 만들고 나머지는 그대로 둔다 (예: `... build_world_metro.py paris`).
+- 도쿄 린카이선·유리카모메·쓰쿠바 익스프레스 44역은 원본 없이 `tokyo_extra_last_trains.csv`(막차)와 `tokyo_extra_stations.csv`(역 순서·위치·한국어 이름)로 만든다: `python3 pipeline/international/build_world_metro.py tokyoextra`. 이어서 `build_megamap_metro.py`. 선은 역과 역을 곧게 이은 것이다.
 - 파리는 승강장(방향별) 405곳을 GTFS 의 `parent_station`(역)으로 묶었다. 같은 이름이어도 GTFS 에서 역 번호가 다르면 따로 남는다 (그래서 메트로 역 수보다 조금 많다).
 - 빠짐: 싱가포르는 좌표 파일에 키가 필요하고, 키 없이 좌표를 지어 넣지 않았다. 도쿄메트로·홍콩·오사카는 원래 자료가 없다.
 - 다시 만들 때 필요한 원본은 `data/raw/international/` 에 둔다 (깃 제외). 런던은 TfL API. 뉴욕은 `nyc_subway_gtfs.zip`. 도에이는 `odpt_public/` 의 `Station.json`, `Railway.json`, `TrainTimetable.json`. 파리는 `idfm_gtfs.zip` (전체 zip 이 아니어도 `routes.txt`, `stops.txt`, `trips.txt`, `shapes.txt` 만 있으면 된다).

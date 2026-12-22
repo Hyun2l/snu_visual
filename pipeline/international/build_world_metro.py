@@ -11,6 +11,7 @@
   nyc_subway_gtfs.zip   뉴욕 지하철 GTFS
   odpt_public/          도에이 열차 시간표·역·노선 (ODPT 공개 주소, 토큰 없음)
   odpt/                 도쿄메트로 열차 시간표·역·노선 (ODPT, 재배포 금지)
+  (도쿄 린카이선·유리카모메·쓰쿠바 익스프레스는 원본 없이 저장소의 tokyo_extra_*.csv 로 만든다)
   idfm_gtfs.zip         파리 일드프랑스 GTFS (있으면 파리를 넣고, 없으면 건너뜀)
 런던은 TfL API 에서 바로 받는다.
 """
@@ -357,6 +358,12 @@ ODPT_CALENDARS = {"odpt.Calendar:Weekday": [0], "odpt.Calendar:SaturdayHoliday":
 METRO_CREDIT = "도쿄메트로: 공공교통 오픈데이터센터(ODPT) 열차 시간표에서 계산."
 
 
+EXTRA_MARK = "Extra"
+EXTRA_CREDIT = "린카이선·유리카모메·쓰쿠바 익스프레스: 공공교통 오픈데이터센터(ODPT) 시간표에서 계산, 역 위치는 Wikidata (CC0)."
+# 막차 표의 노선 이름 -> (자료 이름, 색). 색은 원형 지도(radial_rays.json)와 같은 값.
+EXTRA_LINES = {"린카이선": ("りんかい線", "#222D65"), "유리카모메": ("ゆりかもめ", "#0065A6"), "쓰쿠바 익스프레스": ("つくばエクスプレス", "#0036B3")}
+
+
 def odpt_last(operator, station_rows, railway_rows, trains):
     """ODPT 열차 시간표 -> (노선 목록, 역 목록). 역·노선마다 [평일, 토, 일] 마지막 출발 시각(분)만 남긴다."""
     info = {row["owl:sameAs"]: row for row in station_rows if row.get("geo:lat") and row["owl:sameAs"].startswith(f"odpt.Station:{operator}.")}
@@ -409,17 +416,20 @@ def odpt_last(operator, station_rows, railway_rows, trains):
     return lines, stations
 
 
-def tokyo_with(marker, lines, stations):
-    """지금 metro.json 의 도쿄에서 id 에 marker 가 든 것만 새것으로 바꾼다."""
+def tokyo_with(marker, lines, stations, after=False):
+    """지금 metro.json 의 도쿄에서 id 에 marker 가 든 것만 새것으로 바꾼다. after 면 뒤에 붙인다 (같은 이름 역은 앞에 있는 것이 먼저 뽑힌다)."""
     old = next(item for item in json.loads(OUT.read_text(encoding="utf-8"))["cities"] if item["id"] == "tokyo")
     keep = lambda item: str(item["id"]).startswith("odpt.") and marker not in str(item["id"])
-    all_lines = lines + [item for item in old["lines"] if keep(item)]
-    all_stations = stations + [item for item in old["stations"] if keep(item)]
+    join = lambda new, key: [item for item in old[key] if keep(item)] + new if after else new + [item for item in old[key] if keep(item)]
+    all_lines, all_stations = join(lines, "lines"), join(stations, "stations")
     print(f"{marker}: 노선 {len(lines)} 역 {len(stations)} / 도쿄 전체 노선 {len(all_lines)}")
     metro = {item["name"].replace("支線", "") for item in all_lines if "TokyoMetro" in str(item["id"])}
-    about = "도에이 지하철 4개 노선, 닛포리·도네리 라이너" + (f", 도쿄메트로 {len(metro)}개 노선이 있습니다. JR·사철은 없습니다." if metro else "만 있습니다. 도쿄메트로 9개 노선은 아직 없습니다.")
-    credit = "東京都交通局 (ODPT, CC BY 4.0). " + (METRO_CREDIT if metro else "도쿄메트로는 포함하지 않습니다.")
-    return city("tokyo", "도쿄" if metro else "도쿄 · 도에이", about, credit, all_lines, all_stations)
+    extra = any(EXTRA_MARK in str(item["id"]) for item in all_lines)
+    about = "도에이 지하철 4개 노선, 닛포리·도네리 라이너" + (f", 도쿄메트로 {len(metro)}개 노선" if metro else "") + (", 린카이선, 유리카모메, 쓰쿠바 익스프레스" if extra else "")
+    about += "가 있습니다. " if extra or not metro else "이 있습니다. "
+    about += ("" if metro else "도쿄메트로 9개 노선은 아직 없습니다. ") + ("그 밖의 JR·사철은 없습니다." if extra else "JR·사철은 없습니다.")
+    credit = "東京都交通局 (ODPT, CC BY 4.0). " + (METRO_CREDIT if metro else "도쿄메트로는 포함하지 않습니다.") + (" " + EXTRA_CREDIT if extra else "")
+    return city("tokyo", "도쿄" if metro or extra else "도쿄 · 도에이", about, credit, all_lines, all_stations)
 
 
 def odpt_files(folder, names):
@@ -443,6 +453,34 @@ def tokyometro():
     결과에는 역마다 노선별 마지막 출발 시각만 남아, 원본 시간표로 되돌릴 수 없다."""
     station_rows, railway_rows, trains = odpt_files(RAW / "odpt", ["station_*.json", "railway_TokyoMetro.json", "tokyometro_train_timetable.json"])
     return tokyo_with("TokyoMetro", *odpt_last("TokyoMetro", station_rows, railway_rows, trains))
+
+
+def tokyoextra():
+    """린카이선·유리카모메·쓰쿠바 익스프레스. 막차는 tokyo_extra_last_trains.csv (build_tokyo_extra_last.py 가 만듦),
+    역 순서·위치·한국어 이름은 tokyo_extra_stations.csv. 선은 도에이처럼 역과 역을 곧게 잇는다."""
+    def table(name):
+        with (SRC / name).open(encoding="utf-8-sig", newline="") as file:
+            return list(csv.DictReader(file))
+    last = defaultdict(lambda: [None, None, None])
+    for row in table("tokyo_extra_last_trains.csv"):
+        name = EXTRA_LINES[row["line"]][0]
+        for day in {"평일": [0], "주말·휴일": [1, 2]}[row["day"]]:
+            old, value = last[name, row["station"]][day], int(row["last_min"])
+            if old is None or value > old:  # 두 방향 중 늦은 쪽
+                last[name, row["station"]][day] = value
+    places = table("tokyo_extra_stations.csv")
+    if {(row["line"], row["station"]) for row in places} != set(last):
+        raise SystemExit("막차 표와 역 표의 역이 서로 다릅니다.")
+    lines, stations = [], []
+    for name, color in EXTRA_LINES.values():
+        rows = sorted((row for row in places if row["line"] == name), key=lambda row: int(row["order"]))
+        railway = f"odpt.Railway:{EXTRA_MARK}.{name}"  # ODPT 의 실제 id 가 아니라 이 파일에서 구분하는 이름
+        lines.append({"id": railway, "name": name, "color": color, "night": [False, False, False],
+                      "paths": unique_paths([[(float(row["lon"]), float(row["lat"])) for row in rows]])})
+        for row in rows:
+            stations.append({"id": f"odpt.Station:{EXTRA_MARK}.{name}.{row['station']}", "name": row["station"], "ko": row["ko"], "lon": float(row["lon"]), "lat": float(row["lat"]),
+                             "last": [{"line": name, "t": last[name, row["station"]]}]})
+    return tokyo_with(EXTRA_MARK, lines, stations, after=True)
 
 
 def paris():
@@ -528,8 +566,9 @@ def main():
     # 도시 이름을 주면 그 도시만 다시 만들고, 나머지는 지금 metro.json 에 있는 것을 그대로 둔다.
     #   python3 pipeline/international/build_world_metro.py paris
     #   python3 pipeline/international/build_world_metro.py tokyometro   (도쿄에 도쿄메트로만 더하기)
+    #   python3 pipeline/international/build_world_metro.py tokyoextra   (도쿄에 린카이선·유리카모메·쓰쿠바 익스프레스만 더하기)
     import sys
-    makers = {"london": london, "nyc": nyc, "tokyo": toei, "tokyometro": tokyometro, "paris": paris}
+    makers = {"london": london, "nyc": nyc, "tokyo": toei, "tokyometro": tokyometro, "tokyoextra": tokyoextra, "paris": paris}
     chosen = sys.argv[1:]
     if chosen:
         old = json.loads(OUT.read_text(encoding="utf-8"))["cities"] if OUT.exists() else []

@@ -7,7 +7,7 @@ const CITIES = [['tokyo', '도쿄'], ['nyc', '뉴욕'], ['london', '런던'], ['
 const TILES = { tokyo: 'tokyo', nyc: 'newyork', london: 'london', paris: 'paris' };
 const DAYS = [['평일', 0], ['토', 1], ['일', 2]];
 const PICKS = {
-  tokyo: ['新宿', '六本木', '大手町', '浅草'],
+  tokyo: ['新宿', '六本木', '大手町', '浅草', '台場', '秋葉原'],
   nyc: ['Times Sq-42 St', 'Grand Central-42 St', '14 St-Union Sq', 'Fulton St'],
   london: ['Oxford Circus', "King's Cross St. Pancras", 'Westminster', 'Bank'],
   paris: ['Châtelet', 'Gare du Nord', 'Charles de Gaulle - Étoile', 'Opéra']
@@ -21,7 +21,7 @@ const MARKS = {
 };
 // 도쿄 역 이름은 한글 읽기를 같이 적는다
 const KO = { '日暮里': '닛포리', '西日暮里': '니시닛포리', '赤土小学校前': '아카도쇼갓코마에', '熊野前': '구마노마에', '足立小台': '아다치오다이', '扇大橋': '오기오하시', '高野': '고야', '江北': '고호쿠', '西新井大師西': '니시아라이다이시니시', '谷在家': '야자이케', '舎人公園': '도네리코엔', '舎人': '도네리', '見沼代親水公園': '미누마다이신스이코엔', '新宿': '신주쿠', '六本木': '롯폰기', '大手町': '오테마치', '浅草': '아사쿠사', '浅草橋': '아사쿠사바시', '新宿三丁目': '신주쿠산초메', '新宿西口': '신주쿠니시구치', '東新宿': '히가시신주쿠', '西新宿五丁目': '니시신주쿠고초메', '都庁前': '도초마에', '新橋': '신바시', '日本橋': '니혼바시', '日比谷': '히비야', '大門': '다이몬', '押上': '오시아게', '両国': '료고쿠', '築地市場': '쓰키지시조', '目黒': '메구로', '五反田': '고탄다', '九段下': '구단시타', '神保町': '진보초', '飯田橋': '이다바시', '青山一丁目': '아오야마잇초메', '麻布十番': '아자부주반', '汐留': '시오도메', '三田': '미타', '泉岳寺': '센가쿠지', '月島': '쓰키시마', '門前仲町': '몬젠나카초', '清澄白河': '기요스미시라카와', '練馬': '네리마', '代々木': '요요기', '国立競技場': '고쿠리쓰쿄기조', '蔵前': '구라마에', '本郷三丁目': '혼고산초메', '春日': '가스가', '水道橋': '스이도바시', '巣鴨': '스가모', '東銀座': '히가시긴자', '人形町': '닌교초', '勝どき': '가치도키', '中野坂上': '나카노사카우에', '市ヶ谷': '이치가야', '上野御徒町': '우에노오카치마치', '白金高輪': '시로카네타카나와', '白金台': '시로카네다이', '赤羽橋': '아카바네바시', '芝公園': '시바코엔', '御成門': '오나리몬', '内幸町': '우치사이와이초', '宝町': '다카라초', '東日本橋': '히가시니혼바시', '馬喰横山': '바쿠로요코야마', '岩本町': '이와모토초', '小川町': '오가와마치', '森下': '모리시타', '住吉': '스미요시', '本八幡': '모토야와타', '光が丘': '히카리가오카', '高島平': '다카시마다이라', '西馬込': '니시마고메', '一之江': '이치노에', '中井': '나카이', '中延': '나카노부', '千石': '센고쿠', '大島': '오지마', '志村三丁目': '시무라산초메', '志村坂上': '시무라사카우에', '戸越': '도고시', '新御徒町': '신오카치마치', '新板橋': '신이타바시', '新江古田': '신에고타', '新高島平': '신타카시마다이라', '曙橋': '아케보노바시', '本所吾妻橋': '혼조아즈마바시', '本蓮沼': '모토하스누마', '東中野': '히가시나카노', '東大島': '히가시오지마', '板橋区役所前': '이타바시쿠야쿠쇼마에', '板橋本町': '이타바시혼초', '浜町': '하마초', '牛込柳町': '우시고메야나기초', '牛込神楽坂': '우시고메카구라자카', '瑞江': '미즈에', '白山': '하쿠산', '篠崎': '시노자키', '練馬春日町': '네리마카스가초', '船堀': '후나보리', '若松河田': '와카마쓰카와다', '菊川': '기쿠카와', '落合南長崎': '오치아이미나미나가사키', '蓮根': '하스네', '西台': '니시다이', '西大島': '니시오지마', '西巣鴨': '니시스가모', '西高島平': '니시타카시마다이라', '豊島園': '도시마엔', '馬込': '마고메', '高輪台': '다카나와다이' };
-const LINE_KO = { '浅草線': '아사쿠사선', '三田線': '미타선', '新宿線': '신주쿠선', '大江戸線': '오에도선', '日暮里・舎人ライナー': '닛포리·도네리 라이너', '銀座線': '긴자선', '丸ノ内線': '마루노우치선', '丸ノ内線支線': '마루노우치선 지선', '日比谷線': '히비야선', '東西線': '도자이선', '千代田線': '지요다선', '有楽町線': '유라쿠초선', '半蔵門線': '한조몬선', '南北線': '난보쿠선', '副都心線': '후쿠토신선' };
+const LINE_KO = { '浅草線': '아사쿠사선', '三田線': '미타선', '新宿線': '신주쿠선', '大江戸線': '오에도선', '日暮里・舎人ライナー': '닛포리·도네리 라이너', '銀座線': '긴자선', '丸ノ内線': '마루노우치선', '丸ノ内線支線': '마루노우치선 지선', '日比谷線': '히비야선', '東西線': '도자이선', '千代田線': '지요다선', '有楽町線': '유라쿠초선', '半蔵門線': '한조몬선', '南北線': '난보쿠선', '副都心線': '후쿠토신선', 'りんかい線': '린카이선', 'ゆりかもめ': '유리카모메', 'つくばエクスプレス': '쓰쿠바 익스프레스' };
 
 const P = new URLSearchParams(location.search);
 const today = new Date().toLocaleDateString('en-US', { timeZone: 'Asia/Seoul', weekday: 'short' });
@@ -37,7 +37,8 @@ const hhmm = (m) => { m = ((Math.floor(m) % 1440) + 1440) % 1440; return String(
 const nameKo = (n) => (S.city === 'tokyo' ? KO[n] || koOf.get(n) || '' : '');   // 표에 없는 역은 자료에 든 공식 한국어 역 이름(ko)을 쓴다
 const koOf = new Map();
 const lineName = (n) => (S.city === 'tokyo' ? (LINE_KO[n] || n) : (S.city === 'paris' ? n + '호선' : S.city === 'nyc' ? n + ' 노선' : n));
-const ink = (c) => (c === '#000000' ? C.fg2 : c);   // 검정 노선(런던 노던선)은 어두운 바탕에서 안 보여 밝은 회색으로
+const LIFT = { '#222D65': '#8C9BF0', '#0036B3': '#5B86FF' };
+const ink = (c) => (c === '#000000' ? C.fg2 : LIFT[c] || c);   // 검정 노선(런던 노던선)과 짙은 남색 노선(린카이선·쓰쿠바 익스프레스)은 어두운 바탕에서 안 보여 밝게
 const cityName = () => CITIES.find(([id]) => id === S.city)[1];
 
 // ---------- 자료: 같은 이름이고 400m 안이면 한 역으로 묶는다 (뉴욕 86 St 처럼 이름만 같은 먼 역은 따로) ----------
@@ -236,7 +237,7 @@ function card() {
 }
 const ABOUT = () => (G.c.about || '').split(/(?<=\.)\s+/).filter((x) => !/json/.test(x)).join(' ');   // 파일 이름이 적힌 문장은 화면에 안 쓴다
 const foot = () => '<p class="note">노선별로 이 역을 떠나는 <b>마지막 예정 열차</b> 시각이에요(방향 중 가장 늦은 것). 목적지까지 가는 막차는 아니에요. 지도의 선은 가장 가까운 역의 막차가 지나면 꺼져요.' +
-  (ABOUT() ? '<br>' + esc(ABOUT()) : '') + (S.city === 'tokyo' ? '<br>지도의 흐린 선은 막차 시각 자료가 없는 노선이에요.' : '') + '<br>출처: ' + esc(G.c.credit || '') + '<br>지도: © OpenStreetMap contributors</p>';
+  (ABOUT() ? '<br>' + esc(ABOUT()) : '') + (S.city === 'tokyo' ? '<br>지도의 흐린 선은 막차 시각 자료가 없는 노선이에요.' : '') + '<br>출처: ' + esc(G.c.credit || '') + (S.city === 'tokyo' ? '<br>교통사업자가 제공한 자료를 바탕으로 했지만 정확·완전하다고 보장되지 않아요. 교통사업자에게 문의하지 마시고 <a href="https://github.com/Hyun2l/snu_visual/issues" target="_blank" rel="noopener">여기</a>로 알려 주세요.' : '') + '<br>지도: © OpenStreetMap contributors</p>';
 
 // ---------- 시계 ----------
 function clock() {
@@ -279,9 +280,9 @@ on('marks', 'button', (d) => pickMark(MARKS[S.city][+d.m]));
 $('play').onclick = () => { S.play = !S.play; S.hold = 0; if (S.play && S.t >= T1) S.t = T0; playLabel(); clock(); card(); draw(); };
 $('range').min = T0; $('range').max = T1; $('range').oninput = (e) => { S.t = +e.target.value; S.play = false; S.hold = 0; playLabel(); clock(); card(); draw(); };
 $('q').addEventListener('input', () => {
-  const q = $('q').value.trim().toLowerCase(), ul = $('hits'); if (!q || !G) { ul.hidden = true; return; }
-  const hits = G.sts.map((s, i) => [s, i]).filter(([s]) => s.name.toLowerCase().includes(q) || nameKo(s.name).includes(q)).slice(0, 12);
-  ul.innerHTML = hits.length ? hits.map(([s, i]) => { const k = nameKo(s.name); return '<li><button type="button" data-i="' + i + '">' + esc(k || s.name) + '<small>' + esc(k ? s.name : [...s.rows.keys()].map(lineName).join(' · ')) + '</small></button></li>'; }).join('') : '<li><button type="button" disabled>맞는 역 없음</button></li>';
+  const bare = (t) => t.toLowerCase().replace(/\s+/g, ''), q = bare($('q').value), ul = $('hits'); if (!q || !G) { ul.hidden = true; return; }
+  const hits = G.sts.map((s, i) => [s, i]).filter(([s]) => bare(s.name).includes(q) || bare(nameKo(s.name)).includes(q)).slice(0, 12);
+  ul.innerHTML = hits.length ? hits.map(([s, i]) => { const k = nameKo(s.name); return '<li><button type="button" data-i="' + i + '">' + esc(k || s.name) + '<small>' + esc(k && hits.every(([o]) => o === s || o.name !== s.name) ? s.name : (k ? s.name + ' · ' : '') + [...s.rows.keys()].map(lineName).join(' · ')) + '</small></button></li>'; }).join('') : '<li><button type="button" disabled>맞는 역 없음</button></li>';
   ul.hidden = false;
 });
 on('hits', 'button[data-i]', (d) => { $('hits').hidden = true; $('q').value = ''; pick(+d.i, 0.2); });
