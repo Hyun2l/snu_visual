@@ -58,16 +58,16 @@
       </div>
       <div class="dx-three">
         <article data-step="1"><header><h3>언제 끊기나</h3></header><ul>
-          <li>서울 1~9호선 막차와 첫차<em>열린데이터광장 API, KRIC</em><b>628</b></li>
-          <li>해외 5개 도시 막차<em>도쿄, 싱가포르, 런던, 파리, 뉴욕 GTFS</em><b>3,875</b></li>
-          <li>해외 정류장별 막차 (버스 포함)<em>같은 GTFS, 요일별</em><b>48만</b></li></ul></article>
+          <li>서울 1~9호선 막차<em>열린데이터광장 API, KRIC</em><b>628개</b></li>
+          <li>해외 5개 도시 막차<em>도쿄, 싱가포르, 런던, 파리, 뉴욕 GTFS</em><b>3,875개</b></li>
+          <li>해외 정류장별 막차 (버스 포함)<em>같은 GTFS, 요일별</em><b>48만 개</b></li></ul></article>
         <article data-step="2"><header><h3>얼마나 타나</h3></header><table>
-          <caption>241역 승차, 하루 평균 (월 합계 ÷ 30) · 열린데이터광장 2026년 11월</caption>
+          <caption>241개 역 승차, 하루 평균 (월 합계 ÷ 30) · 열린데이터광장 2026년 11월</caption>
           <thead><tr><th scope="col">시간대</th><th scope="col">하루 평균 승차 인원</th></tr></thead>
-          <tbody><tr><th scope="row">23시대</th><td>62,768</td></tr><tr><th scope="row">0시대</th><td>10,192</td></tr><tr><th scope="row">1시대</th><td>15</td></tr></tbody></table></article>
+          <tbody><tr><th scope="row">23시대</th><td>62,768명</td></tr><tr><th scope="row">0시대</th><td>10,192명</td></tr><tr><th scope="row">1시대</th><td>15명</td></tr></tbody></table></article>
         <article data-step="3"><header><h3>놓치면 어디로</h3></header><ul>
           <li>심야버스(N버스) 정류장<em>18개 노선, 서울시 노선별 정류소 정보</em><b>1,511곳</b></li>
-          <li>일반버스 첫차와 막차<em>서울시 버스노선 OA-15066</em><b>702노선</b></li>
+          <li>일반버스 첫차와 막차<em>서울시 버스노선 OA-15066</em><b>702개 노선</b></li>
           <li>밤에 한산한 역<em>승차 인원, 주변 밤샘 영업점과 CCTV 수로 판단</em><b>35곳</b></li></ul></article>
       </div>
       <footer class="dx-f"><span>모두 공개된 예정 시간표이며, 실제 운행 기록은 아닙니다. 해외 기준일: 평일 2026-12-16, 토 12-19, 일 12-20 (런던 2027-01-13/16/17)</span><span>원자료 data/raw → 결과 data/out</span></footer>
@@ -97,7 +97,7 @@
         <div class="out" data-step="3">
           <span class="fmt">결과 한 줄</span>
           <p><span>강남역 2호선 내선</span><b>24:46</b></p>
-          <div class="fun"><div><i style="--w:100"></i><span>서울 원자료 <b>2,207줄</b></span></div><div><i style="--w:28.5"></i><span>정리 후 <b>628개</b></span></div></div>
+          <div class="fun"><div><i style="--w:100"></i><span>서울 원자료 <b>2,207개</b></span></div><div><i style="--w:28.5"></i><span>정리 후 <b>628개</b></span></div></div>
         </div>
       </div>
       <div class="dx-merge" data-step="4"><span class="fmt">역 하나로 합치기</span><b>낙성대</b><span>막차 <b>00:59</b></span><i>+</i><span>자정대 하루 <b>54명</b></span><i>+</i><span>가장 가까운 심야버스 <b>172m</b> (N75)</span><i>+</i><span>기다릴 곳 <b>8곳</b></span><em>막지노선에서는 한 화면에 보여 줍니다</em></div>
@@ -181,7 +181,7 @@
         <article class="pane" data-step="2"><header><h2>아쉬운 점</h2></header>
           <ol>
             <li><b>예정 시간표만 사용</b><span>지연, 임시 열차, 공사는 아직 반영하지 못함</span></li>
-            <li><b>버스 경로 안내 없음</b><span>정류장별 버스 막차 자료는 모았지만, 노선을 그리지 못해 경로 안내에는 아직 넣지 못함</span></li>
+            <li><b>버스 경로 안내 없음</b><span>노선별 버스 막차 자료는 모았지만, 노선을 그리지 못해 경로 안내에는 아직 넣지 못함</span></li>
           </ol></article>
         <article class="pane" data-step="3"><header><h2>앞으로</h2></header><div class="stages">
           <div class="stage"><p class="st-h"><b>다음</b> 이미 모은 자료부터</p><ul>
@@ -191,10 +191,10 @@
           <div class="stage"><p class="st-h"><b>출시</b> 실제 서비스로</p><ul>
             <li><b>앱과 위치 기반 막차 알림</b><span>출발할 때가 되면 알림</span></li>
             <li><b>막차 놓친 기록 활용</b><span>'놓쳤어요' 기록을 모아 정말 필요한 곳 찾기</span></li>
-            <li><b>해외 도시로 확대</b><span>여행지에서도 역별 막차 확인</span></li></ul></div>
+            <li><b>해외 도시 추가</b><span>더 많은 여행지의 역별 막차 안내</span></li></ul></div>
         </div><p class="goal">더 다듬어서 실제로 쓰는 서비스로 출시하려고 합니다</p></article>
       </div>
-      <footer class="dx-f"><span>한계 근거: docs/analysis-regional.md 9. 한계. 버스 자료: docs/extra-bus-wait.md (일반버스 702노선, 서울 열린데이터광장)</span></footer>
+      <footer class="dx-f"><span>한계 근거: docs/analysis-regional.md 9. 한계. 버스 자료: docs/extra-bus-wait.md (일반버스 702개 노선, 서울 열린데이터광장)</span></footer>
     </section>
 
     <section class="fin last" data-scene="6" data-page="2" hidden>
