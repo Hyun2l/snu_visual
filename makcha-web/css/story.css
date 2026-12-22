@@ -231,3 +231,41 @@ h2{margin:0;font-size:clamp(18px,1.5vw,28px);line-height:1.3;font-weight:700}
 .dx-svc small{display:block;font-weight:400;color:var(--fg-3);font-size:.85em}
 @media (max-width:900px){.dx-three,.dx-lens{grid-template-columns:1fr}.dx-lens .wide .ring{min-height:70vh}.dx-svc{grid-template-columns:1fr}.dx-merge em{margin-left:0}}
 @media (max-width:900px){.dx-lens,.dx-three,.dx-flow,.dx-cities{flex:none}.dx-lens .wide .ring{flex:none;height:70vh;min-height:0}}
+/* 6막 1장: Self-review & To-be develop (잘한 점 · 아쉬운 점 · 앞으로). 데이터 화면(.dx)과 같은 틀 */
+.rv .dx-pg li{padding:5px 12px}
+.rv-grid{flex:1;min-height:auto;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:clamp(10px,1.1vw,18px);margin-top:clamp(12px,2.6vh,30px)}
+.rv-grid article{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,12px);padding:clamp(12px,2vh,22px) clamp(14px,1.3vw,24px);border:1px solid var(--line);border-radius:16px;background:rgba(24,25,28,.85)}
+.rv-grid header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rv .good .k{color:var(--fg)}.rv .bad .k{color:var(--fg-3)}
+.rv-grid ol{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin:0;padding:0;list-style:none;counter-reset:g}
+.rv-grid ol li{counter-increment:g;display:grid;grid-template-columns:28px 1fr;column-gap:10px;padding:clamp(7px,1.3vh,13px) 0;border-top:1px solid var(--line)}
+.rv-grid ol li::before{content:counter(g);grid-row:1/3;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:700}
+.rv .good li::before{background:var(--fg);color:var(--ink)}
+.rv .bad li::before{background:var(--bg-3);color:var(--fg-3)}
+.rv-grid b{font-size:clamp(14px,1.1vw,20px)}
+.rv-grid li span{font-size:clamp(12px,.9vw,16px);line-height:1.45;color:var(--fg-2)}
+.rv .bad b{color:var(--fg-2)}.rv .bad li span{color:var(--fg-3)}
+.rv .next{border-color:rgba(255,122,102,.45);background:linear-gradient(160deg,rgba(255,122,102,.10),rgba(24,25,28,.85) 55%)}
+.rv .next .k{color:var(--red)}
+.rv .stage{flex:1;display:flex;flex-direction:column;gap:4px;padding:clamp(8px,1.4vh,14px) clamp(10px,1vw,16px);border-radius:12px;background:rgba(17,18,20,.6)}
+.rv .stage+.stage{border:1px solid rgba(255,122,102,.35)}
+.rv .st-h{margin:0 0 2px;font-size:clamp(11px,.85vw,15px);color:var(--fg-3)}
+.rv .st-h b{display:inline-block;margin-right:8px;padding:1px 10px;border-radius:999px;background:var(--red);color:var(--ink);font-size:clamp(11px,.85vw,15px)}
+.rv .stage:first-child .st-h b{background:var(--fg)}
+.rv .stage ul{flex:1;display:flex;flex-direction:column;justify-content:space-around;margin:0;padding:0;list-style:none}
+.rv .stage li{display:grid;gap:1px;padding:3px 0 3px 12px;border-left:2px solid var(--line-2)}
+.rv .stage+.stage li{border-left-color:var(--red)}
+.rv .stage li b{font-size:clamp(13px,1vw,18px)}
+.rv-goal{display:flex;align-items:center;gap:14px;margin-top:clamp(10px,2vh,22px);padding:clamp(10px,1.8vh,18px) 20px;border:1px solid rgba(255,122,102,.45);border-radius:14px;background:linear-gradient(90deg,rgba(255,122,102,.14),rgba(24,25,28,.85) 70%)}
+.rv-goal p{margin:0;font-size:clamp(15px,1.3vw,24px);color:var(--fg-2)}.rv-goal b{color:var(--fg)}
+@media (max-width:900px){.rv-grid{flex:none;grid-template-columns:1fr}.rv-goal{flex-direction:column;align-items:flex-start}}
+@media (max-height:780px){.rv-grid{margin-top:10px}.rv-grid ol li{padding:5px 0}.rv-grid li span{font-size:11.5px;line-height:1.35}.rv .stage{padding:6px 10px}.rv .stage li{padding:2px 0 2px 10px}.rv-goal{margin-top:8px;padding:8px 16px}.rv-goal p{font-size:15px}}
+/* 데이터 3장: 낮은 화면(프로젝터 1280×720 등)에서 아래 '그래서 막지노선' 띠가 위 칸과 겹치지 않게 */
+.dx-lens{min-height:auto}
+@media (max-height:780px){
+  .dx h1{margin-top:8px;font-size:clamp(22px,2.5vw,40px)}.dx .dx-sub{font-size:13px}
+  .dx-lens{margin-top:8px;gap:10px}.dx-lens article{gap:5px;padding:10px 14px}
+  .dx-lens h3{font-size:14px}.dx-lens .st p{padding:6px 8px;font-size:11px}.dx-lens .st b{font-size:20px}
+  .dx-lens .wide .ring{min-height:236px}.dx-lens .wide .st p small{display:none}
+  .dx-svc{margin-top:8px}.dx-svc p{padding:6px 10px;font-size:12px}
+}

@@ -259,7 +259,7 @@ function show(n,at=0,pg=1){
   if(act===2){ if($('cmp').src) ringStart(); else $('cmp').src=$('cmp').dataset.src; }
   if(act===4&&page===3&&!$('cmp2').src) $('cmp2').src=$('cmp2').dataset.src;   // 분석 끝에 원 그림을 한 번 더
   document.querySelectorAll('#steps button').forEach((b,i)=>{ i===pos?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'); });
-  soundLabel(); $('next').textContent=['다음','다른 대도시는?',TALK?'어떻게 비교했나':'그래서?','막지노선 보기',page<3?'다음 장':'그래서?','서비스 보기'][act]+' →';
+  soundLabel(); $('next').textContent=['다음','다른 대도시는?',TALK?'어떻게 비교했나':'그래서?','막지노선 보기',page<3?'다음 장':'그래서?',page<2?'결론':'서비스 보기'][act]+' →';
   $('prev').disabled=pos===0&&page===1; pauseLabel(); fit(); lastCap=null;
 }
 const pauseLabel=()=>{ $('pause').textContent=playing?'멈추기':'재생'; $('pause').setAttribute('aria-pressed',!playing); };
@@ -270,8 +270,8 @@ StorySound.onchange=soundLabel; $('snd').onclick=()=>StorySound.toggle();
 function start(){ gate=false; document.body.classList.remove('gate'); playing=true; pauseLabel(); $('next').textContent='다음 →'; StorySound.wake(); StorySound.scene(0,0); StorySound.run(true); }
 $('start').onclick=start;
 function leave(url){ if(leaving) return; leaving=true; StorySound.end(); try{sessionStorage.setItem('makcha-story','1')}catch(e){} document.body.classList.add('leave'); setTimeout(()=>{location.href=url;},450); }
-const next=()=>gate?start():act===4&&page<3?show(pos,0,page+1):act===3?leave('index.html?ride'):act===5?leave('app.html#result'):show(pos+1),
-  prev=()=>act===4&&page>1?show(pos,0,page-1):show(pos-1,0,ORDER[pos-1]===4?3:1), skip=()=>leave('index.html?space');
+const next=()=>gate?start():act===4&&page<3||act===5&&page<2?show(pos,0,page+1):act===3?leave('index.html?ride'):act===5?leave('app.html#result'):show(pos+1),
+  prev=()=>(act===4||act===5)&&page>1?show(pos,0,page-1):show(pos-1,0,ORDER[pos-1]===4?3:1), skip=()=>leave('index.html?space');
 $('next').onclick=next; $('prev').onclick=prev; $('pause').onclick=()=>{ if(gate) return start(); playing=!playing; StorySound.run(playing); pauseLabel(); }; $('skip').onclick=(e)=>{e.preventDefault();skip();};
 $('steps').innerHTML=ORDER.map((a,i)=>'<button type="button" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+NAMES[a]+'</span></button>').join('');
 $('steps').onclick=(e)=>{ const b=e.target.closest('button'); if(b) show(+b.dataset.i); };
