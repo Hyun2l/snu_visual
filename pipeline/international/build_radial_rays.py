@@ -19,11 +19,13 @@
   data/international/metro.json                             런던·뉴욕 좌표·색
   data/raw/international/toei_train_gtfs.zip (gitignore)    도쿄 도에이 지하철 GTFS (열차별, CC BY 4.0)
   data/raw/international/odpt/ (gitignore)                  도쿄메트로 열차 시간표·역 (ODPT, 원본은 재배포 안 함)
+  data/raw/international/odpt/TWR-Train-GTFS.zip (gitignore) 도쿄 린카이선 GTFS (ODPT, 없으면 빼고 만듦)
   data/raw/international/idfm_gtfs.zip (gitignore)          파리 좌표·색
 출력:
   data/international/radial_rays.json
 
 실행:  python3 pipeline/international/build_radial_rays.py
+       python3 pipeline/international/build_radial_rays.py tokyo   ← 도쿄만 다시 만들고 다른 도시는 지금 파일 그대로 둠
 표준 라이브러리만 씁니다.
 """
 import csv
@@ -33,6 +35,7 @@ import io
 import json
 import math
 import os
+import sys
 import zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -565,7 +568,28 @@ def tokyo():
                 pts.append((names[sid], xy[sid][0], xy[sid][1], m(tt)))
         dest = names.get((x.get('odpt:destinationStation') or [''])[0], '')
         trips.append((line, CAL.get(x['odpt:calendar'], []), dest, pts))
-    print(f'  도쿄 열차: 도에이 {n_toei}편 + 도쿄메트로 {len(trips) - n_toei}편')
+    n_metro = len(trips) - n_toei
+
+    # 3) 린카이선 GTFS (오다이바를 지나는 도쿄임해고속철도. 원본이 있을 때만)
+    twr = os.path.join(raw, 'odpt', 'TWR-Train-GTFS.zip')
+    if os.path.exists(twr):
+        z = zipfile.ZipFile(twr)
+        stops = {r['stop_id']: r for r in rd('stops.txt')}
+        routes = {r['route_id']: r for r in rd('routes.txt')}
+        for r in routes.values():
+            lines[r['route_long_name']] = '#' + r['route_color'].upper()
+            badges[r['route_long_name']] = 'R'  # 린카이선 공식 노선 기호
+        svc = {r['service_id']: [i for i, k in enumerate(('monday', 'saturday', 'sunday')) if r[k] == '1'] for r in rd('calendar.txt')}
+        st = {}
+        for r in rd('stop_times.txt'):
+            st.setdefault(r['trip_id'], []).append(r)
+        for t in rd('trips.txt'):
+            seq = sorted(st.get(t['trip_id'], []), key=lambda r: int(r['stop_sequence']))
+            pts = [(stops[r['stop_id']]['stop_name'], float(stops[r['stop_id']]['stop_lat']), float(stops[r['stop_id']]['stop_lon']),
+                    m(r['departure_time'] or r['arrival_time'])) for r in seq
+                   if r['stop_id'] in stops and (r['departure_time'] or r['arrival_time'])]
+            trips.append((routes[t['route_id']]['route_long_name'], svc.get(t['service_id'], []), t['trip_headsign'], pts))
+    print(f'  도쿄 열차: 도에이 {n_toei}편 + 도쿄메트로 {n_metro}편 + 린카이선 {len(trips) - n_toei - n_metro}편')
     return {'lines': lines, 'badges': badges, 'days': trip_rays('tokyo', trips), 'h24': [[], [], []]}
 
 
@@ -613,7 +637,12 @@ def main():
         'source': 'pipeline/international/build_radial_rays.py',
         'cities': {},
     }
+    only = sys.argv[1:]  # 도시 이름을 주면 그 도시만 새로 만들고 나머지는 지금 파일 그대로
+    if only:
+        out['cities'] = json.load(open(OUT, encoding='utf-8'))['cities']
     for cid, fn in [('seoul', seoul), ('london', london), ('nyc', nyc), ('tokyo', tokyo), ('paris', paris)]:
+        if only and cid not in only:
+            continue
         r = fn()
         if r is None:
             continue
