@@ -1246,6 +1246,9 @@
       const nr = net(NOW, zr.z, { dimLines: true });
       const rk = mk(nr);
       let rD = routeD, rW = walkD, rKey = D + '-' + (P.walk?.at ?? ''), rM = marks(rk);
+      if (has && leftSec(lv) < 1) {   // 막차가 떠남: 탈 수 없는 경로는 그리지 않고 출발·도착 점만 (resultHtml 의 gone 과 같은 기준)
+        LEGS = []; LEGS_D = rD = ''; LEGS_ST = new Set([S.from, D]); rW = ''; rM = [rM[0], rM[rM.length - 1]];
+      }
       if (bus) {
         const own = (k, p, label, dy) => ({ x: p[0], y: p[1], r: k.r0, c: '#F3F1E7', label, lx: p[0] + 1.3 * k.off, ly: p[1] + dy * k.off, anchor: 'start', tc: '#F3F1E7', fs: k.fs });
         LEGS = bus.lines.map((p) => ({ d: PL(p), c: '#5AA0FF' }));
@@ -1615,9 +1618,10 @@
   }
   // 예전 막차 영상 자리: 내 승강장 그림 (js/stage.js). 시간표 기준: 다음 열차가 출발 45초 전에 들어와 서 있다가 출발 시각에 떠난다
   // 바닥에 이번 열차 출발 시각, 그 위에 '다음 ○○:○○' (막차면 '이번이 막차', 막차가 떠나면 '다음 첫차 시각')
-  function stageHtml(P, has) {
+  function stageHtml(P, has, gone) {
     const STG = window.MAKCHA_STAGE, g = (P.s || [])[0];
     if (!STG) return '';
+    if (gone) { STG.train(null); return STG.html({ c: '#FF7A66', last: true, big: '막차 끊김', small: P.ls + ' 출발함', label: ON + ' 승강장. 막차 끊김, ' + P.ls + ' 출발함' }); }
     if (!has || !g || !g[7] || g[7].length < 2) { STG.train(null); return STG.html({ c: '#45464C', last: false, big: '--:--', small: '', label: ON + ' 승강장. 경로 없음' }); }
     const id = String(g[0]).replace(/[ab]$/, ''), c = LC(id), last = g[8], now = curMin();
     const deps = departures(g).filter((t) => t >= now - 0.15), t0 = deps[0], t1 = deps[1];   // 0.15분 = 떠나는 장면(7초)
@@ -1665,14 +1669,15 @@
     const gap = has ? Math.round(destLast - (P.walk ? lv + P.walk.min : lv)) : 0;   // 근처 역에서 타면 그 역 탑승 시각과 비교
     const remS = Math.max(0, Math.floor(leftSec(lv)));
     const mmss = Math.floor(remS / 60) + '분 ' + String(remS % 60).padStart(2, '0') + '초';
+    const gone = has && remS <= 0;   // 막차가 이미 떠남: 탈 수 없는 길(열차 띠·구간·지도 선)은 지우고 '막차 끊김'과 대안만
     // 출발·도착 카드: 칸을 누르면 그 칸을 고르는 창이 열리고, ⇅ 는 두 역을 바꾼다
-    let o = routeCard({ active: s.redit, field: reditField, onRow: (k) => setState({ redit: k, rq2: '', rsel2: 0 }), onSwap: swap, extra: approachHtml(P.s || []) });
+    let o = routeCard({ active: s.redit, field: reditField, onRow: (k) => setState({ redit: k, rq2: '', rsel2: 0 }), onSwap: swap, extra: gone ? '' : approachHtml(P.s || []) });
     if (s.redit) o += reditList('역 이름 입력 또는 지도에서 선택');
-    o += stageHtml(P, has);
+    o += stageHtml(P, has, gone);
     const BN = P.walk ? ST[P.walk.at][0] : '';
-    o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45; word-break: keep-all">' + esc(has && P.walk ? ON + ' ' + P.ls + ' 출발 → ' + BN + ' ' + P.walk.bs + ' 탑승' : has && remS > 0 ? '막차까지 ' + mmss : has ? '이미 출발' : dName + '까지 지하철 경로 없음 · N버스·택시 확인') + '</p>';
-    if (P.walk) o += '<div style="margin: 0 0 14px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; border: 1px dashed #45464C; background: #1F2023"><span style="flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #C2C1BB">' + esc(ON + ' → ' + BN + ' 도보 ' + P.walk.min + '분') + '</span><button type="button"' + ev({ click: () => setState({ board: null, zr: null, alarmOn: false }) }) + ' style="flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #45464C; background: transparent; color: #F3F1E7; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">' + esc(ON + '에서 바로 타기') + '</button></div>';
-    if (has) {
+    if (!gone) o += '<p style="margin: 10px 0 14px; font-size: 16px; font-weight: 700; line-height: 1.45; word-break: keep-all">' + esc(has && P.walk ? ON + ' ' + P.ls + ' 출발 → ' + BN + ' ' + P.walk.bs + ' 탑승' : has ? '막차까지 ' + mmss : dName + '까지 지하철 경로 없음 · N버스·택시 확인') + '</p>';
+    if (P.walk) o += '<div style="margin: ' + (gone ? 14 : 0) + 'px 0 14px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; border: 1px dashed #45464C; background: #1F2023"><span style="flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #C2C1BB">' + esc(ON + ' → ' + BN + ' 도보 ' + P.walk.min + '분') + '</span><button type="button"' + ev({ click: () => setState({ board: null, zr: null, alarmOn: false }) }) + ' style="flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #45464C; background: transparent; color: #F3F1E7; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">' + esc(ON + '에서 바로 타기') + '</button></div>';
+    if (has && !gone) {
       // 환승 안내: 갈아탈 여유가 걷는 시간 + 1분 이하로 빠듯하면 "환승 여유 ○분 · 이동 ○분 · 빠듯" 으로 경고한다
       const xferNote = (i) => {
         const a = P.s[i - 1], g = P.s[i]; if (a[9] == null || g[8] == null) return null;
@@ -1716,10 +1721,9 @@
       o += '<div class="legsum">' + sum + '</div>';
       o += '<div class="stagger" style="position: relative; margin-top: 12px; padding-left: 2px">' + rows + '</div>';
     }
-    // 막차 끊기면? 갈 수 있는 방법을 바로 아래에
-    // 막차가 끊기면: 막차 전에는 한 줄로 접어 두고, 막차가 떠나면(또는 경로가 없으면) 저절로 펼친다. 눌러서 직접 열고 닫을 수도 있다
-    o += '<h3 class="cutfold">막차가 끊기면</h3>';
-    {
+    // 막차가 끊기면: 막차 전에는 보여 주지 않고, 막차가 떠나면(또는 경로가 없으면) 저절로 나온다
+    if (!has || gone) {
+      o += '<h3 class="cutfold">막차가 끊기면</h3>';
       o += nightGuideHtml(P, has ? Math.max(NOW, lv + 1) : NOW);   // 소외지역·한산한 역이면 이동/택시 추천
       o += optsHtml(optsOf(P, has, has ? Math.max(NOW, lv + 1) : NOW));
       o += '<p style="margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: #83827C">N버스 운행시간·배차간격은 서울시 공개 시간표예요. 정류장에 오는 시각은 공개되지 않아요. 택시비는 서울시 요금표에 직선거리 × 1.3을 넣은 어림이라 신호 대기·서울 밖 할증·호출료가 빠져 있어요.</p>';
