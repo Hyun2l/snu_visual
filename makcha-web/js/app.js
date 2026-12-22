@@ -1460,13 +1460,13 @@
     radarColors = radarColors || ST.map((_, i) => { const c = [...new Set(MAP.stLines[i].map(LC))]; return c.length ? c : ['#9A9993']; });
     window.MAKCHA_RADAR.sync({ st: ST, ll: LATLON, colors: radarColors, last, t, from: S.from, walk: WALK_PER_MIN, redraw: () => setState({}),
       pick: (i) => setState({ from: i }),
-      proj: MAP.proj, cam: () => view(S.zq || defZ('zq')), focus: radarFocus });
+      proj: MAP.proj, cam: () => view(insideMap(S.zq || defZ('zq'))), focus: radarFocus });
   }
   // 레이더 가운데(내 위치)로 지도를 옮긴다. fit(m) 이 있으면 그 반경이 지도 짧은 변의 42% 가 되게 확대도 맞춘다
   function radarFocus(p, fit, cw, ch) {
     const [x, y] = MAP.proj(p.lat, p.lon), cur = S.zq || defZ('zq');
     let z = cur.z;
-    if (fit) { const q = MAP.proj(p.lat + fit / 110540, p.lon), ru = Math.hypot(q[0] - x, q[1] - y); z = Math.max(1, Math.min(MAX_ZOOM, 0.42 * Math.min(cw, ch) / (ru * Math.min(cw / W, ch / H)))); }
+    if (fit) { const q = MAP.proj(p.lat + fit / 110540, p.lon), ru = Math.hypot(q[0] - x, q[1] - y); z = Math.max(1, Math.min(MAX_ZOOM, 0.42 * Math.min(cw, ch) / (ru * Math.max(cw / W, ch / H)))); }
     setState({ zq: { z, cx: x, cy: y } });
   }
 
