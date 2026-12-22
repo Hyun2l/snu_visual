@@ -250,23 +250,29 @@ const END1=33, TALK=Q.has('talk');
 const ORDER=TALK?[0,1,2,4,3,5]:[0,1,2,3], NAMES=['막차를 놓친 밤','서울의 밤','다른 대도시','막지노선','데이터','결론'];
 if(TALK){ document.body.classList.add('talk'); try{sessionStorage.setItem('makcha-talk','1')}catch(e){} }
 let page=1;   // 데이터 화면(act 4)은 세 장: 모으기, 맞추기, 재기
-let act=0,pos=0,t=0,last=0,playing=true,leaving=false,ready=false;
+let act=0,pos=0,t=0,last=0,playing=true,leaving=false,ready=false,gate=false;
 const stopAt=Q.has('t')?+Q.get('t'):null;
 function show(n,at=0,pg=1){
-  if(leaving) return; page=pg; pos=clamp(n,0,ORDER.length-1); act=ORDER[pos]; t=at; playing=true;
+  if(leaving) return; page=pg; pos=clamp(n,0,ORDER.length-1); act=ORDER[pos]; t=at; playing=true; gate=false; document.body.classList.remove('gate'); StorySound.scene(act,at); StorySound.run(true);
   document.body.dataset.act=act+1;
   document.querySelectorAll('[data-scene]').forEach(e=>{ e.hidden=!e.dataset.scene.includes(String(act+1))||(e.dataset.page&&+e.dataset.page!==page); });
   if(act===2){ if($('cmp').src) ringStart(); else $('cmp').src=$('cmp').dataset.src; }
   if(act===4&&page===3&&!$('cmp2').src) $('cmp2').src=$('cmp2').dataset.src;   // 분석 끝에 원 그림을 한 번 더
   document.querySelectorAll('#steps button').forEach((b,i)=>{ i===pos?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'); });
-  $('next').textContent=['다음','다른 대도시는?',TALK?'어떻게 비교했나':'그래서?','막지노선 보기',page<3?'다음 장':'그래서?','서비스 보기'][act]+' →';
+  soundLabel(); $('next').textContent=['다음','다른 대도시는?',TALK?'어떻게 비교했나':'그래서?','막지노선 보기',page<3?'다음 장':'그래서?','서비스 보기'][act]+' →';
   $('prev').disabled=pos===0&&page===1; pauseLabel(); fit(); lastCap=null;
 }
 const pauseLabel=()=>{ $('pause').textContent=playing?'멈추기':'재생'; $('pause').setAttribute('aria-pressed',!playing); };
-function leave(url){ if(leaving) return; leaving=true; try{sessionStorage.setItem('makcha-story','1')}catch(e){} document.body.classList.add('leave'); setTimeout(()=>{location.href=url;},450); }
-const next=()=>act===4&&page<3?show(pos,0,page+1):act===3?leave('index.html?ride'):act===5?leave('app.html#result'):show(pos+1),
+// 소리 버튼: 효과음이 있는 막(1번 놓친 밤, 5번 막지노선)에서만 보인다
+const soundLabel=()=>{ const b=$('snd'),on=StorySound.on(); b.textContent=on?'소리 끄기':'소리 켜기'; b.setAttribute('aria-pressed',on); };
+StorySound.onchange=soundLabel; $('snd').onclick=()=>StorySound.toggle();
+// 발표용은 첫 화면에서 기다렸다가 눌러야 시작한다: 인사하는 동안 영상이 지나가지 않고, 브라우저가 소리를 막지도 않는다
+function start(){ gate=false; document.body.classList.remove('gate'); playing=true; pauseLabel(); $('next').textContent='다음 →'; StorySound.wake(); StorySound.scene(0,0); StorySound.run(true); }
+$('start').onclick=start;
+function leave(url){ if(leaving) return; leaving=true; StorySound.end(); try{sessionStorage.setItem('makcha-story','1')}catch(e){} document.body.classList.add('leave'); setTimeout(()=>{location.href=url;},450); }
+const next=()=>gate?start():act===4&&page<3?show(pos,0,page+1):act===3?leave('index.html?ride'):act===5?leave('app.html#result'):show(pos+1),
   prev=()=>act===4&&page>1?show(pos,0,page-1):show(pos-1,0,ORDER[pos-1]===4?3:1), skip=()=>leave('index.html?space');
-$('next').onclick=next; $('prev').onclick=prev; $('pause').onclick=()=>{playing=!playing;pauseLabel();}; $('skip').onclick=(e)=>{e.preventDefault();skip();};
+$('next').onclick=next; $('prev').onclick=prev; $('pause').onclick=()=>{ if(gate) return start(); playing=!playing; StorySound.run(playing); pauseLabel(); }; $('skip').onclick=(e)=>{e.preventDefault();skip();};
 $('steps').innerHTML=ORDER.map((a,i)=>'<button type="button" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+NAMES[a]+'</span></button>').join('');
 $('steps').onclick=(e)=>{ const b=e.target.closest('button'); if(b) show(+b.dataset.i); };
 const keys=(e)=>{ if(e.repeat||e.metaKey||e.ctrlKey) return; const btn=e.target.closest&&e.target.closest('button,a');
@@ -277,7 +283,7 @@ addEventListener('keydown',keys);
 // 3번 다른 대도시와 데이터 3장의 원 그림: 원 세 개만 크게, 고르기 버튼과 아래 설명은 숨김 (앱의 비교 화면은 그대로)
 const BIG='.head,.key,.cover,.curve,.foot,.card .sub,.card .name span,.card .name a.open,.player{display:none!important}body{padding-bottom:76px!important}main{padding:0 16px!important}.grid{gap:16px!important}.card{padding:10px 12px 12px!important}.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.card iframe{max-width:none!important;width:100%!important}.card .name b{font-size:20px!important}.card .pct{font-size:40px!important}.now{padding:4px 0 6px!important}.now .clock{font-size:36px!important}';
 // 3번은 화면을 꽉 채운다: 원 크기 = 칸 너비와 남은 높이 중 작은 쪽. 휴대폰은 세 원을 아래로 쌓는다
-const BIG3='html,body{overflow-x:hidden}body{padding-bottom:0!important}main{padding:0!important}.grid{gap:0!important;max-width:none!important}.now{padding:0!important}.now .clock{font-size:clamp(36px,3vw,60px)!important}.card{padding:0!important;border:0!important;background:none!important}.card .name{justify-content:center!important;margin:0!important}.card .name b{font-size:clamp(20px,1.8vw,34px)!important}.card .pct{margin:0!important;font-size:clamp(32px,3vw,60px)!important}.card .pct .off{display:none!important}@media(min-width:760px){.card iframe{--s:min(calc(33.3vw - 40px),calc(100vh - 80px - 8vw));width:100%!important;height:var(--s)!important;aspect-ratio:auto!important}}@media(max-width:759px){.grid{grid-template-columns:1fr!important}}';
+const BIG3='html,body{overflow-x:hidden}body{padding-bottom:0!important}main{padding:0!important}.grid{gap:0!important;max-width:none!important}.now{padding:0!important}.now .clock{font-size:clamp(36px,3vw,60px)!important}.card{padding:0!important;border:0!important;background:none!important}.card .name{justify-content:center!important;margin:0!important}.card .name b{font-size:clamp(20px,1.8vw,34px)!important}.card .pct{margin:0!important;font-size:clamp(32px,3vw,60px)!important}.card .pct .off{display:none!important}@media(min-width:760px){body{min-height:100vh!important;display:flex;flex-direction:column;justify-content:center}.card iframe{--s:min(calc(33.3vw - 40px),calc(100vh - 80px - 8vw));width:100%!important;height:var(--s)!important;aspect-ratio:auto!important}}@media(max-width:759px){.grid{grid-template-columns:1fr!important}}';
 // 3번 원은 02:30까지 한 번만 재생하고 멈춘다(마지막 비율을 두고 말할 수 있게). 다시 들어오면 22:00부터 새로 재생
 const ring=()=>{ try{ return $('cmp').contentWindow.compare; }catch(e){ return null; } };
 function ringStart(){ const c=ring(); if(!c) return; c.st.t=1320; c.draw(); if(!c.st.playing) $('cmp').contentDocument.getElementById('play').click(); }
@@ -299,18 +305,21 @@ function frame(){
       for(const b of [9.4,15,22]){ const d=t-b; if(Math.abs(d)<.35) fade(1-Math.abs(d)/.35); } }
     else drawRide(t);
     if(t<.4) fade(1-t/.4); follow();
-    let cap=''; for(const [a,x] of (act?CAPS4:CAPS)) if(t>=a) cap=x; if(cap!==lastCap){ lastCap=cap; $('cap').textContent=cap; }
+    let cap=''; if(!gate) for(const [a,x] of (act?CAPS4:CAPS)) if(t>=a) cap=x; if(cap!==lastCap){ lastCap=cap; $('cap').textContent=cap; }
     document.body.classList.toggle('title',act===3&&t>=8.8);
   } else { document.body.classList.remove('title'); if(act===1) drawSeoul(t); }
 }
 function tick(now){
   requestAnimationFrame(tick); const dt=Math.min(.1,(now-last)/1000); last=now; if(!ready||leaving) return;
   if(stopAt!=null) t=stopAt; else if(playing) t+=dt;
+  if(stopAt==null&&playing) StorySound.at(t);
   if(stopAt==null){ if(act===0&&t>=END1) return show(1); if(act===3&&t>=RIDE_END) { frame(); return leave('index.html?ride'); } }
   frame();
 }
 Promise.all([...names.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{IMG[n]=i;r()};i.onerror=r;i.src='img/story/'+n+'.png'})),document.fonts.load('9px Galmuri9','막'),document.fonts.load('11px Galmuri11','막')])
   .catch(()=>{}).then(()=>{ if(names.some(n=>!IMG[n])) return skip(); ready=true; document.body.classList.add('ready'); });   // 그림을 못 받으면 이야기는 건너뛴다
-show((+Q.get('s')||1)-1); requestAnimationFrame(tick);
+show((+Q.get('s')||1)-1);
+if(TALK&&!Q.has('s')&&stopAt==null){ gate=true; playing=false; document.body.classList.add('gate'); pauseLabel(); $('next').textContent='시작 →'; }
+requestAnimationFrame(tick);
 window.story={get act(){return act},get pos(){return pos},get t(){return t},show};   // 시험용
 })();

@@ -200,10 +200,7 @@
   const DEFZ = { z: 1, cx: CTR[0], cy: CTR[1] };   // 첫 화면 지도는 한강 중심
   function pickCamera(from) {
     const [x,y] = Rails.points[from];
-    const z = 2.4;
-    const scale = Math.max(innerWidth/W,innerHeight/H)*z;
-    // 선택 창 왼쪽에 출발역이 보이도록 한다. 좁은 화면에서는 역을 중앙에 둔다.
-    return {z, cx:x+(innerWidth > 760 ? (innerWidth+440)/4/scale : 0), cy:y};
+    return {z:2.4, cx:x, cy:y};   // 출발역이 화면 가운데
   }
   // 시내버스 막차: 추정(기점 22:40 출발·20km/h) 대신, 낙성대 정류소를 실제로 마지막에 지난 시각으로 (js/buslast.js, PR #18)
   // 요일별: BUSLAST 는 12/13(일) 실측이라 주말 자료. 평일 실측(window.BUSLAST_WK, 같은 모양)이 생기면 평일에 그걸 쓰고,
@@ -1069,7 +1066,7 @@
     if (n.quiet && n.quiet.length) s += '<g data-k="quiet">' + n.quiet.map((q) => '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + q.r + '" fill="rgba(243,241,231,.10)" stroke="#C2C1BB" stroke-width="' + q.w + '" stroke-dasharray="' + (q.w * 2).toFixed(2) + ' ' + (q.w * 1.2).toFixed(2) + '"></circle>').join('') + '</g>';
     if (n.gap && n.gap.length) s += '<g data-k="gaps">' + n.gap.map((g) => '<rect x="' + (g.x - g.r / 2).toFixed(1) + '" y="' + (g.y - g.r / 2).toFixed(1) + '" width="' + g.r + '" height="' + g.r + '" fill="none" stroke="#FF7A66" stroke-width="' + g.w + '"></rect><path d="M' + (g.x - g.r / 3).toFixed(1) + ' ' + (g.y - g.r / 3).toFixed(1) + 'L' + (g.x + g.r / 3).toFixed(1) + ' ' + (g.y + g.r / 3).toFixed(1) + 'M' + (g.x + g.r / 3).toFixed(1) + ' ' + (g.y - g.r / 3).toFixed(1) + 'L' + (g.x - g.r / 3).toFixed(1) + ' ' + (g.y + g.r / 3).toFixed(1) + '" stroke="#FF5A5F" stroke-width="' + g.w + '"></path>').join('') + '</g>';
     s += liveTrainsSvg(vbW);
-    s += '<g class="here-pin" pointer-events="none" shape-rendering="crispEdges" transform="translate(' + center.join(' ') + ') scale(' + 2.5 / n.scale + ')">' + PIN + '</g>';
+    s += '<g class="here-pin" pointer-events="none" shape-rendering="crispEdges" transform="translate(' + center.join(' ') + ') scale(' + 1.25 / n.scale + ')">' + PIN + '</g>';
     if (o.hHit) s += o.hHit.map((h) => '<path d="' + h.d + '" fill="none" stroke="transparent" stroke-width="' + h.w + '"' + ev({ mouseenter: h.enter, mouseleave: h.leave }) + ' style="cursor: pointer"></path>').join('');
     if (o.stHit) s += o.stHit.map((h) => '<circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.r + '" fill="#F3F1E7" fill-opacity="0.001" class="sthit"' + ev({ click: h.pick }) + ' style="cursor: pointer"><title>' + esc(h.name) + '</title></circle>').join('');
     if (interactive) s += '<circle class="origin-hit" role="button" tabindex="0" aria-label="출발역에서 원 퍼뜨리기" cx="' + FROMPT[0] + '" cy="' + FROMPT[1] + '" r="' + 23/n.scale + '" fill="transparent" style="cursor:pointer"' + ev({
@@ -1867,7 +1864,7 @@
     const sel = s.pf == null ? -1 : s.pf;
     // 장소가 같은 건물에 있어도 번호는 분리한다. 옮긴 번호는 실제 위치에 선으로 연결한다.
     const pins = [], leaders = [];
-    const free = (x,y) => Math.max(Math.abs(x-FROMPT[0]),Math.abs(y-FROMPT[1]+10/n.scale)-10/n.scale)*n.scale > 16 &&   // 출발역 핀(위로 28px) 자리는 비운다
+    const free = (x,y) => Math.max(Math.abs(x-FROMPT[0]),Math.abs(y-FROMPT[1]+5/n.scale)-5/n.scale)*n.scale > 16 &&   // 출발역 핀(위로 14px) 자리는 비운다
       pins.every(b => Math.max(Math.abs(b.x-x),Math.abs(b.y-y))*n.scale >= 18);
     for (const p of PL_) {
       let x = p.x, y = p.y;
