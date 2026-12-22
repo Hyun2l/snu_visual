@@ -190,7 +190,7 @@
     }
   }
   function busState() {
-    $('busPlay').textContent = bus.play ? '멈추기' : '재생';
+    $('busPlay').setAttribute('aria-label', bus.play ? '멈추기' : '재생'); $('busPlay').firstElementChild.className = bus.play ? 'pz' : 'pl';
     $('bus').hidden = !bus.d || !(bus.on || (bus.metroOn && bus.metro)); // 둘 다 끄면 시계도 숨긴다
     dock();
   }

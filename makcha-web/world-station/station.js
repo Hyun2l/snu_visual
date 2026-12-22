@@ -32,7 +32,7 @@ const S = { city: CITIES.some(([id]) => id === P.get('city')) ? P.get('city') : 
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const C = { ink: '#05070d', fg: css('--fg'), fg2: css('--fg-2'), line2: css('--line-2'), bad: css('--bad'), off: '#3A4254' };
+const C = { ink: '#05070d', fg: css('--fg'), fg2: css('--fg-2'), line2: css('--line-2'), fg3: css('--fg-3'), off: '#3A4254' };
 const hhmm = (m) => { m = ((Math.floor(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 const nameKo = (n) => (S.city === 'tokyo' && KO[n] ? KO[n] : '');
 const lineName = (n) => (S.city === 'tokyo' ? (LINE_KO[n] || n) : (S.city === 'paris' ? n + '호선' : S.city === 'nyc' ? n + ' 노선' : n));
@@ -168,7 +168,7 @@ function render() {
   if (s) {
     const [x, y] = at[S.sel], R = Math.max(r, 5 * dpr);
     g.beginPath(); g.arc(x, y, R, 0, 7); g.fillStyle = isOn(s) ? C.fg : C.off; g.fill(); g.lineWidth = 1.5 * dpr; g.strokeStyle = C.ink; g.stroke();
-    g.beginPath(); g.arc(x, y, R + 5 * dpr, 0, 7); g.lineWidth = 2 * dpr; g.strokeStyle = C.bad; g.stroke();
+    g.beginPath(); g.arc(x, y, R + 5 * dpr, 0, 7); g.lineWidth = 2 * dpr; g.strokeStyle = C.fg; g.stroke();
   }
   names(at);
 }
@@ -185,7 +185,7 @@ function names(at) {
     const spots = [[x + gap, y - 5], [x - gap - tw, y - 5], [x + gap, y + 15], [x - gap - tw, y + 15]];
     const p = spots.find(([l, b]) => !hit([l - 3, b - size, l + tw + 3, b + 4])) || (on ? spots[0] : null); if (!p) continue;
     used.push([p[0] - 3, p[1] - size, p[0] + tw + 3, p[1] + 4]); shown++;
-    g.lineWidth = on ? 5 : 4; g.strokeStyle = 'rgba(5,7,13,.9)'; g.strokeText(text, p[0], p[1]); g.fillStyle = on || isOn(s) ? C.fg : '#8E95A3'; g.fillText(text, p[0], p[1]);
+    g.lineWidth = on ? 5 : 4; g.strokeStyle = 'rgba(5,7,13,.9)'; g.strokeText(text, p[0], p[1]); g.fillStyle = on || isOn(s) ? C.fg : C.fg3; g.fillText(text, p[0], p[1]);
   }
 }
 let shown = 0;
@@ -215,7 +215,7 @@ function chips() {
 const left = (m) => { const d = Math.max(0, Math.ceil(m - S.t)); return d >= 60 ? Math.floor(d / 60) + '시간 ' + (d % 60 ? d % 60 + '분' : '') : d + '분'; };
 function card() {
   const s = G.sts[S.sel], day = S.day ? DAYS[S.day][0] + '요일' : '평일';
-  let o = '<span class="kicker">' + (S.mark ? esc(S.mark[0]) + '에서 가장 가까운 역 · 직선 ' + (S.mark[3] < 1000 ? Math.round(S.mark[3] / 10) * 10 + 'm' : (S.mark[3] / 1000).toFixed(1) + 'km') : esc(cityName()) + ' · ' + day + ' 예정 시간표') + '</span>';
+  let o = '<div class="kicker">(06) 해외도시</div><h1 class="mega">이 역 막차는 몇 시?</h1><p class="lead">' + (S.mark ? esc(S.mark[0]) + '에서 가장 가까운 역 · 직선 ' + (S.mark[3] < 1000 ? Math.round(S.mark[3] / 10) * 10 + 'm' : (S.mark[3] / 1000).toFixed(1) + 'km') : esc(cityName()) + ' · ' + day + ' 예정 시간표') + '</p>';
   if (!s) { $('card').innerHTML = o + '<p class="empty">지도에서 역을 누르거나 역 이름을 찾아 보세요.</p>' + foot(); return; }
   const rows = [...s.rows.values()].map((r) => ({ line: r.line, t: r.t[S.day], night: nightLine(r.line), c: ink((G.lineOf.get(r.line) || {}).color || C.fg2) })).sort((a, b) => a.night - b.night || (a.t == null) - (b.t == null) || a.t - b.t);
   const run = rows.filter((r) => !r.night && r.t != null), nights = rows.filter((r) => r.night).length, k = nameKo(s.name);
@@ -239,7 +239,7 @@ function clock() {
   $('pct').textContent = (on && on < all.length ? clamp(Math.round(on / all.length * 100), 1, 99) : on ? 100 : 0) + '%'; $('cnt').textContent = on + ' / ' + all.length + '역';
   $('range').value = Math.floor(S.t); $('range').setAttribute('aria-valuetext', hhmm(S.t));
 }
-const playLabel = () => { $('play').textContent = S.play ? '❚❚' : '▶'; $('play').setAttribute('aria-label', S.play ? '멈추기' : '재생'); };
+const playLabel = () => { $('play').firstElementChild.className = S.play ? 'pz' : 'pl'; $('play').setAttribute('aria-label', S.play ? '멈추기' : '재생'); };
 let prev = 0;
 function tick(now) {
   const dt = Math.min(100, now - prev); prev = now;
