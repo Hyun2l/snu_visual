@@ -53,7 +53,7 @@
   // 오른쪽 단추들: 레이더 켜기/끄기, (켜져 있으면) 내 위치 따라가기, 데모 걷기
   function buttons(ev, on, toggle) {
     const b = (pressed, label, icon, click, cls) => '<button type="button" class="zb radar-b' + (cls || '') + '"' + ev({ click }) + ' aria-pressed="' + pressed + '" title="' + label + '" aria-label="' + label + '">' + icon + '</button>';
-    let o = b(on, on ? '레이더 끄기' : '레이더 켜기 (내 위치 기준)', '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 L18.4 5.6"/></svg>', () => {
+    let o = b(on, on ? '레이더 끄기' : '레이더 켜기 (내 위치 기준)', '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 L18.4 5.6"/></svg><span>레이더</span>', () => {   // 아이콘만 있으면 못 찾아서 글자를 붙임
       if (on) { stopFollow(true); toggle(false); return; }
       toggle(true); startFollow();                                     // 단추를 누른 그 순간에 위치·방향 권한을 묻는다 (아이폰은 이때만 됨)
     }, ' radar-main');
