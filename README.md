@@ -4,7 +4,7 @@
 
 **▶ [hyun2l.github.io/snu_visual/makcha-web](https://hyun2l.github.io/snu_visual/makcha-web/)** · SNU ABS 14기 데이터 시각화 팀 프로젝트
 
-> **팀원 안내:** 화면은 **`makcha-web/` 하나**입니다. 옛 버전(`web/`, `makcha-demo/`)은 12/22 `legacy/` 로 옮겼고 고치지 않습니다. 자세한 규칙은 [AGENTS.md](AGENTS.md) 맨 위에 있습니다.
+> **팀원 안내:** 작업하고 확인하는 링크는 **[발표용 talk.html](https://hyun2l.github.io/snu_visual/makcha-web/talk.html) 하나**입니다. 화면 코드는 `makcha-web/` 에만 있습니다. 옛 버전(`web/`, `makcha-demo/`)은 12/22 `legacy/` 로 옮겼고 고치지 않습니다. 자세한 규칙은 [AGENTS.md](AGENTS.md) 맨 위에 있습니다.
 
 | 막차 직전 · 00:45 | 막차 뒤 · 01:05 |
 |---|---|

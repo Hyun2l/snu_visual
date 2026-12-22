@@ -1,10 +1,34 @@
 # AGENTS.md — 이 저장소에서 일하는 AI 에이전트 공통 규칙
 
 막지노선: 밤 11시~새벽 1시 반 서울 지하철 막차 지도 + 실시간 한마디. SNU ABS 14기 데이터 시각화 팀 과제.
-배포: https://hyun2l.github.io/snu_visual/makcha-web/ (GitHub Pages, `main` 이 그대로 올라감. 짧은 주소 `/snu_visual/` 도 여기로 이동)
+배포: GitHub Pages, `main` 이 그대로 올라감
+
+## 🎯 기준 링크는 하나: 발표용 `talk.html` (2026-12-22)
+**https://hyun2l.github.io/snu_visual/makcha-web/talk.html**
+
+팀이 보고, 고치고, 발표하는 화면은 이 링크 하나다. 사용자가 "발표 화면", "링크", "사이트"라고 하면 이 링크를 뜻한다.
+
+1. **작업한 것은 이 링크에서 보여야 끝난 것이다.** `talk.html` 에서 시작해 → 로 넘겨 가며 내가 고친 화면까지 가 보고, 오류가 없는지 확인한다.
+2. **새 주소·새 HTML 페이지·복사본을 만들지 않는다.** 아래 표에서 그 화면의 파일을 찾아 고친다. 정말 새 화면이 필요하면 이 흐름 안에 넣고, 먼저 준혁에게 말한다.
+3. **팀원에게 주소를 알려 줄 때는 이 링크만 준다.** `story.html`, `index.html`, `app.html` 은 이 링크가 차례로 여는 중간 화면이다. 지우거나 이름을 바꾸지 않는다.
+4. 링크에 바로 쓰는 방법은 없다. **브랜치 → PR → 준혁 확인 → 합치기** 뒤 자동으로 반영된다. 합치기 전에는 내 컴퓨터의 `http://localhost:8000/makcha-web/talk.html` 에서 본다.
+5. 합친 뒤 안 바뀐 것처럼 보이면 1~2분 기다렸다가 새로고침(`Cmd/Ctrl + Shift + R`)한다. 그래도 같으면 `?v=숫자` 를 올렸는지 본다.
+
+| 발표 순서 | 화면 | 고치는 파일 (`makcha-web/` 안) |
+|---|---|---|
+| 1 막차를 놓친 밤 | 픽셀 영상, 효과음 | `story.html`, `js/story.js`, `js/story-sound.js`, `css/story.css` |
+| 2 서울의 밤 | 숫자 4개와 꺼지는 지도 | `story.html`, `js/story.js` |
+| 3 다른 대도시 | 서울·뉴욕·런던 원 | `radial/` (발표용 배치는 `js/story.js`) |
+| 4 데이터 | 수집·정제·분석 세 장 | `story.html`, `css/story.css` |
+| 5 막지노선 | 호박마차 → 우주에서 서울로 | `js/story.js` → `index.html`, `js/ride.js`, `intro-px/` |
+| 앱 시연 | 꺼지는 서울, 내 막차, 갈 수 있는 역, 첫차 | `app.html`, `js/app.js`, `css/style.css`, 레이더 `js/radar.js` |
+| 앱 시연: 해외도시 | 도쿄·뉴욕·런던·파리 | `world-station/` |
+| 6 결론 | 한 문장. 앱의 ☰ → '발표 결론 화면' | `story.html` (`talk.html?end` 로 바로 열림) |
+
+**발표 시연이 깨지지 않게:** 시연은 평일, 낙성대 → 여의도, 00:05 와 00:25 로 한다. 앱이나 막차 자료를 고쳤으면 이 두 시각을 열어 본다. 00:05 는 '막차까지 16분'과 가는 길, 00:25 는 '막차 끊김'과 대안(대방까지 지하철 + 걷기, 택시, 첫차)이 나와야 한다. 숫자가 달라졌으면 PR 본문에 적는다(대본도 바꿔야 한다).
 
 ## ⚠️ 화면 작업은 `makcha-web/` 에만 (2026-12-22: 옛 버전은 `legacy/` 로 옮김)
-우리 서비스 화면은 **막차웹 `makcha-web/` 하나**다. 기준은 준혁이 정리한 최신 버전(`makcha-web/story.html?talk` → 막지노선 보기 → `app.html`)이다.
+우리 서비스 화면은 **막차웹 `makcha-web/` 하나**다. 기준은 위의 발표용 링크(`makcha-web/talk.html`)다.
 
 - 새 화면·기능·디자인, 버그 수정은 모두 `makcha-web/` 에서 한다. 디자인은 `makcha-web/DESIGN.md` 를 따른다.
 - 옛 버전 `web/`(11월 첫 버전)과 `makcha-demo/`(첫 프로토타입)는 **`legacy/` 로 옮겼다. 읽기만 하고 고치지 않는다.** 고쳐도 배포 사이트에 보이지 않는다.
@@ -37,7 +61,7 @@
 
 ## 실행 명령
 ```bash
-python3 -m http.server 8000          # 화면: http://localhost:8000/makcha-web/  (파일 더블클릭으로는 안 열림)
+python3 -m http.server 8000          # 화면: http://localhost:8000/makcha-web/talk.html  (파일 더블클릭으로는 안 열림)
 python3 pipeline/validate_out.py     # data/out 이 계약을 지키는지 (data/fixtures 로도 가능)
 python3 pipeline/check_sources.py    # 공공데이터 API 가 살아 있는지
 python3 tools/bump_version.py        # makcha-web/js/lib/ 공용 파일을 고쳤을 때만, 커밋 전에
@@ -60,7 +84,7 @@ gh pr create                                    # 또는 GitHub 웹에서 PR 열
 - **한 PR = 한 가지 일.** 제목 한 줄, 본문에 무엇을·어떻게 확인했는지. 화면이 바뀌면 **스크린샷**(휴대폰·데스크톱)을 붙인다.
 - 통합 담당(준혁)이 보고 합친다. 합치면 자동 배포되고, 브랜치는 지운다.
 - 작업이 길어지면 중간에 `git pull origin main` 으로 최신을 받는다. 예전 이름 브랜치(`LEE`, `Min` …)는 더 쓰지 않는다.
-- `makcha-web/` 의 JS·CSS 를 고쳤으면 `app.html`·`index.html` 에서 그 파일의 `?v=숫자` 를 올린다. `makcha-web/js/lib/` 공용 파일을 고쳤을 때만 `python3 tools/bump_version.py`.
+- `makcha-web/` 의 JS·CSS 를 고쳤으면 그 파일을 부르는 HTML(`story.html`·`index.html`·`app.html`)마다 `?v=숫자` 를 올린다. `makcha-web/js/lib/` 공용 파일을 고쳤을 때만 `python3 tools/bump_version.py`.
 - 새 폴더·새 파일은 만들어도 된다. 다른 사람 담당 파일을 크게 바꿨으면 PR 설명에 한 줄 적어서 담당자가 보게 한다. **이것 때문에 커밋을 멈추지 않는다.**
 - 커밋 메시지는 한국어 한 줄. AI 공동 작성 표시(Co-Authored-By 등)는 넣어도 되고 빼도 된다.
 - 커밋 작성자는 사용자 본인 이름이어야 한다 (`git config user.name` 이 "Claude" 등이면 사용자에게 본인 이름으로 바꾸자고 말한다).
