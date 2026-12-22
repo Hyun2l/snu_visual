@@ -7,7 +7,7 @@
 // 역 막차 자료는 js/radar-last.js, 역·시각·출발역·지도 카메라는 app.js 가 sync() 로 넘겨준다.
 (function () {
   const RINGS = [5, 10, 20, 30], RANGE = 2000;                       // RANGE: 레이더 반경 2km (바깥 원)
-  const SWEEP_MS = 4000, FAST = 20, FRONT = 0.35;                   // FAST: 데모 걷기 빠르기, FRONT: 앞쪽 부채꼴 ±20°
+  const SWEEP_MS = 4000, FAST = 20, FRONT = 0.35, HOLD_MS = 1500;                   // FAST: 데모 걷기 빠르기, FRONT: 앞쪽 부채꼴 ±20°
   const PI2 = Math.PI * 2;
   // 놓침 표시: 옆에서 본 노란 택시 도트 그림 (이모지 택시는 앞모습이라 작으면 못 알아봄). 글자 하나 = 1px
   // Y 노란 차체, W 지붕등, G 유리창, K 체크무늬, T 타이어, H 바퀴 가운데
@@ -42,10 +42,11 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const touch = matchMedia('(pointer: coarse)').matches;
 
-  // D: app.js 가 넘겨준 것 { st, ll, last, t, from, walk(m/분), proj(lat,lon)→지도 좌표, cam()→지도 보이는 칸, focus(위치, 맞출 반경 m, 폭, 높이), pick, redraw }
+  // D: app.js 가 넘겨준 것 { st, ll, last, t, from, walk(m/분), proj(lat,lon)→지도 좌표, cam()→지도 보이는 칸, focus(위치, 맞출 반경 m, 폭, 높이), flying()→지도가 날아가는 중인가, pick, redraw }
   let D = null, cv = null, raf = 0, spots = [], summary = '';
   const R = { me: null, from: null, self: null, nearest: null, nearAt: 0, prev: 0, heading: null, arrived: null, target: null, trail: [],
     follow: false, real: false, fix: null, course: null, acc: 0, watch: null, msg: '', msgAt: 0, hint: '', camAt: null, fitted: false,
+    hold: 0, veil: true, show: 0, t0: 0,                              // hold: 위치를 기다리기 시작한 때, veil: 지도가 날아가는 동안 레이더 숨김, show: 레이더 진하기 0~1, t0: 바늘이 돌기 시작한 때
     compass: { on: false, src: null, target: 0, cur: 0, at: 0 } };
 
   const mLat = 110540, mLon = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
@@ -72,7 +73,7 @@
   }
   // 지도 위에 겹치는 canvas (누르기는 아래 지도로 그대로 간다) + 아래 설명 + 알림 한 줄
   function html() {
-    return '<canvas id="radar" data-k="radar" role="img" aria-label="지도 위 막차 레이더. ' + summary + '"></canvas>' +
+    return '<canvas id="radar" data-k="radar" style="opacity:' + R.show.toFixed(2) + '" role="img" aria-label="지도 위 막차 레이더. ' + summary + '"></canvas>' +
       '<div class="radar-key"><span title="걸어가도 여유" aria-label="흰 원, 걸어가도 여유"><i class="ok"></i><em>🚶</em></span><span title="10분 미만 남음" aria-label="붉은 원, 10분 미만 남음"><i class="bad"></i><em>🏃</em></span><span title="걸어가면 놓침" aria-label="엑스, 걸어가면 놓침"><b>✕</b>' + TAXI + '</span><span title="막차 끝" aria-label="점선 원, 막차 끝"><i class="off"></i><em>❌</em></span><span><b class="num">00:00</b> = 막차 시간</span></div>' +
       '<div id="radarHint" class="radar-hint" role="status">' + R.hint + '</div>';
   }
@@ -81,7 +82,7 @@
     const b = (pressed, label, icon, click, cls) => '<button type="button" class="zb radar-b' + (cls || '') + '"' + ev({ click }) + ' aria-pressed="' + pressed + '" title="' + label + '" aria-label="' + label + '">' + icon + '</button>';
     let o = b(on, on ? '레이더 끄기' : '레이더 켜기 (내 위치 기준)', '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 L18.4 5.6"/></svg><span>레이더</span>', () => {   // 아이콘만 있으면 못 찾아서 글자를 붙임
       if (on) { stopFollow(true); toggle(false); return; }
-      toggle(true); startFollow();                                     // 단추를 누른 그 순간에 위치·방향 권한을 묻는다 (아이폰은 이때만 됨)
+      R.hold = performance.now(); toggle(true); startFollow();                                     // 단추를 누른 그 순간에 위치·방향 권한을 묻는다 (아이폰은 이때만 됨)
     }, ' radar-main');
     if (on) o += b(R.follow, R.follow ? '내 위치 따라가기 끄기' : touch ? '걸으며 보기 (위치와 나침반)' : '내 위치 다시 찾기', touch ? '🧭' : '📍', () => (R.follow ? stopFollow() : startFollow())) +
       b(!!R.target, R.target ? '데모 걷기 멈추기' : '데모 걷기 (가장 가까운 다른 역까지)', '🚶', demoWalk);
@@ -105,7 +106,7 @@
     Object.assign(R.compass, { target: deg * Math.PI / 180, src: 'sensor', at: performance.now() });
   }
   async function startFollow() {
-    if (!navigator.geolocation || !isSecureContext) return say('위치를 쓸 수 없어 출발역 기준으로 봐요');
+    if (!navigator.geolocation || !isSecureContext) { R.hold = 0; return say('위치를 쓸 수 없어 출발역 기준으로 봐요'); }
     let sensor = touch && 'DeviceOrientationEvent' in window;
     if (sensor && typeof DeviceOrientationEvent.requestPermission === 'function') {
       try { sensor = (await DeviceOrientationEvent.requestPermission()) === 'granted'; } catch { sensor = false; }
@@ -120,17 +121,18 @@
   function stopFollow(quiet) {
     if (R.watch !== null) navigator.geolocation.clearWatch(R.watch);
     removeEventListener(turnEv, onTurn);
-    Object.assign(R, { watch: null, follow: false, real: false, msg: '' }); Object.assign(R.compass, { on: false, src: null });
+    Object.assign(R, { watch: null, follow: false, real: false, msg: '', hold: 0 }); Object.assign(R.compass, { on: false, src: null });
     if (!quiet && D) D.redraw();
   }
   function onFix(p) {
+    if (!D) { setTimeout(() => { if (R.follow) onFix(p); }, 50); return; }   // 첫 화면을 그리기 전에 위치가 먼저 오면 잠깐 뒤에 다시
     const c = p.coords, now = { lat: c.latitude, lon: c.longitude };
     if (Math.min(...D.ll.map((_, i) => meters(now, at(i)))) > 20000) { stopFollow(); R.me = at(D.from); R.camAt = null; return say('수도권 밖이라 출발역 기준으로 봐요'); }
     if (c.heading !== null && !Number.isNaN(c.heading) && (c.speed || 0) > 0.6) R.course = c.heading * Math.PI / 180;
     else if (R.fix && meters(R.fix, now) > Math.max(8, Math.min(25, c.accuracy / 2))) R.course = Math.atan2((now.lon - R.fix.lon) * mLon(now.lat), (now.lat - R.fix.lat) * mLat);
     if (!R.fix || meters(R.fix, now) > 8) { R.fix = now; R.trail.push(now); if (R.trail.length > 60) R.trail.shift(); }
     if (!R.real) { R.msg = ''; R.camAt = null; R.nearAt = 0; }
-    Object.assign(R, { real: true, me: now, acc: c.accuracy });
+    Object.assign(R, { real: true, me: now, acc: c.accuracy, hold: 0 });
   }
   function tick(now, cw, ch) {
     const c = R.compass, dt = Math.min(0.1, (now - (R.prev || now)) / 1000); R.prev = now;
@@ -146,7 +148,15 @@
       if (R.trail.length > 60) R.trail.shift();
     }
     // 지도 카메라: 처음엔 레이더가 꽉 차게 맞추고, 그 뒤엔 내가 100m 넘게 움직였을 때만 가운데로 (손으로 옮긴 지도를 계속 끌어오지 않게)
-    if (!R.camAt || meters(R.camAt, R.me) > 100) { R.camAt = { ...R.me }; D.focus(R.me, R.fitted ? 0 : reach() * (cw < 600 ? 1.2 : 1), cw, ch); R.fitted = true; }
+    // 막 켰을 때는 내 위치를 잠깐(1.5초까지) 기다렸다가 한 번에 날아간다 (출발역 → 내 위치로 두 번 움직이지 않게)
+    if (R.hold && now - R.hold > HOLD_MS) R.hold = 0;
+    if (!R.hold && (!R.camAt || meters(R.camAt, R.me) > 100)) {
+      if (!R.fitted || !R.camAt || meters(R.camAt, R.me) > RANGE) R.veil = true;   // 멀리 갈 때만 레이더를 숨긴다. 걷는 동안은 그대로 돈다
+      R.camAt = { ...R.me }; D.focus(R.me, R.fitted ? 0 : reach() * (cw < 600 ? 1.2 : 1), cw, ch); R.fitted = true;
+    }
+    // 지도가 도착하면 레이더가 서서히 나타나고 바늘은 북쪽에서 출발한다
+    if (R.veil && !R.hold && !D.flying()) { R.veil = false; R.t0 = now; }
+    R.show = calm.matches ? (R.veil ? 0 : 1) : Math.max(0, Math.min(1, R.show + (R.veil ? -dt / .15 : dt / .4)));
     // 걷거나 내 위치를 따라가는 동안, 가장 가까운 역이 바뀌면 왼쪽 판의 출발역도 바꾼다
     if ((R.target || R.real || (R.arrived && now - R.arrived.at < 600)) && now - R.nearAt > 500) {
       R.nearAt = now;
@@ -158,14 +168,14 @@
   // ---------- 그리기 ----------
   function frame(now) {
     raf = 0; cv = document.getElementById('radar');
-    if (!cv || !D) { if (R.follow) stopFollow(true); Object.assign(R, { target: null, arrived: null, trail: [], prev: 0, real: false, fitted: false, camAt: null }); if (D) R.me = at(D.from); return; }   // 레이더를 끄거나 다른 화면으로 가면 멈춘다 (위치도 끈다)
+    if (!cv || !D) { if (R.follow) stopFollow(true); Object.assign(R, { target: null, arrived: null, trail: [], prev: 0, real: false, fitted: false, camAt: null, hold: 0, veil: true, show: 0 }); if (D) R.me = at(D.from); return; }   // 레이더를 끄거나 다른 화면으로 가면 멈춘다 (위치도 끈다)
     raf = requestAnimationFrame(frame);
     const dpr = Math.min(2, devicePixelRatio || 1), cw = cv.clientWidth, ch = cv.clientHeight;
     if (!cw || !ch) return;
     const w = Math.round(cw * dpr), h = Math.round(ch * dpr);
     if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h;
     if (!R.me) R.me = at(D.from);
-    tick(now, cw, ch);
+    tick(now, cw, ch); cv.style.opacity = R.show.toFixed(2);
     const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
     paint(x, now, cw, ch, dpr);
     const hint = R.msg && now - R.msgAt < 5000 ? R.msg : R.follow && !R.real ? '내 위치 찾는 중…' : '';
@@ -182,7 +192,7 @@
     const J = [(e1[0] - mx) / 100, (e1[1] - my) / 100, (n1[0] - mx) / 100, (n1[1] - my) / 100], pxm = Math.hypot(J[0], J[1]);
     const local = () => x.setTransform(J[0] * dpr, J[1] * dpr, J[2] * dpr, J[3] * dpr, mx * dpr, my * dpr);   // (동쪽 m, 북쪽 m) 로 그리기
     const flat = () => x.setTransform(dpr, 0, 0, dpr, 0, 0);                                                    // 화면 픽셀로 그리기
-    const RM = reach(), Rpx = RM * pxm, still = calm.matches, sw = -(now / SWEEP_MS % 1) * PI2 + Math.PI / 2;  // sw: 바늘 각도 (북쪽에서 시계 방향으로 돎)
+    const RM = reach(), Rpx = RM * pxm, still = calm.matches, sw = -((now - R.t0) / SWEEP_MS % 1) * PI2 + Math.PI / 2;  // sw: 바늘 각도 (북쪽에서 시계 방향으로 돎)
     // 레이더 밖은 살짝 어둡게
     flat(); x.fillStyle = 'rgba(17,18,20,.42)'; x.beginPath(); x.rect(0, 0, cw, ch); x.moveTo(mx + Rpx, my); x.arc(mx, my, Rpx, 0, PI2, true); x.fill();
     // 판, 걷는 시간 고리
@@ -249,7 +259,7 @@
     if (summary !== head) { summary = head; cv.setAttribute('aria-label', '지도 위 막차 레이더. ' + head); }
   }
   // 확인용: 지금 레이더가 무엇을 그리고 있나 (가운데, 레이더 안 역과 남는 분)
-  window.__radarState = () => D && { me: R.me, real: R.real, follow: R.follow, from: D.st[D.from][0], stations: spots.map((o) => ({ name: D.st[o.i][0], m: Math.round(o.d), spare: o.open ? Math.floor(status(o).sp) : null, x: Math.round(o.x), y: Math.round(o.y) })) };
+  window.__radarState = () => D && { me: R.me, real: R.real, follow: R.follow, show: R.show, from: D.st[D.from][0], stations: spots.map((o) => ({ name: D.st[o.i][0], m: Math.round(o.d), spare: o.open ? Math.floor(status(o).sp) : null, x: Math.round(o.x), y: Math.round(o.y) })) };
   window.__radarFix = (lat, lon, acc) => onFix({ coords: { latitude: lat, longitude: lon, accuracy: acc || 10, heading: null, speed: 0 } });
   window.MAKCHA_RADAR = { sync, html, buttons };
 })();
