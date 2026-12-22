@@ -258,7 +258,7 @@
     document.querySelectorAll('.mode a').forEach((a) => { if (a.dataset.mode === MODE) a.setAttribute('aria-current', 'page'); });
     if (ALL) {
       document.title = '막지노선 · 도시 지하철·버스 막차 비교';
-      $('title').textContent = '도시 지하철·버스 막차 비교'; $('titleEn').textContent = 'LAST TRAIN + BUS · CITY COMPARE';
+      $('title').textContent = '도시 지하철·버스 막차 비교';
       $('grid').setAttribute('aria-label', '도시별 지하철·버스 막차 원형 지도'); $('back').href = 'index.html?mode=all';
       $('keyAll').hidden = false;
       $('curveNote').textContent = '22:00에 도심에서 탈 수 있던 지하철 막차와 버스 노선을 모두 더해, 아직 남은 비율 (평일) · 점선은 절반(50%) 선 · 이름표는 절반이 끊기는 시각.';
@@ -268,7 +268,7 @@
     }
     if (!BUS) return;
     document.title = '막지노선 · 도시 버스 막차 비교';
-    $('title').textContent = '도시 버스 막차 비교'; $('titleEn').textContent = 'LAST BUS · CITY COMPARE';
+    $('title').textContent = '도시 버스 막차 비교';
     $('grid').setAttribute('aria-label', '도시별 버스 막차 원형 지도'); $('back').href = 'index.html?mode=bus';
     $('basis').hidden = false; $('key').hidden = false;
     $('basis').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.basis === st.basis));
@@ -335,7 +335,7 @@
   function setPlay(on) {
     if (on && st.playing) return; // 이미 재생 중이면 그대로
     st.playing = on; lastTs = 0; endAt = 0;
-    $('playIcon').textContent = on ? '❚❚' : '▶';
+    $('playIcon').className = on ? 'pz' : 'pl';
     $('play').setAttribute('aria-label', on ? '멈춤' : '재생');
     if (on) { if (st.t >= T1) st.t = T0; requestAnimationFrame(tick); } else url();
   }

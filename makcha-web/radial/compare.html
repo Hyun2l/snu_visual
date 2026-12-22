@@ -5,15 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>막지노선 · 도시 막차 비교</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200;500;700&display=swap">
-<link rel="stylesheet" href="../css/style.css?v=120">
-<link rel="stylesheet" href="compare.css?v=18">
+<link rel="stylesheet" href="../css/style.css?v=158">
+<link rel="stylesheet" href="compare.css?v=19">
 <link rel="icon" href="data:,">
 </head>
 <body>
 <header class="head">
   <div class="ttl">
     <h1 id="title">도시 막차 비교</h1>
-    <p class="en num" id="titleEn">LAST TRAIN · CITY COMPARE</p>
   </div>
   <div class="pick" role="group" aria-label="보일 도시">
     <div class="mode" role="group" aria-label="지하철·버스 고르기"><a href="compare.html?mode=all" data-mode="all">지하철+버스</a><a href="compare.html" data-mode="train">지하철</a><a href="compare.html?mode=bus" data-mode="bus">버스</a></div>
@@ -50,12 +49,12 @@
 
 <section class="player" aria-label="공통 시간">
   <span class="pclock num" id="pclock" aria-hidden="true">22:00</span>
-  <button id="play" class="play" aria-label="재생"><span id="playIcon">▶</span></button>
+  <button id="play" class="playb" aria-label="재생"><i id="playIcon" class="pl"></i></button>
   <input type="range" id="slider" min="1320" max="1590" step="1" value="1320" aria-label="시각">
   <div class="speed" id="speed" role="group" aria-label="재생 속도"></div>
 </section>
 
 <script src="../js/data.js?v=1"></script>
-<script src="compare.js?v=23"></script>
+<script src="compare.js?v=24"></script>
 </body>
 </html>

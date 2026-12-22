@@ -4,7 +4,7 @@
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-Medium.woff2) format("woff2"),url(../fonts/Pretendard-Medium.otf) format("opentype");font-weight:600;font-display:swap}
 @font-face{font-family:'Pretendard';src:url(../fonts/Pretendard-SemiBold.woff2) format("woff2"),url(../fonts/Pretendard-SemiBold.otf) format("opentype");font-weight:700 900;font-display:swap}
 /* 색 역할: 반전 흑백. 색은 지하철·버스 노선만 가진다. 화면은 먹 바탕(ink→bg-3), 선(line), 종이색 글자(fg→fg-4). 강조(y)는 종이색 판에 먹 글자(on-y)로 뒤집어 보인다. 상태색(ok/bad/info)만 예외. 이름 y 는 예전 노란색에서 남은 것 */
-:root{--ink:#111214;--bg-1:#18191C;--bg-2:#1F2023;--bg-3:#28292D;--line:#323338;--line-2:#45464C;--fg:#F3F1E7;--fg-soft:#E2E1DB;--fg-2:#C2C1BB;--fg-3:#9A9993;--fg-4:#83827C;--y:#F3F1E7;--on-y:#111214;--ok:#E2E1DB;--bad:#FF7A66;--info:#C2C1BB;--ease:cubic-bezier(.77,0,.18,1)}
+:root{--ink:#111214;--bg-1:#18191C;--bg-2:#1F2023;--bg-3:#28292D;--line:#323338;--line-2:#45464C;--fg:#F3F1E7;--fg-soft:#E2E1DB;--fg-2:#C2C1BB;--fg-3:#9A9993;--fg-4:#83827C;--y:#F3F1E7;--on-y:#111214;--ok:#E2E1DB;--bad:#FF7A66;--info:#C2C1BB;--ease:cubic-bezier(.77,0,.18,1);--out:cubic-bezier(.2,.8,.2,1)}
 html,body{margin:0;height:100%;background:var(--ink);font-family:MonaHome,'Zalando Sans Expanded','Pretendard',sans-serif;font-variant-emoji:text}
 *{box-sizing:border-box;font-synthesis:none}
 ::selection{background:var(--y);color:var(--on-y)}
@@ -76,8 +76,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .navb::after{content:"";position:absolute;left:12px;right:12px;bottom:14px;height:1.5px;background:var(--y);transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
 .navb:hover{color:var(--fg)}.navb:hover::after{transform:scaleX(1);transform-origin:left}
 .navb.on{color:var(--fg)}.navb.on i{color:var(--y)}.navb.on::after{transform:scaleX(1)}
-.pillb{height:34px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--fg);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
-.pillb:hover{background:var(--y);border-color:var(--y);color:var(--on-y)}
 .menub{height:34px;padding:0 16px;display:inline-flex;align-items:center;gap:10px;border-radius:999px;border:0;background:var(--fg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .3s}
 .menub i{display:block;width:14px;height:1.5px;background:currentColor;transition:transform .3s var(--ease)}
 .menub:hover{background:var(--ink);color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg)}.menub:hover i:first-child{transform:translateX(3px)}
@@ -98,7 +96,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fsitem span{flex:1;word-break:keep-all;font-size:clamp(40px,6.4vh,76px);font-weight:700;letter-spacing:-.01em;line-height:1.08;transition:transform .45s var(--ease)}
 .fsitem b{font-size:44px;opacity:0;transform:translateX(-20px);transition:opacity .3s,transform .45s var(--ease)}
 .fsitem:hover span{transform:translateX(22px)}.fsitem:hover b{opacity:1;transform:none}
-.fsitem.on span{text-decoration:line-through;text-decoration-thickness:4px}
+.fsitem.on span{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.16em}
 .fsutil{padding:0;border:0;background:transparent;color:var(--on-y);font:inherit;font-size:14px;font-weight:700;cursor:pointer;background-image:linear-gradient(currentColor,currentColor);background-size:0 1.5px;background-position:0 100%;background-repeat:no-repeat;transition:background-size .4s var(--ease)}
 .fsutil:hover{background-size:100% 1.5px}
 
@@ -164,14 +162,13 @@ section[data-k]{animation:softIn .35s ease-out both}
   header nav,.navb { display:none!important }
   
   header button { white-space:nowrap }
-  header .menub,header .pillb { padding:0 10px }
+  header .menub { padding:0 10px }
   header > div:first-child > div { gap:4px!important }
   .hero { padding:24px 16px!important }
   .hero .kicker { font-size:11px; letter-spacing:0 }
   .hero > div:last-child { flex-direction:column }
   .titlegrid .cell span { font-size:16vw }
   .mini { width:120px!important; height:103px!important; left:10px!important }
-  .zoom-readout { left:10px!important; bottom:132px!important; transform:none!important }
   .legend { right:10px!important; padding:10px!important }
   .map-help { display:none }
 }
@@ -193,8 +190,8 @@ section[data-k]{animation:softIn .35s ease-out both}
 .num{font-family:'Zalando Sans Expanded','Pretendard',sans-serif;font-weight:700}
 @media(max-width:1200px){header nav{display:none!important}}
 /* 머리줄: 화면이 좁아지면 차례로 접는다 (가운데 메뉴 → 제자리 → 숨김, 휴대폰에서는 로고 글자·소리 숨김). 숨긴 화면은 메뉴 버튼에서 모두 열린다 */
-@media (max-width:620px){.topbar{padding:0 14px!important;gap:10px!important}.logo-t{display:none!important}.topr{gap:8px!important}.pillb,.menub{padding:0 12px}}
-.navb,.pillb,.menub{white-space:nowrap;flex:none}
+@media (max-width:620px){.topbar{padding:0 14px!important;gap:10px!important}.logo-t{display:none!important}.topr{gap:8px!important}.menub{padding:0 12px}}
+.navb,.menub{white-space:nowrap;flex:none}
 .pill-route{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* 지도 아래 시간 막대: 휴대폰에서는 두 줄 (위: 재생·시계·지금으로, 아래: 막대). 노선 수 글자는 숨긴다 */
 .hbar-clk{margin-left:8px}
@@ -205,7 +202,6 @@ section[data-k]{animation:softIn .35s ease-out both}
 /* 이모지는 모두 Mona12 픽셀 글꼴(흑백)로: 글꼴 목록 맨 앞에 두고 이모지 범위만 맡긴다. 한글·숫자는 그대로 프리텐다드 */
 @font-face{font-family:MonaHome;src:url(../fonts/Mona12.woff2) format("woff2");unicode-range:U+1F000-1FAFF,U+26A0-26A1;font-display:swap}
 /* 집 그림 높이는 글꼴 크기의 0.83, 옆 한글은 0.87 → 1.04em 이면 화면에서 같은 높이 */
-.home-icon{color:#F3F1E7;font:normal 1.04em/1 MonaHome;vertical-align:-.06em;font-variant-emoji:text}
 .last-time{display:flex;align-items:baseline;gap:4px;margin:16px 0 10px;color:var(--fg)}
 .last-time .lcd{font-size:clamp(56px,18vw,72px);line-height:1}
 .last-time.missed .lcd{color:var(--bad)}
@@ -279,13 +275,6 @@ header .menub.ic,header .menub.ic:hover{background:var(--ink);color:#F3F1E7;box-
 .origin-hit:focus-visible{stroke:var(--y);stroke-width:2;vector-effect:non-scaling-stroke}
 
 /* 미니멀 버튼: 테두리 없이 글자만. 마우스를 올리면 밑줄, 고른 것은 흰 밑줄로 남는다 */
-.tgrp{display:flex;gap:4px}
-.pillb{position:relative;height:34px;padding:0 10px;border:0;border-radius:0;background:transparent;color:var(--fg-2);font-weight:600}
-.pillb::after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:1.5px;background:var(--fg);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
-.pillb:hover{background:transparent;color:var(--fg)}
-.pillb:hover::after{transform:scaleX(1);transform-origin:left}
-.pillb[aria-pressed=true],.pillb[aria-expanded=true]{color:var(--fg)}
-.pillb[aria-pressed=true]::after,.pillb[aria-expanded=true]::after{transform:scaleX(1)}
 .zb{border:0;border-radius:50%;background:rgba(17,18,20,.85);font-size:18px}
 /* 사이드바 접기 */
 .sideb{flex:none;width:32px;height:32px;margin-left:-6px;display:grid;place-items:center;border:0;background:transparent;color:var(--fg-3);cursor:pointer}
@@ -294,12 +283,13 @@ section > aside.scroll{transition:margin-left .45s var(--ease),height .45s var(-
 #app.side-off section > aside.scroll{margin-left:-420px;opacity:0;visibility:hidden;transition:margin-left .45s var(--ease),height .45s var(--ease),padding .45s var(--ease),opacity .3s,visibility 0s .45s}
 @media (max-width:760px){#app.side-off section > aside.scroll{margin-left:0;height:0;padding-top:0!important;padding-bottom:0!important}}
 @media (prefers-reduced-motion:reduce){section > aside.scroll,#app.side-off section > aside.scroll{transition:none}}
-@media (max-width:620px){.topbar{gap:6px!important;padding:0 10px!important}.route-t{font-size:14px;max-width:96px}.topr{gap:2px!important}.pillb{padding:0 6px}.pillb::after{left:6px;right:6px}.sideb{margin-left:-4px}}
+@media (max-width:620px){.topbar{gap:6px!important;padding:0 10px!important}.topr{gap:2px!important}.sideb{margin-left:-4px}}
 
 /* 02 지금 갈 수 있는 역: 오른쪽 단추로 지도 위에 레이더 겹치기 (js/radar.js) */
 #radar{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none}
 .map-ctl .radar-b{border:1px solid var(--line-2);border-radius:50%;background:rgba(17,18,20,.92);font-size:18px}
 .map-ctl .radar-b[aria-pressed=true]{background:var(--fg);color:var(--ink)}
+.map-ctl .radar-main{align-self:flex-end;width:auto;padding:0 14px 0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;white-space:nowrap}
 .radar-key{position:absolute;left:20px;bottom:20px;z-index:4;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:calc(100% - 100px);padding:8px 14px;border-radius:8px;background:rgba(17,18,20,.9);border:1px solid var(--line);font-size:12px;color:var(--fg-2);pointer-events:none}
 .radar-key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .radar-key i{width:10px;height:10px;border-radius:50%;border:2px solid var(--fg)}
@@ -322,20 +312,54 @@ section > aside.scroll{transition:margin-left .45s var(--ease),height .45s var(-
 .clockbox{white-space:nowrap}
 /* 역 검색 목록 칸: 결과 개수와 상관없이 높이 고정 (한 줄 48px · 42px × 5줄) */
 .picklist{height:min(240px,calc(100vh - 340px));min-height:96px;margin-top:8px;overflow-y:auto}
-.reachlist{height:210px;overflow-y:auto}
-@media (max-width:620px){.pickwrap{place-items:start center!important;padding-top:16px}}
+/* 역 고르기: 동그라미 → 얇은 검색바 → 누르면 아래로 펼쳐지는 창 */
+.pickwrap{position:absolute;inset:var(--hd,96px) 0 0 0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr);place-items:start center;padding-top:24px;pointer-events:none;transition:background .28s}
+@media (max-width:620px){.pickwrap{padding-top:16px}}
+.pickwrap.open{background:rgba(5,7,13,.35);pointer-events:auto}
+.pickbox{pointer-events:auto;box-sizing:border-box;width:216px;max-width:calc(100% - 32px);overflow:hidden;border-radius:27px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:0 10px 30px rgba(0,0,0,.5);transition:width .28s var(--out),border-radius .28s var(--out)}
+.pickwrap.open .pickbox{width:440px;border-radius:16px}
+.pickfold,.pickbody{display:grid;transition:grid-template-rows .28s var(--out),opacity .2s}
+.pickfold{grid-template-rows:1fr}.pickbody{grid-template-rows:0fr;opacity:0}
+.pickwrap.open .pickfold{grid-template-rows:0fr;opacity:0}.pickwrap.open .pickbody{grid-template-rows:1fr;opacity:1}
+.pickfold>*,.pickbody>*{min-height:0;min-width:0;overflow:hidden;overflow:clip}
+.pickbar{height:100%;padding:0 28px;border:0;background:transparent;color:var(--fg);font:inherit;font-size:16px;font-weight:700;text-align:center;white-space:nowrap;cursor:pointer}
+.pickbar span{display:block;line-height:52px;overflow:hidden;text-overflow:ellipsis}
+.pickbar:focus-visible{outline-offset:-3px;border-radius:26px}
+.pickin{position:relative;padding:20px 20px 10px}
+.pickup{width:100%;height:36px;margin-top:6px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--fg-3);cursor:pointer}.pickup:hover{color:var(--fg);background:var(--bg-3,#28292D)}
+.pickbox.grow{animation:pickGrow .9s var(--ease) both}.pickbox.grow .pickbar span{animation:fade .3s .6s both}
+@keyframes pickGrow{0%{width:54px;transform:scale(0)}30%{width:54px;transform:none}}
+@media (prefers-reduced-motion:reduce){.pickwrap,.pickbox,.pickfold,.pickbody{transition:none}.pickbox.grow,.pickbox.grow .pickbar span{animation:none}}
 
 /* 첫차 기다리기: 장소 목록 펼치기·접기 */
-.placetgl{margin-top:8px;width:100%;height:44px;border:1px solid var(--line-2);border-radius:999px;background:transparent;color:var(--fg);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.placetgl{margin-top:6px;width:100%;height:44px;border:0;background:transparent;color:var(--fg-3);font:inherit;font-size:14px;cursor:pointer}.placetgl:hover{color:var(--fg)}
 /* 휴대폰: '밤 인프라 부족한 곳' 상자는 오른쪽 아래, 목적지 단추 위 */
 @media (max-width:620px){.gapbox{left:auto!important;top:auto!important;right:12px;bottom:206px;width:auto!important;max-width:min(300px,calc(100vw - 24px))!important}}
 /* 메뉴 이름이 길어져 좁은 데스크톱에서는 가운데 맞춤 대신 줄에 맞춘다 */
 /* 메뉴 8개가 역 이름·시각과 겹치지 않게: 좁아질수록 간격 → 글자 → 번호 순서로 줄이고, 더 좁으면 ☰ 만 남긴다 */
-.topnav,.topr{flex:none}
-@media (max-width:1660px){.topnav{position:static!important;transform:none!important;margin:0 auto;gap:0!important}.topnav .navb{padding:0 9px}.topnav .navb::after{left:9px;right:9px}}
-@media (max-width:1520px){.topnav .navb{padding:0 6px;gap:4px;font-size:12px}.topnav .navb i{font-size:11px}.topnav .navb::after{left:6px;right:6px}}
-@media (max-width:1424px){.topnav .navb i{display:none}}
+/* 머리줄: 왼쪽 이름·메뉴 / 가운데 경로와 시각 / 오른쪽 시간 버튼 */
+.topbar{height:56px;display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center;gap:16px;padding:0 28px;border-bottom:1px solid #1F2023}
+.topl,.topc,.topr{display:flex;align-items:center;gap:16px;white-space:nowrap}.topc{min-width:0}.topr{gap:10px;justify-content:flex-end}
+.route-b{min-width:0;padding:0;border:0;background:transparent;cursor:pointer}.route-t{display:flex;gap:.3em;max-width:320px;color:var(--fg)}.route-t>span{overflow:hidden;text-overflow:ellipsis}
+.route-c{padding:0;border:0;background:transparent;font-size:16px;font-weight:700;color:var(--fg);cursor:pointer}
+/* 가운데 시각 아래로 펼쳐지는 시·분 칸. 가운데 띠에 온 값이 고른 시각 */
+.timew{display:flex;align-items:center;gap:6px}.timeb{position:relative}
+.nowb{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--fg-3);cursor:pointer}.nowb:hover{color:var(--fg)}
+.tdrop{position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:60;padding-top:14px}
+.tcols{position:relative;display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:0 12px 30px rgba(0,0,0,.5);animation:fade .2s both}
+.tcols::before{content:"";position:absolute;left:4px;right:4px;top:76px;height:36px;border-radius:8px;background:#323338}
+.tcol{position:relative;box-sizing:border-box;width:76px;height:180px;padding:72px 0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}.tcol::-webkit-scrollbar{display:none}
+.tcol>div{height:36px;line-height:36px;text-align:center;font-size:16px;scroll-snap-align:center;color:var(--fg-3);cursor:pointer}.tcol>div[aria-selected=true]{color:var(--fg);font-weight:700}.tcol small{margin-left:3px;font-size:12px}
+.pin-i{height:14px;vertical-align:-2px;shape-rendering:crispEdges}
+.topnav{display:flex;gap:4px}
+@media (max-width:1900px){.topnav{gap:0}.topnav .navb{padding:0 9px}.topnav .navb::after{left:9px;right:9px}.topnav .navb i{display:none}}
+@media (max-width:1520px){.topnav .navb{padding:0 6px;font-size:12px}.topnav .navb::after{left:6px;right:6px}}
 @media (max-width:1270px){.topnav{display:none!important}}
+@media (max-width:620px){.topc{flex-direction:column;gap:2px!important}.route-t{font-size:14px;max-width:112px}.route-c{font-size:12px}.timew{gap:0;margin-right:-24px}.nowb{position:relative;width:24px;height:20px}.nowb::after{content:"";position:absolute;inset:-12px -14px -12px 0}.nowb svg{width:14px;height:14px}}
+/* 내 위치로: 모든 지도의 오른쪽 아래 같은 자리 */
+.loc-b{position:absolute;right:20px;bottom:20px;z-index:12}
+section[data-k="detail"] .loc-b{bottom:96px} /* 범례 위 */
+@media (max-width:760px){.loc-b{right:8px;bottom:8px}section[data-k="home"]:has(.hbar) .loc-b{bottom:316px}.first-legend{max-width:calc(100% - 76px)}.radar-key{max-width:calc(100% - 64px)!important}}
 /* 05 첫차: 지도 위 번호 누르기 */
 .place-pin{cursor:pointer;outline:none}
 .place-pin:hover rect:nth-child(2){stroke:#F3F1E7;stroke-width:2}
@@ -395,9 +419,15 @@ section > aside.scroll{transition:margin-left .45s var(--ease),height .45s var(-
 .segs-ind{position:absolute;left:0;top:0;height:30px;border-radius:999px;background:var(--fg);transition:transform .35s var(--ease),width .35s var(--ease);pointer-events:none}
 .segs>button{position:relative;flex:none;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--fg-2);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;scroll-snap-align:start;transition:color .35s var(--ease),border-color .35s var(--ease)}
 .segs>button[aria-pressed=true]{color:var(--ink);border-color:transparent;font-weight:700}
+/* 옆으로 밀어 탭 바꾸기 (app.js swipeEnd). 위아래 스크롤은 그대로 */
+#app svg{user-select:none;-webkit-user-select:none} /* 지도를 끌 때 역 이름이 하얗게 선택되지 않게 */
+.swipe{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.swipe .segs{touch-action:pan-y}
+section > aside.scroll:has(.swipe){overflow-x:hidden}
 /* 환승역 안내 */
 .mk .mk-tip{opacity:0;pointer-events:none;transition:opacity .15s}
 .mk:hover .mk-tip{opacity:1}
 .mk{pointer-events:auto;cursor:default}
 /* 지도 글자: 검은 테두리 대신 은은한 그림자 (배경은 투명) */
-.station-name text,.mk-tip{filter:drop-shadow(0 0 2px rgba(17,18,20,.9)) drop-shadow(0 1px 1px rgba(17,18,20,.8))}
+/* 그림자 필터(drop-shadow)는 쓰지 않는다: 이름 600여 개를 매 순간 다시 그려 검색바·지도가 버벅였다 */
+.station-name text,.mk-tip{paint-order:stroke;stroke:rgba(17,18,20,.85);stroke-width:.24em;stroke-linejoin:round}
