@@ -80,7 +80,7 @@
     ctx.strokeStyle = '#1F2638';
     ctx.lineWidth = Math.max(0.6, lw * 0.6) / s;
     ctx.stroke(closedLines);
-    for (const [w,a] of (Mega.original ? [[lw*2.4,0.22]] : [[lw*2.4,0.18],[lw,0.62]])) {
+    for (const [w,a] of (Mega.original ? [[lw*2.4,0.22]] : [[lw,0.62]])) {
       ctx.lineWidth = w / s;
       ctx.globalAlpha = alpha * a;
       for (const [color,path] of runningLines) {
@@ -92,16 +92,11 @@
     // 표시는 지도 변환과 같은 좌표를 쓴다. 역 위치로 옮기지 않는다.
     if (target.ready && focus > 0) {
       const x = Math.round(X(HD[0])), y = Math.round(Y(HD[1]));
-      const pulse = reduced ? 0.5 : (time % 1600) / 1600;
       ctx.globalAlpha = alpha * Math.min(1, focus * 6);
       ctx.translate(x,y);
-      ctx.scale(2/P,2/P);
-      ctx.translate(-x,-y);
-      ctx.strokeStyle = 'rgba(243,241,231,' + (1-pulse) + ')';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(x,y,6+pulse*15,0,2*Math.PI); ctx.stroke();
-      ctx.fillStyle = '#F3F1E7'; ctx.fillRect(x-4,y-4,9,9);
-      ctx.fillStyle = '#111214'; ctx.fillRect(x-2,y-2,5,5);
+      ctx.scale(3/P,3/P);   // 핀 한 칸 = 화면 3px
+      ctx.fillStyle = '#F3F1E7'; ctx.beginPath(); ctx.arc(0,0,1.6,0,2*Math.PI); ctx.fill();
+      for (const [color,d] of MAKCHA_PIN) { ctx.fillStyle = color; ctx.fill(new Path2D(d)); }
     }
     ctx.restore();
   }
