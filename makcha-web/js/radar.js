@@ -9,7 +9,32 @@
   const RINGS = [5, 10, 20, 30], RANGE = 2000;                       // RANGE: 레이더 반경 2km (바깥 원)
   const SWEEP_MS = 4000, FAST = 20, FRONT = 0.35;                   // FAST: 데모 걷기 빠르기, FRONT: 앞쪽 부채꼴 ±20°
   const PI2 = Math.PI * 2;
-  const TAXI = '🚕\uFE0F';                                           // \uFE0F 를 붙이면 단색 대신 이모지 글꼴의 노란 그림으로 나온다
+  // 놓침 표시: 옆에서 본 노란 택시 도트 그림 (이모지 택시는 앞모습이라 작으면 못 알아봄). 글자 하나 = 1px
+  // Y 노란 차체, W 지붕등, G 유리창, K 체크무늬, T 타이어, H 바퀴 가운데
+  const TAXI_PX = [
+    '........WWWWW.........',
+    '........WWWWW.........',
+    '.....YYYYYYYYYYY......',
+    '....YYGGGGYGGGGYY.....',
+    '...YYGGGGGYGGGGGYY....',
+    '..YYGGGGGGYGGGGGGYY...',
+    'YYYYYYYYYYYYYYYYYYYYY.',
+    'YYYYYYYYYYYYYYYYYYYYYY',
+    'KKYYKKYYKKYYKKYYKKYYKK',
+    'YYKKYYKKYYKKYYKKYYKKYY',
+    'YYYTTTTYYYYYYYYTTTTYYY',
+    'YYTTHHTTYYYYYYTTHHTTYY',
+    '..TTHHTT......TTHHTT..',
+    '...TTTT........TTTT...'];
+  const TAXI_C = { Y: '#FFC61A', W: '#F3F1E7', G: '#28292D', K: '#111214', T: '#45464C', H: '#C2C1BB' };
+  const TAXI_W = TAXI_PX[0].length, TAXI_H = TAXI_PX.length;
+  const TAXI = '<svg class="taxi" viewBox="0 0 ' + TAXI_W + ' ' + TAXI_H + '" width="' + TAXI_W + '" height="' + TAXI_H + '" shape-rendering="crispEdges" aria-hidden="true">' +
+    TAXI_PX.map((row, y) => [...row].map((c, i) => (TAXI_C[c] ? '<rect x="' + i + '" y="' + y + '" width="1" height="1" fill="' + TAXI_C[c] + '"/>' : '')).join('')).join('') + '</svg>';
+  function taxi(x, left, top) {
+    const px = (c, a, b, w, h) => { x.fillStyle = c; x.fillRect(Math.round(left) + a, Math.round(top) + b, w, h); };
+    TAXI_PX.forEach((row, b) => [...row].forEach((c, a) => { if (TAXI_C[c]) px(INK, a - 1, b - 1, 3, 3); }));   // 지도 위에서 또렷하게 어두운 테두리
+    TAXI_PX.forEach((row, b) => [...row].forEach((c, a) => { if (TAXI_C[c]) px(TAXI_C[c], a, b, 1, 1); }));
+  }
   const css = getComputedStyle(document.documentElement), C = (n) => css.getPropertyValue('--' + n).trim() || null;
   const FG = C('fg') || '#F3F1E7', FG3 = C('fg-3') || '#9A9993', INK = C('ink') || '#111214', LINE2 = C('line-2') || '#323338', BAD = C('bad') || '#FF7A66';
   const PAPER = (a) => 'rgba(243,241,231,' + a + ')';
@@ -48,7 +73,7 @@
   // 지도 위에 겹치는 canvas (누르기는 아래 지도로 그대로 간다) + 아래 설명 + 알림 한 줄
   function html() {
     return '<canvas id="radar" data-k="radar" role="img" aria-label="지도 위 막차 레이더. ' + summary + '"></canvas>' +
-      '<div class="radar-key"><span title="걸어가도 여유" aria-label="흰 원, 걸어가도 여유"><i class="ok"></i><em>🚶</em></span><span title="10분 미만 남음" aria-label="붉은 원, 10분 미만 남음"><i class="bad"></i><em>🏃</em></span><span title="걸어가면 놓침" aria-label="엑스, 걸어가면 놓침"><b>✕</b><em class="taxi">' + TAXI + '</em></span><span title="막차 끝" aria-label="점선 원, 막차 끝"><i class="off"></i><em>❌</em></span><span><b class="num">00:00</b> = 막차 시간</span></div>' +
+      '<div class="radar-key"><span title="걸어가도 여유" aria-label="흰 원, 걸어가도 여유"><i class="ok"></i><em>🚶</em></span><span title="10분 미만 남음" aria-label="붉은 원, 10분 미만 남음"><i class="bad"></i><em>🏃</em></span><span title="걸어가면 놓침" aria-label="엑스, 걸어가면 놓침"><b>✕</b>' + TAXI + '</span><span title="막차 끝" aria-label="점선 원, 막차 끝"><i class="off"></i><em>❌</em></span><span><b class="num">00:00</b> = 막차 시간</span></div>' +
       '<div id="radarHint" class="radar-hint" role="status">' + R.hint + '</div>';
   }
   // 오른쪽 단추들: 레이더 켜기/끄기, (켜져 있으면) 내 위치 따라가기, 데모 걷기
@@ -210,7 +235,7 @@
       const txt = o === can ? D.st[o.i][0] + ' ' + tag : tag;
       x.font = '700 ' + (o === can ? 14 : 12) + 'px ' + FONT; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = INK; x.fillStyle = !s ? FG3 : s.col;
       x.strokeText(txt, o.x, o.y - 21); x.fillText(txt, o.x, o.y - 21);
-      if (s && s.sp < 0) { const w = x.measureText(txt).width; x.font = '16px ' + FONT; x.textAlign = 'right'; x.fillText(TAXI, o.x - w / 2 - 3, o.y - 21); }   // 택시는 노란 그림으로, 글자보다 크게
+      if (s && s.sp < 0) taxi(x, o.x - x.measureText(txt).width / 2 - TAXI_W - 5, o.y - 21 - TAXI_H / 2);
     }
     // 나: 퍼지는 고리 + 점 (+ 위치 오차)
     if (R.real && R.acc > 30) { x.strokeStyle = PAPER(.35); x.lineWidth = 1; x.setLineDash([3, 4]); arc(x, mx, my, Math.min(Rpx, R.acc * pxm)); x.stroke(); x.setLineDash([]); }
