@@ -20,7 +20,10 @@ button,a{font:inherit;color:inherit}
 .start{position:absolute;inset:0;margin:auto;width:fit-content;height:56px;padding:0 32px;border:0;border-radius:999px;background:var(--fg);color:var(--ink);font:inherit;font-size:18px;font-weight:700;cursor:pointer;display:none}
 .gate .start{display:block}
 main,main>section{min-height:0;min-width:0}
+main{position:relative}
 main>section{height:100%}
+/* 원 그림이 든 화면은 안 보일 때도 제 크기로 깔아 둔다: 미리 다 그려 놓고 넘기는 순간 바로 보이게 */
+.keep[hidden]{display:grid!important;position:absolute;left:0;right:0;top:0;visibility:hidden;pointer-events:none}
 h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.02em;font-weight:700}
 
 .film{position:relative;overflow:hidden;display:flex;align-items:center}
@@ -52,6 +55,7 @@ h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.0
 .world{display:grid;grid-template-rows:auto minmax(0,1fr)}
 .ask{padding:8px 28px 0;text-align:center}
 .world iframe{width:100%;height:100%;border:0;background:var(--ink)}
+#cmp,#cmp2{opacity:0}#cmp.on,#cmp2.on{opacity:1}   /* 다 그려지기 전의 모양(제목·버튼)은 보이지 않게 */
 
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 28px max(10px,env(safe-area-inset-bottom));background:var(--ink);border-top:1px solid var(--line)}
 .bar nav{display:flex;gap:4px}

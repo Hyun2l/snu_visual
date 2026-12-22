@@ -810,9 +810,10 @@
   }
   function mapScale(z) {
     const [w,h] = mapSize();
-    const fit = ['result','reach','near'].includes(S.screen) ? Math.min : Math.max;
-    return fit(w/W, h/H) * z;
+    return Math.max(w/W, h/H) * z;   // 지도 SVG 는 slice(칸을 꽉 채움)라 큰 쪽 배율. 작은 쪽으로 재면 세로로 긴 창에서 지도가 위아래로 안 끌린다
   }
+  // z=1 일 때 칸에 실제로 보이는 지도 크기 (긴 창은 옆이, 넓은 창은 위아래가 잘린다)
+  const seen = () => { const [w,h] = mapSize(), m = mapScale(1); return [w/m, h/m]; };
 
   // 메가맵 네 변 안에 실제 보이는 사각형을 유지한다. 경계에 2칸 여유를 둔다.
   function insideMap(camera) {
@@ -866,7 +867,11 @@
   function boxOf(pts) {
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-    const z = Math.max(1, Math.min(4, Math.min(W / ((x1 - x0) * 1.5 + 60), H / ((y1 - y0) * 1.5 + 60))));
+    const [vw, vh] = seen();
+    const fit = Math.max(Math.min(1, vw / W, vh / H), Math.min(4, Math.min(vw / ((x1 - x0) * 1.5 + 60), vh / ((y1 - y0) * 1.5 + 60))));
+    // 긴 창에서는 서울 전체가 세로로 꼭 맞아 위아래로 끌 자리가 없다 → 경로가 다 보이는 만큼만 조금 더 확대해 둔다
+    const full = insideMap({ z: 0, cx: 0, cy: 0 }).z;
+    const z = Math.max(fit, Math.min(4, full * 1.3, vw / ((x1 - x0) * 1.25 + 40), vh / ((y1 - y0) * 1.25 + 40)));
     return { z, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
   }
   // 확대·드래그
@@ -879,6 +884,7 @@
     waveTimer = setTimeout(() => { originWave = null; setState({}); }, 3500);
   }
   function mapHandlers(key, mode, zmin, zmax, camera) {
+    if (camera) { const [vw, vh] = seen(); zmin = Math.min(zmin, vw / W, vh / H); }   // 긴 창에서도 경로 전체가 보일 만큼 줄일 수 있게
     const get = () => camera || S[key] || defZ(key);
     const set = (zs) => setState(key === 'zh' ? { zh: zs, zhTouched: true } : { [key]: zs });
     const clampZ = (zs) => camera ? insideMap({...zs, z:Math.min(zmax,zs.z)}) : ({ z: Math.max(zmin, Math.min(zmax, zs.z)), cx: Math.max(0, Math.min(W, zs.cx)), cy: Math.max(0, Math.min(H, zs.cy)) });
