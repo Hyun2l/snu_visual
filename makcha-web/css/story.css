@@ -8,7 +8,7 @@
 *{box-sizing:border-box;font-synthesis:none}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#05060d;color:var(--fg);font-family:'Zalando Sans Expanded','Pretendard',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
-body{display:grid;grid-template-rows:56px minmax(0,1fr) auto;height:100dvh;transition:opacity .45s}
+body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) auto;height:100dvh;transition:opacity .45s}
 body.leave{opacity:0}
 button,a{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
@@ -67,6 +67,9 @@ h1{margin:0;font-size:clamp(24px,2.7vw,40px);line-height:1.25;letter-spacing:-.0
   .bar nav span{display:none}
   .bar nav{gap:0}.bar nav button{min-width:28px;padding:0 9px}.bar nav i{margin:0;font-size:14px}
   .ctl{gap:6px}.ctl button{padding:0 13px}#prev{display:none}
+  .bar{gap:8px;padding-left:12px;padding-right:12px}
+  /* 휴대폰: 멈추기를 아이콘으로 줄여 '다음' 버튼이 화면 밖으로 밀리지 않게 */
+  #pause{width:44px;padding:0;font-size:0}#pause::before{content:'';display:inline-block;width:4px;height:12px;border:solid currentColor;border-width:0 3px}#pause[aria-pressed=true]::before{width:0;height:0;border-width:6px 0 6px 10px;border-color:transparent transparent transparent currentColor}
   .fic{left:16px}
   .seoul{grid-template-columns:1fr;grid-template-rows:minmax(150px,34%) minmax(0,1fr)}
   .sky{grid-row:1}.txt{justify-content:flex-start;padding:18px 16px}

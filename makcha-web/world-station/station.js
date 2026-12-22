@@ -1,35 +1,41 @@
-// 05 해외도시 막차지도: 메가맵(픽셀 야경 + 입체 랜드마크) 위에서 지하철이 꺼지는 모습을 보고, 역을 누르면 그 역 막차가 나온다.
+// 08 해외도시 막차지도: 메가맵(픽셀 야경 + 입체 랜드마크) 위에서 지하철이 꺼지는 모습을 보고, 역을 누르면 그 역 막차가 나온다.
 // 막차 자료: data/international/metro.json (공식 예정 시간표에서 뽑은 역별 막차 + 공식 좌표). 새로 지어낸 값은 없다.
 // 지도 타일: ../megamap-world/tiles/ (tiles.json 의 geo 로 위도·경도를 그림 자리로 옮긴다)
 // 해외는 환승 경로 자료가 없어서 "목적지까지"가 아니라 "이 역에서 노선별 마지막 열차"만 보여 준다.
 (() => {
-const CITIES = [['nyc', '뉴욕'], ['london', '런던'], ['paris', '파리']];
-const TILES = { nyc: 'newyork', london: 'london', paris: 'paris' };
+const CITIES = [['tokyo', '도쿄'], ['nyc', '뉴욕'], ['london', '런던'], ['paris', '파리']];
+const TILES = { tokyo: 'tokyo', nyc: 'newyork', london: 'london', paris: 'paris' };
 const DAYS = [['평일', 0], ['토', 1], ['일', 2]];
 const PICKS = {
+  tokyo: ['新宿', '六本木', '大手町', '浅草'],
   nyc: ['Times Sq-42 St', 'Grand Central-42 St', '14 St-Union Sq', 'Fulton St'],
   london: ['Oxford Circus', "King's Cross St. Pancras", 'Westminster', 'Bank'],
   paris: ['Châtelet', 'Gare du Nord', 'Charles de Gaulle - Étoile', 'Opéra']
 };
 // 메가맵에 그려진 입체 랜드마크 자리 (tools/megamap-world/lm_*.js 와 같은 값)
 const MARKS = {
+  tokyo: [["도쿄타워", 35.6586, 139.7454], ["도쿄 스카이트리", 35.7101, 139.8107], ["도쿄역", 35.6812, 139.7671], ["도쿄도청", 35.6896, 139.6922], ["센소지", 35.7148, 139.7967], ["메이지 신궁", 35.6764, 139.6993], ["레인보우 브리지", 35.6365, 139.7633], ["시부야 스크램블", 35.6595, 139.7005], ["도쿄돔", 35.7056, 139.7519], ["황거", 35.6852, 139.7528], ["후지TV 본사", 35.627, 139.7745]], 
   nyc: [["엠파이어 스테이트 빌딩", 40.7484, -73.9857], ["크라이슬러 빌딩", 40.7516, -73.9755], ["원 월드 트레이드 센터", 40.713, -74.0132], ["자유의 여신상", 40.6892, -74.0445], ["브루클린 브리지", 40.7061, -73.9969], ["타임스스퀘어", 40.758, -73.9855], ["플랫아이언 빌딩", 40.7411, -73.9897], ["그랜드 센트럴 터미널", 40.7527, -73.9772], ["양키 스타디움", 40.8296, -73.9262], ["베슬 (허드슨 야드)", 40.7538, -74.0022], ["원더 휠 (코니아일랜드)", 40.574, -73.9787]], 
   london: [["빅벤·국회의사당", 51.5007, -0.1246], ["런던아이", 51.5033, -0.1196], ["타워브리지", 51.5055, -0.0754], ["세인트폴 대성당", 51.5138, -0.0984], ["더 샤드", 51.5045, -0.0865], ["거킨", 51.5145, -0.0803], ["버킹엄 궁전", 51.5014, -0.1419], ["런던탑", 51.5081, -0.0759], ["웸블리 스타디움", 51.556, -0.2796], ["대영박물관", 51.5194, -0.127], ["O2 아레나", 51.503, 0.0032]], 
   paris: [["에펠탑", 48.8584, 2.2945], ["개선문", 48.8738, 2.295], ["노트르담 대성당", 48.853, 2.3499], ["사크레쾨르 대성당", 48.8867, 2.3431], ["루브르 피라미드", 48.8611, 2.3358], ["몽파르나스 타워", 48.8421, 2.3219], ["그랑드 아르슈 (라데팡스)", 48.8925, 2.2361], ["팡테옹", 48.8462, 2.3464], ["오페라 가르니에", 48.872, 2.3316], ["앵발리드", 48.855, 2.3125], ["퐁피두 센터", 48.8607, 2.3522]]
 };
+// 도쿄 역 이름은 한글 읽기를 같이 적는다
+const KO = { '新宿': '신주쿠', '六本木': '롯폰기', '大手町': '오테마치', '浅草': '아사쿠사', '浅草橋': '아사쿠사바시', '新宿三丁目': '신주쿠산초메', '新宿西口': '신주쿠니시구치', '東新宿': '히가시신주쿠', '西新宿五丁目': '니시신주쿠고초메', '都庁前': '도초마에', '新橋': '신바시', '日本橋': '니혼바시', '日比谷': '히비야', '大門': '다이몬', '押上': '오시아게', '両国': '료고쿠', '築地市場': '쓰키지시조', '目黒': '메구로', '五反田': '고탄다', '九段下': '구단시타', '神保町': '진보초', '飯田橋': '이다바시', '青山一丁目': '아오야마잇초메', '麻布十番': '아자부주반', '汐留': '시오도메', '三田': '미타', '泉岳寺': '센가쿠지', '月島': '쓰키시마', '門前仲町': '몬젠나카초', '清澄白河': '기요스미시라카와', '練馬': '네리마', '代々木': '요요기', '国立競技場': '고쿠리쓰쿄기조', '蔵前': '구라마에', '本郷三丁目': '혼고산초메', '春日': '가스가', '水道橋': '스이도바시', '巣鴨': '스가모', '東銀座': '히가시긴자', '人形町': '닌교초', '勝どき': '가치도키', '中野坂上': '나카노사카우에', '市ヶ谷': '이치가야', '上野御徒町': '우에노오카치마치', '白金高輪': '시로카네타카나와', '白金台': '시로카네다이', '赤羽橋': '아카바네바시', '芝公園': '시바코엔', '御成門': '오나리몬', '内幸町': '우치사이와이초', '宝町': '다카라초', '東日本橋': '히가시니혼바시', '馬喰横山': '바쿠로요코야마', '岩本町': '이와모토초', '小川町': '오가와마치', '森下': '모리시타', '住吉': '스미요시', '本八幡': '모토야와타', '光が丘': '히카리가오카', '高島平': '다카시마다이라', '西馬込': '니시마고메', '一之江': '이치노에', '中井': '나카이', '中延': '나카노부', '千石': '센고쿠', '大島': '오지마', '志村三丁目': '시무라산초메', '志村坂上': '시무라사카우에', '戸越': '도고시', '新御徒町': '신오카치마치', '新板橋': '신이타바시', '新江古田': '신에고타', '新高島平': '신타카시마다이라', '曙橋': '아케보노바시', '本所吾妻橋': '혼조아즈마바시', '本蓮沼': '모토하스누마', '東中野': '히가시나카노', '東大島': '히가시오지마', '板橋区役所前': '이타바시쿠야쿠쇼마에', '板橋本町': '이타바시혼초', '浜町': '하마초', '牛込柳町': '우시고메야나기초', '牛込神楽坂': '우시고메카구라자카', '瑞江': '미즈에', '白山': '하쿠산', '篠崎': '시노자키', '練馬春日町': '네리마카스가초', '船堀': '후나보리', '若松河田': '와카마쓰카와다', '菊川': '기쿠카와', '落合南長崎': '오치아이미나미나가사키', '蓮根': '하스네', '西台': '니시다이', '西大島': '니시오지마', '西巣鴨': '니시스가모', '西高島平': '니시타카시마다이라', '豊島園': '도시마엔', '馬込': '마고메', '高輪台': '다카나와다이' };
+const LINE_KO = { '浅草線': '아사쿠사선', '三田線': '미타선', '新宿線': '신주쿠선', '大江戸線': '오에도선' };
 
 const P = new URLSearchParams(location.search);
 const today = new Date().toLocaleDateString('en-US', { timeZone: 'Asia/Seoul', weekday: 'short' });
 const T0 = 21 * 60, T1 = 27 * 60, SPEED = 12, HOLD = 2500;   // 21시 → 새벽 3시, 1초에 12분
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const S = { city: CITIES.some(([id]) => id === P.get('city')) ? P.get('city') : 'nyc', day: today === 'Sat' ? 1 : today === 'Sun' ? 2 : 0, st: P.get('st') || null, sel: -1, mark: null,
+const S = { city: CITIES.some(([id]) => id === P.get('city')) ? P.get('city') : 'tokyo', day: today === 'Sat' ? 1 : today === 'Sun' ? 2 : 0, st: P.get('st') || null, sel: -1, mark: null,
   t: P.has('t') ? clamp(+P.get('t') || T0, T0, T1) : T0, play: P.get('play') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches, hold: 0 };
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const C = { ink: '#05070d', fg: css('--fg'), fg2: css('--fg-2'), line2: css('--line-2'), bad: css('--bad'), off: '#3A4254' };
 const hhmm = (m) => { m = ((Math.floor(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-const lineName = (n) => (S.city === 'paris' ? n + '호선' : S.city === 'nyc' ? n + ' 노선' : n);
+const nameKo = (n) => (S.city === 'tokyo' && KO[n] ? KO[n] : '');
+const lineName = (n) => (S.city === 'tokyo' ? (LINE_KO[n] || n) : (S.city === 'paris' ? n + '호선' : S.city === 'nyc' ? n + ' 노선' : n));
 const ink = (c) => (c === '#000000' ? C.fg2 : c);   // 검정 노선(런던 노던선)은 어두운 바탕에서 안 보여 밝은 회색으로
 const cityName = () => CITIES.find(([id]) => id === S.city)[1];
 
@@ -174,7 +180,7 @@ function names(at) {
   const list = G.sts.map((_, i) => i).filter((i) => { const x = at[i][0] / dpr, y = at[i][1] / dpr; return (rank(i) < 2 || close) && x > -80 && y > -10 && x < w + 80 && y < h + 20; }).sort((a, b) => rank(a) - rank(b) || G.sts[b].rows.size - G.sts[a].rows.size);
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineJoin = 'round'; g.textBaseline = 'alphabetic'; shown = 0;
   for (const i of list) {
-    const s = G.sts[i], on = i === S.sel, text = s.name, size = on ? 14 : 12; g.font = (on ? 700 : 500) + ' ' + size + 'px Pretendard, sans-serif';
+    const s = G.sts[i], on = i === S.sel, text = nameKo(s.name) || s.name, size = on ? 14 : 12; g.font = (on ? 700 : 500) + ' ' + size + 'px Pretendard, sans-serif';
     const tw = g.measureText(text).width, x = at[i][0] / dpr, y = at[i][1] / dpr, gap = on ? 15 : 9;
     const spots = [[x + gap, y - 5], [x - gap - tw, y - 5], [x + gap, y + 15], [x - gap - tw, y + 15]];
     const p = spots.find(([l, b]) => !hit([l - 3, b - size, l + tw + 3, b + 4])) || (on ? spots[0] : null); if (!p) continue;
@@ -201,7 +207,7 @@ function pickMark(m) {
 function chips() {
   $('cities').innerHTML = CITIES.map(([id, n]) => '<button type="button" data-c="' + id + '" aria-pressed="' + (id === S.city) + '">' + n + '</button>').join('');
   $('days').innerHTML = DAYS.map(([n, d]) => '<button type="button" data-d="' + d + '" aria-pressed="' + (d === S.day) + '">' + n + '</button>').join('');
-  $('picks').innerHTML = PICKS[S.city].map((n) => '<button type="button" data-n="' + esc(n) + '" aria-pressed="' + (!S.mark && n === S.st) + '">' + esc(n) + '</button>').join('');
+  $('picks').innerHTML = PICKS[S.city].map((n) => '<button type="button" data-n="' + esc(n) + '" aria-pressed="' + (!S.mark && n === S.st) + '">' + esc(nameKo(n) || n) + '</button>').join('');
   $('marks').innerHTML = MARKS[S.city].map((m, i) => '<button type="button" data-m="' + i + '" aria-pressed="' + !!(S.mark && S.mark[0] === m[0]) + '">' + esc(m[0]) + '</button>').join('');
 }
 
@@ -212,13 +218,13 @@ function card() {
   let o = '<span class="kicker">' + (S.mark ? esc(S.mark[0]) + '에서 가장 가까운 역 · 직선 ' + (S.mark[3] < 1000 ? Math.round(S.mark[3] / 10) * 10 + 'm' : (S.mark[3] / 1000).toFixed(1) + 'km') : esc(cityName()) + ' · ' + day + ' 예정 시간표') + '</span>';
   if (!s) { $('card').innerHTML = o + '<p class="empty">지도에서 역을 누르거나 역 이름을 찾아 보세요.</p>' + foot(); return; }
   const rows = [...s.rows.values()].map((r) => ({ line: r.line, t: r.t[S.day], night: nightLine(r.line), c: ink((G.lineOf.get(r.line) || {}).color || C.fg2) })).sort((a, b) => a.night - b.night || (a.t == null) - (b.t == null) || a.t - b.t);
-  const run = rows.filter((r) => !r.night && r.t != null), nights = rows.filter((r) => r.night).length;
-  o += '<h2>' + esc(s.name) + '</h2>';
+  const run = rows.filter((r) => !r.night && r.t != null), nights = rows.filter((r) => r.night).length, k = nameKo(s.name);
+  o += '<h2>' + esc(k || s.name) + (k ? '<small>' + esc(s.name) + '</small>' : '') + '</h2>';
   if (nights === rows.length) o += '<p class="big">이 역 막차<b class="night">밤새 다녀요</b></p>';
   else if (nights) o += '<p class="big">이 역 막차<b class="night">밤새 다니는 노선 ' + nights + '개</b></p>';
   else if (run.length) { const last = Math.max(...run.map((r) => r.t)); o += '<p class="big">이 역 마지막 열차<b class="num">' + hhmm(last) + '</b></p><p class="left' + (last < S.t ? ' gone' : '') + '">' + hhmm(S.t) + ' 기준 ' + (last < S.t ? '끊겼어요' : left(last) + ' 남음') + '</p>'; }
   else o += '<p class="big">이 요일에는 다니는 열차가 없어요</p>';
-  o += '<ul class="rows">' + rows.map((r) => { const gone = !r.night && r.t != null && r.t < S.t; return '<li' + (gone ? ' class="gone"' : '') + '><span class="badge" style="background:' + r.c + '">' + esc(r.line) + '</span><span class="nm">' + esc(lineName(r.line)) + '</span>' +
+  o += '<ul class="rows">' + rows.map((r) => { const gone = !r.night && r.t != null && r.t < S.t; return '<li' + (gone ? ' class="gone"' : '') + '><span class="badge" style="background:' + r.c + '">' + esc(S.city === 'tokyo' ? lineName(r.line).slice(0, 1) : r.line) + '</span><span class="nm">' + esc(lineName(r.line)) + '</span>' +
     (r.night ? '<span class="tm">밤새 운행</span>' : r.t == null ? '<span class="tm none">운행 없음</span>' : '<span class="tm num">' + hhmm(r.t) + '</span>') + '</li>'; }).join('') + '</ul>';
   $('card').innerHTML = o + foot();
 }
@@ -268,8 +274,8 @@ $('play').onclick = () => { S.play = !S.play; S.hold = 0; if (S.play && S.t >= T
 $('range').min = T0; $('range').max = T1; $('range').oninput = (e) => { S.t = +e.target.value; S.play = false; S.hold = 0; playLabel(); clock(); card(); draw(); };
 $('q').addEventListener('input', () => {
   const q = $('q').value.trim().toLowerCase(), ul = $('hits'); if (!q || !G) { ul.hidden = true; return; }
-  const hits = G.sts.map((s, i) => [s, i]).filter(([s]) => s.name.toLowerCase().includes(q)).slice(0, 12);
-  ul.innerHTML = hits.length ? hits.map(([s, i]) => '<li><button type="button" data-i="' + i + '">' + esc(s.name) + '<small>' + esc([...s.rows.keys()].map(lineName).join(' · ')) + '</small></button></li>').join('') : '<li><button type="button" disabled>맞는 역 없음</button></li>';
+  const hits = G.sts.map((s, i) => [s, i]).filter(([s]) => s.name.toLowerCase().includes(q) || nameKo(s.name).includes(q)).slice(0, 12);
+  ul.innerHTML = hits.length ? hits.map(([s, i]) => { const k = nameKo(s.name); return '<li><button type="button" data-i="' + i + '">' + esc(k || s.name) + '<small>' + esc(k ? s.name : [...s.rows.keys()].map(lineName).join(' · ')) + '</small></button></li>'; }).join('') : '<li><button type="button" disabled>맞는 역 없음</button></li>';
   ul.hidden = false;
 });
 on('hits', 'button[data-i]', (d) => { $('hits').hidden = true; $('q').value = ''; pick(+d.i, 0.2); });

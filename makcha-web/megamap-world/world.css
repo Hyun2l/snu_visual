@@ -79,6 +79,8 @@ button,a{font-family:inherit}
 .key .night{width:10px;height:10px;background:#FFF3C4}
 .key .lead{color:var(--fg-3)}
 .key b{font-weight:400}
+.key #keyNoCnt{margin-left:6px}
+.key .no{background:none;border:1px solid var(--fg-2)}
 .key .gone{background:#252C3C;outline:1px solid var(--line-2)}
 
 .cover{margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line);font-size:12px;line-height:1.5;color:var(--fg-2);word-break:keep-all}

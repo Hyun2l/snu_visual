@@ -424,5 +424,5 @@ def build(city):
 
 
 if __name__ == "__main__":
-    for one in sys.argv[1:] or [c for c in SOURCES if c != "tokyo"]:  # 도쿄 지도는 뺐다
+    for one in sys.argv[1:] or SOURCES:
         build(one)
