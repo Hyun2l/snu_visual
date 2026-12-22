@@ -396,3 +396,4 @@ h2{margin:0;font-size:clamp(18px,1.5vw,28px);line-height:1.3;font-weight:700}
 @media (max-width:900px){.dx-lens .wide .ring{flex:none;min-height:0!important;height:46vw}}
 /* 데이터 1장 시간대 승차: 숫자를 아랫줄로 내려 좁은 화면(4:3)에서도 설명이 눌리지 않게 */
 @media (min-width:901px){.dx-three.fill article:nth-child(2) li:last-child{grid-template-columns:1fr;row-gap:2px}.dx-three.fill article:nth-child(2) li:last-child b{grid-row:3;grid-column:1;text-align:left;white-space:nowrap}}
+@media (min-width:901px){.dx-three.fill article:nth-child(2) li:last-child b.flow3{font-size:clamp(13px,1.28vw,25px);letter-spacing:-.02em}}
