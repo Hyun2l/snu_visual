@@ -229,6 +229,7 @@
   // ---------- 상태 ----------
   let S = { alertOpen: false, picked: false, screen: 'home', phase: 'load', p: 0, t: 0, rs: 0, from: START, pickFor: 'dest', pickBack: 'result', qt: null, qplay: false, zq: null, dest: START === NOWON ? IDX('강남') : NOWON, q: '', sel: 0, pickMap: false, zh: DEFZ, zr: null, zd: null, zm: null, menu: false, sound: false, alarms: [], almOpen: false, gaps: false, quiet: false, toast: '', toastOn: false, art: '1', where: '1', look: LOOKS.load(), lookTmp: null, tpN: 0, alertPick: '', char2: 2, char1: 0, picker: false, pickTmp: -1, tab: 'st', draft: '', mine: [{ st: 'run', text: '지금 개찰구 뛰는 중', time: CLOCK(NOW - -1) }], myStatus: 'run', popup: -1, hover: -1, mx: -1, my: -1, bub: 0, loadT: 0, ht: null, hplay: false, paused: false, zhTouched: false, sec: 0, react: '', liked: {}, degraded: false, coach: 0 };
   const mountAt = Date.now();
+  let fixedAt = mountAt;   // 고정 시각을 고른 때 (시각을 바꾸면 다시 0초부터)
   let t0 = Date.now();
   let lookAsked = false, alertAt = 0;
   let drag = null, pinch = null, moved = false, coachSeen = false, holdAt = 0, reactAt = 0, myBubAt = 0, toastTimer = 0, ac = null, myBub = '';
@@ -251,10 +252,10 @@
     if (!S.sound) return;
     try { const C = ac || (ac = new (window.AudioContext || window.webkitAudioContext)()); const o = C.createOscillator(), g = C.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = 0.04; o.connect(g); g.connect(C.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, C.currentTime + 0.25); o.stop(C.currentTime + 0.26); } catch (e) { /* 소리 없음 */ }
   }
-  // 화면이 가리키는 지금 시각(21:00 기준 분, 초까지). 고정 시각이면 화면을 연 뒤 흐른 시간을 더하고,
+  // 화면이 가리키는 지금 시각(21:00 기준 분, 초까지). 고정 시각이면 그 시각을 고른 뒤 흐른 시간을 1분 안에서만 더하고,
   // 🚇 지금 모드면 실제 시계를 그대로 쓴다 (NOW 가 이미 30초마다 실제 시각으로 바뀌므로 흐른 시간을 또 더하면 안 됨)
   const curMin = () => {
-    if (!nowOn) return NOW + (Date.now() - mountAt) / 60000;
+    if (!nowOn) return NOW + Math.min((Date.now() - fixedAt) / 60000, 59 / 60);   // 머리줄 시계가 멈춰 있으니 그 분(예: 00:25)을 넘기지 않는다. 안 그러면 창을 오래 열어 둘 때 안 떠난 막차가 '끊김'이 된다
     if (nowNote) return NOW;   // 막차 시간대 밖이면 가까운 끝 시각에 고정
     const d = new Date(); return (d.getHours() * 60 + d.getMinutes() - 1260 + 1440) % 1440 + d.getSeconds() / 60;
   };
@@ -311,7 +312,7 @@
   }
   setInterval(() => { if (nowOn && !S.tOpen && realNow()[0] !== NOW) goRealNow(); }, 30000);
   function setNow(t) {
-    nowOn = false; NOW = t; nowNote = '';
+    nowOn = false; NOW = t; nowNote = ''; fixedAt = Date.now();
     const o = { ht: null, hplay: false, qt: null, qplay: false };
     if (S.phase === 'done' || S.phase === 'map' || S.phase === 'pick') o.t = NOW;
     setState(o);
@@ -1440,14 +1441,41 @@
     radarColors = radarColors || ST.map((_, i) => { const c = [...new Set(MAP.stLines[i].map(LC))]; return c.length ? c : ['#9A9993']; });
     window.MAKCHA_RADAR.sync({ st: ST, ll: LATLON, colors: radarColors, last, t, from: S.from, walk: WALK_PER_MIN, redraw: () => setState({}),
       pick: (i) => setState({ from: i }),
-      proj: MAP.proj, cam: () => view(insideMap(S.zq || defZ('zq'))), focus: radarFocus });
+      proj: MAP.proj, cam: () => view(insideMap(S.zq || defZ('zq'))), focus: radarFocus, flying: () => radarFly });
   }
-  // 레이더 가운데(내 위치)로 지도를 옮긴다. fit(m) 이 있으면 그 반경이 지도 짧은 변의 42% 가 되게 확대도 맞춘다
+  // 레이더 가운데(내 위치)로 지도를 부드럽게 옮긴다. fit(m) 이 있으면 그 반경이 지도 짧은 변의 42% 가 되게 확대도 맞춘다
   function radarFocus(p, fit, cw, ch) {
     const [x, y] = MAP.proj(p.lat, p.lon), cur = S.zq || defZ('zq');
     let z = cur.z;
     if (fit) { const q = MAP.proj(p.lat + fit / 110540, p.lon), ru = Math.hypot(q[0] - x, q[1] - y); z = Math.max(1, Math.min(MAX_ZOOM, 0.42 * Math.min(cw, ch) / (ru * Math.max(cw / W, ch / H)))); }
-    setState({ zq: { z, cx: x, cy: y } });
+    flyZq(insideMap(cur), insideMap({ z, cx: x, cy: y }));
+  }
+  // 지도 카메라를 a 에서 b 로 날린다. 멀면 살짝 물러났다가 다가가서(van Wijk 확대·이동 곡선) 휙 지나가지 않는다.
+  // 도중에 손으로 지도를 움직이거나 레이더를 끄면 그 자리에서 멈춘다
+  let radarFly = false, flyId = 0;
+  function flyZq(a, b) {
+    const id = ++flyId, vw = seen()[0], w0 = vw / a.z, w1 = vw / b.z, dx = b.cx - a.cx, dy = b.cy - a.cy, d = Math.hypot(dx, dy);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { radarFly = false; setState({ zq: b }); return; }
+    let len, at;   // len: 곡선 길이, at(길이) → [이동한 비율, 보이는 폭]
+    if (d < 0.01) { len = Math.abs(Math.log(w1 / w0)) / Math.SQRT2; const g = Math.sign(w1 - w0); at = (q) => [0, w0 * Math.exp(g * Math.SQRT2 * q)]; }
+    else {
+      const r = (w, k) => { const v = (w1 * w1 - w0 * w0 + k * 4 * d * d) / (4 * w * d); return Math.log(Math.sqrt(v * v + 1) - v); };
+      const r0 = r(w0, 1), r1 = r(w1, -1); len = (r1 - r0) / Math.SQRT2;
+      at = (q) => { const c = Math.cosh(r0), h = Math.SQRT2 * q + r0; return [w0 / (2 * d) * (c * Math.tanh(h) - Math.sinh(r0)), w0 * c / Math.cosh(h)]; };
+    }
+    const ms = Math.max(700, Math.min(2200, len * 900));
+    let sent = a, f = 0, prev = 0; radarFly = true; setState({ zq: a });
+    const step = (now) => {
+      if (id !== flyId) return;
+      if (S.zq !== sent || S.rview !== 'radar' || S.screen !== 'reach') { radarFly = false; return; }
+      const gap = prev ? now - prev : 0; prev = now;
+      f = Math.min(1, f + (gap > 500 ? gap : Math.min(gap, 34)) / ms);   // 출발역이 바뀌며 화면이 잠깐 멈칫해도 그만큼 건너뛰지 않고 이어서 간다
+      const [u, w] = at(len * f * f * (3 - 2 * f));   // 천천히 출발해 천천히 멈춘다
+      sent = f < 1 ? { z: vw / w, cx: a.cx + dx * u, cy: a.cy + dy * u } : b;
+      setState({ zq: sent });
+      if (f < 1) requestAnimationFrame(step); else radarFly = false;
+    };
+    requestAnimationFrame(step);
   }
 
   // 시간 막대 + 재생 (02·04가 같이 씀)
